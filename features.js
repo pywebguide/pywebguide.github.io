@@ -17,6 +17,9 @@
     "https://fastly.jsdelivr.net/pyodide/v0.29.0/full/",
     ROOT + "assets/pyodide/v0.29.0/"
   ];
+  // Сколько байт Pyodide 0.29.0 скачивает при запуске в распакованном виде: pyodide.asm.wasm + python_stdlib.zip
+  // + pyodide-lock.json. По сети это около 5 МБ (сжатие). tools/test_tools.py сверяет число с копией в assets/pyodide/
+  const PYODIDE_BYTES = 11185558;
   // Flask и зависимости — с самого сайта, а не с PyPI: не нужен ещё один внешний адрес, версия одна у всех.
   // jinja2, markupsafe и click берутся из Pyodide
   const FLASK_PACKAGES = ["markupsafe", "jinja2", "click"].concat(["flask-3.1.3", "werkzeug-3.1.9", "itsdangerous-2.2.0", "blinker-1.9.0"].map(function (name) {
@@ -444,6 +447,27 @@
   const WORKER_SOURCE = [
     'const MIRRORS = ' + JSON.stringify(PYODIDE_MIRRORS) + ';',
     'let py = null; let hasFlask = false; let appNs = null; let appCode = null;',
+    // Прогресс загрузки: у loadPyodide нет своего, поэтому считаем байты в fetch (подменяем до importScripts).
+    // Тело приходит уже распакованным, отсюда и знаменатель PYODIDE_BYTES
+    'let loadedBytes = 0; let shown = -1;',
+    'const realFetch = self.fetch.bind(self);',
+    'self.fetch = function (input, init) {',
+    '  return realFetch(input, init).then(function (response) {',
+    '    if (py || !response.body) return response;',
+    '    const reader = response.body.getReader();',
+    '    const body = new ReadableStream({ pull: function (controller) {',
+    '      return reader.read().then(function (part) {',
+    '        if (part.done) { controller.close(); return; }',
+    '        loadedBytes += part.value.length;',
+    // Шаг 25 %: статус в aria-live, и скринридер не должен зачитывать каждый процент
+    '        const percent = Math.min(75, Math.floor(loadedBytes / ' + PYODIDE_BYTES + ' * 4) * 25);',
+    '        if (percent !== shown) { shown = percent; postMessage({ type: "progress", percent: percent }); }',
+    '        controller.enqueue(part.value);',
+    '      });',
+    '    } });',
+    '    return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });',
+    '  });',
+    '};',
     'function limit(promise, ms) { return Promise.race([promise, new Promise(function (resolve, reject) { setTimeout(function () { reject(new Error("timeout")); }, ms); })]); }',
     // Первый по порядку адрес, который ответил. Фильтр в сети может не отказывать, а молча не отвечать:
     // у проверки свой срок, и все адреса проверяются сразу, чтобы не ждать каждый по очереди
@@ -561,7 +585,7 @@
       if (busy) return Promise.resolve({ ok: false, error: t("Дождитесь завершения предыдущего запуска.") });
       busy = true;
       if (!worker) start();
-      if (!loaded) onEvent("status", t("Загружаю Python: около 5 МБ, только при первом запуске…"));
+      if (!loaded) onEvent("status", t("Загружаю Python: около 5 МБ, только при первом запуске, потом он работает и без интернета. {p} %", { p: 0 }));
 
       return new Promise(function (resolve) {
         let timer = null;
@@ -586,6 +610,7 @@
         worker.onmessage = function (event) {
           const data = event.data;
           if (data.type === "ready") loaded = true;
+          else if (data.type === "progress" && !loaded) onEvent("status", t("Загружаю Python: около 5 МБ, только при первом запуске, потом он работает и без интернета. {p} %", { p: data.percent }));
           else if (data.type === "status") onEvent("status", data.text);
           else if (data.type === "out") onEvent("out", data.text);
           else if (data.type === "started") {
@@ -887,7 +912,7 @@
        и тот кладёт их в кэш (sw.js, RUNTIME_CACHE). Дальше код запускается без сети */
     if ("serviceWorker" in navigator) {
       const offlineButton = el("button", { class: "btn btn-secondary", type: "button", text: t("Скачать Python для работы без интернета") });
-      const offlineNote = el("p", { class: "note", role: "status", text: readJson("pyweb_offline", false) ? t("Python и Flask уже сохранены в этом браузере: код запускается без интернета.") : t("Около 15 МБ. После этого примеры, задачи и песочница запускаются без сети.") });
+      const offlineNote = el("p", { class: "note", role: "status", text: readJson("pyweb_offline", false) ? t("Python и Flask уже сохранены в этом браузере: код запускается без интернета.") : t("Около 6 МБ. После этого примеры, задачи и песочница запускаются без сети.") });
 
       offlineButton.addEventListener("click", function () {
         if (!navigator.serviceWorker.controller) {
