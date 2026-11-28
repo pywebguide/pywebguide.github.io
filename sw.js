@@ -1,7 +1,7 @@
 /* Service worker PyWeb Guide: офлайн и быстрые повторные визиты.
    VERSION, SHELL и PAGES вписывает tools/build_sw.py по содержимому файлов сайта: любая правка
    меняет версию, новый worker ставится, а кэш прошлой версии удаляется. Руками не править. */
-const VERSION = "pyweb-542aa1e8cc";
+const VERSION = "pyweb-0d34d40e16";
 // Оболочка сайта и лёгкие страницы каждого языка. Тяжёлые уроки (больше 50 КБ) и служебные страницы
 // сохраняются при первом открытии: так первый визит не тянет все 81 страницу на трёх языках
 const SHELL = ["/styles.css", "/script.js", "/features.js", "/assets/icon.svg", "/manifest.webmanifest"];
@@ -106,12 +106,20 @@ function remember(request, response) {
   return response;
 }
 
-function offlinePage() {
+// Страница «нет сети» на языке адреса: /kk/… — по-казахски, /en/… — по-английски
+const OFFLINE = {
+  ru: ["Нет сети", "Нет подключения к интернету", "Эту страницу вы ещё не открывали, поэтому её нет в памяти браузера. Уже открытые страницы и уроки работают без сети.", "На главную", "/"],
+  kk: ["Желі жоқ", "Интернет байланысы жоқ", "Бұл бетті сіз әлі ашқан жоқсыз, сондықтан ол браузер жадында сақталмаған. Бұрын ашылған беттер мен сабақтар интернетсіз де ашылады.", "Басты бетке", "/kk/"],
+  en: ["Offline", "No internet connection", "You have not opened this page yet, so it is not saved in your browser. Pages and lessons you have already opened work offline.", "Go to the home page", "/en/"]
+};
+
+function offlinePage(url) {
+  const lang = langOf(url);
+  const words = OFFLINE[lang] || OFFLINE.ru;
   return new Response(
-    '<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
-    "<title>Нет сети — PyWeb Guide</title><body style=\"font:18px/1.6 sans-serif;max-width:40em;margin:10vh auto;padding:0 16px\">" +
-    "<h1>Нет подключения к интернету</h1><p>Эту страницу вы ещё не открывали, поэтому её нет в памяти браузера. " +
-    "Уже открытые страницы и уроки работают без сети.</p><p><a href=\"/\">На главную</a></p></body></html>",
+    '<!doctype html><html lang="' + lang + '"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+    "<title>" + words[0] + " — PyWeb Guide</title><body style=\"font:18px/1.6 sans-serif;max-width:40em;margin:10vh auto;padding:0 16px\">" +
+    "<h1>" + words[1] + "</h1><p>" + words[2] + "</p><p><a href=\"" + words[4] + "\">" + words[3] + "</a></p></body></html>",
     { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } }
   );
 }
@@ -147,7 +155,7 @@ self.addEventListener("fetch", function (event) {
     event.respondWith(fetch(request).then(function (response) {
       return remember(request, response);
     }).catch(function () {
-      return fromCache(request).then(function (hit) { return hit || (request.mode === "navigate" ? offlinePage() : Response.error()); });
+      return fromCache(request).then(function (hit) { return hit || (request.mode === "navigate" ? offlinePage(request.url) : Response.error()); });
     }));
     return;
   }
