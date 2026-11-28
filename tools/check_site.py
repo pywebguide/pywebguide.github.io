@@ -78,12 +78,15 @@ def resolve(name, path):
 
 def main():
     pages = {}
+    sources = {}
     for path in sorted([*ROOT.glob("*.html"), *ROOT.glob("kk/*.html"), *ROOT.glob("en/*.html")]):
         if is_service(path):
             continue
         page = Page()
-        page.feed(path.read_text(encoding="utf-8"))
-        pages[path.relative_to(ROOT).as_posix()] = page
+        name = path.relative_to(ROOT).as_posix()
+        sources[name] = path.read_text(encoding="utf-8")
+        page.feed(sources[name])
+        pages[name] = page
 
     errors = []
     for name, page in pages.items():
@@ -108,6 +111,14 @@ def main():
                 errors.append(f"{name}: нет файла {link}")
             elif parts.fragment and target in pages and parts.fragment not in pages[target].ids:
                 errors.append(f"{name}: нет якоря {link}")
+
+        # Карточка практики с описанием (плитка на главной, раздел во «Всём курсе») называет число задач только
+        # меткой <data data-tasks-total>: её заполняет tools/layout.py. Число словами расходилось с practice.html
+        body = re.sub(r'<nav id="site-nav".*?</nav>|<footer\b.*?</footer>', "", sources[name], flags=re.S)
+        for card in re.finditer(r'<(li|article)\b[^>]*>((?:(?!<\1\b).)*?href="(?:\.\./)?practice\.html"(?:(?!<\1\b).)*?)</\1>', body, re.S):
+            text = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", card.group(2))).strip()
+            if len(text) > 30 and "data-tasks-total" not in card.group(2):
+                errors.append(f"{name}: число задач в карточке «{text[:50]}» без метки <data data-tasks-total>")
 
     sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
     # «https://…/kk/» в карте сайта — это страница kk/index.html

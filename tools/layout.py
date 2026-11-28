@@ -34,6 +34,62 @@ SERVICE = re.compile(r"^(google[0-9a-f]+|yandex_[0-9a-f]+)\.html$")
 def is_service(path):
     return bool(SERVICE.match(Path(path).name))
 
+
+# Сколько задач в практике, считает только описание задач в tools/build_practice.py. В тексте страниц число
+# стоит в метке <data data-tasks-total value="40">40</data>, в tools/seo.json — как {tasks}; заполняет fill_counts.
+# Раньше число писали словами, и при 40 задачах главная говорила «шестнадцать», а kk/ и en/ — «десять»
+import build_practice  # noqa: E402
+
+# Задания внутри уроков и проектов: id начинаются так же, как LESSON_TASK в features.js
+LESSON_TASK = re.compile(r'data-task="(?:lesson-|project-|html-|css-|py-)')
+_LESSON_TASKS = []
+
+
+def lesson_tasks():
+    """Число заданий в уроках и проектах (русские страницы, кроме practice.html)."""
+    if not _LESSON_TASKS:
+        _LESSON_TASKS.append(sum(len(LESSON_TASK.findall(p.read_text(encoding="utf-8")))
+                                 for p in ROOT.glob("*.html") if p.name != "practice.html"))
+    return _LESSON_TASKS[0]
+
+
+# Слово после числа: 1 задача, 3 задачи, 40 задач. В казахском после числа слово не меняется: 40 есеп
+RU_FORMS = {"задач": ("задача", "задачи", "задач"), "задани": ("задание", "задания", "заданий")}
+
+
+def agree(n, word, lang):
+    if lang == "ru":
+        for stem, forms in RU_FORMS.items():
+            if word.startswith(stem):
+                if n % 10 == 1 and n % 100 != 11:
+                    return forms[0]
+                if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
+                    return forms[1]
+                return forms[2]
+    if lang == "en" and word in ("exercise", "exercises", "task", "tasks"):
+        return word.rstrip("s") + ("" if n == 1 else "s")
+    return word
+
+
+def fill_seo_counts(text, lang):
+    """{tasks} в строке из tools/seo.json. В тексте страниц так не делаем: {tasks} — обычная f-строка в примерах кода."""
+    n = build_practice.total()
+    return re.sub(r"\{tasks\}(?:(\s+)([\w-]+))?", lambda m: str(n) + (m.group(1) + agree(n, m.group(2), lang) if m.group(1) else ""), text)
+
+
+def fill_counts(text, lang):
+    """Числа задач в тексте страницы — из tools/build_practice.py и заданий в уроках."""
+    n = build_practice.total()
+
+    def mark(m):
+        return f'<data data-tasks-total value="{n}">{n}</data>' + (m.group(1) + agree(n, m.group(2), lang) if m.group(1) else "")
+
+    text = re.sub(r'<data data-tasks-total value="\d+">\d+</data>(?:(\s+)([\w-]+))?', mark, text)
+    # Счётчик «0 из 40 задач решено» на practice.html и итоги на progress.html
+    text = re.sub(r'<span data-tasks-total="\d+">\d+</span>', f'<span data-tasks-total="{n}">{n}</span>', text)
+    text = re.sub(r'data-tasks="\d+"', f'data-tasks="{n}"', text)
+    return re.sub(r'data-lesson-tasks="\d+"', f'data-lesson-tasks="{lesson_tasks()}"', text)
+
 # Статистика GoatCounter без cookies (описана в privacy.html).
 # TODO(автор): проверьте код счётчика — адрес вида https://<код>.goatcounter.com.
 # Пустая строка убирает счётчик со всех страниц. После правки: python tools/layout.py
@@ -306,7 +362,7 @@ def page_url(lang, slug):
 
 
 def seo(lang, slug):
-    return SEO["pages"][slug][lang]
+    return {key: fill_seo_counts(value, lang) if isinstance(value, str) else value for key, value in SEO["pages"][slug][lang].items()}
 
 
 def card_text(lang, slug):
@@ -326,7 +382,7 @@ def attr(value):
 def plain(fragment):
     """Текст фрагмента HTML без тегов, как его видит читатель."""
     # Строчные теги (code, a, strong) убираются без пробела, блочные (p, li, br) разделяют текст пробелом
-    text = re.sub(r"</?(?:a|code|strong|em|b|i|kbd|span|abbr|time|small|mark|sub|sup)\b[^>]*>", "", fragment)
+    text = re.sub(r"</?(?:a|code|strong|em|b|i|kbd|span|abbr|time|data|small|mark|sub|sup)\b[^>]*>", "", fragment)
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text))).strip()
 
 
@@ -469,6 +525,7 @@ def apply(path, text=None):
     # «Жаңартылған күні» — подпись на страницах kk/, переведённых вручную
     new = re.sub("(" + "|".join((*UI["updated"], "Жаңартылған күні")) + r'): <time datetime="[^"]+">[^<]+</time>', lambda m: f"{m.group(1)}: {stamp}", new)
     new = relink_body(new, lang)
+    new = fill_counts(new, lang)
     # <head> для поисковых систем и мессенджеров: title, description, canonical, hreflang, Open Graph (tools/seo.json)
     if not SEO_HEAD.search(new):
         raise SystemExit(f"{path}: в <head> нет блока от <title> до <meta name=\"theme-color\">")

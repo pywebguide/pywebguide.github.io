@@ -7,6 +7,7 @@
 
     python tools/build_practice.py            # переписать страницы
     python tools/build_practice.py --check    # только проверить (для CI)
+    python tools/layout.py           # число задач на главной, в «Всём курсе», прогрессе и title
     python tools/check_tasks.py      # решения проходят тесты, стартовый код — нет
 """
 import html
@@ -722,11 +723,8 @@ def main():
             sys.exit(f"{path}: нет метки <!-- tasks:start -->")
         new = re.sub(r"<!-- tasks:start -->.*?<!-- tasks:end -->",
                      lambda m: "<!-- tasks:start -->\n" + build(lang) + "\n<!-- tasks:end -->", text, flags=re.S)
-        # Число стоит и в атрибуте, и в тексте: без JavaScript и для поиска оно должно быть верным
-        new = re.sub(r'data-tasks-total="\d+">\d*<', f'data-tasks-total="{total()}">{total()}<', new)
         update(path, new)
-    course = ROOT / "course.html"
-    update(course, re.sub(r'data-tasks="\d+"', f'data-tasks="{total()}"', course.read_text(encoding="utf-8")))
+    # Число задач (total) на всех страницах и в tools/seo.json вписывает tools/layout.py: запустите его после этой сборки
     if check:
         if stale:
             print("Задачи на страницах отличаются от tools/build_practice.py. Запустите python tools/build_practice.py:")
@@ -734,7 +732,7 @@ def main():
             sys.exit(1)
         print("Задачи на страницах актуальны")
         return
-    print(f"Задач: {total()}, обновлено файлов: {len(stale)}")
+    print(f"Задач: {total()}, обновлено файлов: {len(stale)}. Число задач в тексте страниц обновит python tools/layout.py")
 
 
 if __name__ == "__main__":

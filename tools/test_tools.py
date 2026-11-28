@@ -156,6 +156,38 @@ class Practice(unittest.TestCase):
             self.assertNotIn(task["title"]["ru"] + "</h3>", page, slug)
 
 
+class TaskCounts(unittest.TestCase):
+    """Число задач в тексте страниц и в tools/seo.json берётся из tools/build_practice.py."""
+
+    def test_russian_word_agrees_with_number(self):
+        cases = {1: "задача", 2: "задачи", 5: "задач", 11: "задач", 21: "задача", 22: "задачи", 40: "задач", 41: "задача", 112: "задач", 150: "задач"}
+        self.assertEqual({n: layout.agree(n, "задач", "ru") for n in cases}, cases)
+        self.assertEqual([layout.agree(n, "заданий", "ru") for n in (1, 3, 40)], ["задание", "задания", "заданий"])
+        self.assertEqual(layout.agree(1, "exercises", "en"), "exercise")
+        self.assertEqual(layout.agree(40, "есеп", "kk"), "есеп")
+
+    def test_marks_get_the_current_total(self):
+        n = build_practice.total()
+        page = layout.fill_counts('<p><data data-tasks-total value="16">16</data> задач с автопроверкой</p>'
+                                  '<div data-tasks="16" data-lesson-tasks="1"></div><span data-tasks-total="16">16</span>', "ru")
+        self.assertIn(f'<data data-tasks-total value="{n}">{n}</data> {layout.agree(n, "задач", "ru")} с автопроверкой', page)
+        self.assertIn(f'data-tasks="{n}" data-lesson-tasks="{layout.lesson_tasks()}"', page)
+        self.assertIn(f'<span data-tasks-total="{n}">{n}</span>', page)
+        self.assertEqual(layout.seo("en", "practice.html")["title"].count(str(n)), 1)
+        # В примерах кода {tasks} — f-строка: текст страниц так не заполняется
+        self.assertEqual(layout.fill_counts('print(f"{tasks} задач")', "ru"), 'print(f"{tasks} задач")')
+
+    def test_translation_key_does_not_depend_on_number(self):
+        self.assertEqual(translate.norm('<data data-tasks-total value="40">40</data> задач с автопроверкой'),
+                         translate.norm('<data data-tasks-total value="41">41</data> задача с автопроверкой'))
+
+    def test_translated_course_page_gets_the_number_from_the_russian_page(self):
+        page, missing = translate.build("en", "course.html", write=False)
+        self.assertEqual(missing, [])
+        n = build_practice.total()
+        self.assertIn(f'<data data-tasks-total value="{n}">{n}</data> exercises', page)
+
+
 class StepSnapshots(unittest.TestCase):
     def test_snapshots_only_for_steps_that_change_files(self):
         steps = sorted(sync_examples.snapshots())
