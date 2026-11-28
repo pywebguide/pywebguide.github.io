@@ -1,17 +1,28 @@
 /* Service worker PyWeb Guide: офлайн и быстрые повторные визиты.
-   VERSION и PRECACHE вписывает tools/build_sw.py по содержимому файлов сайта: любая правка
+   VERSION, SHELL и PAGES вписывает tools/build_sw.py по содержимому файлов сайта: любая правка
    меняет версию, новый worker ставится, а кэш прошлой версии удаляется. Руками не править. */
-const VERSION = "pyweb-2f08bc69c2";
-const PRECACHE = ["/", "/kk/", "/en/", "/about.html", "/api.html", "/auth.html", "/cheatsheet.html", "/contacts.html", "/course.html", "/databases.html", "/deploy.html", "/django-next.html", "/en/about.html", "/en/api.html", "/en/auth.html", "/en/cheatsheet.html", "/en/contacts.html", "/en/course.html", "/en/databases.html", "/en/deploy.html", "/en/django-next.html", "/en/exam.html", "/en/fastapi.html", "/en/frameworks.html", "/en/git.html", "/en/glossary.html", "/en/html-css.html", "/en/index.html", "/en/playground.html", "/en/practice.html", "/en/privacy.html", "/en/progress.html", "/en/project.html", "/en/project2.html", "/en/setup.html", "/en/start.html", "/en/templates.html", "/en/terms.html", "/en/testing.html", "/exam.html", "/fastapi.html", "/frameworks.html", "/git.html", "/glossary.html", "/html-css.html", "/index.html", "/kk/about.html", "/kk/api.html", "/kk/auth.html", "/kk/cheatsheet.html", "/kk/contacts.html", "/kk/course.html", "/kk/databases.html", "/kk/deploy.html", "/kk/django-next.html", "/kk/exam.html", "/kk/fastapi.html", "/kk/frameworks.html", "/kk/git.html", "/kk/glossary.html", "/kk/html-css.html", "/kk/index.html", "/kk/playground.html", "/kk/practice.html", "/kk/privacy.html", "/kk/progress.html", "/kk/project.html", "/kk/project2.html", "/kk/setup.html", "/kk/start.html", "/kk/templates.html", "/kk/terms.html", "/kk/testing.html", "/playground.html", "/practice.html", "/privacy.html", "/progress.html", "/project.html", "/project2.html", "/setup.html", "/start.html", "/templates.html", "/terms.html", "/testing.html", "/styles.css", "/script.js", "/features.js", "/assets/i18n.js", "/assets/checker.py", "/assets/icon.svg", "/assets/icon-192.png", "/manifest.webmanifest"];
+const VERSION = "pyweb-542aa1e8cc";
+// Оболочка сайта и лёгкие страницы каждого языка. Тяжёлые уроки (больше 50 КБ) и служебные страницы
+// сохраняются при первом открытии: так первый визит не тянет все 81 страницу на трёх языках
+const SHELL = ["/styles.css", "/script.js", "/features.js", "/assets/icon.svg", "/manifest.webmanifest"];
+const PAGES = {"ru": ["/", "/about.html", "/api.html", "/auth.html", "/cheatsheet.html", "/course.html", "/databases.html", "/deploy.html", "/exam.html", "/frameworks.html", "/git.html", "/glossary.html", "/playground.html", "/progress.html", "/project2.html", "/setup.html", "/templates.html", "/testing.html"], "kk": ["/assets/i18n.js", "/kk/", "/kk/about.html", "/kk/api.html", "/kk/auth.html", "/kk/cheatsheet.html", "/kk/course.html", "/kk/databases.html", "/kk/deploy.html", "/kk/exam.html", "/kk/frameworks.html", "/kk/git.html", "/kk/glossary.html", "/kk/playground.html", "/kk/progress.html", "/kk/project2.html", "/kk/setup.html", "/kk/templates.html", "/kk/testing.html"], "en": ["/assets/i18n.js", "/en/", "/en/about.html", "/en/api.html", "/en/auth.html", "/en/cheatsheet.html", "/en/course.html", "/en/databases.html", "/en/deploy.html", "/en/exam.html", "/en/frameworks.html", "/en/git.html", "/en/glossary.html", "/en/playground.html", "/en/progress.html", "/en/project2.html", "/en/setup.html", "/en/templates.html", "/en/testing.html"]};
 
 const SITE_CACHE = "site-" + VERSION;
+// Открытые страницы, картинки и шрифты. Кэш не зависит от версии сайта: после обновления
+// уже открытые уроки по-прежнему работают без сети
+const VISITED_CACHE = "visited-v1";
 // Pyodide и пакеты с PyPI лежат по адресам с номером версии и не меняются: им отдельный кэш без версии сайта
 const RUNTIME_CACHE = "python-runtime-v1";
 const PYTHON_HOSTS = ["cdn.jsdelivr.net", "files.pythonhosted.org", "pypi.org"];
 
+function langOf(url) {
+  const first = new URL(url).pathname.split("/")[1];
+  return PAGES[first] ? first : "ru";
+}
+
 // По одному адресу, а не cache.addAll: addAll отклоняется целиком при любом сбое (404 после переименования,
 // 502 от GitHub, обрыв сети), и тогда worker не ставится, а офлайна нет совсем. Что не сохранилось,
-// попадёт в кэш при первом открытии (обработчик fetch ниже)
+// попадёт в кэш при первом открытии (обработчик fetch ниже) или при следующем сообщении «precache»
 function precache(cache, urls) {
   return Promise.allSettled(urls.map(function (url) { return cache.add(url); })).then(function (results) {
     const failed = urls.filter(function (url, i) { return results[i].status === "rejected"; });
@@ -22,23 +33,78 @@ function precache(cache, urls) {
   });
 }
 
+// Оболочка и страницы языка; уже сохранённое не скачивается заново
+function precacheLang(lang) {
+  const urls = SHELL.concat(PAGES[lang] || []);
+  return caches.open(SITE_CACHE).then(function (cache) {
+    return Promise.all(urls.map(function (url) { return cache.match(url); })).then(function (hits) {
+      const missing = urls.filter(function (url, i) { return !hits[i]; });
+      return missing.length ? precache(cache, missing) : [];
+    });
+  });
+}
+
 self.addEventListener("install", function (event) {
+  // Язык — по открытым вкладкам сайта: worker ещё не управляет ими, но видит их адреса
   event.waitUntil(
-    caches.open(SITE_CACHE)
-      .then(function (cache) { return precache(cache, PRECACHE); })
-      .then(function () { return self.skipWaiting(); })
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(function (windows) {
+      const langs = windows.map(function (client) { return langOf(client.url); });
+      return Promise.all((langs.length ? langs : ["ru"]).filter(function (lang, i, all) {
+        return all.indexOf(lang) === i;
+      }).map(precacheLang));
+    }).then(function () { return self.skipWaiting(); })
   );
+});
+
+// Страница сообщает свой язык (script.js): после смены языка сохраняются страницы этого языка,
+// а заодно то, что не пришло при установке
+self.addEventListener("message", function (event) {
+  const data = event.data || {};
+  if (data.type === "precache" && PAGES[data.lang]) event.waitUntil(precacheLang(data.lang));
 });
 
 self.addEventListener("activate", function (event) {
   event.waitUntil(
     caches.keys().then(function (keys) {
-      return Promise.all(keys.filter(function (key) {
-        return key.indexOf("site-") === 0 && key !== SITE_CACHE;
-      }).map(function (key) { return caches.delete(key); }));
+      const old = keys.filter(function (key) { return key.indexOf("site-") === 0 && key !== SITE_CACHE; });
+      return caches.open(VISITED_CACHE).then(function (visited) {
+        return Promise.all(old.map(function (key) {
+          // Кэш прошлой версии не выбрасываем целиком: то, чего нет среди открытых, переносим туда.
+          // Раньше в нём лежали все страницы сайта, и без переноса ученик потерял бы их без сети
+          return caches.open(key).then(function (cache) {
+            return cache.keys().then(function (requests) {
+              return Promise.all(requests.map(function (request) {
+                return visited.match(request).then(function (hit) {
+                  return hit || cache.match(request).then(function (response) { return response && visited.put(request, response); });
+                });
+              }));
+            });
+          }).then(function () { return caches.delete(key); });
+        }));
+      });
     }).then(function () { return self.clients.claim(); })
   );
 });
+
+// Сначала кэш этой версии, потом открытые раньше. /kk/ и /kk/index.html — одна страница
+function fromCache(request) {
+  const path = new URL(request.url).pathname;
+  const twin = /\/$/.test(path) ? path + "index.html" : /\/index\.html$/.test(path) ? path.slice(0, -"index.html".length) : null;
+  function lookup(key) {
+    return caches.open(SITE_CACHE).then(function (cache) { return cache.match(key, { ignoreSearch: true }); }).then(function (hit) {
+      return hit || caches.open(VISITED_CACHE).then(function (cache) { return cache.match(key, { ignoreSearch: true }); });
+    });
+  }
+  return lookup(request).then(function (hit) { return hit || (twin ? lookup(twin) : undefined); });
+}
+
+function remember(request, response) {
+  if (response.ok) {
+    const copy = response.clone();
+    caches.open(VISITED_CACHE).then(function (cache) { cache.put(request, copy); });
+  }
+  return response;
+}
 
 function offlinePage() {
   return new Response(
@@ -78,34 +144,19 @@ self.addEventListener("fetch", function (event) {
   // Страницы, скрипты, стили и данные: сначала сеть, чтобы новая страница не получила старый скрипт;
   // без сети — копия из кэша
   if (request.mode === "navigate" || ["script", "style", "manifest", "worker"].indexOf(request.destination) !== -1 || /\.(js|css|py|json|webmanifest)$/.test(url.pathname)) {
-    if (request.mode !== "navigate") {
-      event.respondWith(fetch(request).then(function (response) {
-        const copy = response.clone();
-        if (response.ok) caches.open(SITE_CACHE).then(function (cache) { cache.put(request, copy); });
-        return response;
-      }).catch(function () {
-        return caches.match(request, { ignoreSearch: true });
-      }));
-      return;
-    }
     event.respondWith(fetch(request).then(function (response) {
-      const copy = response.clone();
-      if (response.ok) caches.open(SITE_CACHE).then(function (cache) { cache.put(request, copy); });
-      return response;
+      return remember(request, response);
     }).catch(function () {
-      return caches.match(request, { ignoreSearch: true }).then(function (hit) { return hit || offlinePage(); });
+      return fromCache(request).then(function (hit) { return hit || (request.mode === "navigate" ? offlinePage() : Response.error()); });
     }));
     return;
   }
 
   // Шрифты и картинки: из кэша сразу, в фоне обновляем копию
-  event.respondWith(caches.open(SITE_CACHE).then(function (cache) {
-    return cache.match(request).then(function (hit) {
-      const network = fetch(request).then(function (response) {
-        if (response.ok) cache.put(request, response.clone());
-        return response;
-      }).catch(function () { return hit; });
-      return hit || network;
-    });
+  event.respondWith(fromCache(request).then(function (hit) {
+    const network = fetch(request).then(function (response) {
+      return remember(request, response);
+    }).catch(function () { return hit || Response.error(); });
+    return hit || network;
   }));
 });

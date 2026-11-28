@@ -724,7 +724,13 @@
   // Офлайн и быстрые повторные визиты: sw.js лежит в корне сайта рядом со script.js
   const swAllowed = location.protocol === "https:" || /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   if ("serviceWorker" in navigator && swAllowed && document.currentScript) {
-    navigator.serviceWorker.register(new URL("sw.js", document.currentScript.src).href).catch(function () {
+    navigator.serviceWorker.register(new URL("sw.js", document.currentScript.src).href).then(function () {
+      return navigator.serviceWorker.ready;
+    }).then(function (registration) {
+      // Язык страницы: worker сохранит для работы без сети страницы этого языка (только те, которых ещё нет).
+      // Без сети просить бесполезно: ничего не скачается
+      if (registration.active && navigator.onLine) registration.active.postMessage({ type: "precache", lang: (document.documentElement.lang || "ru").slice(0, 2) });
+    }).catch(function () {
       // Без service worker сайт работает как обычно, только без офлайна
     });
   }
