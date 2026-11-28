@@ -58,7 +58,8 @@ def pages():
             if not is_page(rel) or not rel.startswith(folder) or "/" in rel[len(folder):]:
                 continue
             name = rel[len(folder):]
-            if name in LAZY or (ROOT / rel).stat().st_size > HEAVY_BYTES:
+            # Размер без CR: на Windows git отдаёт файлы с CRLF, в CI — с LF, а список должен совпадать
+            if name in LAZY or len((ROOT / rel).read_bytes().replace(b"\r\n", b"\n")) > HEAVY_BYTES:
                 continue
             found.append("/" + folder + ("" if name == "index.html" else name))
         out[lang] = sorted(found)
