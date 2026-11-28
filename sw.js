@@ -9,10 +9,23 @@ const SITE_CACHE = "site-" + VERSION;
 const RUNTIME_CACHE = "python-runtime-v1";
 const PYTHON_HOSTS = ["cdn.jsdelivr.net", "files.pythonhosted.org", "pypi.org"];
 
+// По одному адресу, а не cache.addAll: addAll отклоняется целиком при любом сбое (404 после переименования,
+// 502 от GitHub, обрыв сети), и тогда worker не ставится, а офлайна нет совсем. Что не сохранилось,
+// попадёт в кэш при первом открытии (обработчик fetch ниже)
+function precache(cache, urls) {
+  return Promise.allSettled(urls.map(function (url) { return cache.add(url); })).then(function (results) {
+    const failed = urls.filter(function (url, i) { return results[i].status === "rejected"; });
+    if (failed.length) {
+      console.warn("PyWeb Guide: не сохранено для работы без сети (" + failed.length + " из " + urls.length + "): " + failed.join(" "));
+    }
+    return failed;
+  });
+}
+
 self.addEventListener("install", function (event) {
   event.waitUntil(
     caches.open(SITE_CACHE)
-      .then(function (cache) { return cache.addAll(PRECACHE); })
+      .then(function (cache) { return precache(cache, PRECACHE); })
       .then(function () { return self.skipWaiting(); })
   );
 });
