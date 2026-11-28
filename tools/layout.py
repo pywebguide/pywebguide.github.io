@@ -71,6 +71,46 @@ def agree(n, word, lang):
     return word
 
 
+# Картинки: srcset из копий tools/build_images.py (имя-400.webp…), sizes — ширина картинки в вёрстке
+# (замер в Chrome на экранах 360–1600 px). Первое подходящее правило: подстрока тега <img> -> sizes
+IMG_SIZES = [
+    ('class="band-picture"', "(max-width: 1020px) calc(100vw - 32px), 545px"),
+    ('class="hero-sticker"', "(max-width: 760px) 31vw, 27vw"),
+    ('class="sticker', "(max-width: 600px) 70vw, 362px"),
+    ("assets/img/project/", "(max-width: 628px) calc(100vw - 68px), 560px"),
+    ("assets/img/eniac.webp", "(max-width: 1020px) calc(50vw - 19px), 31vw"),
+    ("assets/img/card-catalog.webp", "(max-width: 1020px) calc(50vw - 19px), 23vw"),
+    ("assets/img/reinhardt.webp", "(max-width: 1020px) calc(50vw - 19px), 23vw"),
+    ("assets/img/switchboard.webp", "(max-width: 1020px) calc(100vw - 32px), 47vw"),
+    ("assets/img/ibm-704.webp", "(max-width: 1020px) calc(100vw - 32px), 47vw"),
+]
+IMG_TAG = re.compile(r'<img\b[^>]*\ssrc="((?:\.\./)?)(assets/img/[\w/-]+)\.webp"[^>]*>')
+_IMG_WIDTH = {}
+
+
+def img_width(rel):
+    if rel not in _IMG_WIDTH:
+        from PIL import Image  # нужен только здесь; Pillow есть в tools/requirements.txt
+        with Image.open(ROOT / rel) as image:
+            _IMG_WIDTH[rel] = image.size[0]
+    return _IMG_WIDTH[rel]
+
+
+def add_srcset(text):
+    """Вписать srcset и sizes в каждый <img> с копиями; прежние атрибуты заменяются, поэтому можно запускать повторно."""
+    def fix(m):
+        prefix, name = m.group(1), m.group(2)
+        tag = re.sub(r'\s(?:srcset|sizes)="[^"]*"', "", m.group(0))
+        found = [(w, f"{name}-{w}.webp") for w in (400, 800, 1200) if (ROOT / f"{name}-{w}.webp").exists()]
+        if not found:
+            return tag
+        found.append((img_width(name + ".webp"), name + ".webp"))
+        srcset = ", ".join(f"{prefix}{path} {w}w" for w, path in found)
+        sizes = next((s for key, s in IMG_SIZES if key in tag), "100vw")
+        return tag.replace(f'src="{prefix}{name}.webp"', f'src="{prefix}{name}.webp" srcset="{srcset}" sizes="{sizes}"', 1)
+    return IMG_TAG.sub(fix, text)
+
+
 def fill_seo_counts(text, lang):
     """{tasks} в строке из tools/seo.json. В тексте страниц так не делаем: {tasks} — обычная f-строка в примерах кода."""
     n = build_practice.total()
@@ -284,7 +324,9 @@ _DATES = {}
 
 def main_hash(text):
     m = MAIN.search(text)
-    return hashlib.sha1((m.group(1) if m else text).encode()).hexdigest()
+    # srcset и sizes вписывает сборка (add_srcset): дата «Обновлено» от них не меняется, текст ведь тот же
+    body = re.sub(r'\s(?:srcset|sizes)="[^"]*"', "", m.group(1) if m else text)
+    return hashlib.sha1(body.encode()).hexdigest()
 
 
 def _git(*args, data=None):
@@ -526,6 +568,7 @@ def apply(path, text=None):
     new = re.sub("(" + "|".join((*UI["updated"], "Жаңартылған күні")) + r'): <time datetime="[^"]+">[^<]+</time>', lambda m: f"{m.group(1)}: {stamp}", new)
     new = relink_body(new, lang)
     new = fill_counts(new, lang)
+    new = add_srcset(new)
     # <head> для поисковых систем и мессенджеров: title, description, canonical, hreflang, Open Graph (tools/seo.json)
     if not SEO_HEAD.search(new):
         raise SystemExit(f"{path}: в <head> нет блока от <title> до <meta name=\"theme-color\">")

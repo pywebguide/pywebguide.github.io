@@ -1,7 +1,7 @@
 /* Service worker PyWeb Guide: офлайн и быстрые повторные визиты.
    VERSION, SHELL и PAGES вписывает tools/build_sw.py по содержимому файлов сайта: любая правка
    меняет версию, новый worker ставится, а кэш прошлой версии удаляется. Руками не править. */
-const VERSION = "pyweb-4dbc39cd39";
+const VERSION = "pyweb-a20994b78e";
 // Оболочка сайта и лёгкие страницы каждого языка. Тяжёлые уроки (больше 50 КБ) и служебные страницы
 // сохраняются при первом открытии: так первый визит не тянет все 81 страницу на трёх языках
 const SHELL = ["/styles.css", "/script.js", "/features.js", "/assets/icon.svg", "/manifest.webmanifest"];

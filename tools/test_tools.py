@@ -175,6 +175,20 @@ class PythonInBrowser(unittest.TestCase):
             self.assertTrue((ROOT / "assets" / "wheels" / f"{name}-py3-none-any.whl").is_file(), name)
 
 
+class Images(unittest.TestCase):
+    def test_srcset_is_added_once_with_the_right_prefix(self):
+        tag = '<p><img class="band-picture" src="../assets/img/eniac.webp" width="900" height="617" alt="x" loading="lazy"></p>'
+        once = layout.add_srcset(tag)
+        self.assertEqual(once, layout.add_srcset(once))
+        self.assertIn('srcset="../assets/img/eniac-400.webp 400w, ../assets/img/eniac.webp 900w"', once)
+        self.assertIn('sizes="(max-width: 1020px) calc(100vw - 32px), 545px"', once)
+        self.assertIn('loading="lazy"', once)
+
+    def test_srcset_does_not_change_the_page_date(self):
+        page = '<main id="content"><img src="assets/img/eniac.webp" alt="x"></main>'
+        self.assertEqual(layout.main_hash(page), layout.main_hash(layout.add_srcset(page)))
+
+
 class TaskCounts(unittest.TestCase):
     """Число задач в тексте страниц и в tools/seo.json берётся из tools/build_practice.py."""
 
