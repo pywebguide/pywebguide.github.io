@@ -1,7 +1,7 @@
 /* Service worker PyWeb Guide: офлайн и быстрые повторные визиты.
    VERSION, SHELL и PAGES вписывает tools/build_sw.py по содержимому файлов сайта: любая правка
    меняет версию, новый worker ставится, а кэш прошлой версии удаляется. Руками не править. */
-const VERSION = "pyweb-0d34d40e16";
+const VERSION = "pyweb-16e7e04e91";
 // Оболочка сайта и лёгкие страницы каждого языка. Тяжёлые уроки (больше 50 КБ) и служебные страницы
 // сохраняются при первом открытии: так первый визит не тянет все 81 страницу на трёх языках
 const SHELL = ["/styles.css", "/script.js", "/features.js", "/assets/icon.svg", "/manifest.webmanifest"];
@@ -11,9 +11,11 @@ const SITE_CACHE = "site-" + VERSION;
 // Открытые страницы, картинки и шрифты. Кэш не зависит от версии сайта: после обновления
 // уже открытые уроки по-прежнему работают без сети
 const VISITED_CACHE = "visited-v1";
-// Pyodide и пакеты с PyPI лежат по адресам с номером версии и не меняются: им отдельный кэш без версии сайта
+// Pyodide и колёса Flask лежат по адресам с номером версии и не меняются: им отдельный кэш без версии сайта.
+// Адреса — как в features.js (PYODIDE_MIRRORS): jsDelivr, его второй адрес и копия на самом сайте
 const RUNTIME_CACHE = "python-runtime-v1";
-const PYTHON_HOSTS = ["cdn.jsdelivr.net", "files.pythonhosted.org", "pypi.org"];
+const PYTHON_HOSTS = ["cdn.jsdelivr.net", "fastly.jsdelivr.net"];
+const PYTHON_PATHS = /^\/assets\/(?:pyodide|wheels)\//;
 
 function langOf(url) {
   const first = new URL(url).pathname.split("/")[1];
@@ -129,20 +131,18 @@ self.addEventListener("fetch", function (event) {
   if (request.method !== "GET") return;
   const url = new URL(request.url);
 
-  // Python в браузере: сначала кэш, потом сеть (около 15 МБ загружаются один раз)
-  if (PYTHON_HOSTS.indexOf(url.hostname) !== -1) {
-    // Список версий пакета на PyPI может обновиться: сеть, а без неё — сохранённая копия
-    const fresh = url.hostname === "pypi.org";
+  // Python в браузере: сначала кэш, потом сеть (загружается один раз)
+  if (PYTHON_HOSTS.indexOf(url.hostname) !== -1 || (url.origin === self.location.origin && PYTHON_PATHS.test(url.pathname))) {
     // importScripts в потоке Python просит pyodide.js без CORS: такой ответ «непрозрачный», его нельзя
     // ни проверить, ни сохранить, и без сети Python не запускался бы. Просим тот же адрес с CORS
     const wanted = request.mode === "no-cors" ? new Request(request.url, { mode: "cors", credentials: "omit" }) : request;
     event.respondWith(caches.open(RUNTIME_CACHE).then(function (cache) {
-      const network = fetch(wanted).then(function (response) {
-        if (response.ok) cache.put(request, response.clone());
-        return response;
+      return cache.match(request).then(function (hit) {
+        return hit || fetch(wanted).then(function (response) {
+          if (response.ok) cache.put(request, response.clone());
+          return response;
+        });
       });
-      if (fresh) return network.catch(function () { return cache.match(request); });
-      return cache.match(request).then(function (hit) { return hit || network; });
     }));
     return;
   }

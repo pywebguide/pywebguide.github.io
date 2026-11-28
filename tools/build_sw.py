@@ -16,7 +16,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {".git", ".github", "tools", "docs", "examples", "pagefind", "node_modules", "__pycache__"}
 # Не публикуются (см. .github/workflows/pages.yml): их правка не должна менять версию кэша
-SKIP_FILES = {"sw.js", "README.txt", ".gitignore"}
+SKIP_FILES = {"sw.js", "README.txt", ".gitignore", ".gitattributes"}
 LANGS = ("ru", "kk", "en")
 
 # Оболочка: без неё не работают уже открытые страницы. Картинки, шрифты и assets/checker.py (нужен только

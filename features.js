@@ -10,7 +10,18 @@
   const ROOT = document.currentScript ? new URL(".", document.currentScript.src).href : "";
   const LANG = window.pywebLang || "ru";
 
-  const PYODIDE = "https://cdn.jsdelivr.net/pyodide/v0.29.0/full/";
+  // Python в браузере (Pyodide 0.29.0): адреса пробуются по очереди. В школьных и офисных сетях jsDelivr
+  // бывает закрыт, поэтому последний адрес — копия на самом сайте (assets/pyodide/)
+  const PYODIDE_MIRRORS = [
+    "https://cdn.jsdelivr.net/pyodide/v0.29.0/full/",
+    "https://fastly.jsdelivr.net/pyodide/v0.29.0/full/",
+    ROOT + "assets/pyodide/v0.29.0/"
+  ];
+  // Flask и зависимости — с самого сайта, а не с PyPI: не нужен ещё один внешний адрес, версия одна у всех.
+  // jinja2, markupsafe и click берутся из Pyodide
+  const FLASK_PACKAGES = ["markupsafe", "jinja2", "click"].concat(["flask-3.1.3", "werkzeug-3.1.9", "itsdangerous-2.2.0", "blinker-1.9.0"].map(function (name) {
+    return ROOT + "assets/wheels/" + name + "-py3-none-any.whl";
+  }));
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function el(tag, props, children) {
@@ -431,12 +442,35 @@
 
   /* ---------- Python в браузере (Pyodide в отдельном потоке) ---------- */
   const WORKER_SOURCE = [
-    'importScripts("' + PYODIDE + 'pyodide.js");',
+    'const MIRRORS = ' + JSON.stringify(PYODIDE_MIRRORS) + ';',
     'let py = null; let hasFlask = false; let appNs = null; let appCode = null;',
+    'function limit(promise, ms) { return Promise.race([promise, new Promise(function (resolve, reject) { setTimeout(function () { reject(new Error("timeout")); }, ms); })]); }',
+    // Первый по порядку адрес, который ответил. Фильтр в сети может не отказывать, а молча не отвечать:
+    // у проверки свой срок, и все адреса проверяются сразу, чтобы не ждать каждый по очереди
+    'async function boot() {',
+    '  const probes = MIRRORS.map(function (base) {',
+    '    return limit(fetch(base + "pyodide.js"), 10000).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); });',
+    '  });',
+    '  probes.forEach(function (probe) { probe.catch(function () {}); });',
+    '  for (let i = 0; i < MIRRORS.length; i++) {',
+    '    try {',
+    '      await probes[i];',
+    '      importScripts(MIRRORS[i] + "pyodide.js");',
+    '      py = await limit(loadPyodide({ indexURL: MIRRORS[i] }), 180000);',
+    '      postMessage({ type: "ready", mirror: MIRRORS[i] });',
+    '      return;',
+    '    } catch (error) {',
+    '      if (i + 1 < MIRRORS.length) postMessage({ type: "status", text: ' + JSON.stringify(t("Адрес с Python не отвечает, пробую запасной…")) + ' });',
+    '    }',
+    '  }',
+    '  throw new Error(' + JSON.stringify(t("Не удалось загрузить Python: не отвечают ни jsDelivr, ни копия на этом сайте. Проверьте подключение к интернету и попробуйте ещё раз. Тексты уроков доступны и без Python.")) + ');',
+    '}',
+    'const ready = boot();',
+    // Ошибку покажет первый запуск кода (await ready ниже), здесь её только помечаем как замеченную
+    'ready.catch(function () {});',
     // «Попробовать в браузере»: приложение Flask живёт между запросами, каждый запрос идёт через test_client
     'const REQUEST = "__r = __client.open(__req[\\"path\\"], method=__req[\\"method\\"], data=__req.get(\\"form\\") or None)\\n" +',
     '  "{\\"status\\": __r.status_code, \\"location\\": __r.headers.get(\\"Location\\"), \\"type\\": __r.content_type, \\"body\\": __r.get_data(as_text=True)}";',
-    'const ready = loadPyodide({ indexURL: "' + PYODIDE + '" }).then(function (m) { py = m; postMessage({ type: "ready" }); });',
     'onmessage = async function (event) {',
     '  const job = event.data;',
     '  try {',
@@ -448,8 +482,7 @@
     '    const all = job.code + "\\n" + (job.tests || "");',
     '    if (/^\\s*(from|import)\\s+flask\\b/m.test(all) && !hasFlask) {',
     '      postMessage({ type: "status", text: ' + JSON.stringify(t("Устанавливаю Flask…")) + ' });',
-    '      await py.loadPackage("micropip", quiet);',
-    '      await py.pyimport("micropip").install("flask");',
+    '      await py.loadPackage(' + JSON.stringify(FLASK_PACKAGES) + ', quiet);',
     '      hasFlask = true;',
     '    }',
     '    await py.loadPackagesFromImports(all, quiet);',
