@@ -134,10 +134,8 @@ Show HN — для того, что можно попробовать сразу
 
 ## 5. Dev.to (EN)
 
-Перевод статьи с Хабра (`docs/habr-article.md`) на английский, сокращённый до двух частей: «Flask without a server» и
-«Every example is tested in CI». Теги: `python, flask, webassembly, beginners`. В конце — ссылка на сайт и
-репозиторий. Если статья на Хабре вышла раньше, в настройках поста на Dev.to можно указать её адрес в поле
-Canonical URL, чтобы поисковики не считали тексты дублями.
+Готовая статья — [`docs/devto-article.md`](devto-article.md): Markdown с блоком настроек Dev.to сверху (заголовок,
+теги, обложка). Её же можно сократить для Reddit и использовать как основу ответов в Show HN.
 
 ---
 
