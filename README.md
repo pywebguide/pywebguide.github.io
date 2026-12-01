@@ -44,6 +44,10 @@ python tools/check_examples.py
 python tools/translate.py check
 ```
 
+## License
+
+The site's code, texts and examples are released under the [MIT License](LICENSE). Third-party materials keep their own licenses. The fonts in [`assets/fonts/`](assets/fonts) come with their license files. The illustrations in [`assets/img/`](assets/img) come from Wikimedia Commons, with sources and licenses in [`credits.json`](assets/img/credits.json) and under each picture on the site.
+
 ## Feedback
 
 Found a mistake or have an idea? [Open an issue](https://github.com/pywebguide/pywebguide.github.io/issues). The contact form on the site creates one too.
