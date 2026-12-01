@@ -66,7 +66,7 @@
      "learningResourceType": "Сабақ",
      "timeRequired": "PT45M",
      "isAccessibleForFree": true,
-     "dateModified": "2026-11-11",
+     "dateModified": "2026-12-01",
      "image": "https://pywebguide.github.io/assets/og/kk/databases.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -242,18 +242,18 @@ conn.execute("""
     )
 """)
 
-conn.execute("INSERT INTO products (name, price) VALUES (?, ?)", ("Тетрадь", 350))
-conn.execute("INSERT INTO products (name, price) VALUES (?, ?)", ("Ручка", 150))
+conn.execute("INSERT INTO products (name, price) VALUES (?, ?)", ("Дәптер", 350))
+conn.execute("INSERT INTO products (name, price) VALUES (?, ?)", ("Қалам", 150))
 conn.commit()
 
 for name, price in conn.execute("SELECT name, price FROM products WHERE price &lt; ?", (300,)):
-    print(name, price)  # Ручка 150
+    print(name, price)  # Қалам 150
 
-conn.execute("UPDATE products SET price = ? WHERE name = ?", (400, "Тетрадь"))
-conn.execute("DELETE FROM products WHERE name = ?", ("Ручка",))
+conn.execute("UPDATE products SET price = ? WHERE name = ?", (400, "Дәптер"))
+conn.execute("DELETE FROM products WHERE name = ?", ("Қалам",))
 conn.commit()
 
-print(conn.execute("SELECT name, price FROM products").fetchall())  # [('Тетрадь', 400)]
+print(conn.execute("SELECT name, price FROM products").fetchall())  # [('Дәптер', 400)]
 conn.close()</code></pre>
           </div>
 
@@ -278,12 +278,12 @@ conn.close()</code></pre>
                 <span>Қауіпті: f-жол</span>
                 <button class="copy-btn" type="button">Көшіру</button>
               </div>
-              <pre><code>name = "' OR '1'='1"  # так может ввести пользователь
+              <pre><code>name = "' OR '1'='1"  # пайдаланушы осылай енгізуі мүмкін
 
 rows = conn.execute(
     f"SELECT * FROM products WHERE name = '{name}'"
 ).fetchall()
-# вернутся ВСЕ товары: условие стало всегда истинным</code></pre>
+# БАРЛЫҚ тауар қайтады: шарт әрқашан ақиқат болып шықты</code></pre>
             </div>
 
             <div class="code-block reveal">
@@ -296,7 +296,7 @@ rows = conn.execute(
 rows = conn.execute(
     "SELECT * FROM products WHERE name = ?", (name,)
 ).fetchall()
-# вернётся пустой список: товара с таким названием нет</code></pre>
+# бос тізім қайтады: мұндай атаулы тауар жоқ</code></pre>
             </div>
           </div>
         </div>
@@ -331,12 +331,12 @@ class Product(models.Model):
               </div>
               <pre><code>from shop.models import Product
 
-Product.objects.create(name="Тетрадь", price=350)
-Product.objects.create(name="Ручка", price=150)
+Product.objects.create(name="Дәптер", price=350)
+Product.objects.create(name="Қалам", price=150)
 
-print(Product.objects.filter(price__lt=300).values_list("name", flat=True))  # &lt;QuerySet ['Ручка']&gt;
-Product.objects.filter(name="Тетрадь").update(price=400)
-Product.objects.filter(name="Ручка").delete()</code></pre>
+print(Product.objects.filter(price__lt=300).values_list("name", flat=True))  # &lt;QuerySet ['Қалам']&gt;
+Product.objects.filter(name="Дәптер").update(price=400)
+Product.objects.filter(name="Қалам").delete()</code></pre>
             </div>
           </div>
 
@@ -392,9 +392,9 @@ Product.objects.filter(name="Ручка").delete()</code></pre>
                 <span>Терминал</span>
                 <button class="copy-btn" type="button">Көшіру</button>
               </div>
-              <pre><code>python manage.py makemigrations   # создать миграцию по моделям
-python manage.py migrate          # применить её к базе
-python manage.py sqlmigrate shop 0001   # показать SQL миграции</code></pre>
+              <pre><code>python manage.py makemigrations   # модельдер бойынша миграция жасау
+python manage.py migrate          # оны дерекқорға қолдану
+python manage.py sqlmigrate shop 0001   # миграцияның SQL кодын көрсету</code></pre>
             </div>
 
             <div class="code-block reveal">
@@ -560,7 +560,7 @@ python manage.py sqlmigrate shop 0001   # показать SQL миграции<
         <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
-      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-11-11">11.11.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-01">01.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
       <p class="note footer-note">Сурет: <a href="https://commons.wikimedia.org/wiki/File:Copyright_Card_Catalog_Files.jpg" rel="noopener">карточкалық каталог, Michael Holley</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
       <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>

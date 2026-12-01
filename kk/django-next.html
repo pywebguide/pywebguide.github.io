@@ -67,7 +67,7 @@
      "learningResourceType": "Қадамдық нұсқаулық",
      "timeRequired": "PT2H",
      "isAccessibleForFree": true,
-     "dateModified": "2026-11-17",
+     "dateModified": "2026-12-01",
      "image": "https://pywebguide.github.io/assets/og/kk/django-next.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -259,12 +259,12 @@
           <div class="section-head reveal">
             <h2 id="prep-title">Не қажет болады</h2>
             <p>Алғашқы жоба аяқталған жерден бастаймыз.</p>
-            <p class="download-row"><a class="btn btn-secondary" href="../examples/django-next.zip" download>Дайын кодты жүктеу (zip, 9 КБ)</a> <a href="https://github.com/pywebguide/pywebguide.github.io/tree/main/examples/django-next" rel="noopener">GitHub-та қарау</a></p>
+            <p class="download-row"><a class="btn btn-secondary" href="../examples/kk/django-next.zip" download>Дайын кодты жүктеу (zip, 9 КБ)</a> <a href="https://github.com/pywebguide/pywebguide.github.io/tree/main/examples/django-next" rel="noopener">GitHub-та қарау</a></p>
           </div>
 
           <div class="panel reveal">
             <ul class="check-list">
-              <li>Өтілген <a href="project.html#django">Django нұсқасы</a> (1–10 қадамдар). Өзіңіздікі жоқ болса, <a href="../examples/django-todo.zip" download>алғашқы жобаның кодын</a> жүктеп, <code>python manage.py migrate</code> орындаңыз.</li>
+              <li>Өтілген <a href="project.html#django">Django нұсқасы</a> (1–10 қадамдар). Өзіңіздікі жоқ болса, <a href="../examples/kk/django-todo.zip" download>алғашқы жобаның кодын</a> жүктеп, <code>python manage.py migrate</code> орындаңыз.</li>
               <li>Django 6.1 орнатылған, қосулы <code>.venv</code> ортасы: <code>python -m django --version</code> командасы нұсқаны көрсетеді.</li>
               <li>Дерекқорда бір-екі тапсырма — миграциядан кейін ескі деректер орнында қалғанын көресіз.</li>
             </ul>
@@ -294,7 +294,7 @@
               <p class="part-title">1-бөлім. Модельдер арасындағы байланыстар</p>
               <h3>1-қадам. Санатты сипаттап, тапсырманы онымен байланыстырыңыз</h3>
               <p>
-                Тапсырмаға «санат» деген мәтін өрісін қосуға болатын болса, бөлек модель не үшін керек? Мәтінді әр тапсырмаға жазуға тура келер еді: «Учёба» мен «учеба» әртүрлі санат болып шығады, ал санаттың атын өзгерту үшін барлық тапсырманы бір-бірлеп түзету керек болар еді. Бөлек кесте әр санатты бір рет сақтайды, ал тапсырма оған нөмірі арқылы сілтеме жасайды. Мұндай байланыс «көп-бірге» деп аталады: санатта тапсырма көп, тапсырманың санаты біреу. Django-да оны <code>ForeignKey</code> өрісі сипаттайды.
+                Тапсырмаға «санат» деген мәтін өрісін қосуға болатын болса, бөлек модель не үшін керек? Мәтінді әр тапсырмаға жазуға тура келер еді: «Оқу» мен «оку» әртүрлі санат болып шығады, ал санаттың атын өзгерту үшін барлық тапсырманы бір-бірлеп түзету керек болар еді. Бөлек кесте әр санатты бір рет сақтайды, ал тапсырма оған нөмірі арқылы сілтеме жасайды. Мұндай байланыс «көп-бірге» деп аталады: санатта тапсырма көп, тапсырманың санаты біреу. Django-да оны <code>ForeignKey</code> өрісі сипаттайды.
               </p>
               <div class="code-grid">
                 <div class="code-block">
@@ -408,17 +408,17 @@ Running migrations:
                   <span>python manage.py shell</span>
                   <button class="copy-btn" type="button">Көшіру</button>
                 </div>
-                <pre><code>study = Category.objects.create(name="Учёба")
-home = Category.objects.create(name="Дом")
-Task.objects.create(title="Сдать лабораторную", category=study)
-Task.objects.create(title="Повторить SQL", category=study)
-Task.objects.create(title="Вынести мусор", category=home)
+                <pre><code>study = Category.objects.create(name="Оқу")
+home = Category.objects.create(name="Үй")
+Task.objects.create(title="Зертханалықты тапсыру", category=study)
+Task.objects.create(title="SQL қайталау", category=study)
+Task.objects.create(title="Қоқысты шығару", category=home)
 Category.objects.all()
 study.tasks.all()
 study.tasks.count()
-task = Task.objects.get(title="Вынести мусор")
+task = Task.objects.get(title="Қоқысты шығару")
 task.category
-Task.objects.filter(category__name="Учёба")</code></pre>
+Task.objects.filter(category__name="Оқу")</code></pre>
               </div>
               <ul class="list">
                 <li><code>task.category</code> — тура байланыс, тапсырмадан оның санатына.</li>
@@ -428,25 +428,25 @@ Task.objects.filter(category__name="Учёба")</code></pre>
               <div class="step-result">
                 <p class="step-result-title">Күтілетін нәтиже</p>
                 <p>Консольде былай шығады:</p>
-                <pre class="step-output" data-check="shell">&gt;&gt;&gt; study = Category.objects.create(name="Учёба")
-&gt;&gt;&gt; home = Category.objects.create(name="Дом")
-&gt;&gt;&gt; Task.objects.create(title="Сдать лабораторную", category=study)
-&lt;Task: Сдать лабораторную&gt;
-&gt;&gt;&gt; Task.objects.create(title="Повторить SQL", category=study)
-&lt;Task: Повторить SQL&gt;
-&gt;&gt;&gt; Task.objects.create(title="Вынести мусор", category=home)
-&lt;Task: Вынести мусор&gt;
+                <pre class="step-output" data-check="shell">&gt;&gt;&gt; study = Category.objects.create(name="Оқу")
+&gt;&gt;&gt; home = Category.objects.create(name="Үй")
+&gt;&gt;&gt; Task.objects.create(title="Зертханалықты тапсыру", category=study)
+&lt;Task: Зертханалықты тапсыру&gt;
+&gt;&gt;&gt; Task.objects.create(title="SQL қайталау", category=study)
+&lt;Task: SQL қайталау&gt;
+&gt;&gt;&gt; Task.objects.create(title="Қоқысты шығару", category=home)
+&lt;Task: Қоқысты шығару&gt;
 &gt;&gt;&gt; Category.objects.all()
-&lt;QuerySet [&lt;Category: Дом&gt;, &lt;Category: Учёба&gt;]&gt;
+&lt;QuerySet [&lt;Category: Оқу&gt;, &lt;Category: Үй&gt;]&gt;
 &gt;&gt;&gt; study.tasks.all()
-&lt;QuerySet [&lt;Task: Сдать лабораторную&gt;, &lt;Task: Повторить SQL&gt;]&gt;
+&lt;QuerySet [&lt;Task: Зертханалықты тапсыру&gt;, &lt;Task: SQL қайталау&gt;]&gt;
 &gt;&gt;&gt; study.tasks.count()
 2
-&gt;&gt;&gt; task = Task.objects.get(title="Вынести мусор")
+&gt;&gt;&gt; task = Task.objects.get(title="Қоқысты шығару")
 &gt;&gt;&gt; task.category
-&lt;Category: Дом&gt;
-&gt;&gt;&gt; Task.objects.filter(category__name="Учёба")
-&lt;QuerySet [&lt;Task: Сдать лабораторную&gt;, &lt;Task: Повторить SQL&gt;]&gt;</pre>
+&lt;Category: Үй&gt;
+&gt;&gt;&gt; Task.objects.filter(category__name="Оқу")
+&lt;QuerySet [&lt;Task: Зертханалықты тапсыру&gt;, &lt;Task: SQL қайталау&gt;]&gt;</pre>
                 <p class="step-result-note">Бірінші <code>&gt;&gt;&gt;</code> жолының алдында консоль Python нұсқасын және <code>… objects imported automatically</code> жолын шығарады — Django осылай өзі қанша атауды импорттағанын хабарлайды. Консольден шығу — <code>exit()</code>.</p>
               </div>
               <label class="step-check"><input type="checkbox" data-step="3"> Қадам өтілді</label>
@@ -471,7 +471,7 @@ class TaskForm(forms.ModelForm):
     class Meta:
         model = Task
         fields = ["title", "category"]
-        labels = {"title": "Задача", "category": "Категория"}</code></pre>
+        labels = {"title": "Тапсырма", "category": "Санат"}</code></pre>
                 </div>
 
                 <div class="code-block">
@@ -545,10 +545,10 @@ urlpatterns = [
                     <span>tasks/templates/tasks/index.html</span>
                     <button class="copy-btn" type="button">Көшіру</button>
                   </div>
-                  <pre><code>&lt;h1&gt;{% if current %}Задачи: {{ current.name }}{% else %}Мои задачи{% endif %}&lt;/h1&gt;
+                  <pre><code>&lt;h1&gt;{% if current %}Тапсырмалар: {{ current.name }}{% else %}Менің тапсырмаларым{% endif %}&lt;/h1&gt;
 
 &lt;nav&gt;
-  &lt;a href="{% url 'index' %}"&gt;Все&lt;/a&gt;
+  &lt;a href="{% url 'index' %}"&gt;Барлығы&lt;/a&gt;
   {% for category in categories %}
     · &lt;a href="{% url 'category' category.pk %}"&gt;{{ category.name }}&lt;/a&gt;
   {% endfor %}
@@ -558,7 +558,7 @@ urlpatterns = [
   {% csrf_token %}
   {{ form.title }}
   {{ form.category }}
-  &lt;button&gt;Добавить&lt;/button&gt;
+  &lt;button&gt;Қосу&lt;/button&gt;
   {{ form.title.errors }}
 &lt;/form&gt;
 
@@ -569,15 +569,15 @@ urlpatterns = [
       {% if task.category %}&lt;small&gt;{{ task.category.name }}&lt;/small&gt;{% endif %}
       &lt;form method="post" action="{% url 'toggle' task.pk %}"&gt;
         {% csrf_token %}
-        &lt;button&gt;{% if task.done %}Вернуть{% else %}Готово{% endif %}&lt;/button&gt;
+        &lt;button&gt;{% if task.done %}Қайтару{% else %}Дайын{% endif %}&lt;/button&gt;
       &lt;/form&gt;
       &lt;form method="post" action="{% url 'delete' task.pk %}"&gt;
         {% csrf_token %}
-        &lt;button&gt;Удалить&lt;/button&gt;
+        &lt;button&gt;Жою&lt;/button&gt;
       &lt;/form&gt;
     &lt;/li&gt;
   {% empty %}
-    &lt;li&gt;Задач пока нет.&lt;/li&gt;
+    &lt;li&gt;Әзірге тапсырма жоқ.&lt;/li&gt;
   {% endfor %}
 &lt;/ul&gt;</code></pre>
                 </div>
@@ -585,21 +585,21 @@ urlpatterns = [
               <ul class="list">
                 <li><code>get_object_or_404</code> мұндай нөмірлі санат болмаса, 500 сервер қатесінің орнына 404 бетімен жауап береді.</li>
                 <li><code>current.tasks.all()</code> — 3-қадамдағы сол кері байланыс: тек осы санаттың тапсырмалары.</li>
-                <li><code>initial</code> формада ағымдағы санатты алдын ала таңдайды: «Учёба» бетінен қосылған тапсырма бірден «Учёба» санатына түседі.</li>
+                <li><code>initial</code> формада ағымдағы санатты алдын ала таңдайды: «Оқу» бетінен қосылған тапсырма бірден «Оқу» санатына түседі.</li>
                 <li>Форма басты бетке жіберіледі (<code>action="{% url 'index' %}"</code>): <code>category</code> көрінісі тек тізімді көрсетеді, сақтамайды.</li>
               </ul>
               <div class="step-result">
                 <p class="step-result-title">Күтілетін нәтиже</p>
-                <p>Форманың үстінде «Все · Дом · Учёба» сілтемелері, ал өрістің жанында ашылмалы тізім пайда болды. Бет кодында (<kbd>Ctrl</kbd> + <kbd>U</kbd>) ол былай көрінеді:</p>
+                <p>Форманың үстінде «Барлығы · Оқу · Үй» сілтемелері, ал өрістің жанында ашылмалы тізім пайда болды. Бет кодында (<kbd>Ctrl</kbd> + <kbd>U</kbd>) ол былай көрінеді:</p>
                 <pre class="step-output" data-check="get:/">&lt;select name="category" id="id_category"&gt;
   &lt;option value="" selected&gt;- Select an option -&lt;/option&gt;
 
-  &lt;option value="2"&gt;Дом&lt;/option&gt;
+  &lt;option value="1"&gt;Оқу&lt;/option&gt;
 
-  &lt;option value="1"&gt;Учёба&lt;/option&gt;
+  &lt;option value="2"&gt;Үй&lt;/option&gt;
 
 &lt;/select&gt;</pre>
-                <p>«Дом» сілтемесі <code>/category/2/</code> бетіне апарады, онда тек «Вынести мусор» тапсырмасы көрінеді. <code>/category/999/</code> мекенжайы «Page not found (404)» деп жауап береді.</p>
+                <p>«Үй» сілтемесі <code>/category/2/</code> бетіне апарады, онда тек «Қоқысты шығару» тапсырмасы көрінеді. <code>/category/999/</code> мекенжайы «Page not found (404)» деп жауап береді.</p>
                 <p class="step-result-note">«- Select an option -» бос нұсқасы — «санатсыз» дегенді білдіреді: оған <code>blank=True</code> рұқсат береді. Санат нөмірлері сізде басқаша болуы мүмкін.</p>
               </div>
               <label class="step-check"><input type="checkbox" data-step="4"> Қадам өтілді</label>
@@ -753,10 +753,10 @@ urlpatterns = [
                     <span>tasks/templates/tasks/index.html</span>
                     <button class="copy-btn" type="button">Көшіру</button>
                   </div>
-                  <pre><code>&lt;h1&gt;{% if current %}Задачи: {{ current.name }}{% else %}Мои задачи{% endif %}&lt;/h1&gt;
+                  <pre><code>&lt;h1&gt;{% if current %}Тапсырмалар: {{ current.name }}{% else %}Менің тапсырмаларым{% endif %}&lt;/h1&gt;
 
 &lt;nav&gt;
-  &lt;a href="{% url 'index' %}"&gt;Все&lt;/a&gt;
+  &lt;a href="{% url 'index' %}"&gt;Барлығы&lt;/a&gt;
   {% for category in categories %}
     · &lt;a href="{% url 'category' category.pk %}"&gt;{{ category.name }}&lt;/a&gt;
   {% endfor %}
@@ -766,7 +766,7 @@ urlpatterns = [
   {% csrf_token %}
   {{ form.title }}
   {{ form.category }}
-  &lt;button&gt;Добавить&lt;/button&gt;
+  &lt;button&gt;Қосу&lt;/button&gt;
   {{ form.title.errors }}
 &lt;/form&gt;
 
@@ -777,15 +777,15 @@ urlpatterns = [
       {% if task.category %}&lt;small&gt;{{ task.category.name }}&lt;/small&gt;{% endif %}
       &lt;form method="post" action="{% url 'toggle' task.pk %}"&gt;
         {% csrf_token %}
-        &lt;button&gt;{% if task.done %}Вернуть{% else %}Готово{% endif %}&lt;/button&gt;
+        &lt;button&gt;{% if task.done %}Қайтару{% else %}Дайын{% endif %}&lt;/button&gt;
       &lt;/form&gt;
       &lt;form method="post" action="{% url 'delete' task.pk %}"&gt;
         {% csrf_token %}
-        &lt;button&gt;Удалить&lt;/button&gt;
+        &lt;button&gt;Жою&lt;/button&gt;
       &lt;/form&gt;
     &lt;/li&gt;
   {% empty %}
-    &lt;li&gt;Задач пока нет.&lt;/li&gt;
+    &lt;li&gt;Әзірге тапсырма жоқ.&lt;/li&gt;
   {% endfor %}
 &lt;/ul&gt;</code></pre>
                 </div>
@@ -795,15 +795,15 @@ urlpatterns = [
                     <span>tasks/templates/tasks/task_form.html</span>
                     <button class="copy-btn" type="button">Көшіру</button>
                   </div>
-                  <pre><code>&lt;h1&gt;Новая задача&lt;/h1&gt;
+                  <pre><code>&lt;h1&gt;Жаңа тапсырма&lt;/h1&gt;
 
 &lt;form method="post"&gt;
   {% csrf_token %}
   {{ form.as_p }}
-  &lt;button&gt;Добавить&lt;/button&gt;
+  &lt;button&gt;Қосу&lt;/button&gt;
 &lt;/form&gt;
 
-&lt;p&gt;&lt;a href="{% url 'index' %}"&gt;Вернуться к списку&lt;/a&gt;&lt;/p&gt;</code></pre>
+&lt;p&gt;&lt;a href="{% url 'index' %}"&gt;Тізімге оралу&lt;/a&gt;&lt;/p&gt;</code></pre>
                 </div>
               </div>
               <ul class="list">
@@ -817,7 +817,7 @@ urlpatterns = [
                 <p>Тапсырмалар бұрынғыдай қосылады. Сервер терминалында форма жаңа мекенжайға кететіні, содан кейін браузер басты бетке оралатыны көрінеді:</p>
                 <pre class="step-output">[17/Nov/2026 07:06:26] "POST /tasks/add/ HTTP/1.1" 302 0
 [17/Nov/2026 07:06:26] "GET / HTTP/1.1" 200 2872</pre>
-                <p>Бос форманы браузердің өзі жібермейді (<code>required</code> атрибуты), бірақ сервер де өзі тексереді. Бос атау бәрібір келсе, <code>CreateView</code> «Новая задача» бетін қатемен қайтарады:</p>
+                <p>Бос форманы браузердің өзі жібермейді (<code>required</code> атрибуты), бірақ сервер де өзі тексереді. Бос атау бәрібір келсе, <code>CreateView</code> «Жаңа тапсырма» бетін қатемен қайтарады:</p>
                 <pre class="step-output" data-check="post-empty:/tasks/add/">&lt;ul class="errorlist" id="id_title_error"&gt;&lt;li&gt;This field is required.&lt;/li&gt;&lt;/ul&gt;</pre>
                 <p class="step-result-note">Күн, уақыт және соңғы сан — жауаптың байттағы өлшемі — сізде басқаша болады. Қате мәтіні ағылшынша, себебі <code>settings.py</code> ішінде <code>LANGUAGE_CODE = 'en-us'</code> тұр; <code>'ru'</code> болса, ол «Обязательное поле.» болады.</p>
               </div>
@@ -932,11 +932,11 @@ from .models import Category, Task
 class TaskViewsTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.study = Category.objects.create(name="Учёба")
-        cls.home = Category.objects.create(name="Дом")
-        Task.objects.create(title="Сдать лабораторную", category=cls.study)
-        Task.objects.create(title="Вынести мусор", category=cls.home)
-        Task.objects.create(title="Без категории")
+        cls.study = Category.objects.create(name="Оқу")
+        cls.home = Category.objects.create(name="Үй")
+        Task.objects.create(title="Зертханалықты тапсыру", category=cls.study)
+        Task.objects.create(title="Қоқысты шығару", category=cls.home)
+        Task.objects.create(title="Санатсыз")
 
     def test_list_shows_all_tasks(self):
         response = self.client.get(reverse("index"))
@@ -946,17 +946,17 @@ class TaskViewsTests(TestCase):
 
     def test_category_shows_only_its_tasks(self):
         response = self.client.get(reverse("category", args=[self.study.pk]))
-        self.assertContains(response, "Сдать лабораторную")
-        self.assertNotContains(response, "Вынести мусор")
+        self.assertContains(response, "Зертханалықты тапсыру")
+        self.assertNotContains(response, "Қоқысты шығару")
 
     def test_unknown_category_is_404(self):
         response = self.client.get(reverse("category", args=[999]))
         self.assertEqual(response.status_code, 404)
 
     def test_create_saves_task_and_redirects(self):
-        response = self.client.post(reverse("add"), {"title": "Полить цветы", "category": self.home.pk})
+        response = self.client.post(reverse("add"), {"title": "Гүлдерді суару", "category": self.home.pk})
         self.assertRedirects(response, reverse("index"))
-        self.assertTrue(self.home.tasks.filter(title="Полить цветы").exists())
+        self.assertTrue(self.home.tasks.filter(title="Гүлдерді суару").exists())
 
     def test_create_rejects_empty_title(self):
         response = self.client.post(reverse("add"), {"title": ""})
@@ -966,7 +966,7 @@ class TaskViewsTests(TestCase):
 
     def test_list_needs_same_queries_for_any_number_of_tasks(self):
         for number in range(10):
-            Task.objects.create(title=f"Задача {number}", category=self.study)
+            Task.objects.create(title=f"Тапсырма {number}", category=self.study)
         with self.assertNumQueries(3):
             self.client.get(reverse("index"))</code></pre>
               </div>
@@ -979,7 +979,7 @@ class TaskViewsTests(TestCase):
               </div>
               <ul class="list">
                 <li><code>response.context</code> — көрініс үлгіге берген нәрсе: басты бетте дәл үш тапсырма бар екені осылай көрінеді.</li>
-                <li>Сүзгі екі жақтан тексеріледі: «Учёба» тапсырмасы бетте бар, ал «Дом» тапсырмасы жоқ. Жоқ санат 404 деп жауап береді.</li>
+                <li>Сүзгі екі жақтан тексеріледі: «Оқу» тапсырмасы бетте бар, ал «Үй» тапсырмасы жоқ. Жоқ санат 404 деп жауап береді.</li>
                 <li><code>CreateView</code> санаты бар тапсырманы сақтап, тізімге бағыттайды; бос атау сақталмайды.</li>
                 <li><code>assertNumQueries(3)</code> N+1 мәселесін қадағалайды: басты бетте тапсырмалар саны қанша болса да дәл үш сұрау — санаттарымен тапсырмалар, сілтемелерге арналған санаттар және ашылмалы тізімге арналған санаттар.</li>
               </ul>
@@ -1006,7 +1006,7 @@ FAILED (failures=1)</pre>
             <li class="project-step reveal">
               <h3>9-қадам. Браузерде тексеріңіз</h3>
               <p>
-                Серверді іске қосып, <code>http://127.0.0.1:8000/</code> ашыңыз. Әртүрлі санаттағы бір-екі тапсырма қосыңыз, санат сілтемелері бойынша өтіңіз, бір тапсырманы «Готово» батырмасымен белгілеп, екіншісін жойыңыз. <code>/admin/</code> әкімші панелінде Categories бөлімі, ал тапсырмалар тізімінде оң жақта сүзгі пайда болды.
+                Серверді іске қосып, <code>http://127.0.0.1:8000/</code> ашыңыз. Әртүрлі санаттағы бір-екі тапсырма қосыңыз, санат сілтемелері бойынша өтіңіз, бір тапсырманы «Дайын» батырмасымен белгілеп, екіншісін жойыңыз. <code>/admin/</code> әкімші панелінде Categories бөлімі, ал тапсырмалар тізімінде оң жақта сүзгі пайда болды.
               </p>
               <div class="code-block">
                 <div class="code-head">
@@ -1017,8 +1017,8 @@ FAILED (failures=1)</pre>
               </div>
               <figure class="shot">
                 <p class="shot-title">Қалай көрінуі керек</p>
-                <img src="../assets/img/project/django-next.webp" width="1120" height="978" alt="«Мои задачи» беті: «Все · Дом · Учёба» сілтемелері, санаттардың ашылмалы тізімі бар өріс және төрт тапсырма, үшеуінің жанында санаты көрсетілген" loading="lazy" decoding="async">
-                <figcaption>«Вынести мусор» тапсырмасы формадан «Дом» санатымен жаңа ғана қосылды, «Сдать лабораторную» «Готово» батырмасымен белгіленген. Ескі «Купить хлеб» тапсырмасының санаты жоқ.</figcaption>
+                <img src="../assets/img/project/django-next.kk.webp" width="1120" height="978" alt="«Менің тапсырмаларым» беті: «Барлығы · Оқу · Үй» сілтемелері, санаттардың ашылмалы тізімі бар өріс және төрт тапсырма, үшеуінің жанында санаты көрсетілген" loading="lazy" decoding="async">
+                <figcaption>«Қоқысты шығару» тапсырмасы формадан «Үй» санатымен жаңа ғана қосылды, «Зертханалықты тапсыру» «Дайын» батырмасымен белгіленген. Ескі «Нан сатып алу» тапсырмасының санаты жоқ.</figcaption>
               </figure>
               <label class="step-check"><input type="checkbox" data-step="9"> Қадам өтілді</label>
             </li>
@@ -1032,7 +1032,7 @@ FAILED (failures=1)</pre>
               <p>Дерекқорда алғашқы жобаның тапсырмалары бұрыннан бар еді, олардың санаты жоқ. <code>null=True</code> <code>category_id</code> бағанында бос мән қалдыруға рұқсат береді, сондықтан миграция сұрақсыз өтті. Онсыз <code>makemigrations</code> ескі жолдар үшін әдепкі мән талап етер еді.</p>
             </details>
             <details>
-              <summary>«Дом» санатын жойсақ, тапсырмалармен не болады?</summary>
+              <summary>«Үй» санатын жойсақ, тапсырмалармен не болады?</summary>
               <p>Тапсырмалар қалады, тек санаты жоғалады: мұны <code>on_delete=models.SET_NULL</code> талап етеді. Жою <code>(1, {'tasks.Category': 1})</code> қайтарады — бір санат жойылды, бірде-бір тапсырма жойылмады. <code>CASCADE</code> болса, санатпен бірге оның тапсырмалары да жойылар еді, <code>PROTECT</code> болса, ішінде тапсырмасы бар санатты Django жоюға бермес еді.</p>
             </details>
             <details>
@@ -1050,7 +1050,7 @@ FAILED (failures=1)</pre>
 
             <div class="self-task">
               <p class="step-result-title">Өзіндік тапсырма</p>
-              <p>Тапсырмалар көбейді — тізімді «Назад» және «Дальше» сілтемелері бар бес тапсырмадан тұратын беттерге бөліңіз. <code>ListView</code> мұны өзі істей алады. Тестті ұмытпаңыз: бір бетте — бес тапсырма, жоқ бет — 404.</p>
+              <p>Тапсырмалар көбейді — тізімді «Артқа» және «Әрі қарай» сілтемелері бар бес тапсырмадан тұратын беттерге бөліңіз. <code>ListView</code> мұны өзі істей алады. Тестті ұмытпаңыз: бір бетте — бес тапсырма, жоқ бет — 404.</p>
               <details class="self-solution">
                 <summary>Шешімін көрсету</summary>
                 <p>Класқа бір жол, үлгіге беттер бойынша сілтемелер қосылады. <code>ListView</code> үлгіге <code>page_obj</code> нысанын береді және жоқ бет нөміріне 404 деп жауап береді.</p>
@@ -1064,7 +1064,7 @@ FAILED (failures=1)</pre>
     context_object_name = "tasks"
     paginate_by = 5
 
-    # ... get_queryset и get_context_data без изменений ...</code></pre>
+    # ... get_queryset пен get_context_data өзгермейді ...</code></pre>
                 </div>
                 <div class="code-block">
                   <div class="code-head">
@@ -1073,9 +1073,9 @@ FAILED (failures=1)</pre>
                   </div>
                   <pre><code>{% if page_obj.has_other_pages %}
   &lt;p&gt;
-    {% if page_obj.has_previous %}&lt;a href="?page={{ page_obj.previous_page_number }}"&gt;Назад&lt;/a&gt;{% endif %}
-    Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
-    {% if page_obj.has_next %}&lt;a href="?page={{ page_obj.next_page_number }}"&gt;Дальше&lt;/a&gt;{% endif %}
+    {% if page_obj.has_previous %}&lt;a href="?page={{ page_obj.previous_page_number }}"&gt;Артқа&lt;/a&gt;{% endif %}
+    {{ page_obj.number }}-бет, барлығы {{ page_obj.paginator.num_pages }}
+    {% if page_obj.has_next %}&lt;a href="?page={{ page_obj.next_page_number }}"&gt;Әрі қарай&lt;/a&gt;{% endif %}
   &lt;/p&gt;
 {% endif %}</code></pre>
                 </div>
@@ -1086,16 +1086,16 @@ FAILED (failures=1)</pre>
                   </div>
                   <pre><code>    def test_list_needs_same_queries_for_any_number_of_tasks(self):
         for number in range(10):
-            Task.objects.create(title=f"Задача {number}", category=self.study)
+            Task.objects.create(title=f"Тапсырма {number}", category=self.study)
         with self.assertNumQueries(4):
             self.client.get(reverse("index"))
 
     def test_pagination(self):
         for number in range(10):
-            Task.objects.create(title=f"Задача {number}")
+            Task.objects.create(title=f"Тапсырма {number}")
         first = self.client.get(reverse("index"))
         self.assertEqual(len(first.context["tasks"]), 5)
-        self.assertContains(first, "Страница 1 из 3")
+        self.assertContains(first, "1-бет, барлығы 3")
         self.assertEqual(self.client.get(reverse("index") + "?page=3").status_code, 200)
         self.assertEqual(self.client.get(reverse("index") + "?page=4").status_code, 404)</code></pre>
                 </div>
@@ -1146,7 +1146,7 @@ FAILED (failures=1)</pre>
                 </tr>
                 <tr>
                   <td>Неге жарайды</td>
-                  <td>ерекше әрекеттерге: «Готово», «Удалить»</td>
+                  <td>ерекше әрекеттерге: «Дайын», «Жою»</td>
                   <td>типтік беттерге: тізім, жасау, өзгерту, жою (<code>UpdateView</code>, <code>DeleteView</code>, <code>DetailView</code>)</td>
                 </tr>
               </tbody>
@@ -1261,7 +1261,7 @@ FAILED (failures=1)</pre>
         <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
-      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-11-17">17.11.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-01">01.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
       <p class="note footer-note">Сурет: <a href="https://commons.wikimedia.org/wiki/File:Copyright_Card_Catalog_Files.jpg" rel="noopener">карточкалық каталог, Michael Holley</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
       <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>

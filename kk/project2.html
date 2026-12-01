@@ -67,7 +67,7 @@
      "learningResourceType": "Қадамдық нұсқаулық",
      "timeRequired": "PT2H",
      "isAccessibleForFree": true,
-     "dateModified": "2026-11-11",
+     "dateModified": "2026-12-01",
      "image": "https://pywebguide.github.io/assets/og/kk/project2.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -256,7 +256,7 @@ def create_app(database="blog.db"):
         if connection is not None:
             connection.close()
 
-    # маршруты из следующих шагов идут здесь
+    # келесі қадамдардағы маршруттар осында болады
 
     return app</code></pre>
 </div>
@@ -272,13 +272,13 @@ def create_app(database="blog.db"):
   </div>
   <pre><code>def validate_post(data):
     if not isinstance(data, dict):
-        return None, "Нужен JSON-объект"
+        return None, "JSON нысаны керек"
     title = str(data.get("title", "")).strip()
     body = str(data.get("body", "")).strip()
     if not title or len(title) &gt; 120:
-        return None, "Заголовок обязателен, не длиннее 120 символов"
+        return None, "Тақырып міндетті, 120 таңбадан аспауы керек"
     if not body:
-        return None, "Текст обязателен"
+        return None, "Мәтін міндетті"
     return {"title": title, "body": body}, None</code></pre>
 </div>
 <label class="step-check"><input type="checkbox" data-step="3"> Қадам өтілді</label>
@@ -323,7 +323,7 @@ def create_app(database="blog.db"):
     def get_post(post_id):
         row = db().execute("SELECT * FROM posts WHERE id = ?", (post_id,)).fetchone()
         if row is None:
-            return {"error": "Запись не найдена"}, 404
+            return {"error": "Жазба табылмады"}, 404
         return dict(row)
 
     @app.put("/posts/&lt;int:post_id&gt;")
@@ -337,7 +337,7 @@ def create_app(database="blog.db"):
         )
         db().commit()
         if cursor.rowcount == 0:
-            return {"error": "Запись не найдена"}, 404
+            return {"error": "Жазба табылмады"}, 404
         return get_post(post_id)
 
     @app.delete("/posts/&lt;int:post_id&gt;")
@@ -345,7 +345,7 @@ def create_app(database="blog.db"):
         cursor = db().execute("DELETE FROM posts WHERE id = ?", (post_id,))
         db().commit()
         if cursor.rowcount == 0:
-            return {"error": "Запись не найдена"}, 404
+            return {"error": "Жазба табылмады"}, 404
         return "", 204</code></pre>
 </div>
 <p>Өз компьютеріңізде іске қосу: <code>flask --app "app:create_app()" run --debug</code>.</p>
@@ -368,13 +368,13 @@ def client(tmp_path):
     return create_app(tmp_path / "test.db").test_client()
 
 def test_create_and_read(client):
-    created = client.post("/posts", json={"title": "Привет", "body": "Текст"})
+    created = client.post("/posts", json={"title": "Сәлем", "body": "Мәтін"})
     assert created.status_code == 201
     post_id = created.json["id"]
-    assert client.get(f"/posts/{post_id}").json["title"] == "Привет"
+    assert client.get(f"/posts/{post_id}").json["title"] == "Сәлем"
 
 def test_empty_title_rejected(client):
-    assert client.post("/posts", json={"title": " ", "body": "Текст"}).status_code == 400
+    assert client.post("/posts", json={"title": " ", "body": "Мәтін"}).status_code == 400
 
 def test_delete(client):
     post_id = client.post("/posts", json={"title": "А", "body": "Б"}).json["id"]
@@ -392,14 +392,14 @@ def test_delete(client):
     <button class="copy-btn" type="button">Көшіру</button>
   </div>
   <pre><code>&lt;!doctype html&gt;
-&lt;html lang="ru"&gt;
+&lt;html lang="kk"&gt;
 &lt;meta charset="utf-8"&gt;
 &lt;title&gt;Блог&lt;/title&gt;
 &lt;h1&gt;Блог&lt;/h1&gt;
 &lt;form id="form"&gt;
-  &lt;input name="title" placeholder="Заголовок" required&gt;
-  &lt;textarea name="body" placeholder="Текст" required&gt;&lt;/textarea&gt;
-  &lt;button&gt;Опубликовать&lt;/button&gt;
+  &lt;input name="title" placeholder="Тақырып" required&gt;
+  &lt;textarea name="body" placeholder="Мәтін" required&gt;&lt;/textarea&gt;
+  &lt;button&gt;Жариялау&lt;/button&gt;
 &lt;/form&gt;
 &lt;div id="posts"&gt;&lt;/div&gt;
 &lt;script&gt;
@@ -469,13 +469,13 @@ CREATE TABLE IF NOT EXISTS posts (
 
 def validate_post(data):
     if not isinstance(data, dict):
-        return None, "Нужен JSON-объект"
+        return None, "JSON нысаны керек"
     title = str(data.get("title", "")).strip()
     body = str(data.get("body", "")).strip()
     if not title or len(title) &gt; 120:
-        return None, "Заголовок обязателен, не длиннее 120 символов"
+        return None, "Тақырып міндетті, 120 таңбадан аспауы керек"
     if not body:
-        return None, "Текст обязателен"
+        return None, "Мәтін міндетті"
     return {"title": title, "body": body}, None
 
 def create_app(database="blog.db"):
@@ -516,7 +516,7 @@ def create_app(database="blog.db"):
     def get_post(post_id):
         row = db().execute("SELECT * FROM posts WHERE id = ?", (post_id,)).fetchone()
         if row is None:
-            return {"error": "Запись не найдена"}, 404
+            return {"error": "Жазба табылмады"}, 404
         return dict(row)
 
     @app.put("/posts/&lt;int:post_id&gt;")
@@ -530,7 +530,7 @@ def create_app(database="blog.db"):
         )
         db().commit()
         if cursor.rowcount == 0:
-            return {"error": "Запись не найдена"}, 404
+            return {"error": "Жазба табылмады"}, 404
         return get_post(post_id)
 
     @app.delete("/posts/&lt;int:post_id&gt;")
@@ -538,22 +538,22 @@ def create_app(database="blog.db"):
         cursor = db().execute("DELETE FROM posts WHERE id = ?", (post_id,))
         db().commit()
         if cursor.rowcount == 0:
-            return {"error": "Запись не найдена"}, 404
+            return {"error": "Жазба табылмады"}, 404
         return "", 204
 
     return app
 
-# Проверка без настоящего сервера
+# Нақты серверсіз тексеру
 with tempfile.TemporaryDirectory() as folder:
     client = create_app(Path(folder) / "blog.db").test_client()
-    print("Пустой заголовок:", client.post("/posts", json={"title": "", "body": "x"}).status_code)
-    created = client.post("/posts", json={"title": "Первая запись", "body": "Привет!"})
-    print("Создана:", created.status_code, created.json["title"])
+    print("Бос тақырып:", client.post("/posts", json={"title": "", "body": "x"}).status_code)
+    created = client.post("/posts", json={"title": "Алғашқы жазба", "body": "Сәлем!"})
+    print("Құрылды:", created.status_code, created.json["title"])
     post_id = created.json["id"]
-    print("Изменена:", client.put(f"/posts/{post_id}", json={"title": "Новая", "body": "Текст"}).json["title"])
-    print("Список:", [post["title"] for post in client.get("/posts").json])
-    print("Удалена:", client.delete(f"/posts/{post_id}").status_code)
-    print("Снова читаем:", client.get(f"/posts/{post_id}").status_code)</code></pre>
+    print("Өзгертілді:", client.put(f"/posts/{post_id}", json={"title": "Жаңа", "body": "Мәтін"}).json["title"])
+    print("Тізім:", [post["title"] for post in client.get("/posts").json])
+    print("Жойылды:", client.delete(f"/posts/{post_id}").status_code)
+    print("Қайта оқимыз:", client.get(f"/posts/{post_id}").status_code)</code></pre>
 </div>
 </div>
 </section>
@@ -612,7 +612,7 @@ with tempfile.TemporaryDirectory() as folder:
         <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
-      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-11-11">11.11.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-01">01.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
       <p class="note footer-note">Сурет: <a href="https://commons.wikimedia.org/wiki/File:February_23rd_1908_Boys_Selling_Newspapers_on_Brooklyn_Bridge.jpg" rel="noopener">Бруклин көпіріндегі газет сатушылар, Lewis Hine, 1908</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
       <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>

@@ -1,4 +1,4 @@
-"""Проверка снимков «Код после шага N» (examples/*/steps/step-N.zip и английские examples/en/*/steps/step-N.zip,
+"""Проверка снимков «Код после шага N» (examples/*/steps/step-N.zip и переводы examples/en/, examples/kk/,
 собирает tools/sync_examples.py).
 
 Каждый архив распаковывается во временную папку — ровно то, что скачает ученик:
@@ -45,7 +45,7 @@ def run(folder, *args):
 
 def heading(archive):
     # Заголовок главной страницы на языке снимка
-    return '"My tasks"' if archive.relative_to(EX).parts[0] == "en" else '"Мои задачи"'
+    return {"en": '"My tasks"', "kk": '"Менің тапсырмаларым"'}.get(archive.relative_to(EX).parts[0], '"Мои задачи"')
 
 
 def check_flask(folder, archive):
@@ -63,7 +63,7 @@ def check_django(folder, archive):
 
 
 def main():
-    archives = sorted([*EX.glob("*/steps/step-*.zip"), *EX.glob("en/*/steps/step-*.zip")],
+    archives = sorted([*EX.glob("*/steps/step-*.zip"), *EX.glob("en/*/steps/step-*.zip"), *EX.glob("kk/*/steps/step-*.zip")],
                       key=lambda p: (p.relative_to(EX).parts[:-2], int(re.search(r"\d+", p.stem).group())))
     if not archives:
         print("ОШИБКА: снимков нет. Запустите python tools/sync_examples.py")

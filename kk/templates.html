@@ -67,7 +67,7 @@
      "learningResourceType": "Сабақ",
      "timeRequired": "PT40M",
      "isAccessibleForFree": true,
-     "dateModified": "2026-11-11",
+     "dateModified": "2026-12-01",
      "image": "https://pywebguide.github.io/assets/og/kk/templates.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -205,19 +205,19 @@
 app = Flask(__name__)
 
 PAGE = """
-&lt;h1&gt;Задачи: {{ tasks|length }}&lt;/h1&gt;
+&lt;h1&gt;Тапсырмалар: {{ tasks|length }}&lt;/h1&gt;
 {% for task in tasks %}
-  &lt;p&gt;{{ loop.index }}. {{ task.title }}{% if task.done %} (готово){% endif %}&lt;/p&gt;
+  &lt;p&gt;{{ loop.index }}. {{ task.title }}{% if task.done %} (дайын){% endif %}&lt;/p&gt;
 {% else %}
-  &lt;p&gt;Задач пока нет&lt;/p&gt;
+  &lt;p&gt;Әзірге тапсырма жоқ&lt;/p&gt;
 {% endfor %}
 """
 
 @app.route("/")
 def index():
     tasks = [
-        {"title": "Купить ракетку", "done": True},
-        {"title": "Прочитать про шаблоны", "done": False},
+        {"title": "Ракетка сатып алу", "done": True},
+        {"title": "Шаблондар туралы оқу", "done": False},
     ]
     return render_template_string(PAGE, tasks=tasks)
 
@@ -239,10 +239,10 @@ print(app.test_client().get("/").text)</code></pre>
     <button class="copy-btn" type="button">Көшіру</button>
   </div>
   <pre><code>&lt;!doctype html&gt;
-&lt;html lang="ru"&gt;
+&lt;html lang="kk"&gt;
 &lt;head&gt;&lt;title&gt;{% block title %}Сайт{% endblock %}&lt;/title&gt;&lt;/head&gt;
 &lt;body&gt;
-  &lt;nav&gt;&lt;a href="/"&gt;Главная&lt;/a&gt;&lt;/nav&gt;
+  &lt;nav&gt;&lt;a href="/"&gt;Басты бет&lt;/a&gt;&lt;/nav&gt;
   {% block content %}{% endblock %}
 &lt;/body&gt;
 &lt;/html&gt;</code></pre>
@@ -254,10 +254,10 @@ print(app.test_client().get("/").text)</code></pre>
   </div>
   <pre><code>{% extends "base.html" %}
 
-{% block title %}Задачи{% endblock %}
+{% block title %}Тапсырмалар{% endblock %}
 
 {% block content %}
-  &lt;h1&gt;Мои задачи&lt;/h1&gt;
+  &lt;h1&gt;Менің тапсырмаларым&lt;/h1&gt;
 {% endblock %}</code></pre>
 </div>
 </div>
@@ -281,10 +281,10 @@ app = Flask(__name__)
 
 @app.route("/")
 def index():
-    name = request.args.get("name", "гость")
+    name = request.args.get("name", "қонақ")
     safe = render_template_string("&lt;p&gt;{{ name }}&lt;/p&gt;", name=name)
     danger = render_template_string("&lt;p&gt;{{ name|safe }}&lt;/p&gt;", name=name)
-    return f"Правильно: {safe}\nОпасно:    {danger}"
+    return f"Дұрыс:   {safe}\nҚауіпті: {danger}"
 
 response = app.test_client().get("/", query_string={"name": "&lt;script&gt;alert(1)&lt;/script&gt;"})
 print(response.text)</code></pre>
@@ -310,7 +310,7 @@ tasks = []
 
 PAGE = """
 {% if error %}&lt;p&gt;{{ error }}&lt;/p&gt;{% endif %}
-&lt;form method="post"&gt;&lt;input name="title"&gt;&lt;button&gt;Добавить&lt;/button&gt;&lt;/form&gt;
+&lt;form method="post"&gt;&lt;input name="title"&gt;&lt;button&gt;Қосу&lt;/button&gt;&lt;/form&gt;
 &lt;ul&gt;{% for task in tasks %}&lt;li&gt;{{ task }}&lt;/li&gt;{% endfor %}&lt;/ul&gt;
 """
 
@@ -320,19 +320,19 @@ def index():
     if request.method == "POST":
         title = request.form.get("title", "").strip()
         if not title:
-            error = "Введите название"
+            error = "Атауын енгізіңіз"
         elif len(title) &gt; 100:
-            error = "Слишком длинное название"
+            error = "Атауы тым ұзын"
         else:
             tasks.append(title)
             return redirect(url_for("index"))
     return render_template_string(PAGE, tasks=tasks, error=error)
 
 client = app.test_client()
-print("Пустая форма:", "Введите название" in client.post("/", data={"title": " "}).text)
-response = client.post("/", data={"title": "Первая задача"})
-print("После добавления статус:", response.status_code, "переход на", response.location)
-print("Задачи:", tasks)</code></pre>
+print("Бос форма:", "Атауын енгізіңіз" in client.post("/", data={"title": " "}).text)
+response = client.post("/", data={"title": "Алғашқы тапсырма"})
+print("Қосқаннан кейінгі күй:", response.status_code, "өту мекенжайы", response.location)
+print("Тапсырмалар:", tasks)</code></pre>
 </div>
 <p class="note stack-gap">Сәтті POST-тан кейін қайта бағыттау жіберіңіз. Әйтпесе бетті жаңартқанда браузер жіберуді қайталайды да, тапсырма тағы бір рет қосылады.</p>
 </div>
@@ -370,7 +370,7 @@ print("Задачи:", tasks)</code></pre>
   <pre><code>from django import forms
 
 class TaskForm(forms.Form):
-    title = forms.CharField(label="Задача", max_length=100)</code></pre>
+    title = forms.CharField(label="Тапсырма", max_length=100)</code></pre>
 </div>
 <div class="code-block reveal">
   <div class="code-head">
@@ -398,7 +398,7 @@ def index(request):
   <pre><code>&lt;form method="post"&gt;
   {% csrf_token %}
   {{ form.as_p }}
-  &lt;button&gt;Добавить&lt;/button&gt;
+  &lt;button&gt;Қосу&lt;/button&gt;
 &lt;/form&gt;</code></pre>
 </div>
 </div>
@@ -443,7 +443,7 @@ def index(request):
         <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
-      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-11-11">11.11.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-01">01.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
       <p class="note footer-note">Сурет: <a href="https://commons.wikimedia.org/wiki/File:Zetterij_van_de_Deli_Courant_te_Medan,_NG-1990-14-11.jpg" rel="noopener">Deli Courant газетінің теру цехы, Рейксмузеум, CC0</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
       <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>

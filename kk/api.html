@@ -67,7 +67,7 @@
      "learningResourceType": "Сабақ",
      "timeRequired": "PT30M",
      "isAccessibleForFree": true,
-     "dateModified": "2026-11-17",
+     "dateModified": "2026-12-01",
      "image": "https://pywebguide.github.io/assets/og/kk/api.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -261,7 +261,7 @@ def create_task():
     data = request.get_json(silent=True) or {}
     title = str(data.get("title", "")).strip()
     if not title:
-        return {"error": "Поле title обязательно"}, 400
+        return {"error": "title өрісі міндетті"}, 400
     task = {"id": next_id, "title": title, "done": False}
     tasks[next_id] = task
     next_id += 1
@@ -271,7 +271,7 @@ def create_task():
 def update_task(task_id):
     task = tasks.get(task_id)
     if task is None:
-        return {"error": "Задача не найдена"}, 404
+        return {"error": "Тапсырма табылмады"}, 404
     data = request.get_json(silent=True) or {}
     if "done" in data:
         task["done"] = bool(data["done"])
@@ -280,17 +280,17 @@ def update_task(task_id):
 @app.delete("/tasks/&lt;int:task_id&gt;")
 def delete_task(task_id):
     if tasks.pop(task_id, None) is None:
-        return {"error": "Задача не найдена"}, 404
+        return {"error": "Тапсырма табылмады"}, 404
     return "", 204
 
 client = app.test_client()
-print(client.post("/tasks", json={}).status_code, "пустая задача")
-created = client.post("/tasks", json={"title": "Написать API"})
+print(client.post("/tasks", json={}).status_code, "бос тапсырма")
+created = client.post("/tasks", json={"title": "API жазу"})
 print(created.status_code, created.json)
 print(client.patch("/tasks/1", json={"done": True}).json)
 print(client.get("/tasks").json)
-print(client.delete("/tasks/1").status_code, "удалена")
-print(client.delete("/tasks/1").status_code, "повторное удаление")</code></pre>
+print(client.delete("/tasks/1").status_code, "жойылды")
+print(client.delete("/tasks/1").status_code, "қайта жою")</code></pre>
 </div>
 </div>
 </section>
@@ -313,7 +313,7 @@ from django.views.decorators.http import require_http_methods
 
 from .models import Task
 
-@csrf_exempt  # только для учебного примера: настоящему API нужна авторизация
+@csrf_exempt  # тек оқу мысалы үшін: нақты API-ға авторизация керек
 @require_http_methods(["GET", "POST"])
 def tasks(request):
     if request.method == "POST":
@@ -321,9 +321,9 @@ def tasks(request):
             data = json.loads(request.body)
             title = str(data.get("title", "")).strip()
         except (json.JSONDecodeError, AttributeError):
-            return JsonResponse({"error": "Неверный JSON"}, status=400)
+            return JsonResponse({"error": "JSON қате"}, status=400)
         if not title:
-            return JsonResponse({"error": "Поле title обязательно"}, status=400)
+            return JsonResponse({"error": "title өрісі міндетті"}, status=400)
         task = Task.objects.create(title=title)
         return JsonResponse({"id": task.id, "title": task.title}, status=201)
     return JsonResponse(list(Task.objects.values("id", "title")), safe=False)</code></pre>
@@ -409,7 +409,7 @@ def tasks(request):
         <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
-      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-11-17">17.11.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-01">01.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
       <p class="note footer-note">Сурет: <a href="https://commons.wikimedia.org/wiki/File:Olive_Edis;_Iwm_Photographer_of_the_Women%27s_Services_in_France_1919_Q7971.jpg" rel="noopener">Булоньдағы телеграфшы әйелдер, Olive Edis, 1919</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
       <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>

@@ -67,7 +67,7 @@
      "learningResourceType": "Қадамдық нұсқаулық",
      "timeRequired": "PT1H30M",
      "isAccessibleForFree": true,
-     "dateModified": "2026-11-17",
+     "dateModified": "2026-12-01",
      "image": "https://pywebguide.github.io/assets/og/kk/fastapi.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -251,7 +251,7 @@
           <div class="section-head reveal">
             <h2 id="prep-title">Не қажет болады</h2>
             <p>Жоба бос бумадан басталады және алғашқы жобаға тәуелді емес.</p>
-            <p class="download-row"><a class="btn btn-secondary" href="../examples/fastapi-todo.zip" download>Дайын кодты жүктеу (zip, 2 КБ)</a> <a href="https://github.com/pywebguide/pywebguide.github.io/tree/main/examples/fastapi-todo" rel="noopener">GitHub-та қарау</a></p>
+            <p class="download-row"><a class="btn btn-secondary" href="../examples/kk/fastapi-todo.zip" download>Дайын кодты жүктеу (zip, 2 КБ)</a> <a href="https://github.com/pywebguide/pywebguide.github.io/tree/main/examples/fastapi-todo" rel="noopener">GitHub-та қарау</a></p>
           </div>
 
           <div class="panel reveal">
@@ -344,7 +344,7 @@ Summary: FastAPI framework, high performance, easy to learn, fast to code, ready
                 </div>
                 <pre><code>from fastapi import FastAPI
 
-app = FastAPI(title="Список задач")
+app = FastAPI(title="Тапсырмалар тізімі")
 
 tasks = []
 
@@ -399,7 +399,7 @@ INFO:     Application startup complete.</pre>
 from fastapi import FastAPI
 from pydantic import BaseModel, ConfigDict, Field
 
-app = FastAPI(title="Список задач")
+app = FastAPI(title="Тапсырмалар тізімі")
 
 class TaskCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
@@ -432,14 +432,14 @@ def create_task(data: TaskCreate) -&gt; Task:
                 <li><code>itertools</code> модуліндегі <code>count(1)</code> әр <code>next(ids)</code> сайын 1, 2, 3… нөмірлерін бір-бірден береді.</li>
               </ul>
               <p>
-                Сұрау жіберейік. <code>http://127.0.0.1:8000/docs</code> ашып, <strong>POST /tasks</strong> жолын ашыңыз, <strong>Try it out</strong> басып, <strong>Request body</strong> өрісіне <code>{"title": "Купить хлеб"}</code> мәтінін жазыңыз да, <strong>Execute</strong> басыңыз. Содан кейін дәл солай <code>{"title": "   "}</code> — үш бос орынды жіберіңіз.
+                Сұрау жіберейік. <code>http://127.0.0.1:8000/docs</code> ашып, <strong>POST /tasks</strong> жолын ашыңыз, <strong>Try it out</strong> басып, <strong>Request body</strong> өрісіне <code>{"title": "Нан сатып алу"}</code> мәтінін жазыңыз да, <strong>Execute</strong> басыңыз. Содан кейін дәл солай <code>{"title": "   "}</code> — үш бос орынды жіберіңіз.
               </p>
               <div class="step-result">
                 <p class="step-result-title">Күтілетін нәтиже</p>
                 <p>Бірінші сұрау: <code>201</code> коды және <strong>Response body</strong> өрісінде жасалған тапсырма:</p>
-                <pre class="step-output" data-check="http" data-request="POST /tasks {&quot;title&quot;: &quot;Купить хлеб&quot;}" data-code="201">{
+                <pre class="step-output" data-check="http" data-request="POST /tasks {&quot;title&quot;: &quot;Нан сатып алу&quot;}" data-code="201">{
   "id": 1,
-  "title": "Купить хлеб",
+  "title": "Нан сатып алу",
   "done": false
 }</pre>
                 <p>Екінші сұрау: <code>422</code> коды. Бұл — Pydantic жауабы, <code>create_task</code> функциясы шақырылған жоқ:</p>
@@ -479,7 +479,7 @@ def create_task(data: TaskCreate) -&gt; Task:
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
-app = FastAPI(title="Список задач")
+app = FastAPI(title="Тапсырмалар тізімі")
 
 class TaskCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
@@ -496,7 +496,7 @@ ids = count(1)
 
 def find(task_id: int) -&gt; Task:
     if task_id not in tasks:
-        raise HTTPException(status_code=404, detail="Задача не найдена")
+        raise HTTPException(status_code=404, detail="Тапсырма табылмады")
     return tasks[task_id]
 
 @app.get("/tasks")
@@ -522,29 +522,29 @@ def delete_task(task_id: int) -&gt; None:
                 <li><code>HTTPException(status_code=404, …)</code> функцияны тоқтатып, клиентке код пен хабарламамен жауап береді. Әр маршрутта тексеруді қайталамау үшін іздеу <code>find</code> функциясына шығарылған.</li>
                 <li>Жою <code>204 No Content</code> деп жауап береді: бәрі сәтті өтті, ал көрсететін ештеңе жоқ, сондықтан жауаптың денесі жоқ. Мұны <code>-&gt; None</code> да айтады.</li>
               </ul>
-              <p><code>/docs</code> ішінде екі тапсырма қосыңыз («Купить хлеб» және «Выучить FastAPI»), содан кейін <strong>GET /tasks/{task_id}</strong> бетін 1 және 99 нөмірлерімен ашып, 1-тапсырманы <strong>DELETE</strong> арқылы жойыңыз да, бүкіл тізімді қайта сұраңыз.</p>
+              <p><code>/docs</code> ішінде екі тапсырма қосыңыз («Нан сатып алу» және «FastAPI үйрену»), содан кейін <strong>GET /tasks/{task_id}</strong> бетін 1 және 99 нөмірлерімен ашып, 1-тапсырманы <strong>DELETE</strong> арқылы жойыңыз да, бүкіл тізімді қайта сұраңыз.</p>
               <div class="step-result">
                 <p class="step-result-title">Күтілетін нәтиже</p>
                 <p>Қосу 1 және 2 нөмірлі тапсырмаларды қайтарады (<code>201</code> коды):</p>
-                <pre class="step-output" data-check="http" data-request="POST /tasks {&quot;title&quot;: &quot;Купить хлеб&quot;}" data-code="201">{
+                <pre class="step-output" data-check="http" data-request="POST /tasks {&quot;title&quot;: &quot;Нан сатып алу&quot;}" data-code="201">{
   "id": 1,
-  "title": "Купить хлеб",
+  "title": "Нан сатып алу",
   "done": false
 }</pre>
-                <pre class="step-output" data-check="http" data-request="POST /tasks {&quot;title&quot;: &quot;Выучить FastAPI&quot;}" data-code="201">{
+                <pre class="step-output" data-check="http" data-request="POST /tasks {&quot;title&quot;: &quot;FastAPI үйрену&quot;}" data-code="201">{
   "id": 2,
-  "title": "Выучить FastAPI",
+  "title": "FastAPI үйрену",
   "done": false
 }</pre>
                 <p>1-тапсырма — <code>200</code> коды:</p>
                 <pre class="step-output" data-check="http" data-request="GET /tasks/1" data-code="200">{
   "id": 1,
-  "title": "Купить хлеб",
+  "title": "Нан сатып алу",
   "done": false
 }</pre>
                 <p>99-тапсырма жоқ — <code>404</code> коды және <code>HTTPException</code> хабарламасы:</p>
                 <pre class="step-output" data-check="http" data-request="GET /tasks/99" data-code="404">{
-  "detail": "Задача не найдена"
+  "detail": "Тапсырма табылмады"
 }</pre>
                 <p>Жою — <code>204</code> коды, дене жоқ, Swagger тек жауап тақырыптарын көрсетеді:</p>
                 <pre class="step-output" data-check="http" data-request="DELETE /tasks/1" data-code="204">Code 204</pre>
@@ -552,7 +552,7 @@ def delete_task(task_id: int) -&gt; None:
                 <pre class="step-output" data-check="http" data-request="GET /tasks" data-code="200">[
   {
     "id": 2,
-    "title": "Выучить FastAPI",
+    "title": "FastAPI үйрену",
     "done": false
   }
 ]</pre>
@@ -564,11 +564,11 @@ def delete_task(task_id: int) -&gt; None:
             <li class="project-step reveal">
               <h3>5-қадам. Автоқұжаттаманы зерттеңіз</h3>
               <p>
-                <code>/docs</code> бетін сіз жазған жоқсыз: FastAPI оны кодтан құрастырды. Маршруттарды, параметрлерді, модельдер мен жауап кодтарын ол OpenAPI стандартында сипаттайды — бұл <code>/openapi.json</code> файлы, ал <code>/docs</code> (Swagger UI) мен <code>/redoc</code> (ReDoc) — сол файлды оқуға арналған екі қабықша. «List Tasks» сияқты жазулар функция атауларынан, ал «Список задач» <code>FastAPI(title=…)</code> ішінен алынған. Төмендегі <strong>Schemas</strong> бөлімін ашыңыз: онда <code>Task</code> және <code>TaskCreate</code> модельдері шектеулерімен бірге берілген.
+                <code>/docs</code> бетін сіз жазған жоқсыз: FastAPI оны кодтан құрастырды. Маршруттарды, параметрлерді, модельдер мен жауап кодтарын ол OpenAPI стандартында сипаттайды — бұл <code>/openapi.json</code> файлы, ал <code>/docs</code> (Swagger UI) мен <code>/redoc</code> (ReDoc) — сол файлды оқуға арналған екі қабықша. «List Tasks» сияқты жазулар функция атауларынан, ал «Тапсырмалар тізімі» <code>FastAPI(title=…)</code> ішінен алынған. Төмендегі <strong>Schemas</strong> бөлімін ашыңыз: онда <code>Task</code> және <code>TaskCreate</code> модельдері шектеулерімен бірге берілген.
               </p>
               <figure class="shot">
                 <p class="shot-title">Қалай көрінуі керек</p>
-                <img src="../assets/img/project/fastapi-docs.webp" width="1120" height="464" alt="/docs беті: «Список задач» тақырыбы, 0.1.0 нұсқасы, OAS 3.1 және төрт маршрут — GET /tasks, POST /tasks, GET /tasks/{task_id}, DELETE /tasks/{task_id}" loading="lazy" decoding="async">
+                <img src="../assets/img/project/fastapi-docs.kk.webp" width="1120" height="464" alt="/docs беті: «Тапсырмалар тізімі» тақырыбы, 0.1.0 нұсқасы, OAS 3.1 және төрт маршрут — GET /tasks, POST /tasks, GET /tasks/{task_id}, DELETE /tasks/{task_id}" loading="lazy" decoding="async">
                 <figcaption>/docs мекенжайындағы Swagger UI: main.py ішіндегі төрт маршрут. Тақырып астындағы /openapi.json сілтемесі API сипаттамасын JSON пішімінде ашады.</figcaption>
               </figure>
               <p class="step-result-note"><code>/docs</code> пен <code>/redoc</code> безендіруін браузер интернеттен, cdn.jsdelivr.net сайтынан жүктейді. Интернетсіз бұл беттер бос болады, бірақ API-дің өзі жұмыс істейді.</p>
@@ -597,10 +597,10 @@ def empty_list():
     main.tasks.clear()
 
 def test_create_and_list():
-    response = client.post("/tasks", json={"title": "Купить хлеб"})
+    response = client.post("/tasks", json={"title": "Нан сатып алу"})
     assert response.status_code == 201
     task = response.json()
-    assert task["title"] == "Купить хлеб"
+    assert task["title"] == "Нан сатып алу"
     assert task["done"] is False
     assert client.get("/tasks").json() == [task]
 
@@ -612,10 +612,10 @@ def test_empty_title_is_rejected():
 def test_missing_task_is_404():
     response = client.get("/tasks/999")
     assert response.status_code == 404
-    assert response.json() == {"detail": "Задача не найдена"}
+    assert response.json() == {"detail": "Тапсырма табылмады"}
 
 def test_delete():
-    task_id = client.post("/tasks", json={"title": "Удалить меня"}).json()["id"]
+    task_id = client.post("/tasks", json={"title": "Мені жою"}).json()["id"]
     assert client.delete(f"/tasks/{task_id}").status_code == 204
     assert client.get(f"/tasks/{task_id}").status_code == 404
 
@@ -695,7 +695,7 @@ def update_task(task_id: int, data: TaskUpdate) -&gt; Task:
                     <button class="copy-btn" type="button">Көшіру</button>
                   </div>
                   <pre><code>def test_mark_done():
-    task_id = client.post("/tasks", json={"title": "Сделать"}).json()["id"]
+    task_id = client.post("/tasks", json={"title": "Орындау"}).json()["id"]
     response = client.patch(f"/tasks/{task_id}", json={"done": True})
     assert response.status_code == 200
     assert response.json()["done"] is True
@@ -856,7 +856,7 @@ def update_task(task_id: int, data: TaskUpdate) -&gt; Task:
         <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
-      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-11-17">17.11.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-01">01.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
       <p class="note footer-note">Сурет: <a href="https://commons.wikimedia.org/wiki/File:Photograph_of_Women_Working_at_a_Bell_System_Telephone_Switchboard_(3660047829).jpg" rel="noopener">Bell System коммутаторы, АҚШ Ұлттық архиві</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
       <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>

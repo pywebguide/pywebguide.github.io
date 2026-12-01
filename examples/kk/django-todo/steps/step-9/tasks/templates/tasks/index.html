@@ -1,0 +1,26 @@
+<h1>Менің тапсырмаларым</h1>
+
+<form method="post">
+  {% csrf_token %}
+  {{ form.title }}
+  <button>Қосу</button>
+  {{ form.title.errors }}
+</form>
+
+<ul>
+  {% for task in tasks %}
+    <li>
+      {% if task.done %}<s>{{ task.title }}</s>{% else %}{{ task.title }}{% endif %}
+      <form method="post" action="{% url 'toggle' task.pk %}">
+        {% csrf_token %}
+        <button>{% if task.done %}Қайтару{% else %}Дайын{% endif %}</button>
+      </form>
+      <form method="post" action="{% url 'delete' task.pk %}">
+        {% csrf_token %}
+        <button>Жою</button>
+      </form>
+    </li>
+  {% empty %}
+    <li>Әзірге тапсырма жоқ.</li>
+  {% endfor %}
+</ul>

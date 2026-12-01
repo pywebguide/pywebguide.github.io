@@ -19,12 +19,12 @@
     python tools/sync_examples.py           # обновить examples/, снимки, архивы и ссылки на странице
     python tools/sync_examples.py --check   # только проверить совпадение (для CI)
 
-Английская версия — то же из английских страниц (en/project.html, en/django-next.html, en/fastapi.html,
-их код собирает tools/translate.py) в examples/en/. Файлы, которых на странице нет, лежат в examples/en/
-как есть: README.txt и тесты первого проекта переведены вручную, остальное — копии из examples/.
-Ссылки на архивы в en/ ставит tools/translate.py: он берёт examples/en/…, если такой файл есть.
+Переводы — то же из страниц en/ и kk/ (project.html, django-next.html, fastapi.html, их код собирает
+tools/translate.py) в examples/en/ и examples/kk/. Файлы, которых на странице нет, лежат там как есть:
+README.txt и тесты первого проекта переведены вручную, остальное — копии из examples/.
+Ссылки на архивы в en/ и kk/ ставит tools/translate.py: он берёт examples/<язык>/…, если такой файл есть.
 
-    python tools/sync_examples.py en           # обновить examples/en/
+    python tools/sync_examples.py en           # обновить examples/en/ (kk — examples/kk/)
     python tools/sync_examples.py en --check
 """
 import html
@@ -38,7 +38,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-LANG = "en" if "en" in sys.argv[1:] else ""
+LANG = next((arg for arg in sys.argv[1:] if arg in ("en", "kk")), "")
 EX = ROOT / "examples" / LANG
 PAGE = ROOT / LANG / "project.html"
 SKIP_PARTS = {"__pycache__", "steps", ".pytest_cache"}
@@ -53,7 +53,8 @@ DJANGO = {
     "mysite/urls.py": "mysite/urls.py",
     "tasks/templates/tasks/index.html": "tasks/templates/tasks/index.html",
 }
-TITLES = {"": ("Список задач на Flask", "Список задач на Django"), "en": ("To-do list with Flask", "To-do list with Django")}[LANG]
+TITLES = {"": ("Список задач на Flask", "Список задач на Django"), "en": ("To-do list with Flask", "To-do list with Django"),
+          "kk": ("Flask-тағы тапсырмалар тізімі", "Django-дағы тапсырмалар тізімі")}[LANG]
 PROJECTS = {"flask-todo": ("flask", TITLES[0], FLASK), "django-todo": ("django", TITLES[1], DJANGO)}
 TERMINAL = ("Терминал", "Terminal")
 SETTINGS = "mysite/settings.py"
@@ -200,6 +201,20 @@ def readme(project, name, title, number, total):
             "    .venv\\Scripts\\activate          (macOS and Linux: source .venv/bin/activate)\n"
             "    pip install -r requirements.txt\n"
             f"Run: {run}\n"
+        )
+    if LANG == "kk":
+        done = "1-қадам" if number == 1 else f"1–{number} қадамдар"
+        return (
+            f"{title} — {number}-қадамнан кейінгі код, барлығы {total} қадам (PyWeb Guide)\n"
+            f"https://pywebguide.github.io/kk/project.html#{name}\n\n"
+            f"Егер {done} дұрыс орындалса, жоба осылай көрінеді. Өз файлдарыңызды онымен\n"
+            f"салыстырыңыз немесе архивті ашып, {number + 1}-қадамнан жалғастырыңыз.\n"
+            f"Жобаның толық коды: https://pywebguide.github.io/examples/kk/{project}.zip\n\n"
+            "Орта және тәуелділіктер — 1-қадамдағыдай:\n"
+            "    python -m venv .venv\n"
+            "    .venv\\Scripts\\activate          (macOS және Linux: source .venv/bin/activate)\n"
+            "    pip install -r requirements.txt\n"
+            f"Іске қосу: {run}\n"
         )
     done = "шаг 1 сделан" if number == 1 else f"шаги 1–{number} сделаны"
     return (

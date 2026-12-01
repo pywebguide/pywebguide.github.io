@@ -17,7 +17,7 @@
     python tools/check_django_next.py          # проверить
     python tools/check_django_next.py --show   # напечатать настоящий вывод для каждого data-check
     python tools/check_django_next.py en       # то же для en/django-next.html: начало и итог — examples/en/
-    python tools/check_django_next.py kk       # kk/django-next.html: код там русский, с examples/ не сверяется
+    python tools/check_django_next.py kk       # kk/django-next.html и examples/kk/
 """
 import html
 import os
@@ -31,14 +31,14 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LANG = next((arg for arg in sys.argv[1:] if arg in ("kk", "en")), "")
 PAGE = ROOT / LANG / "django-next.html"
-# Английская страница идёт со своим кодом: examples/en/ (собирает tools/sync_examples.py en)
-EX = ROOT / "examples" / ("en" if LANG == "en" else "")
+# Переводы идут со своим кодом: examples/en/, examples/kk/ (собирает tools/sync_examples.py en, kk)
+EX = ROOT / "examples" / LANG
 START = EX / "django-todo"
 FINAL = EX / "django-next"
 FILE_LABEL = re.compile(r"^(tasks|mysite)/[\w/]+\.(py|html)$")
 SHELL_LABEL = "python manage.py shell"
 # Задачи, которые ученик добавил в первом проекте; на английской странице они тоже английские
-STARTER_TASKS = ("Buy bread", "Read a chapter") if LANG == "en" else ("Купить хлеб", "Прочитать главу")
+STARTER_TASKS = {"en": ("Buy bread", "Read a chapter"), "kk": ("Нан сатып алу", "Тарауды оқу")}.get(LANG, ("Купить хлеб", "Прочитать главу"))
 TERMINAL = ("Терминал", "Terminal")
 
 # Ввод строк в shell так, как их видно в терминале: «>>> » и «... » перед строкой, затем результат.
@@ -184,9 +184,8 @@ def main():
                 if not matches(expected, actual):
                     errors.append(f"шаг {number} [{key}]: вывод расходится со страницей.\nНа странице:\n{expected}\nНа самом деле:\n{actual}")
 
-        # Миграция, созданная по шагам, и итоговые файлы совпадают с examples/django-next (examples/en/ для en)
-        if LANG != "kk":
-            compare_final(project, errors)
+        # Миграция, созданная по шагам, и итоговые файлы совпадают с examples/django-next (в переводах — examples/<язык>/)
+        compare_final(project, errors)
 
     for error in errors:
         print("ОШИБКА", error, "\n")

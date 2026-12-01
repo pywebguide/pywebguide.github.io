@@ -13,7 +13,7 @@
     python tools/check_fastapi.py          # проверить
     python tools/check_fastapi.py --show   # напечатать настоящий вывод для каждого data-check
     python tools/check_fastapi.py en       # то же для en/fastapi.html, итог сверяется с examples/en/fastapi-todo
-    python tools/check_fastapi.py kk       # kk/fastapi.html: код там русский, с examples/ не сверяется
+    python tools/check_fastapi.py kk       # kk/fastapi.html и examples/kk/fastapi-todo
 """
 import html
 import json
@@ -30,7 +30,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 LANG = next((arg for arg in sys.argv[1:] if arg in ("kk", "en")), "")
 PAGE = ROOT / LANG / "fastapi.html"
-FINAL = ROOT / "examples" / ("en" if LANG == "en" else "") / "fastapi-todo"
+FINAL = ROOT / "examples" / LANG / "fastapi-todo"
 FILES = ("main.py", "test_main.py")
 
 # Запросы шага к одному экземпляру приложения; печатает JSON-список [код, тело как в /docs или null]
@@ -149,7 +149,7 @@ def main():
                     print(f"--- шаг {number} [{label}]\n{actual}")
                 if norm(expected) != norm(actual):
                     errors.append(f"шаг {number} [{label}]: вывод расходится со страницей.\nНа странице:\n{expected}\nНа самом деле:\n{actual}")
-        for name in FILES if LANG != "kk" else ():
+        for name in FILES:
             mine = (folder / name).read_text(encoding="utf-8")
             if mine != (FINAL / name).read_text(encoding="utf-8").replace("\r\n", "\n"):
                 errors.append(f"{FINAL.relative_to(ROOT).as_posix()}/{name} не совпадает с кодом после последнего шага")
