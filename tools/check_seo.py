@@ -1,7 +1,7 @@
 """Проверка разметки для поисковых систем и мессенджеров без сети. Код выхода 1 при ошибках.
 
 Для каждой страницы трёх языков: title до 60 символов и description 120–160 без повторов между страницами,
-canonical на свой адрес, hreflang на ru, kk, en и x-default, og:image и twitter:image указывают на картинку
+canonical на свой адрес, hreflang на ru, kk, en и x-default (английская версия), og:image и twitter:image указывают на картинку
 1200×630, которая есть в assets/og/, JSON-LD разбирается и устроен по schema.org (обязательные поля типов),
 все страницы есть в sitemap.xml, а 404 закрыта noindex и в карту не попала; llms.txt ссылается на все страницы.
 
@@ -224,7 +224,7 @@ def main():
         if (head.meta.get("og:url") or [""])[0] != url:
             errors.append(f"{name}: og:url не совпадает с canonical")
         for other in (*layout.LANGS, "x-default"):
-            want = layout.page_url("ru" if other == "x-default" else other, slug)
+            want = layout.page_url(layout.default_lang(slug) if other == "x-default" else other, slug)
             got = head.alternates.get(other)
             if got != want:
                 errors.append(f"{name}: hreflang {other} = {got}, нужен {want}")

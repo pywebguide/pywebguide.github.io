@@ -186,6 +186,11 @@ def footer_links_html(lang):
     return '      <div class="footer-links">\n' + "\n".join(cols) + "\n      </div>"
 
 
+def default_lang(slug):
+    """Язык для hreflang="x-default" — для тех, чей язык не ru и не kk: английский, если перевод есть."""
+    return "en" if exists("en", slug) else "ru"
+
+
 def alternates_html(slug):
     langs = [l for l in LANGS if exists(l, slug)]
     if len(langs) < 2:
@@ -195,7 +200,7 @@ def alternates_html(slug):
         return SITE + ("" if l == "ru" else l + "/") + ("" if slug == "index.html" else slug)
 
     lines = [f'  <link rel="alternate" hreflang="{l}" href="{url(l)}">' for l in langs]
-    lines.append(f'  <link rel="alternate" hreflang="x-default" href="{url("ru")}">')
+    lines.append(f'  <link rel="alternate" hreflang="x-default" href="{url(default_lang(slug))}">')
     return "\n".join(lines)
 
 
@@ -518,7 +523,7 @@ def sitemap_xml():
             if len(langs) > 1:
                 for other in langs:
                     lines.append(f'    <xhtml:link rel="alternate" hreflang="{other}" href="{page_url(other, slug)}"/>')
-                lines.append(f'    <xhtml:link rel="alternate" hreflang="x-default" href="{page_url("ru", slug)}"/>')
+                lines.append(f'    <xhtml:link rel="alternate" hreflang="x-default" href="{page_url(default_lang(slug), slug)}"/>')
             lines.append("  </url>")
     lines.append("</urlset>")
     return "\n".join(lines) + "\n"
