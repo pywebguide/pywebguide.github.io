@@ -65,7 +65,7 @@
      "educationalLevel": "Beginner",
      "learningResourceType": "Interactive environment",
      "isAccessibleForFree": true,
-     "dateModified": "2026-11-11",
+     "dateModified": "2026-12-01",
      "image": "https://pywebguide.github.io/assets/og/en/playground.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -195,18 +195,18 @@
 </div>
 <textarea class="editor-area" rows="16" spellcheck="false" aria-label="Python code"></textarea>
 <div class="code-block stack-gap" data-output></div>
-<template data-sample="basics" data-title="Основы: функции и списки">
+<template data-sample="basics" data-title="Basics: functions and lists">
 def greet(name):
-    return f"Привет, {name}!"
+    return f"Hello, {name}!"
 
-for name in ["Ернар", "Руслан", "мир"]:
+for name in ["Ernar", "Ruslan", "world"]:
     print(greet(name))
 
 squares = [n * n for n in range(1, 6)]
-print("Квадраты:", squares)
-print("Сумма:", sum(squares))</template>
-<template data-sample="dict" data-title="Словари: подсчёт слов">
-text = "python для веба python для всех"
+print("Squares:", squares)
+print("Sum:", sum(squares))</template>
+<template data-sample="dict" data-title="Dictionaries: counting words">
+text = "python for the web python for everyone"
 
 counts = {}
 for word in text.split():
@@ -214,33 +214,33 @@ for word in text.split():
 
 for word, count in sorted(counts.items(), key=lambda item: -item[1]):
     print(word, count)</template>
-<template data-sample="sql" data-title="SQLite: база данных в памяти">
+<template data-sample="sql" data-title="SQLite: an in-memory database">
 import sqlite3
 
 db = sqlite3.connect(":memory:")
 db.execute("CREATE TABLE tasks (id INTEGER PRIMARY KEY, title TEXT, done INTEGER)")
 db.executemany(
     "INSERT INTO tasks (title, done) VALUES (?, ?)",
-    [("Выучить SQL", 1), ("Сделать API", 0), ("Написать тесты", 0)],
+    [("Learn SQL", 1), ("Build an API", 0), ("Write tests", 0)],
 )
 
 for row in db.execute("SELECT title FROM tasks WHERE done = 0 ORDER BY title"):
     print(row[0])</template>
-<template data-sample="flask" data-title="Flask: приложение и тестовый клиент">
+<template data-sample="flask" data-title="Flask: an app and the test client">
 from flask import Flask, request
 
 app = Flask(__name__)
 
 @app.get("/hello/&lt;name&gt;")
 def hello(name):
-    return {"message": f"Привет, {name}!", "lang": request.args.get("lang", "ru")}
+    return {"message": f"Hello, {name}!", "lang": request.args.get("lang", "en")}
 
 client = app.test_client()
 response = client.get("/hello/Python?lang=kk")
 print(response.status_code)
 print(response.json)
 print(client.get("/nope").status_code)</template>
-<template data-sample="error" data-title="Ошибка: как читать сообщение">
+<template data-sample="error" data-title="Errors: how to read the message">
 def divide(a, b):
     return a / b
 
@@ -291,7 +291,7 @@ print(divide(1, 0))</template>
         <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, a learning project about Python in web development</p>
-      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-11-11">11.11.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
+      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-01">01.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
       <p class="note footer-note">Photo: <a href="https://commons.wikimedia.org/wiki/File:Building_sand_castles,_Westerland,_Sylt,_Schleswig-Holstein,_Germany-LCCN2002720670.tif" rel="noopener">sand forts on the beach of Sylt, 1890s</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
       <p class="note footer-note">This is a learning site. Messages from the form are sent through the public Issues section on GitHub. No GitHub account? <a href="contacts.html#no-github">Write directly</a>.</p>

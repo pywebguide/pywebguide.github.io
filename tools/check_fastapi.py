@@ -12,6 +12,8 @@
 
     python tools/check_fastapi.py          # проверить
     python tools/check_fastapi.py --show   # напечатать настоящий вывод для каждого data-check
+    python tools/check_fastapi.py en       # то же для перевода en/fastapi.html (kk — для kk/); код в переводе свой,
+                                           # поэтому с examples/fastapi-todo он не сверяется
 """
 import html
 import json
@@ -26,7 +28,8 @@ import time
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGE = ROOT / "fastapi.html"
+LANG = next((arg for arg in sys.argv[1:] if arg in ("kk", "en")), "")
+PAGE = ROOT / LANG / "fastapi.html"
 FINAL = ROOT / "examples" / "fastapi-todo"
 FILES = ("main.py", "test_main.py")
 
@@ -146,7 +149,7 @@ def main():
                     print(f"--- шаг {number} [{label}]\n{actual}")
                 if norm(expected) != norm(actual):
                     errors.append(f"шаг {number} [{label}]: вывод расходится со страницей.\nНа странице:\n{expected}\nНа самом деле:\n{actual}")
-        for name in FILES:
+        for name in FILES if not LANG else ():
             mine = (folder / name).read_text(encoding="utf-8")
             if mine != (FINAL / name).read_text(encoding="utf-8").replace("\r\n", "\n"):
                 errors.append(f"examples/fastapi-todo/{name} не совпадает с кодом после последнего шага")

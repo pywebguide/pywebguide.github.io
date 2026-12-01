@@ -66,7 +66,7 @@
      "learningResourceType": "Step-by-step guide",
      "timeRequired": "PT2H",
      "isAccessibleForFree": true,
-     "dateModified": "2026-11-11",
+     "dateModified": "2026-12-01",
      "image": "https://pywebguide.github.io/assets/og/en/project2.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -255,7 +255,7 @@ def create_app(database="blog.db"):
         if connection is not None:
             connection.close()
 
-    # маршруты из следующих шагов идут здесь
+    # routes from the next steps go here
 
     return app</code></pre>
 </div>
@@ -271,13 +271,13 @@ def create_app(database="blog.db"):
   </div>
   <pre><code>def validate_post(data):
     if not isinstance(data, dict):
-        return None, "Нужен JSON-объект"
+        return None, "A JSON object is required"
     title = str(data.get("title", "")).strip()
     body = str(data.get("body", "")).strip()
     if not title or len(title) &gt; 120:
-        return None, "Заголовок обязателен, не длиннее 120 символов"
+        return None, "Title is required, at most 120 characters"
     if not body:
-        return None, "Текст обязателен"
+        return None, "Body is required"
     return {"title": title, "body": body}, None</code></pre>
 </div>
 <label class="step-check"><input type="checkbox" data-step="3"> Step done</label>
@@ -322,7 +322,7 @@ def create_app(database="blog.db"):
     def get_post(post_id):
         row = db().execute("SELECT * FROM posts WHERE id = ?", (post_id,)).fetchone()
         if row is None:
-            return {"error": "Запись не найдена"}, 404
+            return {"error": "Post not found"}, 404
         return dict(row)
 
     @app.put("/posts/&lt;int:post_id&gt;")
@@ -336,7 +336,7 @@ def create_app(database="blog.db"):
         )
         db().commit()
         if cursor.rowcount == 0:
-            return {"error": "Запись не найдена"}, 404
+            return {"error": "Post not found"}, 404
         return get_post(post_id)
 
     @app.delete("/posts/&lt;int:post_id&gt;")
@@ -344,7 +344,7 @@ def create_app(database="blog.db"):
         cursor = db().execute("DELETE FROM posts WHERE id = ?", (post_id,))
         db().commit()
         if cursor.rowcount == 0:
-            return {"error": "Запись не найдена"}, 404
+            return {"error": "Post not found"}, 404
         return "", 204</code></pre>
 </div>
 <p>Running on your computer: <code>flask --app "app:create_app()" run --debug</code>.</p>
@@ -367,16 +367,16 @@ def client(tmp_path):
     return create_app(tmp_path / "test.db").test_client()
 
 def test_create_and_read(client):
-    created = client.post("/posts", json={"title": "Привет", "body": "Текст"})
+    created = client.post("/posts", json={"title": "Hello", "body": "Text"})
     assert created.status_code == 201
     post_id = created.json["id"]
-    assert client.get(f"/posts/{post_id}").json["title"] == "Привет"
+    assert client.get(f"/posts/{post_id}").json["title"] == "Hello"
 
 def test_empty_title_rejected(client):
-    assert client.post("/posts", json={"title": " ", "body": "Текст"}).status_code == 400
+    assert client.post("/posts", json={"title": " ", "body": "Text"}).status_code == 400
 
 def test_delete(client):
-    post_id = client.post("/posts", json={"title": "А", "body": "Б"}).json["id"]
+    post_id = client.post("/posts", json={"title": "A", "body": "B"}).json["id"]
     assert client.delete(f"/posts/{post_id}").status_code == 204
     assert client.get(f"/posts/{post_id}").status_code == 404</code></pre>
 </div>
@@ -391,14 +391,14 @@ def test_delete(client):
     <button class="copy-btn" type="button">Copy</button>
   </div>
   <pre><code>&lt;!doctype html&gt;
-&lt;html lang="ru"&gt;
+&lt;html lang="en"&gt;
 &lt;meta charset="utf-8"&gt;
-&lt;title&gt;Блог&lt;/title&gt;
-&lt;h1&gt;Блог&lt;/h1&gt;
+&lt;title&gt;Blog&lt;/title&gt;
+&lt;h1&gt;Blog&lt;/h1&gt;
 &lt;form id="form"&gt;
-  &lt;input name="title" placeholder="Заголовок" required&gt;
-  &lt;textarea name="body" placeholder="Текст" required&gt;&lt;/textarea&gt;
-  &lt;button&gt;Опубликовать&lt;/button&gt;
+  &lt;input name="title" placeholder="Title" required&gt;
+  &lt;textarea name="body" placeholder="Text" required&gt;&lt;/textarea&gt;
+  &lt;button&gt;Publish&lt;/button&gt;
 &lt;/form&gt;
 &lt;div id="posts"&gt;&lt;/div&gt;
 &lt;script&gt;
@@ -468,13 +468,13 @@ CREATE TABLE IF NOT EXISTS posts (
 
 def validate_post(data):
     if not isinstance(data, dict):
-        return None, "Нужен JSON-объект"
+        return None, "A JSON object is required"
     title = str(data.get("title", "")).strip()
     body = str(data.get("body", "")).strip()
     if not title or len(title) &gt; 120:
-        return None, "Заголовок обязателен, не длиннее 120 символов"
+        return None, "Title is required, at most 120 characters"
     if not body:
-        return None, "Текст обязателен"
+        return None, "Body is required"
     return {"title": title, "body": body}, None
 
 def create_app(database="blog.db"):
@@ -515,7 +515,7 @@ def create_app(database="blog.db"):
     def get_post(post_id):
         row = db().execute("SELECT * FROM posts WHERE id = ?", (post_id,)).fetchone()
         if row is None:
-            return {"error": "Запись не найдена"}, 404
+            return {"error": "Post not found"}, 404
         return dict(row)
 
     @app.put("/posts/&lt;int:post_id&gt;")
@@ -529,7 +529,7 @@ def create_app(database="blog.db"):
         )
         db().commit()
         if cursor.rowcount == 0:
-            return {"error": "Запись не найдена"}, 404
+            return {"error": "Post not found"}, 404
         return get_post(post_id)
 
     @app.delete("/posts/&lt;int:post_id&gt;")
@@ -537,22 +537,22 @@ def create_app(database="blog.db"):
         cursor = db().execute("DELETE FROM posts WHERE id = ?", (post_id,))
         db().commit()
         if cursor.rowcount == 0:
-            return {"error": "Запись не найдена"}, 404
+            return {"error": "Post not found"}, 404
         return "", 204
 
     return app
 
-# Проверка без настоящего сервера
+# Check without a real server
 with tempfile.TemporaryDirectory() as folder:
     client = create_app(Path(folder) / "blog.db").test_client()
-    print("Пустой заголовок:", client.post("/posts", json={"title": "", "body": "x"}).status_code)
-    created = client.post("/posts", json={"title": "Первая запись", "body": "Привет!"})
-    print("Создана:", created.status_code, created.json["title"])
+    print("Empty title:", client.post("/posts", json={"title": "", "body": "x"}).status_code)
+    created = client.post("/posts", json={"title": "First post", "body": "Hello!"})
+    print("Created:", created.status_code, created.json["title"])
     post_id = created.json["id"]
-    print("Изменена:", client.put(f"/posts/{post_id}", json={"title": "Новая", "body": "Текст"}).json["title"])
-    print("Список:", [post["title"] for post in client.get("/posts").json])
-    print("Удалена:", client.delete(f"/posts/{post_id}").status_code)
-    print("Снова читаем:", client.get(f"/posts/{post_id}").status_code)</code></pre>
+    print("Updated:", client.put(f"/posts/{post_id}", json={"title": "New", "body": "Text"}).json["title"])
+    print("List:", [post["title"] for post in client.get("/posts").json])
+    print("Deleted:", client.delete(f"/posts/{post_id}").status_code)
+    print("Read again:", client.get(f"/posts/{post_id}").status_code)</code></pre>
 </div>
 </div>
 </section>
@@ -611,7 +611,7 @@ with tempfile.TemporaryDirectory() as folder:
         <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, a learning project about Python in web development</p>
-      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-11-11">11.11.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
+      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-01">01.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
       <p class="note footer-note">Photo: <a href="https://commons.wikimedia.org/wiki/File:February_23rd_1908_Boys_Selling_Newspapers_on_Brooklyn_Bridge.jpg" rel="noopener">newsboys on the Brooklyn Bridge, Lewis Hine, 1908</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
       <p class="note footer-note">This is a learning site. Messages from the form are sent through the public Issues section on GitHub. No GitHub account? <a href="contacts.html#no-github">Write directly</a>.</p>

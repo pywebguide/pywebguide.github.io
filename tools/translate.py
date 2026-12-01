@@ -43,7 +43,8 @@ BLOCK = {"html", "head", "body", "title", "header", "footer", "main", "nav", "se
          "tr", "td", "th", "caption", "figure", "figcaption", "details", "summary", "form", "fieldset", "legend",
          "label", "button", "blockquote", "select", "option", "dialog", "canvas"}
 SKIP = {"script", "style", "pre", "textarea", "template", "svg", "noscript"}
-ATTRS = {"alt", "title", "aria-label", "placeholder"}
+# data-title — название примера в списке песочницы (<template data-sample data-title="…">)
+ATTRS = {"alt", "title", "aria-label", "placeholder", "data-title"}
 # <title>, description и Open Graph не переводятся здесь: их пишет tools/layout.py из tools/seo.json
 META = set()
 
@@ -292,6 +293,7 @@ def build(lang, slug, memory=None, write=True):
     if "assets/i18n.js" not in page:
         page = page.replace('  <script src="../script.js"></script>', '  <script src="../assets/i18n.js"></script>\n  <script src="../script.js"></script>', 1)
     page = apply_code(page, lang)
+    page = localize_dates(page, lang)
     if write:
         (ROOT / lang / slug).write_text(page, encoding="utf-8", newline="\n")
     return page, []
@@ -335,7 +337,12 @@ def add(lang, path):
 # остаётся как есть. В переводе заготовка, решение и тесты задания должны согласоваться (check_tasks это проверяет).
 CODE_BLOCKS = [re.compile(r"(<pre><code>)(.*?)(</code></pre>)", re.S),
                re.compile(r"(<textarea\b[^>]*>)(.*?)(</textarea>)", re.S),
-               re.compile(r'(<template data-kind="tests">)(.*?)(</template>)', re.S)]
+               re.compile(r'(<template data-kind="tests">)(.*?)(</template>)', re.S),
+               # Примеры песочницы: код переводится здесь, название (data-title) — как обычный атрибут
+               re.compile(r'(<template data-sample="[^"]*"[^>]*>)(.*?)(</template>)', re.S)]
+# «Ожидаемый результат» шага переводится целиком вместе с тегом: в data-request тоже бывают русские строки.
+# Ключ — весь элемент <pre class="step-output" …>…</pre> на русской странице
+CODE_WHOLE = [re.compile(r'<pre class="step-output"[^>]*>.*?</pre>', re.S)]
 
 
 def load_code(lang):
@@ -349,7 +356,27 @@ def apply_code(page, lang):
         return page
     for pattern in CODE_BLOCKS:
         page = pattern.sub(lambda m: m.group(1) + code.get(m.group(2), m.group(2)) + m.group(3), page)
+    for pattern in CODE_WHOLE:
+        page = pattern.sub(lambda m: code.get(m.group(0), m.group(0)), page)
     return page
+
+
+MONTHS = {
+    "ru": ("января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"),
+    "en": ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"),
+    "kk": ("қаңтар", "ақпан", "наурыз", "сәуір", "мамыр", "маусым", "шілде", "тамыз", "қыркүйек", "қазан", "қараша", "желтоқсан"),
+}
+DATE_RU = re.compile(r'(<time datetime="(\d{4})-(\d{2})-(\d{2})">)\d{1,2} (?:' + "|".join(MONTHS["ru"]) + r") \d{4} года(</time>)")
+
+
+def localize_dates(page, lang):
+    """Даты словами («3 ноября 2026 года») — на языке страницы; числом (06.11.2026) остаются как есть."""
+    def fix(m):
+        year, month, day = int(m.group(2)), int(m.group(3)), int(m.group(4))
+        name = MONTHS[lang][month - 1]
+        text = f"{day} {name} {year}" if lang == "en" else f"{year} жылғы {day} {name}"
+        return m.group(1) + text + m.group(5)
+    return DATE_RU.sub(fix, page)
 
 
 def code_missing(lang, slugs):
@@ -358,11 +385,13 @@ def code_missing(lang, slugs):
     seen = []
     for slug in slugs:
         source = (ROOT / slug).read_text(encoding="utf-8")
-        for pattern in CODE_BLOCKS:
-            for m in pattern.finditer(source):
-                block = m.group(2)
-                if CYRILLIC.search(block) and block not in code and block not in seen:
-                    seen.append(block)
+        # Задачи practice.html, start.html и html-css.html переводит tools/build_practice.py
+        source = re.sub(r"<!-- tasks:start -->.*?<!-- tasks:end -->", "", source, flags=re.S)
+        found = [m.group(2) for pattern in CODE_BLOCKS for m in pattern.finditer(source)]
+        found += [m.group(0) for pattern in CODE_WHOLE for m in pattern.finditer(source)]
+        for block in found:
+            if CYRILLIC.search(block) and block not in code and block not in seen:
+                seen.append(block)
     items = {str(i): block for i, block in enumerate(seen, 1)}
     (MEMORY / f"todo-code-{lang}.json").write_text(json.dumps(items, ensure_ascii=False, indent=0) + "\n", encoding="utf-8", newline="\n")
     return items

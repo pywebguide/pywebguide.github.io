@@ -66,7 +66,7 @@
      "learningResourceType": "Step-by-step guide",
      "timeRequired": "PT1H30M",
      "isAccessibleForFree": true,
-     "dateModified": "2026-11-17",
+     "dateModified": "2026-12-01",
      "image": "https://pywebguide.github.io/assets/og/en/fastapi.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -343,7 +343,7 @@ Summary: FastAPI framework, high performance, easy to learn, fast to code, ready
                 </div>
                 <pre><code>from fastapi import FastAPI
 
-app = FastAPI(title="Список задач")
+app = FastAPI(title="Task list")
 
 tasks = []
 
@@ -398,7 +398,7 @@ INFO:     Application startup complete.</pre>
 from fastapi import FastAPI
 from pydantic import BaseModel, ConfigDict, Field
 
-app = FastAPI(title="Список задач")
+app = FastAPI(title="Task list")
 
 class TaskCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
@@ -431,14 +431,14 @@ def create_task(data: TaskCreate) -&gt; Task:
                 <li><code>count(1)</code> from the <code>itertools</code> module produces the numbers 1, 2, 3… one at a time on every <code>next(ids)</code>.</li>
               </ul>
               <p>
-                Let's send a request. Open <code>http://127.0.0.1:8000/docs</code>, expand the <strong>POST /tasks</strong> row, click <strong>Try it out</strong>, type <code>{"title": "Купить хлеб"}</code> into the <strong>Request body</strong> field and click <strong>Execute</strong>. Then send <code>{"title": "   "}</code> — three spaces — the same way.
+                Let's send a request. Open <code>http://127.0.0.1:8000/docs</code>, expand the <strong>POST /tasks</strong> row, click <strong>Try it out</strong>, type <code>{"title": "Buy bread"}</code> into the <strong>Request body</strong> field and click <strong>Execute</strong>. Then send <code>{"title": "   "}</code> — three spaces — the same way.
               </p>
               <div class="step-result">
                 <p class="step-result-title">Expected result</p>
                 <p>The first request: code <code>201</code> and the created task in the <strong>Response body</strong> field:</p>
-                <pre class="step-output" data-check="http" data-request="POST /tasks {&quot;title&quot;: &quot;Купить хлеб&quot;}" data-code="201">{
+                <pre class="step-output" data-check="http" data-request="POST /tasks {&quot;title&quot;: &quot;Buy bread&quot;}" data-code="201">{
   "id": 1,
-  "title": "Купить хлеб",
+  "title": "Buy bread",
   "done": false
 }</pre>
                 <p>The second request: code <code>422</code>. This is Pydantic's answer; the <code>create_task</code> function was not called:</p>
@@ -478,7 +478,7 @@ def create_task(data: TaskCreate) -&gt; Task:
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, ConfigDict, Field
 
-app = FastAPI(title="Список задач")
+app = FastAPI(title="Task list")
 
 class TaskCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
@@ -495,7 +495,7 @@ ids = count(1)
 
 def find(task_id: int) -&gt; Task:
     if task_id not in tasks:
-        raise HTTPException(status_code=404, detail="Задача не найдена")
+        raise HTTPException(status_code=404, detail="Task not found")
     return tasks[task_id]
 
 @app.get("/tasks")
@@ -521,29 +521,29 @@ def delete_task(task_id: int) -&gt; None:
                 <li><code>HTTPException(status_code=404, …)</code> stops the function and answers the client with a code and a message. The lookup is moved into <code>find</code> so the check isn't repeated in every route.</li>
                 <li>Deleting answers <code>204 No Content</code>: it worked and there is nothing to show, so the response has no body. <code>-&gt; None</code> says the same.</li>
               </ul>
-              <p>In <code>/docs</code> add two tasks (“Купить хлеб” and “Выучить FastAPI”), then open <strong>GET /tasks/{task_id}</strong> with number 1 and with number 99, delete task 1 with <strong>DELETE</strong> and request the whole list again.</p>
+              <p>In <code>/docs</code> add two tasks (“Buy bread” and “Learn FastAPI”), then open <strong>GET /tasks/{task_id}</strong> with number 1 and with number 99, delete task 1 with <strong>DELETE</strong> and request the whole list again.</p>
               <div class="step-result">
                 <p class="step-result-title">Expected result</p>
                 <p>Adding returns tasks numbered 1 and 2 (code <code>201</code>):</p>
-                <pre class="step-output" data-check="http" data-request="POST /tasks {&quot;title&quot;: &quot;Купить хлеб&quot;}" data-code="201">{
+                <pre class="step-output" data-check="http" data-request="POST /tasks {&quot;title&quot;: &quot;Buy bread&quot;}" data-code="201">{
   "id": 1,
-  "title": "Купить хлеб",
+  "title": "Buy bread",
   "done": false
 }</pre>
-                <pre class="step-output" data-check="http" data-request="POST /tasks {&quot;title&quot;: &quot;Выучить FastAPI&quot;}" data-code="201">{
+                <pre class="step-output" data-check="http" data-request="POST /tasks {&quot;title&quot;: &quot;Learn FastAPI&quot;}" data-code="201">{
   "id": 2,
-  "title": "Выучить FastAPI",
+  "title": "Learn FastAPI",
   "done": false
 }</pre>
                 <p>Task 1 — code <code>200</code>:</p>
                 <pre class="step-output" data-check="http" data-request="GET /tasks/1" data-code="200">{
   "id": 1,
-  "title": "Купить хлеб",
+  "title": "Buy bread",
   "done": false
 }</pre>
                 <p>There is no task 99 — code <code>404</code> and the message from <code>HTTPException</code>:</p>
                 <pre class="step-output" data-check="http" data-request="GET /tasks/99" data-code="404">{
-  "detail": "Задача не найдена"
+  "detail": "Task not found"
 }</pre>
                 <p>Deleting — code <code>204</code>, no body; Swagger shows only the response headers:</p>
                 <pre class="step-output" data-check="http" data-request="DELETE /tasks/1" data-code="204">Code 204</pre>
@@ -551,7 +551,7 @@ def delete_task(task_id: int) -&gt; None:
                 <pre class="step-output" data-check="http" data-request="GET /tasks" data-code="200">[
   {
     "id": 2,
-    "title": "Выучить FastAPI",
+    "title": "Learn FastAPI",
     "done": false
   }
 ]</pre>
@@ -563,11 +563,11 @@ def delete_task(task_id: int) -&gt; None:
             <li class="project-step reveal">
               <h3>Step 5. Explore the auto-documentation</h3>
               <p>
-                You didn't write the <code>/docs</code> page: FastAPI built it from the code. It describes routes, parameters, models and response codes in the OpenAPI standard — that is the <code>/openapi.json</code> file, and <code>/docs</code> (Swagger UI) and <code>/redoc</code> (ReDoc) are two viewers for that file. Labels such as “List Tasks” come from the function names, and “Список задач” from <code>FastAPI(title=…)</code>. Expand the <strong>Schemas</strong> section at the bottom: it holds the <code>Task</code> and <code>TaskCreate</code> models with their limits.
+                You didn't write the <code>/docs</code> page: FastAPI built it from the code. It describes routes, parameters, models and response codes in the OpenAPI standard — that is the <code>/openapi.json</code> file, and <code>/docs</code> (Swagger UI) and <code>/redoc</code> (ReDoc) are two viewers for that file. Labels such as “List Tasks” come from the function names, and “Task list” from <code>FastAPI(title=…)</code>. Expand the <strong>Schemas</strong> section at the bottom: it holds the <code>Task</code> and <code>TaskCreate</code> models with their limits.
               </p>
               <figure class="shot">
                 <p class="shot-title">What it should look like</p>
-                <img src="../assets/img/project/fastapi-docs.webp" width="1120" height="464" alt="The /docs page: the title “Список задач”, version 0.1.0, OAS 3.1 and four routes — GET /tasks, POST /tasks, GET /tasks/{task_id}, DELETE /tasks/{task_id}" loading="lazy" decoding="async">
+                <img src="../assets/img/project/fastapi-docs.webp" width="1120" height="464" alt="The /docs page: the title “Task list”, version 0.1.0, OAS 3.1 and four routes — GET /tasks, POST /tasks, GET /tasks/{task_id}, DELETE /tasks/{task_id}" loading="lazy" decoding="async">
                 <figcaption>Swagger UI at /docs: the four routes from main.py. The /openapi.json link under the title opens the API description in JSON.</figcaption>
               </figure>
               <p class="step-result-note">The browser loads the look of <code>/docs</code> and <code>/redoc</code> from the internet, from cdn.jsdelivr.net. Without internet these pages are blank, although the API itself works.</p>
@@ -596,10 +596,10 @@ def empty_list():
     main.tasks.clear()
 
 def test_create_and_list():
-    response = client.post("/tasks", json={"title": "Купить хлеб"})
+    response = client.post("/tasks", json={"title": "Buy bread"})
     assert response.status_code == 201
     task = response.json()
-    assert task["title"] == "Купить хлеб"
+    assert task["title"] == "Buy bread"
     assert task["done"] is False
     assert client.get("/tasks").json() == [task]
 
@@ -611,10 +611,10 @@ def test_empty_title_is_rejected():
 def test_missing_task_is_404():
     response = client.get("/tasks/999")
     assert response.status_code == 404
-    assert response.json() == {"detail": "Задача не найдена"}
+    assert response.json() == {"detail": "Task not found"}
 
 def test_delete():
-    task_id = client.post("/tasks", json={"title": "Удалить меня"}).json()["id"]
+    task_id = client.post("/tasks", json={"title": "Delete me"}).json()["id"]
     assert client.delete(f"/tasks/{task_id}").status_code == 204
     assert client.get(f"/tasks/{task_id}").status_code == 404
 
@@ -694,7 +694,7 @@ def update_task(task_id: int, data: TaskUpdate) -&gt; Task:
                     <button class="copy-btn" type="button">Copy</button>
                   </div>
                   <pre><code>def test_mark_done():
-    task_id = client.post("/tasks", json={"title": "Сделать"}).json()["id"]
+    task_id = client.post("/tasks", json={"title": "To do"}).json()["id"]
     response = client.patch(f"/tasks/{task_id}", json={"done": True})
     assert response.status_code == 200
     assert response.json()["done"] is True
@@ -855,7 +855,7 @@ def update_task(task_id: int, data: TaskUpdate) -&gt; Task:
         <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, a learning project about Python in web development</p>
-      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-11-17">17.11.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
+      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-01">01.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
       <p class="note footer-note">Photo: <a href="https://commons.wikimedia.org/wiki/File:Photograph_of_Women_Working_at_a_Bell_System_Telephone_Switchboard_(3660047829).jpg" rel="noopener">Bell System switchboard, U.S. National Archives</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
       <p class="note footer-note">This is a learning site. Messages from the form are sent through the public Issues section on GitHub. No GitHub account? <a href="contacts.html#no-github">Write directly</a>.</p>

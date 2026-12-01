@@ -16,6 +16,8 @@
 
     python tools/check_django_next.py          # проверить
     python tools/check_django_next.py --show   # напечатать настоящий вывод для каждого data-check
+    python tools/check_django_next.py en       # то же для перевода en/django-next.html (kk — для kk/); код в переводе
+                                               # свой, поэтому с examples/django-next он не сверяется
 """
 import html
 import os
@@ -27,12 +29,15 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGE = ROOT / "django-next.html"
+LANG = next((arg for arg in sys.argv[1:] if arg in ("kk", "en")), "")
+PAGE = ROOT / LANG / "django-next.html"
 START = ROOT / "examples" / "django-todo"
 FINAL = ROOT / "examples" / "django-next"
 FILE_LABEL = re.compile(r"^(tasks|mysite)/[\w/]+\.(py|html)$")
 SHELL_LABEL = "python manage.py shell"
-STARTER_TASKS = ("Купить хлеб", "Прочитать главу")
+# Задачи, которые ученик добавил в первом проекте; на английской странице они тоже английские
+STARTER_TASKS = ("Buy bread", "Read a chapter") if LANG == "en" else ("Купить хлеб", "Прочитать главу")
+TERMINAL = ("Терминал", "Terminal")
 
 # Ввод строк в shell так, как их видно в терминале: «>>> » и «... » перед строкой, затем результат.
 # Пространство имён то же, что у python manage.py shell: модели импортированы автоматически.
@@ -141,7 +146,7 @@ def main():
                 if FILE_LABEL.match(label):
                     project.write(label, code)
             for label, code in codes:
-                if label == "Терминал":
+                if label in TERMINAL:
                     for command in code.splitlines():
                         args = command.split()[2:] if command.startswith("python manage.py") else None
                         if args and args[0] in ("makemigrations", "migrate", "check", "test"):
@@ -177,24 +182,29 @@ def main():
                 if not matches(expected, actual):
                     errors.append(f"шаг {number} [{key}]: вывод расходится со страницей.\nНа странице:\n{expected}\nНа самом деле:\n{actual}")
 
-        # Миграция, созданная по шагам, и итоговые файлы совпадают с examples/django-next
-        made = sorted((project.dir / "tasks" / "migrations").glob("0002_*.py"))
-        stored = sorted((FINAL / "tasks" / "migrations").glob("0002_*.py"))
-        drop_date = lambda p: p.read_text(encoding="utf-8").replace("\r\n", "\n").split("\n", 1)[1]
-        if [p.name for p in made] != [p.name for p in stored] or (made and drop_date(made[0]) != drop_date(stored[0])):
-            errors.append(f"миграция 0002 отличается от examples/django-next: {[p.name for p in made]} / {[p.name for p in stored]}")
-        for path in sorted(FINAL.rglob("*")):
-            rel = path.relative_to(FINAL)
-            if path.is_file() and rel.suffix in (".py", ".html") and "__pycache__" not in rel.parts and "migrations" not in rel.parts:
-                mine = project.dir / rel
-                if not mine.exists() or mine.read_text(encoding="utf-8") != path.read_text(encoding="utf-8").replace("\r\n", "\n"):
-                    errors.append(f"examples/django-next/{rel.as_posix()} не совпадает с кодом после последнего шага")
+        # Миграция, созданная по шагам, и итоговые файлы совпадают с examples/django-next (только для русской страницы)
+        if not LANG:
+            compare_final(project, errors)
 
     for error in errors:
         print("ОШИБКА", error, "\n")
     checked = sum(len(o) for _, _, o in steps())
     print(f"Шагов: {len(steps())}, проверено блоков «Ожидаемый результат»: {checked}, ошибок: {len(errors)}")
     return 1 if errors else 0
+
+
+def compare_final(project, errors):
+    made = sorted((project.dir / "tasks" / "migrations").glob("0002_*.py"))
+    stored = sorted((FINAL / "tasks" / "migrations").glob("0002_*.py"))
+    drop_date = lambda p: p.read_text(encoding="utf-8").replace("\r\n", "\n").split("\n", 1)[1]
+    if [p.name for p in made] != [p.name for p in stored] or (made and drop_date(made[0]) != drop_date(stored[0])):
+        errors.append(f"миграция 0002 отличается от examples/django-next: {[p.name for p in made]} / {[p.name for p in stored]}")
+    for path in sorted(FINAL.rglob("*")):
+        rel = path.relative_to(FINAL)
+        if path.is_file() and rel.suffix in (".py", ".html") and "__pycache__" not in rel.parts and "migrations" not in rel.parts:
+            mine = project.dir / rel
+            if not mine.exists() or mine.read_text(encoding="utf-8") != path.read_text(encoding="utf-8").replace("\r\n", "\n"):
+                errors.append(f"examples/django-next/{rel.as_posix()} не совпадает с кодом после последнего шага")
 
 
 if __name__ == "__main__":

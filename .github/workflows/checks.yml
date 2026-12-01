@@ -29,7 +29,7 @@ jobs:
         run: python tools/build_og.py --check
       - name: Title, description, canonical, hreflang, og:image, JSON-LD, карта сайта
         run: python tools/check_seo.py
-      - name: Примеры кода
+      - name: Примеры кода (и в переводах kk/, en/)
         run: python tools/check_examples.py
       - name: Эталонные решения задач проходят тесты
         run: python tools/check_tasks.py
@@ -46,10 +46,14 @@ jobs:
       - name: «Django дальше» — шаги страницы дают тот же вывод, итоговый код проходит тесты
         run: |
           python tools/check_django_next.py
+          python tools/check_django_next.py en
+          python tools/check_django_next.py kk
           cd examples/django-next && python manage.py test
       - name: «Первое API на FastAPI» — шаги страницы дают тот же вывод, итоговый код проходит тесты
         run: |
           python tools/check_fastapi.py
+          python tools/check_fastapi.py en
+          python tools/check_fastapi.py kk
           cd examples/fastapi-todo && python -m pytest -q
       - name: Переводы kk/ и en/ не отстали от русских страниц
         run: python tools/translate.py check

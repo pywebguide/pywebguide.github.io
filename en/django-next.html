@@ -66,7 +66,7 @@
      "learningResourceType": "Step-by-step guide",
      "timeRequired": "PT2H",
      "isAccessibleForFree": true,
-     "dateModified": "2026-11-17",
+     "dateModified": "2026-12-01",
      "image": "https://pywebguide.github.io/assets/og/en/django-next.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -293,7 +293,7 @@
               <p class="part-title">Part 1. Relations between models</p>
               <h3>Step 1. Describe a category and link tasks to it</h3>
               <p>
-                Why a separate model if we could just give a task a text field “category”? We would have to type the text in every task: “Учёба” and “учеба” would become different categories, and renaming a category would mean editing every task one by one. A separate table stores each category once, and a task refers to it by its number. This kind of relation is called “many-to-one”: a category has many tasks, a task has one category. In Django it is described by a <code>ForeignKey</code> field.
+                Why a separate model if we could just give a task a text field “category”? We would have to type the text in every task: “Study” and “study” would become different categories, and renaming a category would mean editing every task one by one. A separate table stores each category once, and a task refers to it by its number. This kind of relation is called “many-to-one”: a category has many tasks, a task has one category. In Django it is described by a <code>ForeignKey</code> field.
               </p>
               <div class="code-grid">
                 <div class="code-block">
@@ -407,17 +407,17 @@ Running migrations:
                   <span>python manage.py shell</span>
                   <button class="copy-btn" type="button">Copy</button>
                 </div>
-                <pre><code>study = Category.objects.create(name="Учёба")
-home = Category.objects.create(name="Дом")
-Task.objects.create(title="Сдать лабораторную", category=study)
-Task.objects.create(title="Повторить SQL", category=study)
-Task.objects.create(title="Вынести мусор", category=home)
+                <pre><code>study = Category.objects.create(name="Study")
+home = Category.objects.create(name="Home")
+Task.objects.create(title="Hand in the lab", category=study)
+Task.objects.create(title="Review SQL", category=study)
+Task.objects.create(title="Take out the trash", category=home)
 Category.objects.all()
 study.tasks.all()
 study.tasks.count()
-task = Task.objects.get(title="Вынести мусор")
+task = Task.objects.get(title="Take out the trash")
 task.category
-Task.objects.filter(category__name="Учёба")</code></pre>
+Task.objects.filter(category__name="Study")</code></pre>
               </div>
               <ul class="list">
                 <li><code>task.category</code> is the forward relation, from a task to its category.</li>
@@ -427,25 +427,25 @@ Task.objects.filter(category__name="Учёба")</code></pre>
               <div class="step-result">
                 <p class="step-result-title">Expected result</p>
                 <p>In the shell it looks like this:</p>
-                <pre class="step-output" data-check="shell">&gt;&gt;&gt; study = Category.objects.create(name="Учёба")
-&gt;&gt;&gt; home = Category.objects.create(name="Дом")
-&gt;&gt;&gt; Task.objects.create(title="Сдать лабораторную", category=study)
-&lt;Task: Сдать лабораторную&gt;
-&gt;&gt;&gt; Task.objects.create(title="Повторить SQL", category=study)
-&lt;Task: Повторить SQL&gt;
-&gt;&gt;&gt; Task.objects.create(title="Вынести мусор", category=home)
-&lt;Task: Вынести мусор&gt;
+                <pre class="step-output" data-check="shell">&gt;&gt;&gt; study = Category.objects.create(name="Study")
+&gt;&gt;&gt; home = Category.objects.create(name="Home")
+&gt;&gt;&gt; Task.objects.create(title="Hand in the lab", category=study)
+&lt;Task: Hand in the lab&gt;
+&gt;&gt;&gt; Task.objects.create(title="Review SQL", category=study)
+&lt;Task: Review SQL&gt;
+&gt;&gt;&gt; Task.objects.create(title="Take out the trash", category=home)
+&lt;Task: Take out the trash&gt;
 &gt;&gt;&gt; Category.objects.all()
-&lt;QuerySet [&lt;Category: Дом&gt;, &lt;Category: Учёба&gt;]&gt;
+&lt;QuerySet [&lt;Category: Home&gt;, &lt;Category: Study&gt;]&gt;
 &gt;&gt;&gt; study.tasks.all()
-&lt;QuerySet [&lt;Task: Сдать лабораторную&gt;, &lt;Task: Повторить SQL&gt;]&gt;
+&lt;QuerySet [&lt;Task: Hand in the lab&gt;, &lt;Task: Review SQL&gt;]&gt;
 &gt;&gt;&gt; study.tasks.count()
 2
-&gt;&gt;&gt; task = Task.objects.get(title="Вынести мусор")
+&gt;&gt;&gt; task = Task.objects.get(title="Take out the trash")
 &gt;&gt;&gt; task.category
-&lt;Category: Дом&gt;
-&gt;&gt;&gt; Task.objects.filter(category__name="Учёба")
-&lt;QuerySet [&lt;Task: Сдать лабораторную&gt;, &lt;Task: Повторить SQL&gt;]&gt;</pre>
+&lt;Category: Home&gt;
+&gt;&gt;&gt; Task.objects.filter(category__name="Study")
+&lt;QuerySet [&lt;Task: Hand in the lab&gt;, &lt;Task: Review SQL&gt;]&gt;</pre>
                 <p class="step-result-note">Before the first <code>&gt;&gt;&gt;</code> line the shell prints the Python version and a line <code>… objects imported automatically</code> — this is Django telling you how many names it imported for you. To leave the shell, type <code>exit()</code>.</p>
               </div>
               <label class="step-check"><input type="checkbox" data-step="3"> Step done</label>
@@ -470,7 +470,7 @@ class TaskForm(forms.ModelForm):
     class Meta:
         model = Task
         fields = ["title", "category"]
-        labels = {"title": "Задача", "category": "Категория"}</code></pre>
+        labels = {"title": "Task", "category": "Category"}</code></pre>
                 </div>
 
                 <div class="code-block">
@@ -544,10 +544,10 @@ urlpatterns = [
                     <span>tasks/templates/tasks/index.html</span>
                     <button class="copy-btn" type="button">Copy</button>
                   </div>
-                  <pre><code>&lt;h1&gt;{% if current %}Задачи: {{ current.name }}{% else %}Мои задачи{% endif %}&lt;/h1&gt;
+                  <pre><code>&lt;h1&gt;{% if current %}Tasks: {{ current.name }}{% else %}My tasks{% endif %}&lt;/h1&gt;
 
 &lt;nav&gt;
-  &lt;a href="{% url 'index' %}"&gt;Все&lt;/a&gt;
+  &lt;a href="{% url 'index' %}"&gt;All&lt;/a&gt;
   {% for category in categories %}
     · &lt;a href="{% url 'category' category.pk %}"&gt;{{ category.name }}&lt;/a&gt;
   {% endfor %}
@@ -557,7 +557,7 @@ urlpatterns = [
   {% csrf_token %}
   {{ form.title }}
   {{ form.category }}
-  &lt;button&gt;Добавить&lt;/button&gt;
+  &lt;button&gt;Add&lt;/button&gt;
   {{ form.title.errors }}
 &lt;/form&gt;
 
@@ -568,15 +568,15 @@ urlpatterns = [
       {% if task.category %}&lt;small&gt;{{ task.category.name }}&lt;/small&gt;{% endif %}
       &lt;form method="post" action="{% url 'toggle' task.pk %}"&gt;
         {% csrf_token %}
-        &lt;button&gt;{% if task.done %}Вернуть{% else %}Готово{% endif %}&lt;/button&gt;
+        &lt;button&gt;{% if task.done %}Undo{% else %}Done{% endif %}&lt;/button&gt;
       &lt;/form&gt;
       &lt;form method="post" action="{% url 'delete' task.pk %}"&gt;
         {% csrf_token %}
-        &lt;button&gt;Удалить&lt;/button&gt;
+        &lt;button&gt;Delete&lt;/button&gt;
       &lt;/form&gt;
     &lt;/li&gt;
   {% empty %}
-    &lt;li&gt;Задач пока нет.&lt;/li&gt;
+    &lt;li&gt;No tasks yet.&lt;/li&gt;
   {% endfor %}
 &lt;/ul&gt;</code></pre>
                 </div>
@@ -584,21 +584,21 @@ urlpatterns = [
               <ul class="list">
                 <li><code>get_object_or_404</code> answers with a 404 page if there is no category with that number, instead of a 500 server error.</li>
                 <li><code>current.tasks.all()</code> is the reverse relation from step 3: only the tasks of this category.</li>
-                <li><code>initial</code> pre-selects the current category in the form: a task added from the “Учёба” page goes straight into “Учёба”.</li>
+                <li><code>initial</code> pre-selects the current category in the form: a task added from the “Study” page goes straight into “Study”.</li>
                 <li>The form is sent to the home page (<code>action="{% url 'index' %}"</code>): the <code>category</code> view only shows the list and does not save.</li>
               </ul>
               <div class="step-result">
                 <p class="step-result-title">Expected result</p>
-                <p>Links “Все · Дом · Учёба” appear above the form, and a drop-down list next to the field. In the page source (<kbd>Ctrl</kbd> + <kbd>U</kbd>) it looks like this:</p>
+                <p>Links “All · Home · Study” appear above the form, and a drop-down list next to the field. In the page source (<kbd>Ctrl</kbd> + <kbd>U</kbd>) it looks like this:</p>
                 <pre class="step-output" data-check="get:/">&lt;select name="category" id="id_category"&gt;
   &lt;option value="" selected&gt;- Select an option -&lt;/option&gt;
 
-  &lt;option value="2"&gt;Дом&lt;/option&gt;
+  &lt;option value="2"&gt;Home&lt;/option&gt;
 
-  &lt;option value="1"&gt;Учёба&lt;/option&gt;
+  &lt;option value="1"&gt;Study&lt;/option&gt;
 
 &lt;/select&gt;</pre>
-                <p>The “Дом” link leads to <code>/category/2/</code>, where only the task “Вынести мусор” is shown. The address <code>/category/999/</code> answers “Page not found (404)”.</p>
+                <p>The “Home” link leads to <code>/category/2/</code>, where only the task “Take out the trash” is shown. The address <code>/category/999/</code> answers “Page not found (404)”.</p>
                 <p class="step-result-note">The empty option “- Select an option -” means “no category”: <code>blank=True</code> allows it. Your category numbers may differ.</p>
               </div>
               <label class="step-check"><input type="checkbox" data-step="4"> Step done</label>
@@ -752,10 +752,10 @@ urlpatterns = [
                     <span>tasks/templates/tasks/index.html</span>
                     <button class="copy-btn" type="button">Copy</button>
                   </div>
-                  <pre><code>&lt;h1&gt;{% if current %}Задачи: {{ current.name }}{% else %}Мои задачи{% endif %}&lt;/h1&gt;
+                  <pre><code>&lt;h1&gt;{% if current %}Tasks: {{ current.name }}{% else %}My tasks{% endif %}&lt;/h1&gt;
 
 &lt;nav&gt;
-  &lt;a href="{% url 'index' %}"&gt;Все&lt;/a&gt;
+  &lt;a href="{% url 'index' %}"&gt;All&lt;/a&gt;
   {% for category in categories %}
     · &lt;a href="{% url 'category' category.pk %}"&gt;{{ category.name }}&lt;/a&gt;
   {% endfor %}
@@ -765,7 +765,7 @@ urlpatterns = [
   {% csrf_token %}
   {{ form.title }}
   {{ form.category }}
-  &lt;button&gt;Добавить&lt;/button&gt;
+  &lt;button&gt;Add&lt;/button&gt;
   {{ form.title.errors }}
 &lt;/form&gt;
 
@@ -776,15 +776,15 @@ urlpatterns = [
       {% if task.category %}&lt;small&gt;{{ task.category.name }}&lt;/small&gt;{% endif %}
       &lt;form method="post" action="{% url 'toggle' task.pk %}"&gt;
         {% csrf_token %}
-        &lt;button&gt;{% if task.done %}Вернуть{% else %}Готово{% endif %}&lt;/button&gt;
+        &lt;button&gt;{% if task.done %}Undo{% else %}Done{% endif %}&lt;/button&gt;
       &lt;/form&gt;
       &lt;form method="post" action="{% url 'delete' task.pk %}"&gt;
         {% csrf_token %}
-        &lt;button&gt;Удалить&lt;/button&gt;
+        &lt;button&gt;Delete&lt;/button&gt;
       &lt;/form&gt;
     &lt;/li&gt;
   {% empty %}
-    &lt;li&gt;Задач пока нет.&lt;/li&gt;
+    &lt;li&gt;No tasks yet.&lt;/li&gt;
   {% endfor %}
 &lt;/ul&gt;</code></pre>
                 </div>
@@ -794,15 +794,15 @@ urlpatterns = [
                     <span>tasks/templates/tasks/task_form.html</span>
                     <button class="copy-btn" type="button">Copy</button>
                   </div>
-                  <pre><code>&lt;h1&gt;Новая задача&lt;/h1&gt;
+                  <pre><code>&lt;h1&gt;New task&lt;/h1&gt;
 
 &lt;form method="post"&gt;
   {% csrf_token %}
   {{ form.as_p }}
-  &lt;button&gt;Добавить&lt;/button&gt;
+  &lt;button&gt;Add&lt;/button&gt;
 &lt;/form&gt;
 
-&lt;p&gt;&lt;a href="{% url 'index' %}"&gt;Вернуться к списку&lt;/a&gt;&lt;/p&gt;</code></pre>
+&lt;p&gt;&lt;a href="{% url 'index' %}"&gt;Back to the list&lt;/a&gt;&lt;/p&gt;</code></pre>
                 </div>
               </div>
               <ul class="list">
@@ -816,7 +816,7 @@ urlpatterns = [
                 <p>Tasks are added as before. The server terminal shows that the form goes to the new address and then the browser returns to the home page:</p>
                 <pre class="step-output">[17/Nov/2026 07:06:26] "POST /tasks/add/ HTTP/1.1" 302 0
 [17/Nov/2026 07:06:26] "GET / HTTP/1.1" 200 2872</pre>
-                <p>The browser itself won't send an empty form (the <code>required</code> attribute), but the server checks too. If an empty title does arrive, <code>CreateView</code> returns the “Новая задача” page with an error:</p>
+                <p>The browser itself won't send an empty form (the <code>required</code> attribute), but the server checks too. If an empty title does arrive, <code>CreateView</code> returns the “New task” page with an error:</p>
                 <pre class="step-output" data-check="post-empty:/tasks/add/">&lt;ul class="errorlist" id="id_title_error"&gt;&lt;li&gt;This field is required.&lt;/li&gt;&lt;/ul&gt;</pre>
                 <p class="step-result-note">The date, the time and the last number — the response size in bytes — will be different for you. The error text is in English because <code>settings.py</code> has <code>LANGUAGE_CODE = 'en-us'</code>; with <code>'ru'</code> it would read “Обязательное поле.”.</p>
               </div>
@@ -931,11 +931,11 @@ from .models import Category, Task
 class TaskViewsTests(TestCase):
     @classmethod
     def setUpTestData(cls):
-        cls.study = Category.objects.create(name="Учёба")
-        cls.home = Category.objects.create(name="Дом")
-        Task.objects.create(title="Сдать лабораторную", category=cls.study)
-        Task.objects.create(title="Вынести мусор", category=cls.home)
-        Task.objects.create(title="Без категории")
+        cls.study = Category.objects.create(name="Study")
+        cls.home = Category.objects.create(name="Home")
+        Task.objects.create(title="Hand in the lab", category=cls.study)
+        Task.objects.create(title="Take out the trash", category=cls.home)
+        Task.objects.create(title="No category")
 
     def test_list_shows_all_tasks(self):
         response = self.client.get(reverse("index"))
@@ -945,17 +945,17 @@ class TaskViewsTests(TestCase):
 
     def test_category_shows_only_its_tasks(self):
         response = self.client.get(reverse("category", args=[self.study.pk]))
-        self.assertContains(response, "Сдать лабораторную")
-        self.assertNotContains(response, "Вынести мусор")
+        self.assertContains(response, "Hand in the lab")
+        self.assertNotContains(response, "Take out the trash")
 
     def test_unknown_category_is_404(self):
         response = self.client.get(reverse("category", args=[999]))
         self.assertEqual(response.status_code, 404)
 
     def test_create_saves_task_and_redirects(self):
-        response = self.client.post(reverse("add"), {"title": "Полить цветы", "category": self.home.pk})
+        response = self.client.post(reverse("add"), {"title": "Water the plants", "category": self.home.pk})
         self.assertRedirects(response, reverse("index"))
-        self.assertTrue(self.home.tasks.filter(title="Полить цветы").exists())
+        self.assertTrue(self.home.tasks.filter(title="Water the plants").exists())
 
     def test_create_rejects_empty_title(self):
         response = self.client.post(reverse("add"), {"title": ""})
@@ -965,7 +965,7 @@ class TaskViewsTests(TestCase):
 
     def test_list_needs_same_queries_for_any_number_of_tasks(self):
         for number in range(10):
-            Task.objects.create(title=f"Задача {number}", category=self.study)
+            Task.objects.create(title=f"Task {number}", category=self.study)
         with self.assertNumQueries(3):
             self.client.get(reverse("index"))</code></pre>
               </div>
@@ -978,7 +978,7 @@ class TaskViewsTests(TestCase):
               </div>
               <ul class="list">
                 <li><code>response.context</code> is what the view passed to the template: that is how we see that the home page has exactly three tasks.</li>
-                <li>The filter is checked from both sides: the “Учёба” task is on the page and the “Дом” task is not. A category that doesn't exist answers 404.</li>
+                <li>The filter is checked from both sides: the “Study” task is on the page and the “Home” task is not. A category that doesn't exist answers 404.</li>
                 <li><code>CreateView</code> saves a task with a category and redirects to the list; an empty title is not saved.</li>
                 <li><code>assertNumQueries(3)</code> watches for the N+1 problem: the home page makes exactly three queries for any number of tasks — the tasks with their categories, the categories for the links and the categories for the drop-down list.</li>
               </ul>
@@ -1005,7 +1005,7 @@ FAILED (failures=1)</pre>
             <li class="project-step reveal">
               <h3>Step 9. Check it in the browser</h3>
               <p>
-                Start the server and open <code>http://127.0.0.1:8000/</code>. Add a couple of tasks with different categories, follow the category links, mark a task with “Готово” and delete another one. The admin at <code>/admin/</code> now has a Categories section, and the task list has a filter on the right.
+                Start the server and open <code>http://127.0.0.1:8000/</code>. Add a couple of tasks with different categories, follow the category links, mark a task with “Done” and delete another one. The admin at <code>/admin/</code> now has a Categories section, and the task list has a filter on the right.
               </p>
               <div class="code-block">
                 <div class="code-head">
@@ -1016,8 +1016,8 @@ FAILED (failures=1)</pre>
               </div>
               <figure class="shot">
                 <p class="shot-title">What it should look like</p>
-                <img src="../assets/img/project/django-next.webp" width="1120" height="978" alt="The “Мои задачи” page: links “Все · Дом · Учёба”, a field with a drop-down list of categories and four tasks, three of them with a category shown next to them" loading="lazy" decoding="async">
-                <figcaption>The task “Вынести мусор” has just been added through the form with the “Дом” category, and “Сдать лабораторную” is marked with “Готово”. The old task “Купить хлеб” has no category.</figcaption>
+                <img src="../assets/img/project/django-next.webp" width="1120" height="978" alt="The “My tasks” page: links “All · Home · Study”, a field with a drop-down list of categories and four tasks, three of them with a category shown next to them" loading="lazy" decoding="async">
+                <figcaption>The task “Take out the trash” has just been added through the form with the “Home” category, and “Hand in the lab” is marked with “Done”. The old task “Buy bread” has no category.</figcaption>
               </figure>
               <label class="step-check"><input type="checkbox" data-step="9"> Step done</label>
             </li>
@@ -1031,7 +1031,7 @@ FAILED (failures=1)</pre>
               <p>The database already held tasks from the first project, and they have no category. <code>null=True</code> allows an empty value in the <code>category_id</code> column, so the migration went through without questions. Without it <code>makemigrations</code> would demand a default value for the old rows.</p>
             </details>
             <details>
-              <summary>What happens to the tasks if you delete the “Дом” category?</summary>
+              <summary>What happens to the tasks if you delete the “Home” category?</summary>
               <p>The tasks stay; they just lose their category: that is what <code>on_delete=models.SET_NULL</code> says. The deletion returns <code>(1, {'tasks.Category': 1})</code> — one category and not a single task deleted. With <code>CASCADE</code> the category's tasks would be deleted too; with <code>PROTECT</code> Django would not let you delete a category that still has tasks.</p>
             </details>
             <details>
@@ -1049,7 +1049,7 @@ FAILED (failures=1)</pre>
 
             <div class="self-task">
               <p class="step-result-title">Exercise on your own</p>
-              <p>There are many tasks now — split the list into pages of five tasks with “Назад” and “Дальше” links. <code>ListView</code> can do this by itself. Don't forget a test: one page holds five tasks, a page that doesn't exist answers 404.</p>
+              <p>There are many tasks now — split the list into pages of five tasks with “Previous” and “Next” links. <code>ListView</code> can do this by itself. Don't forget a test: one page holds five tasks, a page that doesn't exist answers 404.</p>
               <details class="self-solution">
                 <summary>Show the solution</summary>
                 <p>The class gets one line, the template gets page links. <code>ListView</code> passes a <code>page_obj</code> object to the template and answers 404 to a page number that doesn't exist.</p>
@@ -1063,7 +1063,7 @@ FAILED (failures=1)</pre>
     context_object_name = "tasks"
     paginate_by = 5
 
-    # ... get_queryset и get_context_data без изменений ...</code></pre>
+    # ... get_queryset and get_context_data are unchanged ...</code></pre>
                 </div>
                 <div class="code-block">
                   <div class="code-head">
@@ -1072,9 +1072,9 @@ FAILED (failures=1)</pre>
                   </div>
                   <pre><code>{% if page_obj.has_other_pages %}
   &lt;p&gt;
-    {% if page_obj.has_previous %}&lt;a href="?page={{ page_obj.previous_page_number }}"&gt;Назад&lt;/a&gt;{% endif %}
-    Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}
-    {% if page_obj.has_next %}&lt;a href="?page={{ page_obj.next_page_number }}"&gt;Дальше&lt;/a&gt;{% endif %}
+    {% if page_obj.has_previous %}&lt;a href="?page={{ page_obj.previous_page_number }}"&gt;Previous&lt;/a&gt;{% endif %}
+    Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}
+    {% if page_obj.has_next %}&lt;a href="?page={{ page_obj.next_page_number }}"&gt;Next&lt;/a&gt;{% endif %}
   &lt;/p&gt;
 {% endif %}</code></pre>
                 </div>
@@ -1085,16 +1085,16 @@ FAILED (failures=1)</pre>
                   </div>
                   <pre><code>    def test_list_needs_same_queries_for_any_number_of_tasks(self):
         for number in range(10):
-            Task.objects.create(title=f"Задача {number}", category=self.study)
+            Task.objects.create(title=f"Task {number}", category=self.study)
         with self.assertNumQueries(4):
             self.client.get(reverse("index"))
 
     def test_pagination(self):
         for number in range(10):
-            Task.objects.create(title=f"Задача {number}")
+            Task.objects.create(title=f"Task {number}")
         first = self.client.get(reverse("index"))
         self.assertEqual(len(first.context["tasks"]), 5)
-        self.assertContains(first, "Страница 1 из 3")
+        self.assertContains(first, "Page 1 of 3")
         self.assertEqual(self.client.get(reverse("index") + "?page=3").status_code, 200)
         self.assertEqual(self.client.get(reverse("index") + "?page=4").status_code, 404)</code></pre>
                 </div>
@@ -1145,7 +1145,7 @@ FAILED (failures=1)</pre>
                 </tr>
                 <tr>
                   <td>Suits</td>
-                  <td>unusual actions: “Готово”, “Удалить”</td>
+                  <td>unusual actions: “Done”, “Delete”</td>
                   <td>routine pages: list, create, update, delete (<code>UpdateView</code>, <code>DeleteView</code>, <code>DetailView</code>)</td>
                 </tr>
               </tbody>
@@ -1260,7 +1260,7 @@ FAILED (failures=1)</pre>
         <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, a learning project about Python in web development</p>
-      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-11-17">17.11.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
+      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-01">01.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
       <p class="note footer-note">Photo: <a href="https://commons.wikimedia.org/wiki/File:Copyright_Card_Catalog_Files.jpg" rel="noopener">card catalogue, Michael Holley</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
       <p class="note footer-note">This is a learning site. Messages from the form are sent through the public Issues section on GitHub. No GitHub account? <a href="contacts.html#no-github">Write directly</a>.</p>
