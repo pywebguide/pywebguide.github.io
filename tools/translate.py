@@ -285,6 +285,10 @@ def build(lang, slug, memory=None, write=True):
     page = re.sub(r'src="\.\./assets/([\w/-]+)\.(svg|webp|png)"',
                   lambda m: f'src="../assets/{m.group(1)}.{lang}.{m.group(2)}"'
                   if (ROOT / "assets" / f"{m.group(1)}.{lang}.{m.group(2)}").exists() else m.group(0), page)
+    # Архивы с кодом: если есть версия на языке страницы (examples/en/…, собирает tools/sync_examples.py en), берём её
+    page = re.sub(r'href="\.\./examples/([\w/.-]+\.zip)"',
+                  lambda m: f'href="../examples/{lang}/{m.group(1)}"'
+                  if (ROOT / "examples" / lang / m.group(1)).exists() else m.group(0), page)
     if "<!-- tasks:start -->" in page:
         # Задачи на языке страницы собирает build_practice.py (тексты из tools/i18n/practice.json)
         sys.path.insert(0, str(ROOT / "tools"))

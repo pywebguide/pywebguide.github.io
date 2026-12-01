@@ -1,0 +1,35 @@
+<h1>{% if current %}Tasks: {{ current.name }}{% else %}My tasks{% endif %}</h1>
+
+<nav>
+  <a href="{% url 'index' %}">All</a>
+  {% for category in categories %}
+    · <a href="{% url 'category' category.pk %}">{{ category.name }}</a>
+  {% endfor %}
+</nav>
+
+<form method="post" action="{% url 'add' %}">
+  {% csrf_token %}
+  {{ form.title }}
+  {{ form.category }}
+  <button>Add</button>
+  {{ form.title.errors }}
+</form>
+
+<ul>
+  {% for task in tasks %}
+    <li>
+      {% if task.done %}<s>{{ task.title }}</s>{% else %}{{ task.title }}{% endif %}
+      {% if task.category %}<small>{{ task.category.name }}</small>{% endif %}
+      <form method="post" action="{% url 'toggle' task.pk %}">
+        {% csrf_token %}
+        <button>{% if task.done %}Undo{% else %}Done{% endif %}</button>
+      </form>
+      <form method="post" action="{% url 'delete' task.pk %}">
+        {% csrf_token %}
+        <button>Delete</button>
+      </form>
+    </li>
+  {% empty %}
+    <li>No tasks yet.</li>
+  {% endfor %}
+</ul>

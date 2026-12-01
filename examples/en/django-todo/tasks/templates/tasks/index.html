@@ -1,0 +1,26 @@
+<h1>My tasks</h1>
+
+<form method="post">
+  {% csrf_token %}
+  {{ form.title }}
+  <button>Add</button>
+  {{ form.title.errors }}
+</form>
+
+<ul>
+  {% for task in tasks %}
+    <li>
+      {% if task.done %}<s>{{ task.title }}</s>{% else %}{{ task.title }}{% endif %}
+      <form method="post" action="{% url 'toggle' task.pk %}">
+        {% csrf_token %}
+        <button>{% if task.done %}Undo{% else %}Done{% endif %}</button>
+      </form>
+      <form method="post" action="{% url 'delete' task.pk %}">
+        {% csrf_token %}
+        <button>Delete</button>
+      </form>
+    </li>
+  {% empty %}
+    <li>No tasks yet.</li>
+  {% endfor %}
+</ul>

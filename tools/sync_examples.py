@@ -18,6 +18,14 @@
 
     python tools/sync_examples.py           # обновить examples/, снимки, архивы и ссылки на странице
     python tools/sync_examples.py --check   # только проверить совпадение (для CI)
+
+Английская версия — то же из английских страниц (en/project.html, en/django-next.html, en/fastapi.html,
+их код собирает tools/translate.py) в examples/en/. Файлы, которых на странице нет, лежат в examples/en/
+как есть: README.txt и тесты первого проекта переведены вручную, остальное — копии из examples/.
+Ссылки на архивы в en/ ставит tools/translate.py: он берёт examples/en/…, если такой файл есть.
+
+    python tools/sync_examples.py en           # обновить examples/en/
+    python tools/sync_examples.py en --check
 """
 import html
 import io
@@ -30,8 +38,9 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-EX = ROOT / "examples"
-PAGE = ROOT / "project.html"
+LANG = "en" if "en" in sys.argv[1:] else ""
+EX = ROOT / "examples" / LANG
+PAGE = ROOT / LANG / "project.html"
 SKIP_PARTS = {"__pycache__", "steps", ".pytest_cache"}
 
 # Подпись блока на странице -> файл в примере. Берётся последний блок с такой подписью в разделе.
@@ -44,7 +53,9 @@ DJANGO = {
     "mysite/urls.py": "mysite/urls.py",
     "tasks/templates/tasks/index.html": "tasks/templates/tasks/index.html",
 }
-PROJECTS = {"flask-todo": ("flask", "Список задач на Flask", FLASK), "django-todo": ("django", "Список задач на Django", DJANGO)}
+TITLES = {"": ("Список задач на Flask", "Список задач на Django"), "en": ("To-do list with Flask", "To-do list with Django")}[LANG]
+PROJECTS = {"flask-todo": ("flask", TITLES[0], FLASK), "django-todo": ("django", TITLES[1], DJANGO)}
+TERMINAL = ("Терминал", "Terminal")
 SETTINGS = "mysite/settings.py"
 MIGRATION = "tasks/migrations/0001_initial.py"
 LINK_TEXT = "Код после этого шага (.zip)"
@@ -66,11 +77,11 @@ def section(page, name):
 
 
 # Страница «Django дальше»: подпись блока совпадает с путём файла в examples/django-next
-NEXT_PAGE = ROOT / "django-next.html"
+NEXT_PAGE = ROOT / LANG / "django-next.html"
 NEXT_FILES = ["tasks/models.py", "tasks/admin.py", "tasks/forms.py", "tasks/views.py", "mysite/urls.py",
               "tasks/templates/tasks/index.html", "tasks/templates/tasks/task_form.html", "tasks/tests.py"]
 # Страница «Первое API на FastAPI»: main.py и test_main.py в examples/fastapi-todo
-FASTAPI_PAGE = ROOT / "fastapi.html"
+FASTAPI_PAGE = ROOT / LANG / "fastapi.html"
 FASTAPI_FILES = ["main.py", "test_main.py"]
 ARCHIVES = [*PROJECTS, "django-next", "fastapi-todo"]
 
@@ -149,7 +160,7 @@ def snapshots():
         for number, _, _, codes in all_steps:
             before = dict(state)
             for label, code in codes:
-                if label == "Терминал":
+                if label in TERMINAL:
                     if "startproject" in code:
                         state.update(django_skeleton())
                     if "makemigrations" in code:
@@ -176,6 +187,20 @@ def snapshots():
 
 def readme(project, name, title, number, total):
     run = ("flask --app app run --debug" if name == "flask" else "python manage.py runserver")
+    if LANG == "en":
+        done = "step 1 is done" if number == 1 else f"steps 1–{number} are done"
+        return (
+            f"{title} — code after step {number} of {total} (PyWeb Guide)\n"
+            f"https://pywebguide.github.io/en/project.html#{name}\n\n"
+            f"This is how the project looks if {done} correctly. Compare your files with it,\n"
+            f"or unzip it and continue from step {number + 1}.\n"
+            f"Full project code: https://pywebguide.github.io/examples/en/{project}.zip\n\n"
+            "Environment and dependencies, as in step 1:\n"
+            "    python -m venv .venv\n"
+            "    .venv\\Scripts\\activate          (macOS and Linux: source .venv/bin/activate)\n"
+            "    pip install -r requirements.txt\n"
+            f"Run: {run}\n"
+        )
     done = "шаг 1 сделан" if number == 1 else f"шаги 1–{number} сделаны"
     return (
         f"{title} — код после шага {number} из {total} (PyWeb Guide)\n"
@@ -276,7 +301,8 @@ def main():
                 if not check:
                     path.unlink()
     page = PAGE.read_text(encoding="utf-8")
-    new_page = page_with_links(page, snaps)
+    # Ссылки на английской странице ставит tools/translate.py (страница собирается из русской)
+    new_page = page if LANG else page_with_links(page, snaps)
     if new_page != page:
         stale.append("project.html: ссылки «Код после этого шага»")
         if not check:
@@ -291,11 +317,12 @@ def main():
                 archive.write_bytes(data)
     if check:
         if stale:
-            print("Код в examples/ отличается от project.html. Запустите python tools/sync_examples.py:")
+            print(f"Код в {EX.relative_to(ROOT).as_posix()}/ отличается от {PAGE.relative_to(ROOT).as_posix()}. "
+                  f"Запустите python tools/sync_examples.py {LANG}:")
             shown = sorted({re.sub(r"(/steps/step-\d+)/.*", r"\1/", s) for s in stale})
             print("\n".join("  " + s for s in shown))
             sys.exit(1)
-        print(f"examples/ совпадает с project.html, снимков шагов: {len(snaps)}")
+        print(f"{EX.relative_to(ROOT).as_posix()}/ совпадает с {PAGE.relative_to(ROOT).as_posix()}, снимков шагов: {len(snaps)}")
         return
     for project in PROJECTS:
         steps_dir = EX / project / "steps"
