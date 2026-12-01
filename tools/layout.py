@@ -44,6 +44,9 @@ GOATCOUNTER_SRI = "sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugb
 NAMES = {
     "index.html": ("Главная", "Басты бет", "Home"),
     "start.html": ("Python с нуля", "Python нөлден", "Python from scratch"),
+    "start-2.html": ("Python с нуля. Часть 2", "Python нөлден. 2-бөлім", "Python from scratch. Part 2"),
+    "start-3.html": ("Python с нуля. Часть 3", "Python нөлден. 3-бөлім", "Python from scratch. Part 3"),
+    "start-4.html": ("Python с нуля. Часть 4", "Python нөлден. 4-бөлім", "Python from scratch. Part 4"),
     "html-css.html": ("HTML и CSS", "HTML және CSS", "HTML and CSS"),
     "setup.html": ("Подготовка компьютера", "Компьютерді дайындау", "Setting up your computer"),
     "glossary.html": ("Словарь", "Сөздік", "Glossary"),
@@ -70,6 +73,10 @@ NAMES = {
     "privacy.html": ("Политика конфиденциальности", "Құпиялылық саясаты", "Privacy policy"),
     "terms.html": ("Условия использования", "Пайдалану шарттары", "Terms of use"),
 }
+
+# Продолжения страницы: части курса «Python с нуля». В меню и подвале их нет — пункт раздела подсвечен
+# и на них, а в llms.txt они идут сразу после первой части
+PARTS = {"start-2.html": "start.html", "start-3.html": "start.html", "start-4.html": "start.html"}
 
 # Верхняя строка меню; у первого пункта короткая подпись
 TOP = [
@@ -137,7 +144,7 @@ def nav_html(lang, slug):
         url, attr, mark = link_to(lang, s)
         label = (short or NAMES[s])[n] + mark
         current = s == slug
-        cls = "nav-link active" if current else "nav-link"
+        cls = "nav-link active" if current or PARTS.get(slug) == s else "nav-link"
         cur = ' aria-current="page"' if current else ""
         out.append(f'          <li><a class="{cls}" href="{url}"{attr}{cur}>{label}</a></li>')
     in_more = slug not in top_slugs and any(slug in pages for _, pages, more in GROUPS if more)
@@ -552,7 +559,8 @@ def llms_txt():
         home = seo(lang, "index.html")
         out.append(f"## {NAMES['index.html'][n]} ({LLMS_LANG[lang]})\n\n- [{home['title']}]({page_url(lang, 'index.html')}): {home['description']}\n")
         for title, group, _ in GROUPS:
-            items = [p for p in group if exists(lang, p) and p not in LLMS_OPTIONAL]
+            items = [q for p in group for q in [p, *[c for c, parent in PARTS.items() if parent == p]]
+                     if exists(lang, q) and q not in LLMS_OPTIONAL]
             if not items:
                 continue
             lines = [f"- [{NAMES[p][n]}]({page_url(lang, p)}): {seo(lang, p)['description']}" for p in items]

@@ -1323,7 +1323,9 @@
         const steps = Array.isArray(progress[key]) ? Math.min(progress[key].length, TRACKS[key].total) : 0;
         done += steps;
         total += TRACKS[key].total;
-        body.appendChild(row(TRACKS[key].name, TRACKS[key].url, steps, TRACKS[key].total));
+        // «Python с нуля» на четырёх страницах: ссылка ведёт к первому непройденному уроку
+        const url = key === "start" && window.pywebStartResume ? window.pywebStartResume(progress[key]) : TRACKS[key].url;
+        body.appendChild(row(TRACKS[key].name, url, steps, TRACKS[key].total));
       });
       // Задания из уроков и проектов лежат в том же pyweb_tasks, но считаются отдельной строкой
       const ids = Object.keys(tasks);

@@ -1,0 +1,618 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из start-2.html. Правьте tools/i18n/en.json, а не этот файл. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conditions, lists and loops in Python — PyWeb Guide</title>
+  <meta name="description" content="Python from scratch, part 2: if and else, lists, for and while loops with simple examples. The code runs in your browser and the exercises check themselves.">
+  <link rel="canonical" href="https://pywebguide.github.io/en/start-2.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/start-2.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/start-2.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/start-2.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/start-2.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Conditions, lists and loops in Python">
+  <meta property="og:description" content="Python from scratch, part 2: if and else, lists, for and while loops with simple examples. The code runs in your browser and the exercises check themselves.">
+  <meta property="og:url" content="https://pywebguide.github.io/en/start-2.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/start-2.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Conditions, lists and loops — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/en/start-2.png">
+  <meta name="twitter:image:alt" content="Conditions, lists and loops — PyWeb Guide">
+  <meta name="theme-color" content="#ffd249">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/en/start-2.html#resource",
+     "name": "Conditions, lists and loops",
+     "description": "Python from scratch, part 2: if and else, lists, for and while loops with simple examples. The code runs in your browser and the exercises check themselves.",
+     "url": "https://pywebguide.github.io/en/start-2.html",
+     "inLanguage": "en",
+     "educationalLevel": "Beginner",
+     "learningResourceType": "Lesson",
+     "timeRequired": "PT1H15M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-01",
+     "image": "https://pywebguide.github.io/assets/og/en/start-2.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/en/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "E. Zhanguzhin",
+      "url": "https://pywebguide.github.io/en/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/en/start-2.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Home",
+       "item": "https://pywebguide.github.io/en/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "From scratch",
+       "item": "https://pywebguide.github.io/en/start.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "Part 2",
+       "item": "https://pywebguide.github.io/en/start-2.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+        <ul class="nav-menu">
+          <li><a class="nav-link active" href="start.html">From scratch</a></li>
+          <li><a class="nav-link" href="course.html">Full course</a></li>
+          <li><a class="nav-link" href="project.html">First project</a></li>
+          <li><a class="nav-link" href="playground.html">Sandbox</a></li>
+          <li><a class="nav-link" href="glossary.html">Glossary</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link">More <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Understand</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">About Python</a></li>
+              <li><a href="frameworks.html">Frameworks</a></li>
+              <li><a href="databases.html">Databases</a></li>
+              <li><a href="templates.html">Templates and forms</a></li>
+              <li><a href="auth.html">Authentication</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="testing.html">Testing</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Build</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Setting up your computer</a></li>
+              <li><a href="django-next.html">Django next steps</a></li>
+              <li><a href="fastapi.html">API with FastAPI</a></li>
+              <li><a href="project2.html">Second project</a></li>
+              <li><a href="deploy.html">Deployment</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Practice</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Exercises</a></li>
+              <li><a href="cheatsheet.html">Cheat sheet</a></li>
+              <li><a href="exam.html">Final test</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Site</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">My progress</a></li>
+              <li><a href="contacts.html">Contact</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Site language">
+            <a href="../start-2.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="../kk/start-2.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="start-2.html" hreflang="en" lang="en" aria-current="true">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Light theme">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<a href="index.html">Home</a> <span aria-hidden="true">/</span> <a href="start.html">From scratch</a> <span aria-hidden="true">/</span> <span>Part 2</span>
+</nav>
+<h1>Conditions, lists and loops</h1>
+<p class="lead">The second part of the “Python from scratch” course: your program learns to choose and to repeat. Lessons 5–7 and the first mini-project, a discount calculator.</p>
+<p class="note">On the first run the browser loads Python, which takes a few seconds. Unfamiliar words are in the <a href="glossary.html">glossary</a> (in Russian for now).</p>
+<div class="progress-box" data-progress="start" data-progress-total="17">
+  <p class="progress-label" role="status" aria-live="polite"><span data-progress-count>0</span> of 17 lessons and projects done</p>
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+  <button class="btn btn-secondary progress-reset" type="button" data-progress-reset hidden>Reset progress</button>
+</div>
+</div></div>
+<section class="section" aria-label="Lessons">
+<div class="container">
+<nav class="part-nav" aria-label="Parts of the “Python from scratch” course">
+<ol class="course-list part-list">
+  <li><a href="start.html"><strong>First steps</strong><span>Lessons 0–4: programs, numbers, variables, strings</span></a></li>
+  <li><a href="../start-2.html" aria-current="page" hreflang="ru"><strong>Conditions, lists and loops</strong><span>Lessons 5–7 and a mini-project: a discount calculator</span></a></li>
+  <li><a href="../start-3.html" hreflang="ru"><strong>Functions and dictionaries</strong><span>Lessons 8–9 and two mini-projects: a shopping cart and a quiz</span></a></li>
+  <li><a href="../start-4.html" hreflang="ru"><strong>Errors, modules and websites</strong><span>Lessons 10–12 and a mini-project: guess the number</span></a></li>
+</ol>
+</nav>
+<ol class="project-steps" data-progress-list="start">
+  <li class="project-step lesson" id="lesson-3">
+    <div class="lesson-text">
+      <h2>Lesson 5. Conditions: if this, then that</h2>
+      <p><strong>Why.</strong> A website keeps choosing: whether to let a user in, whether to accept an answer, whether there is enough money for a purchase. Conditions are for choosing.</p>
+      <p><strong>The word <code>if</code></strong> means “if”. After it come the condition and a colon. The lines below it, indented by four spaces, run <strong>only if</strong> the condition is true.</p>
+      <p><strong>The word <code>else</code></strong> means “otherwise”. Its lines run if the condition is false. And <code>elif</code> means “and if not, check this”. You can write as many such checks as you like, Python goes through them from top to bottom and stops at the first true one.</p>
+      <p><strong>Indentation</strong> shows which lines belong to the condition. It is not decoration: without it Python won't understand what to run.</p>
+      <p><strong>Comparisons.</strong> <code>&gt;</code> greater, <code>&lt;</code> less, <code>&gt;=</code> and <code>&lt;=</code> — greater than or equal and less than or equal. Equality is checked with <strong>two</strong> signs: <code>==</code>. Not equal — <code>!=</code>. Text can be compared too: <code>password == "qwerty"</code>.</p>
+      <p><strong>True and false.</strong> The answer to a comparison is <code>True</code> or <code>False</code>. Check it yourself: <code>print(5 &gt; 3)</code> prints <code>True</code>.</p>
+      <p><strong>Several conditions.</strong> <code>and</code> is true when both are true. <code>or</code> needs just one. <code>not</code> flips the answer.</p>
+      <p><strong>Try it:</strong> in the first example set the temperature to 10, then 30. In the second change the age and the parents' permission.</p>
+      <details>
+        <summary>Common mistake: one = sign instead of two</summary>
+        <p>One <code>=</code> sign puts a value into a variable, and comparison uses two: <code>==</code>. If you write <code>if x = 5:</code>, Python will tell you right away: <code class="error-text">SyntaxError: invalid syntax. Maybe you meant '==' or ':=' instead of '='?</code></p>
+      </details>
+      <details>
+        <summary>Common mistake: a missing indent or colon</summary>
+        <p>After a condition you need a colon, and the lines inside need an indent of four spaces. Otherwise Python stops: <code class="error-text">IndentationError: expected an indented block after 'if' statement on line 2</code> Put the colon and move the line to the right with Tab or four spaces.</p>
+      </details>
+      <p><strong>In short:</strong></p>
+      <ul>
+      <li><code>if</code> — if, <code>elif</code> — else if, <code>else</code> — otherwise; after the condition a colon and an indent;</li>
+      <li>equality is checked with <code>==</code>, and one <code>=</code> puts a value into a variable;</li>
+      <li><code>and</code> — both conditions, <code>or</code> — at least one, <code>not</code> — the opposite.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Example 1. What to wear</span></div>
+  <pre><code>temperature = -5
+
+if temperature &lt; 0:
+    print("It's freezing outside, wear a hat")
+elif temperature &lt; 15:
+    print("It's cool, take a jacket")
+else:
+    print("It's warm, a T-shirt will do")
+
+print(temperature &lt; 0)</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Example 2. Can I go hiking</span></div>
+  <pre><code>age = 15
+parents_allow = True
+
+if age &gt;= 16 or parents_allow:
+    print("You can go hiking")
+else:
+    print("Not yet")
+
+if age &gt;= 14 and age &lt;= 17:
+    print("You are in the teenagers' group")</code></pre>
+</div>
+<article class="task" data-task="lesson-conditions" data-level="easy">
+<div class="task-head"><h3>Exercise: even or odd</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>A number is stored in the <code>number</code> variable. Print <code>even</code> if it divides by 2 with no remainder, and <code>odd</code> if not.</p>
+<textarea class="editor-area" rows="4" spellcheck="false" aria-label="Solution: even or odd">number = 7
+# check the remainder of dividing by 2
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>number % 2</code> gives the remainder of dividing by 2. For an even number it is zero.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> The condition: <code>if number % 2 == 0:</code>. Don't forget the colon and the indent.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> In the <code>else:</code> branch print <code>"odd"</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show the solution</summary><pre><code>number = 7
+if number % 2 == 0:
+    print("even")
+else:
+    print("odd")</code></pre></details>
+<template data-kind="tests">case('printed()', "odd")</template>
+</article>
+<article class="task" data-task="lesson-conditions-2" data-level="medium">
+<div class="task-head"><h3>A harder exercise: a grade from points</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>A test gives up to 100 points. From 90 — <code>excellent</code>, from 70 — <code>good</code>, from 50 — <code>satisfactory</code>, below 50 — <code>try again</code>. Print the grade for <code>score</code>.</p>
+<textarea class="editor-area" rows="4" spellcheck="false" aria-label="Solution: a grade from points">score = 78
+# use if, elif and else
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Start with the highest boundary: <code>if score &gt;= 90:</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Then <code>elif score &gt;= 70:</code> and <code>elif score &gt;= 50:</code>. Python stops at the first true check.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Everything below 50 goes into <code>else:</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show the solution</summary><pre><code>score = 78
+if score &gt;= 90:
+    print("excellent")
+elif score &gt;= 70:
+    print("good")
+elif score &gt;= 50:
+    print("satisfactory")
+else:
+    print("try again")</code></pre></details>
+<template data-kind="tests">case('printed()', "good")</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="3"> Lesson done</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="project-discount">
+    <div class="lesson-text">
+      <h2>Mini-project 1. A discount calculator</h2>
+      <p><strong>What we'll build.</strong> A program for a shop till: it calculates the discount and prints a receipt. This is how the cart of any online shop works, only there the server does the same thing.</p>
+      <p><strong>You'll need:</strong> numbers (<a href="start.html#lesson-numbers">lesson 2</a>), variables (<a href="start.html#lesson-2">lesson 3</a>), f-strings (<a href="start.html#lesson-strings">lesson 4</a>) and conditions (<a href="#lesson-3">lesson 5</a>).</p>
+      <p><strong>The shop's rules:</strong></p>
+      <ul>
+      <li>if the purchase is 5000 tenge or more, the discount is 10%;</li>
+      <li>students get another 5% on top;</li>
+      <li>discounts add up: a student buying for 6000 gets 15%.</li>
+      </ul>
+      <p><strong>Step-by-step plan:</strong></p>
+      <ol>
+      <li>create a variable <code>discount = 0</code> — the discount in percent;</li>
+      <li>with two separate <code>if</code>s add 10 and 5 to it if the conditions are true;</li>
+      <li>calculate the amount to pay and round it to a whole number: <code>round(...)</code>;</li>
+      <li>print a three-line receipt as in the “How it should look” example.</li>
+      </ol>
+      <p><strong>Why two separate <code>if</code>s and not <code>elif</code>.</strong> <code>elif</code> only fires if the previous condition is false. Here the discounts must add up, so each condition is checked on its own.</p>
+      <p><strong>What you can add:</strong> free delivery from 10 000 tenge, a 20% birthday discount, a line “You saved: … tenge”.</p>
+    </div>
+    <div class="lesson-code">
+<div class="code-block">
+  <div class="code-head"><span>How it should look</span></div>
+  <pre><code>Total: 6000 tenge
+Discount: 15%
+To pay: 5100 tenge</code></pre>
+</div>
+<article class="task" data-task="project-discount" data-level="medium">
+<div class="task-head"><h3>Project: a receipt with a discount</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>A purchase of 6000 tenge, the customer is a student. Calculate the discount by the shop's rules and print the receipt exactly as in the example.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: a receipt with a discount">price = 6000
+is_student = True
+discount = 0
+
+# 1. add the discounts
+# 2. calculate the amount to pay
+# 3. print the receipt
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 4</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> The first condition: <code>if price &gt;= 5000:</code> and under it <code>discount += 10</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> The second is a separate <code>if</code>, not <code>elif</code>: <code>if is_student:</code> and <code>discount += 5</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> The amount to pay: <code>to_pay = round(price - price * discount / 100)</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 4.</strong> The receipt: <code>print(f"Total: {price} tenge")</code>, then the discount with a <code>%</code> sign and the amount to pay the same way.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show the solution</summary><pre><code>price = 6000
+is_student = True
+discount = 0
+
+if price &gt;= 5000:
+    discount += 10
+if is_student:
+    discount += 5
+
+to_pay = round(price - price * discount / 100)
+
+print(f"Total: {price} tenge")
+print(f"Discount: {discount}%")
+print(f"To pay: {to_pay} tenge")</code></pre></details>
+<template data-kind="tests">case('discount', 15)
+case('printed()', "Total: 6000 tenge\nDiscount: 15%\nTo pay: 5100 tenge")</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="project-discount"> Project done</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="lesson-4">
+    <div class="lesson-text">
+      <h2>Lesson 6. Lists: many values in one variable</h2>
+      <p><strong>Why.</strong> On websites almost everything is a list: a news feed, the students of a class, items in a cart. Keeping each value in its own variable is awkward, so they are collected in a list.</p>
+      <p><strong>What a list is.</strong> A list is a row of values in square brackets separated by commas: <code>["apple", "pear", "plum"]</code>. Imagine a train: each value rides in its own carriage.</p>
+      <p><strong>Carriage numbers</strong> start from zero, like the letters in a string. <code>fruits[0]</code> is the first element, <code>fruits[1]</code> is the second. From the end you count with negative numbers: <code>fruits[-1]</code> is the last.</p>
+      <p><strong>How many elements</strong> there are is shown by the familiar <code>len(fruits)</code>.</p>
+      <p><strong>A list can change.</strong> <code>fruits[1] = "kiwi"</code> replaces the second element. <code>.append("banana")</code> adds to the end, <code>.remove("pear")</code> removes by value.</p>
+      <p><strong>Is it in the list?</strong> The word <code>in</code> checks this: <code>"plum" in fruits</code> gives <code>True</code> or <code>False</code>. Handy in conditions.</p>
+      <p><strong>Lists of numbers.</strong> <code>sum()</code> adds up all the numbers, <code>min()</code> and <code>max()</code> find the smallest and largest, <code>sorted()</code> returns them in order.</p>
+      <p><strong>Try it:</strong> add your own product to the first list and remove another one. In the second example add one more grade.</p>
+      <details>
+        <summary>Common mistake: numbers start from zero</summary>
+        <p>In a list of three elements the numbers are 0, 1 and 2. There is no element number 3: <code class="error-text">IndexError: list index out of range</code> The number of the last element is one less than the length. Or just write <code>[-1]</code>.</p>
+      </details>
+      <details>
+        <summary>Common mistake: the wrong method</summary>
+        <p>You add to a list with the <code>.append()</code> method. If you write <code>.add()</code>, Python answers that a list has no such thing: <code class="error-text">AttributeError: 'list' object has no attribute 'add'</code></p>
+      </details>
+      <p><strong>In short:</strong></p>
+      <ul>
+      <li>a list is values in square brackets: <code>["a", "b"]</code>, numbers start from zero;</li>
+      <li><code>.append()</code> adds, <code>.remove()</code> removes, <code>in</code> checks whether a value is there;</li>
+      <li><code>len()</code>, <code>sum()</code>, <code>min()</code>, <code>max()</code> and <code>sorted()</code> work with the whole list at once.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Example 1. A shopping list</span></div>
+  <pre><code>shopping = ["bread", "milk", "apples"]
+
+print(shopping[0])
+print(shopping[-1])
+
+shopping.append("cheese")
+shopping.remove("milk")
+print(shopping)
+print("Items in total:", len(shopping))
+print("Is there bread?", "bread" in shopping)</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Example 2. Grades for the term</span></div>
+  <pre><code>grades = [5, 4, 5, 3, 5, 4]
+
+print("Number of grades:", len(grades))
+print("Sum:", sum(grades))
+print("Best:", max(grades), "worst:", min(grades))
+print("Average:", round(sum(grades) / len(grades), 2))
+print("In order:", sorted(grades))</code></pre>
+</div>
+<article class="task" data-task="lesson-lists" data-level="easy">
+<div class="task-head"><h3>Exercise: a guest list</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Two people have already been invited to a birthday party. Add a guest named <code>Dana</code> to the <code>guests</code> list and print how many guests there are now.</p>
+<textarea class="editor-area" rows="4" spellcheck="false" aria-label="Solution: a guest list">guests = ["Aruzhan", "Yerlan"]
+# add Dana and print the number of guests
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Add to the end of the list: <code>guests.append("Dana")</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> The number of elements: <code>print(len(guests))</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show the solution</summary><pre><code>guests = ["Aruzhan", "Yerlan"]
+guests.append("Dana")
+print(len(guests))</code></pre></details>
+<template data-kind="tests">case('guests', ["Aruzhan", "Yerlan", "Dana"])
+case('printed()', "3")</template>
+</article>
+<article class="task" data-task="lesson-lists-2" data-level="medium">
+<div class="task-head"><h3>A harder exercise: the average grade</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>The <code>scores</code> list holds a student's grades. Print the average grade rounded to one digit after the dot. You should get <code>4.4</code>.</p>
+<textarea class="editor-area" rows="4" spellcheck="false" aria-label="Solution: the average grade">scores = [5, 4, 5, 3, 5]
+# calculate and print the average grade
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> The average is the sum divided by the number of grades.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> The sum is <code>sum(scores)</code>, the number is <code>len(scores)</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Round to one digit: <code>round(..., 1)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show the solution</summary><pre><code>scores = [5, 4, 5, 3, 5]
+print(round(sum(scores) / len(scores), 1))</code></pre></details>
+<template data-kind="tests">case('printed()', "4.4")</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="4"> Lesson done</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="lesson-loops">
+    <div class="lesson-text">
+      <h2>Lesson 7. Loops: one action many times</h2>
+      <p><strong>Why.</strong> A website shows a feed of a hundred posts, but the code for one post is written once. A loop repeats it for each one.</p>
+      <p><strong>The <code>for</code> loop</strong> means “for each”. <code>for fruit in fruits:</code> reads: “for each fruit in the list of fruits do…”. Python takes the elements one by one, puts the current one into the <code>fruit</code> variable and runs the indented lines.</p>
+      <p><strong>Repeating several times</strong> is done with <code>range</code>. <code>range(5)</code> gives the numbers 0, 1, 2, 3, 4 — five of them, starting from zero. <code>range(1, 6)</code> gives the numbers from 1 to 5: the last number is not included.</p>
+      <p><strong>Accumulating.</strong> A common trick: create a variable before the loop and change it inside. For example, <code>total = 0</code>, and in the loop <code>total += price</code>. After the loop <code>total</code> holds the sum.</p>
+      <p><strong>The <code>while</code> loop</strong> means “while”. It repeats lines while the condition is true. It is needed when you don't know in advance how many repeats there will be: for example, saving until you have the amount you need.</p>
+      <p><strong>To leave early</strong> use the <code>break</code> command: the loop ends at once.</p>
+      <p><strong>Try it:</strong> in the first example add your own fruit and change <code>range(1, 4)</code> to <code>range(1, 11)</code>. In the second change the amount you save each week.</p>
+      <details>
+        <summary>Common mistake: an endless loop</summary>
+        <p>If nothing changes inside <code>while</code>, the condition is always true and the loop never ends. The program “hangs”. Check that the variable from the condition changes in the loop: for example, there is <code>money += 150</code>.</p>
+      </details>
+      <details>
+        <summary>Common mistake: one number short</summary>
+        <p><code>range(1, 10)</code> gives the numbers from 1 to 9, not to 10. Python won't show an error, the last number just won't be in the answer. To reach 10, write <code>range(1, 11)</code>.</p>
+      </details>
+      <p><strong>In short:</strong></p>
+      <ul>
+      <li><code>for x in list:</code> repeats the indented lines for each element;</li>
+      <li><code>range(1, 6)</code> is the numbers from 1 to 5, the last one is not included;</li>
+      <li><code>while condition:</code> repeats while the condition is true, and something must change inside.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Example 1. For each</span></div>
+  <pre><code>fruits = ["apple", "pear", "plum"]
+
+for fruit in fruits:
+    print("I love", fruit)
+
+for number in range(1, 4):
+    print("Repeat number", number)
+
+total = 0
+for price in [450, 200, 1200]:
+    total += price
+print("Total:", total)</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Example 2. Saving up for headphones</span></div>
+  <pre><code>money = 0
+weeks = 0
+
+while money &lt; 1000:
+    money += 150
+    weeks += 1
+
+print("Weeks needed:", weeks)
+print("Saved:", money)</code></pre>
+</div>
+<article class="task" data-task="lesson-loops" data-level="easy">
+<div class="task-head"><h3>Exercise: the 7 times table</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Print five lines of the 7 times table, from <code>7 x 1 = 7</code> to <code>7 x 5 = 35</code>. Use a loop, not five separate <code>print</code>s.</p>
+<textarea class="editor-area" rows="4" spellcheck="false" aria-label="Solution: the 7 times table"># use for and range
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>range(1, 6)</code> gives the numbers from 1 to 5.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> The start of the loop: <code>for n in range(1, 6):</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Inside the loop: <code>print(f"7 x {n} = {7 * n}")</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show the solution</summary><pre><code>for n in range(1, 6):
+    print(f"7 x {n} = {7 * n}")</code></pre></details>
+<template data-kind="tests">case('printed()', "7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35")</template>
+</article>
+<article class="task" data-task="lesson-loops-2" data-level="medium">
+<div class="task-head"><h3>A harder exercise: the sum of even numbers</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Add up all the even numbers from 1 to 20 inclusive and print the sum. A hint from the lesson on conditions will help.</p>
+<textarea class="editor-area" rows="4" spellcheck="false" aria-label="Solution: the sum of even numbers">total = 0
+# go through the numbers from 1 to 20 and add the even ones
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> To reach 20 inclusive you need <code>range(1, 21)</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Inside the loop check for evenness: <code>if n % 2 == 0:</code>, and then <code>total += n</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Print the sum <strong>after</strong> the loop, without an indent: <code>print(total)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show the solution</summary><pre><code>total = 0
+for n in range(1, 21):
+    if n % 2 == 0:
+        total += n
+print(total)</code></pre></details>
+<template data-kind="tests">case('total', 110)
+case('printed()', "110")</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="loops"> Lesson done</label>
+    </div>
+  </li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel">
+  <div>
+    <h2 id="next-title">Next: part 3</h2>
+    <p class="lead cta-lead">Functions and dictionaries: your own commands and data you find by name. Plus two mini-projects, a shopping cart and a quiz.</p>
+  </div>
+  <div class="cta-actions">
+    <a class="btn btn-primary" href="../start-3.html" hreflang="ru">Part 3. Functions and dictionaries</a> <a class="btn btn-secondary" href="playground.html">Sandbox</a>
+  </div>
+</div>
+</div>
+</section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Start</strong><ul><li><a href="start.html">Python from scratch</a></li><li><a href="html-css.html">HTML and CSS</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="playground.html">Sandbox</a></li></ul></div>
+        <div><strong>Understand</strong><ul><li><a href="about.html">About Python</a></li><li><a href="frameworks.html">Frameworks</a></li><li><a href="databases.html">Databases</a></li><li><a href="templates.html">Templates and forms</a></li><li><a href="auth.html">Authentication</a></li><li><a href="api.html">REST API</a></li><li><a href="testing.html">Testing</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Build</strong><ul><li><a href="setup.html">Setting up your computer</a></li><li><a href="project.html">First project</a></li><li><a href="django-next.html">Django next steps</a></li><li><a href="fastapi.html">API with FastAPI</a></li><li><a href="project2.html">Second project</a></li><li><a href="deploy.html">Deployment</a></li></ul></div>
+        <div><strong>Practice</strong><ul><li><a href="practice.html">Exercises</a></li><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="exam.html">Final test</a></li></ul></div>
+        <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, a learning project about Python in web development</p>
+      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-01">01.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
+      <p class="note footer-note">This is a learning site. Messages from the form are sent through the public Issues section on GitHub. No GitHub account? <a href="contacts.html#no-github">Write directly</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Back to top">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

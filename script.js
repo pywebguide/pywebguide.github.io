@@ -20,6 +20,42 @@
     }
   };
 
+  /* «Python с нуля» разбит на четыре страницы. Уроки по страницам — значения data-step отметок «Урок пройден»
+     (якорь урока: lesson-<шаг>, у мини-проектов — сам шаг). С разметкой это сверяет tools/test_tools.py */
+  const START_PARTS = {
+    "start.html": ["intro", "1", "numbers", "2", "strings"],
+    "start-2.html": ["3", "project-discount", "4", "loops"],
+    "start-3.html": ["5", "project-cart", "6", "project-quiz"],
+    "start-4.html": ["errors", "modules", "project-guess", "7"]
+  };
+
+  function startAnchor(step) {
+    return step.indexOf("project-") === 0 ? step : "lesson-" + step;
+  }
+
+  // Первый непройденный урок курса: туда ведут «Продолжить» на главной и строка в «Моём прогрессе»
+  window.pywebStartResume = function (done) {
+    const finished = Array.isArray(done) ? done : [];
+    for (const page in START_PARTS) {
+      const left = START_PARTS[page].filter(function (step) { return finished.indexOf(step) === -1; });
+      if (left.length) return page + "#" + startAnchor(left[0]);
+    }
+    return "start.html";
+  };
+
+  // Старые ссылки и закладки вида start.html#lesson-5: урок теперь на другой части — переходим туда
+  (function () {
+    const page = location.pathname.split("/").pop() || "index.html";
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (!START_PARTS[page] || !id || document.getElementById(id)) return;
+    for (const other in START_PARTS) {
+      if (START_PARTS[other].some(function (step) { return startAnchor(step) === id; })) {
+        location.replace(other + location.hash);
+        return;
+      }
+    }
+  })();
+
   const menuButton = document.querySelector(".burger");
   const nav = document.getElementById("site-nav");
 
@@ -399,28 +435,41 @@
     const count = box.querySelector("[data-progress-count]");
     const fill = box.querySelector("[data-progress-fill]");
     const reset = box.querySelector("[data-progress-reset]");
+    // Курс на нескольких страницах («Python с нуля»): счётчик и сброс — по всем отметкам курса, а не только этой страницы
+    const courseTotal = Number(box.dataset.progressTotal) || 0;
+
+    function onPage(step) {
+      return Array.prototype.some.call(boxes, function (input) { return input.dataset.step === step; });
+    }
 
     function update() {
       const done = Array.prototype.filter.call(boxes, function (input) {
         return input.checked;
       });
+      const saved = readProgress()[key];
+      const doneCount = courseTotal ? (Array.isArray(saved) ? saved.length : 0) : done.length;
+      const total = courseTotal || boxes.length;
 
-      count.textContent = done.length;
-      fill.style.transform = "scaleX(" + (boxes.length ? done.length / boxes.length : 0) + ")";
-      if (reset) reset.hidden = done.length === 0;
+      count.textContent = doneCount;
+      fill.style.transform = "scaleX(" + (total ? Math.min(doneCount / total, 1) : 0) + ")";
+      if (reset) reset.hidden = doneCount === 0;
 
       boxes.forEach(function (input) {
         input.closest(".timeline-item, .project-step").classList.toggle("is-done", input.checked);
       });
     }
 
-    function save() {
+    function save(clearCourse) {
       const data = readProgress();
-      data[key] = Array.prototype.filter.call(boxes, function (input) {
+      // Отметки с других страниц курса остаются, если не сбрасываем весь курс
+      const others = courseTotal && !clearCourse && Array.isArray(data[key]) ? data[key].filter(function (step) {
+        return !onPage(step);
+      }) : [];
+      data[key] = others.concat(Array.prototype.filter.call(boxes, function (input) {
         return input.checked;
       }).map(function (input) {
         return input.dataset.step;
-      });
+      }));
       writeProgress(data);
     }
 
@@ -461,7 +510,7 @@
         boxes.forEach(function (input) {
           input.checked = false;
         });
-        save();
+        save(true);
         update();
       });
     }
@@ -882,6 +931,7 @@
 
       unfinished++;
       link.querySelector("[data-track-count]").textContent = t("{d} из {n}", { d: done, n: total });
+      if (link.dataset.track === "start") link.href = window.pywebStartResume(steps);
     });
 
     continueBox.hidden = unfinished === 0;

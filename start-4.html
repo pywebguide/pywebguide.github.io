@@ -1,0 +1,681 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ошибки и модули в Python — PyWeb Guide</title>
+  <meta name="description" content="Python с нуля, часть 4: как читать ошибки и ловить их через try, готовые модули, мини-проект «Угадай число» и как всё это связано с сайтами.">
+  <link rel="canonical" href="https://pywebguide.github.io/start-4.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/start-4.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/start-4.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/start-4.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/start-4.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Ошибки и модули в Python">
+  <meta property="og:description" content="Python с нуля, часть 4: как читать ошибки и ловить их через try, готовые модули, мини-проект «Угадай число» и как всё это связано с сайтами.">
+  <meta property="og:url" content="https://pywebguide.github.io/start-4.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/start-4.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ошибки, модули и сайты — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/start-4.png">
+  <meta name="twitter:image:alt" content="Ошибки, модули и сайты — PyWeb Guide">
+  <meta name="theme-color" content="#ffd249">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/start-4.html#resource",
+     "name": "Ошибки, модули и сайты",
+     "description": "Python с нуля, часть 4: как читать ошибки и ловить их через try, готовые модули, мини-проект «Угадай число» и как всё это связано с сайтами.",
+     "url": "https://pywebguide.github.io/start-4.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT1H15M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-01",
+     "image": "https://pywebguide.github.io/assets/og/ru/start-4.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/start-4.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "С нуля",
+       "item": "https://pywebguide.github.io/start.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "Часть 4",
+       "item": "https://pywebguide.github.io/start-4.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link active" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="start-4.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/start-4.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/start-4.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Хлебные крошки">
+<a href="index.html">Главная</a>
+<span aria-hidden="true">/</span>
+<a href="start.html">С нуля</a>
+<span aria-hidden="true">/</span>
+<span>Часть 4</span>
+</nav>
+<h1>Ошибки, модули и сайты</h1>
+<p class="lead">Четвёртая, последняя часть курса «Python с нуля»: как читать ошибки, где взять готовые инструменты и как всё это связано с сайтами. Уроки 10–12 и мини-проект «Угадай число».</p>
+<p class="note">При первом запуске браузер загружает Python, это займёт несколько секунд. Незнакомые слова есть в <a href="glossary.html">словаре</a>.</p>
+<div class="progress-box" data-progress="start" data-progress-total="17">
+  <p class="progress-label" role="status" aria-live="polite"><span data-progress-count>0</span> из 17 уроков и проектов пройдено</p>
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+  <button class="btn btn-secondary progress-reset" type="button" data-progress-reset hidden>Сбросить прогресс</button>
+</div>
+</div></div>
+<section class="section" aria-label="Уроки">
+<div class="container">
+<nav class="part-nav" aria-label="Части курса «Python с нуля»">
+<ol class="course-list part-list">
+  <li><a href="start.html"><strong>Первые шаги</strong><span>Уроки 0–4: программа, числа, переменные, строки</span></a></li>
+  <li><a href="start-2.html"><strong>Условия, списки и циклы</strong><span>Уроки 5–7 и мини-проект «Калькулятор скидок»</span></a></li>
+  <li><a href="start-3.html"><strong>Функции и словари</strong><span>Уроки 8–9, мини-проекты «Корзина покупок» и «Викторина»</span></a></li>
+  <li><a href="start-4.html" aria-current="page"><strong>Ошибки, модули и сайты</strong><span>Уроки 10–12 и мини-проект «Угадай число»</span></a></li>
+</ol>
+</nav>
+<ol class="project-steps" data-progress-list="start">
+  <li class="project-step lesson" id="lesson-errors">
+    <div class="lesson-text">
+      <h2>Урок 10. Ошибки: как их читать и ловить</h2>
+      <p><strong>Зачем.</strong> Ошибки бывают у всех, даже у опытных программистов. Пользователь вводит буквы вместо числа, нужной записи нет, пропал интернет. Хорошая программа в таких случаях не «падает», а спокойно объясняет, что не так.</p>
+      <p><strong>Как читать сообщение об ошибке.</strong> Python пишет несколько строк, и самая важная из них — <strong>последняя</strong>. В ней тип ошибки и короткое объяснение, например <code>ValueError: invalid literal for int()</code>. Строка с <code>line 3</code> показывает, где искать. На этом сайте под ошибкой ещё появляется подсказка «Что это значит».</p>
+      <p><strong>Ошибки, которые вы уже встречали:</strong></p>
+      <ul>
+      <li><code>SyntaxError</code> — код написан неправильно: нет кавычки, скобки, двоеточия;</li>
+      <li><code>NameError</code> — такого имени нет, часто это опечатка;</li>
+      <li><code>TypeError</code> — действие не подходит к типу, например текст плюс число;</li>
+      <li><code>IndexError</code> и <code>KeyError</code> — нет элемента с таким номером или ключом;</li>
+      <li><code>ValueError</code> — значение не подходит: <code>int("abc")</code>.</li>
+      </ul>
+      <p><strong>Поймать ошибку</strong> помогает <code>try</code> и <code>except</code>. Это значит: «попробуй сделать это, а если случится такая ошибка, сделай вот это». Программа при этом не остановится.</p>
+      <p><strong>Ловите конкретную ошибку:</strong> <code>except ValueError:</code>, а не все подряд. Иначе <code>except</code> спрячет и настоящую опечатку, и вы долго не поймёте, почему программа работает не так.</p>
+      <p><strong>Попробуйте:</strong> в первом примере добавьте в список свой ответ, например <code>"двадцать"</code>. Во втором поделите на ноль и посмотрите, что ответит функция.</p>
+      <details>
+        <summary>Частая ошибка: ловить вообще всё</summary>
+        <p>Пустой <code>except:</code> без названия ошибки поймает что угодно, даже опечатку в имени переменной. Программа «молча» сделает не то, и найти причину будет трудно. Всегда пишите, какую ошибку ждёте: <code>except ValueError:</code>.</p>
+      </details>
+      <details>
+        <summary>Частая ошибка: читать сообщение сверху</summary>
+        <p>Новички часто пугаются длинного сообщения и читают его первую строку. Начинайте с последней: там написано, что случилось, например
+          <code class="error-text">ValueError: invalid literal for int() with base 10: 'abc'</code>
+          Это значит «<code>'abc'</code> нельзя превратить в целое число».</p>
+      </details>
+      <p><strong>Коротко:</strong></p>
+      <ul>
+      <li>в сообщении об ошибке главное — последняя строка: тип ошибки и объяснение;</li>
+      <li><code>try:</code> — попробовать, <code>except Тип:</code> — что делать, если случилась такая ошибка;</li>
+      <li>ловите конкретные ошибки, а не все сразу.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Пример 1. Ответы из анкеты</span></div>
+  <pre><code>answers = ["16", "abc", "20", ""]
+
+for text in answers:
+    try:
+        age = int(text)
+        print("Возраст:", age)
+    except ValueError:
+        print(f"«{text}» — это не число, пропускаю")</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Пример 2. Безопасное деление</span></div>
+  <pre><code>def divide(a, b):
+    try:
+        return a / b
+    except ZeroDivisionError:
+        return "на ноль делить нельзя"
+
+print(divide(10, 4))
+print(divide(10, 0))</code></pre>
+</div>
+<article class="task" data-task="lesson-errors" data-level="easy">
+<div class="task-head"><h3>Задание: это число?</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>В переменной <code>text</code> записано то, что ввёл пользователь. Попробуйте превратить это в число и напечатать его. Если не получится, напечатайте <code>Это не число</code>.</p>
+<textarea class="editor-area" rows="4" spellcheck="false" aria-label="Решение: это число?">text = "12а"
+# используйте try и except ValueError
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Начните с <code>try:</code>, а внутри, с отступом, напишите <code>print(int(text))</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> <code>int()</code> не понимает букву «а», поэтому будет <code>ValueError</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Под <code>except ValueError:</code> напечатайте <code>"Это не число"</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>text = "12а"
+try:
+    print(int(text))
+except ValueError:
+    print("Это не число")</code></pre></details>
+<template data-kind="tests">case('printed()', "Это не число")</template>
+</article>
+<article class="task" data-task="lesson-errors-2" data-level="medium">
+<div class="task-head"><h3>Задание посложнее: надёжный перевод в число</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите функцию <code>safe_int(text, default=0)</code>. Она возвращает число из текста, а если текст не число — возвращает <code>default</code>. Например, <code>safe_int("42")</code> даёт <code>42</code>, а <code>safe_int("abc")</code> даёт <code>0</code>.</p>
+<textarea class="editor-area" rows="4" spellcheck="false" aria-label="Решение: надёжный перевод в число">def safe_int(text, default=0):
+    # попробуйте int(text), а при ValueError верните default
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Внутри функции: <code>try:</code> и под ним <code>return int(text)</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Под <code>except ValueError:</code> напишите <code>return default</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def safe_int(text, default=0):
+    try:
+        return int(text)
+    except ValueError:
+        return default</code></pre></details>
+<template data-kind="tests">case('safe_int("42")', 42)
+case('safe_int("abc")', 0)
+case('safe_int("")', 0)
+case('safe_int("x", -1)', -1)
+case('safe_int(" 7 ")', 7)</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="errors"> Урок пройден</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="lesson-modules">
+    <div class="lesson-text">
+      <h2>Урок 11. Модули: готовые инструменты</h2>
+      <p><strong>Зачем.</strong> Не нужно писать всё самому. Вместе с Python идёт целая библиотека готовых инструментов: случайные числа, математика, даты. Эти наборы называются <strong>модулями</strong>.</p>
+      <p><strong>Как подключить.</strong> Модуль подключают командой <code>import</code> в начале программы: <code>import random</code>. После этого его инструменты доступны через точку: <code>random.randint(1, 6)</code>.</p>
+      <p><strong>Взять одну вещь</strong> можно так: <code>from datetime import date</code>. Тогда пишут просто <code>date</code>, без названия модуля.</p>
+      <p><strong>Три полезных модуля:</strong></p>
+      <ul>
+      <li><code>random</code> — случайности: <code>randint(1, 6)</code> бросает кубик, <code>choice(список)</code> выбирает случайный элемент;</li>
+      <li><code>math</code> — математика: <code>sqrt(16)</code> — квадратный корень, <code>pi</code> — число π;</li>
+      <li><code>datetime</code> — даты: <code>date.today()</code> — сегодняшняя дата, а разность двух дат показывает, сколько между ними дней.</li>
+      </ul>
+      <p><strong>Модули из интернета.</strong> Кроме встроенных, есть тысячи модулей от других людей, их называют пакетами. Их устанавливают командой <code>pip install</code>. Так ставят Flask и Django, об этом расскажем в первом проекте.</p>
+      <p><strong>Попробуйте:</strong> запустите первый пример несколько раз: ответы будут разными. Во втором поменяйте дату события на свой день рождения.</p>
+      <details>
+        <summary>Частая ошибка: забыли import</summary>
+        <p>Если сразу написать <code>random.randint(1, 6)</code>, не подключив модуль, Python его не знает и даже подскажет, в чём дело:
+          <code class="error-text">NameError: name 'random' is not defined. Did you forget to import 'random'?</code>
+          Добавьте <code>import random</code> в начало программы.</p>
+      </details>
+      <details>
+        <summary>Частая ошибка: опечатка в названии модуля</summary>
+        <p>Название модуля должно быть точным. <code>import randon</code> закончится ошибкой:
+          <code class="error-text">ModuleNotFoundError: No module named 'randon'</code></p>
+      </details>
+      <p><strong>Коротко:</strong></p>
+      <ul>
+      <li>модуль — набор готовых инструментов, его подключают через <code>import</code>;</li>
+      <li><code>import random</code> и <code>random.randint()</code>, или <code>from datetime import date</code> и просто <code>date</code>;</li>
+      <li>встроенные модули идут с Python, остальные ставят через <code>pip install</code>.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Пример 1. Кубик и жребий</span></div>
+  <pre><code>import random
+import math
+
+print("Выпало на кубике:", random.randint(1, 6))
+
+students = ["Аружан", "Ерлан", "Дана", "Марат"]
+print("Отвечать идёт:", random.choice(students))
+
+print("Корень из 144:", math.sqrt(144))
+print("Число пи:", round(math.pi, 4))</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Пример 2. Сколько дней осталось</span></div>
+  <pre><code>from datetime import date
+
+today = date.today()
+new_year = date(today.year + 1, 1, 1)
+
+print("Сегодня:", today)
+print("До Нового года дней:", (new_year - today).days)</code></pre>
+</div>
+<article class="task" data-task="lesson-modules" data-level="easy">
+<div class="task-head"><h3>Задание: квадратный корень</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Подключите модуль <code>math</code> и напечатайте квадратный корень из 144 с помощью <code>math.sqrt</code>.</p>
+<textarea class="editor-area" rows="3" spellcheck="false" aria-label="Решение: квадратный корень"># подключите math и напечатайте корень из 144
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Первая строка: <code>import math</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Вторая: <code>print(math.sqrt(144))</code>. Ответ будет дробным: <code>12.0</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>import math
+print(math.sqrt(144))</code></pre></details>
+<template data-kind="tests">case('printed()', "12.0")
+case('math.sqrt(4)', 2.0)</template>
+</article>
+<article class="task" data-task="lesson-modules-2" data-level="medium">
+<div class="task-head"><h3>Задание посложнее: дни учёбы</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Учебный год начинается 1 сентября 2026 года, а заканчивается 25 мая 2027 года. Напечатайте, сколько дней между этими датами.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: дни учёбы">from datetime import date
+
+start = date(2026, 9, 1)
+end = date(2027, 5, 25)
+# напечатайте число дней между датами
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Даты можно вычитать: <code>end - start</code>. Получится промежуток времени.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Число дней в промежутке — <code>.days</code>: <code>print((end - start).days)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>from datetime import date
+
+start = date(2026, 9, 1)
+end = date(2027, 5, 25)
+print((end - start).days)</code></pre></details>
+<template data-kind="tests">case('printed()', "266")</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="modules"> Урок пройден</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="project-guess">
+    <div class="lesson-text">
+      <h2>Мини-проект 4. Угадай число</h2>
+      <p><strong>Что построим.</strong> Компьютер загадывает число от 1 до 100, а потом сам же его угадывает. Хитрость в том, что угадывать он будет за <strong>7 попыток или меньше</strong>, какое бы число ни было загадано. Это настоящий алгоритм, его называют <strong>деление пополам</strong> или двоичный поиск. Так работает поиск в базах данных и даже игра «горячо — холодно».</p>
+      <p><strong>Что пригодится:</strong> условия (<a href="start-2.html#lesson-3">урок 5</a>), цикл <code>while</code> (<a href="start-2.html#lesson-loops">урок 7</a>), функции (<a href="start-3.html#lesson-5">урок 8</a>) и модуль <code>random</code> (<a href="#lesson-modules">урок 11</a>).</p>
+      <p><strong>Как угадывать.</strong> Число где-то между <code>low = 1</code> и <code>high = 100</code>. Называем середину: <code>(low + high) // 2</code>. Если угадали — конец. Если загаданное больше, то всё, что меньше середины, можно отбросить: <code>low = середина + 1</code>. Если меньше — отбрасываем верхнюю половину: <code>high = середина - 1</code>. Каждая попытка делит промежуток пополам, поэтому 100 чисел кончаются очень быстро.</p>
+      <p><strong>План по шагам:</strong></p>
+      <ol>
+      <li>в функции <code>guess_number(secret, low=1, high=100)</code> заведите счётчик попыток <code>tries = 0</code>;</li>
+      <li>сделайте цикл <code>while True:</code> — «повторяй, пока не скажем остановиться»;</li>
+      <li>в цикле прибавьте попытку и назовите середину;</li>
+      <li>если угадали, сразу верните число попыток: <code>return</code> завершает и цикл, и функцию. Иначе сдвиньте <code>low</code> или <code>high</code>.</li>
+      </ol>
+      <p><strong>Что можно добавить:</strong> печать каждой попытки («пробую 50 — больше»), а ещё проверку, что числу 100 действительно хватает 7 попыток: переберите все числа от 1 до 100 циклом и найдите самое большое число попыток.</p>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Как это выглядит по шагам</span></div>
+  <pre><code>import random
+
+secret = random.randint(1, 100)
+low = 1
+high = 100
+tries = 0
+
+while True:
+    tries += 1
+    guess = (low + high) // 2
+    if guess == secret:
+        print(f"Попытка {tries}: {guess} — угадал!")
+        break
+    elif guess &lt; secret:
+        print(f"Попытка {tries}: {guess} — нужно больше")
+        low = guess + 1
+    else:
+        print(f"Попытка {tries}: {guess} — нужно меньше")
+        high = guess - 1</code></pre>
+</div>
+<article class="task" data-task="project-guess" data-level="hard">
+<div class="task-head"><h3>Проект: функция-угадайка</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p>Напишите функцию <code>guess_number(secret, low=1, high=100)</code>, которая угадывает <code>secret</code> делением пополам и возвращает, за сколько попыток угадала. Например, <code>guess_number(50)</code> угадывает с первой попытки и возвращает <code>1</code>.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: функция-угадайка">def guess_number(secret, low=1, high=100):
+    tries = 0
+    # угадывайте делением пополам и верните число попыток
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 4</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Пример «Как это выглядит по шагам» — почти готовое решение. Разница одна: вместо <code>print</code> и <code>break</code> нужен <code>return tries</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Внутри <code>while True:</code> первой строкой <code>tries += 1</code>, второй <code>guess = (low + high) // 2</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> <code>if guess == secret: return tries</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 4.</strong> <code>elif guess &lt; secret: low = guess + 1</code>, иначе <code>high = guess - 1</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def guess_number(secret, low=1, high=100):
+    tries = 0
+    while True:
+        tries += 1
+        guess = (low + high) // 2
+        if guess == secret:
+            return tries
+        elif guess &lt; secret:
+            low = guess + 1
+        else:
+            high = guess - 1</code></pre></details>
+<template data-kind="tests">case('guess_number(50)', 1)
+case('guess_number(25)', 2)
+case('guess_number(1)', 6)
+case('guess_number(100)', 7)
+case('guess_number(73)', 6)
+case('max(guess_number(n) for n in range(1, 101))', 7)
+case('guess_number(5, 1, 10)', 1)
+case('guess_number(10, 1, 10)', 4)</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="project-guess"> Проект готов</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="lesson-7">
+    <div class="lesson-text">
+      <h2>Урок 12. Как это связано с сайтами</h2>
+      <p><strong>Зачем.</strong> Вы прошли основы Python. Теперь соединим их: посмотрим, как из этих кирпичиков получается сайт.</p>
+      <p><strong>Как работает сайт.</strong> Вы набираете адрес в браузере, и браузер отправляет <strong>запрос</strong> на сервер. Сервер — это компьютер, на котором работает программа, например на Python. Она смотрит на адрес, выбирает нужную функцию, и та возвращает <strong>ответ</strong>: текст страницы. Подробнее — на странице <a href="about.html">«Как работает сайт»</a>.</p>
+      <p><strong>Где здесь ваши уроки:</strong></p>
+      <ul>
+      <li><strong>функции</strong> — каждая страница сайта: функция получает запрос и возвращает страницу;</li>
+      <li><strong>словарь</strong> — «адрес → функция»: так сайт выбирает, что показать;</li>
+      <li><strong>f-строки</strong> — подставляют данные в страницу: «Привет, {name}!»;</li>
+      <li><strong>списки и циклы</strong> — лента записей, список задач, товары в каталоге;</li>
+      <li><strong>условия</strong> — вошёл ли пользователь, правильный ли пароль;</li>
+      <li><strong>ошибки</strong> — страница «404: не найдено» вместо падения сайта;</li>
+      <li><strong>модули</strong> — Flask и Django, готовые инструменты для сайтов.</li>
+      </ul>
+      <p><strong>Flask.</strong> Во втором примере тот же сайт на Flask. Строка <code>@app.route("/")</code> говорит: «этот адрес открывает эту функцию». По сути это тот же словарь адресов, только Flask заводит его за вас.</p>
+      <p><strong>Попробуйте:</strong> в первом примере поменяйте адрес на <code>"/"</code>, потом на <code>"/tasks"</code>, потом на несуществующий. Добавьте в список своё дело.</p>
+      <details>
+        <summary>Частая ошибка: нет такой страницы</summary>
+        <p>Если открыть адрес, которого нет в словаре, <code>pages[address]</code> упадёт с <code>KeyError</code>. Настоящий сайт так не делает: он показывает страницу «404: не найдено». В примере это делает <code>pages.get(address, not_found)</code>.</p>
+      </details>
+      <p><strong>Коротко:</strong></p>
+      <ul>
+      <li>сайт — программа: получает адрес и возвращает страницу;</li>
+      <li>страницы — функции, адреса — ключи словаря, данные подставляются f-строками;</li>
+      <li>Flask и Django делают то же самое, только удобнее; дальше вы соберёте на них <a href="project.html">первый проект</a>.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Пример 1. Сайт из функций и словаря</span></div>
+  <pre><code>tasks = ["купить хлеб", "сделать уроки"]
+
+def home():
+    return "Главная страница"
+
+def task_list():
+    lines = ""
+    for task in tasks:
+        lines += f"- {task}\n"
+    return f"Мои дела ({len(tasks)}):\n{lines}"
+
+def not_found():
+    return "404: страница не найдена"
+
+pages = {"/": home, "/tasks": task_list}
+
+address = "/tasks"
+print("Вы открыли:", address)
+print(pages.get(address, not_found)())</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>То же самое на Flask</span></div>
+  <pre><code>from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return "Главная страница"
+
+print("Сайт ответил:", app.test_client().get("/").text)</code></pre>
+</div>
+<article class="task" data-task="lesson-web" data-level="easy">
+<div class="task-head"><h3>Задание: новая страница</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Добавьте на сайт страницу «О нас». Напишите функцию <code>about()</code>, которая возвращает <code>О нас</code>, и добавьте её в словарь <code>pages</code> по адресу <code>"/about"</code>.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: новая страница">def home():
+    return "Главная страница"
+
+# напишите функцию about()
+
+pages = {"/": home}
+# добавьте "/about" в словарь
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Функция как <code>home</code>: <code>def about():</code> и под ней <code>return "О нас"</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> В словарь кладут саму функцию, <strong>без</strong> скобок: <code>pages["/about"] = about</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Проверить себя можно так: <code>print(pages["/about"]())</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def home():
+    return "Главная страница"
+
+def about():
+    return "О нас"
+
+pages = {"/": home}
+pages["/about"] = about</code></pre></details>
+<template data-kind="tests">case('pages["/about"]()', "О нас")
+case('pages["/"]()', "Главная страница")</template>
+</article>
+<article class="task" data-task="lesson-web-2" data-level="medium">
+<div class="task-head"><h3>Задание посложнее: ответ сервера</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите функцию <code>handle(address)</code>, как у настоящего сервера. Если адрес есть в словаре <code>pages</code>, она вызывает нужную функцию и возвращает её ответ. Если адреса нет, возвращает <code>404: страница не найдена</code>.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: ответ сервера">def home():
+    return "Главная страница"
+
+def contacts():
+    return "Наши контакты"
+
+pages = {"/": home, "/contacts": contacts}
+
+def handle(address):
+    # верните ответ страницы или текст 404
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Проверьте адрес словом <code>in</code>: <code>if address in pages:</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Достаньте функцию и сразу вызовите её: <code>return pages[address]()</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Иначе: <code>return "404: страница не найдена"</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def home():
+    return "Главная страница"
+
+def contacts():
+    return "Наши контакты"
+
+pages = {"/": home, "/contacts": contacts}
+
+def handle(address):
+    if address in pages:
+        return pages[address]()
+    return "404: страница не найдена"</code></pre></details>
+<template data-kind="tests">case('handle("/")', "Главная страница")
+case('handle("/contacts")', "Наши контакты")
+case('handle("/nope")', "404: страница не найдена")
+case('handle("")', "404: страница не найдена")</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="7"> Урок пройден</label>
+    </div>
+  </li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel">
+  <div>
+    <h2 id="next-title">Что дальше</h2>
+    <p class="lead cta-lead">Теперь вы понимаете основу Python. Дальше узнаете, из чего сделана страница сайта: HTML и CSS. А потом соберёте свой первый сайт.</p>
+  </div>
+  <div class="cta-actions">
+    <a class="btn btn-primary" href="html-css.html">HTML и CSS</a>
+    <a class="btn btn-secondary" href="about.html">Как работает сайт</a>
+  </div>
+</div>
+</div>
+</section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-01">01.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+</body>
+</html>

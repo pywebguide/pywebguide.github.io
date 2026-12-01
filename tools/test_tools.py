@@ -175,6 +175,26 @@ class StepSnapshots(unittest.TestCase):
         self.assertEqual(a, b)
 
 
+class StartParts(unittest.TestCase):
+    """«Python с нуля» на четырёх страницах: список уроков в script.js (START_PARTS) совпадает с разметкой."""
+
+    def test_script_knows_every_lesson_of_every_part(self):
+        import re
+        script = (ROOT / "script.js").read_text(encoding="utf-8")
+        block = re.search(r"const START_PARTS = \{(.*?)\};", script, re.S).group(1)
+        parts = {page: re.findall(r'"([^"]+)"', steps) for page, steps in re.findall(r'"([\w-]+\.html)": \[([^\]]*)\]', block)}
+        self.assertEqual(list(parts), ["start.html", "start-2.html", "start-3.html", "start-4.html"])
+        for lang in ("", "kk", "en"):
+            for page, steps in parts.items():
+                text = (ROOT / lang / page).read_text(encoding="utf-8")
+                self.assertEqual(re.findall(r'<input type="checkbox" data-step="([^"]+)">', text), steps, f"{lang}/{page}")
+                for step in steps:
+                    anchor = step if step.startswith("project-") else "lesson-" + step
+                    self.assertIn(f'id="{anchor}"', text, f"{lang}/{page}")
+        # Счётчик на каждой части — по всем 17 отметкам курса
+        self.assertEqual(sum(len(steps) for steps in parts.values()), 17)
+
+
 class ServiceWorker(unittest.TestCase):
     def test_version_ignores_files_that_are_not_published(self):
         files = set(build_sw.site_files())

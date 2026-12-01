@@ -1,0 +1,638 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из start-3.html. Правьте tools/i18n/en.json, а не этот файл. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Functions and dictionaries in Python — PyWeb Guide</title>
+  <meta name="description" content="Python from scratch, part 3: your own functions with def and return, dictionaries and two mini projects, a shopping cart and a quiz. It runs in your browser.">
+  <link rel="canonical" href="https://pywebguide.github.io/en/start-3.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/start-3.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/start-3.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/start-3.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/start-3.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Functions and dictionaries in Python">
+  <meta property="og:description" content="Python from scratch, part 3: your own functions with def and return, dictionaries and two mini projects, a shopping cart and a quiz. It runs in your browser.">
+  <meta property="og:url" content="https://pywebguide.github.io/en/start-3.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/start-3.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Functions and dictionaries — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/en/start-3.png">
+  <meta name="twitter:image:alt" content="Functions and dictionaries — PyWeb Guide">
+  <meta name="theme-color" content="#ffd249">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/en/start-3.html#resource",
+     "name": "Functions and dictionaries",
+     "description": "Python from scratch, part 3: your own functions with def and return, dictionaries and two mini projects, a shopping cart and a quiz. It runs in your browser.",
+     "url": "https://pywebguide.github.io/en/start-3.html",
+     "inLanguage": "en",
+     "educationalLevel": "Beginner",
+     "learningResourceType": "Lesson",
+     "timeRequired": "PT1H15M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-01",
+     "image": "https://pywebguide.github.io/assets/og/en/start-3.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/en/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "E. Zhanguzhin",
+      "url": "https://pywebguide.github.io/en/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/en/start-3.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Home",
+       "item": "https://pywebguide.github.io/en/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "From scratch",
+       "item": "https://pywebguide.github.io/en/start.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "Part 3",
+       "item": "https://pywebguide.github.io/en/start-3.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+        <ul class="nav-menu">
+          <li><a class="nav-link active" href="start.html">From scratch</a></li>
+          <li><a class="nav-link" href="course.html">Full course</a></li>
+          <li><a class="nav-link" href="project.html">First project</a></li>
+          <li><a class="nav-link" href="playground.html">Sandbox</a></li>
+          <li><a class="nav-link" href="glossary.html">Glossary</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link">More <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Understand</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">About Python</a></li>
+              <li><a href="frameworks.html">Frameworks</a></li>
+              <li><a href="databases.html">Databases</a></li>
+              <li><a href="templates.html">Templates and forms</a></li>
+              <li><a href="auth.html">Authentication</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="testing.html">Testing</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Build</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Setting up your computer</a></li>
+              <li><a href="django-next.html">Django next steps</a></li>
+              <li><a href="fastapi.html">API with FastAPI</a></li>
+              <li><a href="project2.html">Second project</a></li>
+              <li><a href="deploy.html">Deployment</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Practice</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Exercises</a></li>
+              <li><a href="cheatsheet.html">Cheat sheet</a></li>
+              <li><a href="exam.html">Final test</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Site</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">My progress</a></li>
+              <li><a href="contacts.html">Contact</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Site language">
+            <a href="../start-3.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="../kk/start-3.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="start-3.html" hreflang="en" lang="en" aria-current="true">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Light theme">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<a href="index.html">Home</a> <span aria-hidden="true">/</span> <a href="start.html">From scratch</a> <span aria-hidden="true">/</span> <span>Part 3</span>
+</nav>
+<h1>Functions and dictionaries</h1>
+<p class="lead">The third part of the “Python from scratch” course: your own commands and data you find by name. Lessons 8–9 and two mini-projects, a shopping cart and a quiz.</p>
+<p class="note">On the first run the browser loads Python, which takes a few seconds. Unfamiliar words are in the <a href="glossary.html">glossary</a> (in Russian for now).</p>
+<div class="progress-box" data-progress="start" data-progress-total="17">
+  <p class="progress-label" role="status" aria-live="polite"><span data-progress-count>0</span> of 17 lessons and projects done</p>
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+  <button class="btn btn-secondary progress-reset" type="button" data-progress-reset hidden>Reset progress</button>
+</div>
+</div></div>
+<section class="section" aria-label="Lessons">
+<div class="container">
+<nav class="part-nav" aria-label="Parts of the “Python from scratch” course">
+<ol class="course-list part-list">
+  <li><a href="start.html"><strong>First steps</strong><span>Lessons 0–4: programs, numbers, variables, strings</span></a></li>
+  <li><a href="../start-2.html" hreflang="ru"><strong>Conditions, lists and loops</strong><span>Lessons 5–7 and a mini-project: a discount calculator</span></a></li>
+  <li><a href="../start-3.html" aria-current="page" hreflang="ru"><strong>Functions and dictionaries</strong><span>Lessons 8–9 and two mini-projects: a shopping cart and a quiz</span></a></li>
+  <li><a href="../start-4.html" hreflang="ru"><strong>Errors, modules and websites</strong><span>Lessons 10–12 and a mini-project: guess the number</span></a></li>
+</ol>
+</nav>
+<ol class="project-steps" data-progress-list="start">
+  <li class="project-step lesson" id="lesson-5">
+    <div class="lesson-text">
+      <h2>Lesson 8. Functions: your own command</h2>
+      <p><strong>Why.</strong> The same action is often needed in different places: calculating a discounted price, greeting a user. To avoid copying code, you give it a name and call it by that name.</p>
+      <p><strong>What a function is.</strong> A function is your own command. You have already used ready-made ones: <code>print</code>, <code>len</code>, <code>round</code>. Now let's learn to make our own.</p>
+      <p><strong>How to define one.</strong> The word <code>def</code> starts the definition. Then come the function name, brackets and a colon: <code>def greet(name):</code>. The function's lines are indented, as in conditions and loops.</p>
+      <p><strong>Parameters</strong> are the empty places in the brackets. When the function is called, they are filled with values: <code>greet("Anya")</code> puts <code>"Anya"</code> into <code>name</code>.</p>
+      <p><strong>Defining is not running.</strong> The code inside <code>def</code> works only when the function is called: the name and brackets, <code>greet("Anya")</code>.</p>
+      <p><strong><code>return</code> hands back the result.</strong> A function is like a coffee machine: you give it beans, it gives back coffee. <code>return</code> means “here is the finished result, take it”. You can save it in a variable or use it further: <code>total = price_with_discount(1000, 10)</code>.</p>
+      <p><strong><code>print</code> and <code>return</code> are different things.</strong> <code>print</code> only shows a value on the screen. <code>return</code> hands it back to the program so you can keep working with it.</p>
+      <p><strong>A default value.</strong> <code>def greet(name="guest"):</code> — if no name is passed, it will be “guest”.</p>
+      <p><strong>Try it:</strong> call <code>greet</code> with your own name. In the second example change the discount and see how the total changes.</p>
+      <details>
+        <summary>Common mistake: print instead of return</summary>
+        <p>If a function prints the result instead of returning it, you can't keep working with it: the function returns the empty value <code>None</code>. Trying to add a number to it ends like this: <code class="error-text">TypeError: unsupported operand type(s) for +: 'NoneType' and 'int'</code> Write <code>return</code> inside the function, and print the result outside: <code>print(f(3))</code>.</p>
+      </details>
+      <details>
+        <summary>Common mistake: forgetting the brackets when calling</summary>
+        <p><code>print(greet)</code> without brackets doesn't call the function, it prints something like <code>&lt;function greet at 0x…&gt;</code>. For the function to work you need brackets: <code>greet()</code> or <code>greet("Anya")</code>.</p>
+      </details>
+      <p><strong>In short:</strong></p>
+      <ul>
+      <li><code>def name(parameters):</code> defines a function, and it runs when called: <code>name(...)</code>;</li>
+      <li><code>return</code> hands back the result, <code>print</code> only shows it;</li>
+      <li>a parameter can have a default value: <code>name="guest"</code>.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Example 1. A greeting</span></div>
+  <pre><code>def greet(name="guest"):
+    return f"Hello, {name}!"
+
+print(greet("Anya"))
+print(greet("Marat"))
+print(greet())</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Example 2. A discounted price</span></div>
+  <pre><code>def price_with_discount(price, percent):
+    return price - price * percent / 100
+
+phone = price_with_discount(120000, 10)
+cover = price_with_discount(5000, 20)
+
+print("Phone:", phone)
+print("Case:", cover)
+print("Together:", phone + cover)</code></pre>
+</div>
+<article class="task" data-task="lesson-functions" data-level="easy">
+<div class="task-head"><h3>Exercise: the square of a number</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Finish the function <code>square(n)</code>: it must <strong>return</strong> the number multiplied by itself. For example, <code>square(3)</code> returns <code>9</code>.</p>
+<textarea class="editor-area" rows="4" spellcheck="false" aria-label="Solution: the square of a number">def square(n):
+    # return n squared
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> The word <code>pass</code> means “nothing yet”. Replace it with your own line.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> You need <code>return</code>, not <code>print</code>: <code>return n * n</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show the solution</summary><pre><code>def square(n):
+    return n * n</code></pre></details>
+<template data-kind="tests">case('square(3)', 9)
+case('square(0)', 0)
+case('square(-4)', 16)
+case('square(12)', 144)</template>
+</article>
+<article class="task" data-task="lesson-functions-2" data-level="medium">
+<div class="task-head"><h3>A harder exercise: a ticket price</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>At the cinema children under 7 get in free, schoolchildren under 18 pay 500 tenge, everyone else pays 1000. Write a function <code>ticket_price(age)</code> that returns the price. For example, <code>ticket_price(10)</code> returns <code>500</code>.</p>
+<textarea class="editor-area" rows="4" spellcheck="false" aria-label="Solution: a ticket price">def ticket_price(age):
+    # return 0, 500 or 1000
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> The conditions from lesson 5 work inside a function: <code>if</code>, <code>elif</code>, <code>else</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> “Under 7” means less than seven: <code>if age &lt; 7:</code>. A seven-year-old already pays.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Write <code>return</code> with the price in each branch.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show the solution</summary><pre><code>def ticket_price(age):
+    if age &lt; 7:
+        return 0
+    elif age &lt; 18:
+        return 500
+    else:
+        return 1000</code></pre></details>
+<template data-kind="tests">case('ticket_price(3)', 0)
+case('ticket_price(7)', 500)
+case('ticket_price(10)', 500)
+case('ticket_price(17)', 500)
+case('ticket_price(18)', 1000)
+case('ticket_price(40)', 1000)</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="5"> Lesson done</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="project-cart">
+    <div class="lesson-text">
+      <h2>Mini-project 2. A shopping cart</h2>
+      <p><strong>What we'll build.</strong> Three functions for an online shop cart. The cart holds the prices of the items, and the functions calculate the total, find expensive items and apply a discount. On a real website the same functions would be called every time the cart is opened.</p>
+      <p><strong>You'll need:</strong> lists (<a href="../start-2.html#lesson-4" hreflang="ru">lesson 6</a>), loops (<a href="../start-2.html#lesson-loops" hreflang="ru">lesson 7</a>), conditions (<a href="../start-2.html#lesson-3" hreflang="ru">lesson 5</a>) and functions (<a href="#lesson-5">lesson 8</a>).</p>
+      <p><strong>Three functions:</strong></p>
+      <ul>
+      <li><code>total(cart)</code> returns the sum of all prices. For an empty cart — <code>0</code>;</li>
+      <li><code>count_expensive(cart, limit)</code> returns how many items cost more than <code>limit</code>;</li>
+      <li><code>apply_discount(cart, percent)</code> returns a <strong>new</strong> list of discounted prices, each rounded to a whole number.</li>
+      </ul>
+      <p><strong>Step-by-step plan:</strong></p>
+      <ol>
+      <li><code>total</code>: create <code>s = 0</code>, add each price in a loop, return <code>s</code>. Yes, there is a ready <code>sum()</code>, but this way you'll understand how it works;</li>
+      <li><code>count_expensive</code>: the same counter, only add 1 and only under the condition <code>if price &gt; limit</code>;</li>
+      <li><code>apply_discount</code>: create an empty list <code>new = []</code>, in a loop add the discounted price to it with <code>.append()</code>, return <code>new</code>.</li>
+      </ol>
+      <p><strong>Why a new list.</strong> If you change the original one, the old prices are lost, and websites often show them crossed out next to the new ones.</p>
+      <p><strong>What you can add:</strong> a function <code>cheapest(cart)</code> that returns the lowest price, or <code>average(cart)</code> with the average price.</p>
+    </div>
+    <div class="lesson-code">
+<div class="code-block">
+  <div class="code-head"><span>How it should look</span></div>
+  <pre><code>cart = [200, 450, 1500]
+total(cart)                  → 2150
+count_expensive(cart, 400)   → 2
+apply_discount(cart, 10)     → [180, 405, 1350]</code></pre>
+</div>
+<article class="task" data-task="project-cart" data-level="medium">
+<div class="task-head"><h3>Project: cart functions</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Finish the three functions. The check will call them with different carts, including an empty one.</p>
+<textarea class="editor-area" rows="11" spellcheck="false" aria-label="Solution: cart functions">def total(cart):
+    # the sum of all prices
+    pass
+
+
+def count_expensive(cart, limit):
+    # how many prices are greater than limit
+    pass
+
+
+def apply_discount(cart, percent):
+    # a new list of discounted prices
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 4</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> In <code>total</code>: <code>s = 0</code>, then <code>for price in cart:</code> and <code>s += price</code>, at the end <code>return s</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> In <code>count_expensive</code> the same, but inside the loop <code>if price &gt; limit:</code> and <code>n += 1</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> The discounted price: <code>round(price - price * percent / 100)</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 4.</strong> In <code>apply_discount</code>: <code>new = []</code>, in the loop <code>new.append(...)</code>, after the loop <code>return new</code>. Watch the indent of <code>return</code>: it must come after the loop, not inside it.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show the solution</summary><pre><code>def total(cart):
+    s = 0
+    for price in cart:
+        s += price
+    return s
+
+
+def count_expensive(cart, limit):
+    n = 0
+    for price in cart:
+        if price &gt; limit:
+            n += 1
+    return n
+
+
+def apply_discount(cart, percent):
+    new = []
+    for price in cart:
+        new.append(round(price - price * percent / 100))
+    return new</code></pre></details>
+<template data-kind="tests">case('total([200, 450, 1500])', 2150)
+case('total([])', 0)
+case('total([999])', 999)
+case('count_expensive([200, 450, 1500, 3000], 1000)', 2)
+case('count_expensive([200, 450], 1000)', 0)
+case('count_expensive([1000, 1001], 1000)', 1)
+case('apply_discount([200, 450, 1500], 10)', [180, 405, 1350])
+case('apply_discount([], 50)', [])
+c = [100, 200]
+apply_discount(c, 50)
+case('c', [100, 200])</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="project-cart"> Project done</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="lesson-6">
+    <div class="lesson-text">
+      <h2>Lesson 9. Dictionaries: find a value by its name</h2>
+      <p><strong>Why.</strong> A website user has a name, an age, a city. It is convenient to store them not by number, as in a list, but by name: “name — Aruzhan”, “city — Almaty”. That is what dictionaries are for.</p>
+      <p><strong>What a dictionary is.</strong> A dictionary stores “key — value” pairs in curly braces: <code>{"bread": 200, "milk": 450}</code>. It is like the contacts in a phone: you find the number by the name. Or like a price list: the price by the product name.</p>
+      <p><strong>To get a value</strong> use its key in square brackets: <code>prices["bread"]</code> gives <code>200</code>.</p>
+      <p><strong>To add or change:</strong> <code>prices["cheese"] = 1500</code>. If the key wasn't there, it appears, and if it was, the value is replaced. To delete a pair: <code>del prices["bread"]</code>.</p>
+      <p><strong>To get safely.</strong> <code>prices.get("coffee", 0)</code> returns the price of coffee, and if it isn't in the dictionary, returns <code>0</code> instead of an error. You can check whether a key exists with the familiar word <code>in</code>: <code>"bread" in prices</code>.</p>
+      <p><strong>To go through a dictionary.</strong> <code>for name, price in prices.items():</code> takes the pairs in turn: the key goes into <code>name</code>, the value into <code>price</code>.</p>
+      <p><strong>A list of dictionaries</strong> is the usual way to store many similar records: products, students, messages. This is exactly the form in which websites pass data to each other, it is called JSON.</p>
+      <p><strong>Try it:</strong> add your own product with a price, change the price of milk. In the second example add one more student.</p>
+      <details>
+        <summary>Common mistake: there is no such key</summary>
+        <p>If you ask for a key that isn't in the dictionary, the program stops: <code class="error-text">KeyError: 'coffee'</code> Check the spelling: <code>"Bread"</code> and <code>"bread"</code> are different keys. If the key may be missing, use <code>.get()</code>.</p>
+      </details>
+      <details>
+        <summary>Common mistake: a number instead of a key</summary>
+        <p>A dictionary has no numbers like a list: <code>prices[0]</code> looks for the key <code>0</code> and won't find it. Use the name: <code>prices["bread"]</code>.</p>
+      </details>
+      <p><strong>In short:</strong></p>
+      <ul>
+      <li>a dictionary is “key: value” pairs in curly braces, a value is found by its key;</li>
+      <li><code>d[key] = value</code> adds or changes, <code>.get(key, fallback)</code> doesn't fail if the key is missing;</li>
+      <li><code>for k, v in d.items():</code> goes through the pairs, and a list of dictionaries stores many records.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Example 1. A price list</span></div>
+  <pre><code>prices = {"bread": 200, "milk": 450}
+
+print("Bread costs", prices["bread"], "tenge")
+
+prices["cheese"] = 1500
+prices["milk"] = 500
+print(prices)
+
+print("Coffee:", prices.get("coffee", "not on sale"))
+
+for name, price in prices.items():
+    print(f"{name}: {price} tenge")</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Example 2. Students of a class</span></div>
+  <pre><code>students = [
+    {"name": "Aruzhan", "city": "Almaty", "score": 92},
+    {"name": "Yerlan", "city": "Astana", "score": 78},
+    {"name": "Dana", "city": "Shymkent", "score": 85},
+]
+
+for student in students:
+    print(f"{student['name']} from {student['city']}: {student['score']} points")
+
+best = 0
+for student in students:
+    if student["score"] &gt; best:
+        best = student["score"]
+print("Best result:", best)</code></pre>
+</div>
+<article class="task" data-task="lesson-dicts" data-level="easy">
+<div class="task-head"><h3>Exercise: the cost of a purchase</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>The prices are in the <code>prices</code> dictionary. Print how much two loaves of bread and one milk cost. Take the prices from the dictionary, don't write the numbers yourself.</p>
+<textarea class="editor-area" rows="4" spellcheck="false" aria-label="Solution: the cost of a purchase">prices = {"bread": 200, "milk": 450, "cheese": 1500}
+# two loaves of bread and one milk
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> The price of bread is <code>prices["bread"]</code>, the price of milk is <code>prices["milk"]</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>print(2 * prices["bread"] + prices["milk"])</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show the solution</summary><pre><code>prices = {"bread": 200, "milk": 450, "cheese": 1500}
+print(2 * prices["bread"] + prices["milk"])</code></pre></details>
+<template data-kind="tests">case('printed()', "850")</template>
+</article>
+<article class="task" data-task="lesson-dicts-2" data-level="medium">
+<div class="task-head"><h3>A harder exercise: counting votes</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>A class was choosing a pet for the nature corner. The votes are in the <code>votes</code> list. Fill the <code>counts</code> dictionary: the key is the animal, the value is how many votes it got.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: counting votes">votes = ["cat", "dog", "cat", "parrot", "cat", "dog"]
+counts = {}
+# go through the votes and count each option
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Go through the list with a loop: <code>for vote in votes:</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> How many votes the animal already has: <code>counts.get(vote, 0)</code>. If it isn't there yet, it will be 0.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Add one vote: <code>counts[vote] = counts.get(vote, 0) + 1</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show the solution</summary><pre><code>votes = ["cat", "dog", "cat", "parrot", "cat", "dog"]
+counts = {}
+for vote in votes:
+    counts[vote] = counts.get(vote, 0) + 1
+print(counts)</code></pre></details>
+<template data-kind="tests">case('counts', {"cat": 3, "dog": 2, "parrot": 1})</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="6"> Lesson done</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="project-quiz">
+    <div class="lesson-text">
+      <h2>Mini-project 3. A quiz</h2>
+      <p><strong>What we'll build.</strong> A quiz checker: the questions with correct answers are in one dictionary, the student's answers in another. The program counts the correct answers and gives a grade. Tests on any learning website work like this, including the final test on this site.</p>
+      <p><strong>You'll need:</strong> strings (<a href="start.html#lesson-strings">lesson 4</a>), conditions (<a href="../start-2.html#lesson-3" hreflang="ru">lesson 5</a>), loops (<a href="../start-2.html#lesson-loops" hreflang="ru">lesson 7</a>), functions (<a href="#lesson-5">lesson 8</a>) and dictionaries (<a href="#lesson-6">lesson 9</a>).</p>
+      <p><strong>Two functions:</strong></p>
+      <ul>
+      <li><code>check_quiz(questions, answers)</code> returns how many answers are correct. An answer counts even if the student wrote it in small letters or with spaces at the edges. If a question wasn't answered, it simply doesn't count;</li>
+      <li><code>grade(score, total)</code> turns the result into a word: from 90% — <code>excellent</code>, from 70% — <code>good</code>, from 50% — <code>not bad</code>, otherwise <code>try again</code>.</li>
+      </ul>
+      <p><strong>Step-by-step plan:</strong></p>
+      <ol>
+      <li>in <code>check_quiz</code> create a counter and go through the questions: <code>for question, right in questions.items():</code>;</li>
+      <li>get the student's answer safely: <code>answers.get(question, "")</code>. If there is no answer, you get an empty string, and the program won't fail;</li>
+      <li>compare the answers after bringing both to the same form: <code>.strip().lower()</code>;</li>
+      <li>in <code>grade</code> calculate the percent: <code>score * 100 // total</code>, then <code>if</code> and <code>elif</code>, as in the lesson on conditions.</li>
+      </ol>
+      <p><strong>What you can add:</strong> a list of the questions the student got wrong, to show them the correct answers.</p>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Quiz data</span></div>
+  <pre><code>questions = {
+    "Capital of Kazakhstan?": "Astana",
+    "What is 7 * 8?": "56",
+    "Language of this course?": "Python",
+}
+answers = {
+    "Capital of Kazakhstan?": " astana ",
+    "What is 7 * 8?": "54",
+    "Language of this course?": "python",
+}
+print("Questions:", len(questions))
+print("Answer to the first:", answers["Capital of Kazakhstan?"])</code></pre>
+</div>
+<article class="task" data-task="project-quiz" data-level="medium">
+<div class="task-head"><h3>Project: checking a quiz</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Finish the two functions. With the data from the example, <code>check_quiz</code> must return <code>2</code>, and <code>grade(2, 3)</code> must return <code>not bad</code>.</p>
+<textarea class="editor-area" rows="9" spellcheck="false" aria-label="Solution: checking a quiz">def check_quiz(questions, answers):
+    # how many answers are correct
+    pass
+
+
+def grade(score, total):
+    # excellent / good / not bad / try again
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 4</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> The start: <code>score = 0</code> and <code>for question, right in questions.items():</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> The student's answer: <code>given = answers.get(question, "")</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> The condition: <code>if given.strip().lower() == right.lower():</code> and <code>score += 1</code>. After the loop <code>return score</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 4.</strong> In <code>grade</code>: <code>percent = score * 100 // total</code>, then <code>if percent &gt;= 90: return "excellent"</code> and so on.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show the solution</summary><pre><code>def check_quiz(questions, answers):
+    score = 0
+    for question, right in questions.items():
+        given = answers.get(question, "")
+        if given.strip().lower() == right.lower():
+            score += 1
+    return score
+
+
+def grade(score, total):
+    percent = score * 100 // total
+    if percent &gt;= 90:
+        return "excellent"
+    elif percent &gt;= 70:
+        return "good"
+    elif percent &gt;= 50:
+        return "not bad"
+    else:
+        return "try again"</code></pre></details>
+<template data-kind="tests">qs = {"Capital of Kazakhstan?": "Astana", "What is 7 * 8?": "56", "Language of this course?": "Python"}
+case('check_quiz(qs, {"Capital of Kazakhstan?": " astana ", "What is 7 * 8?": "54", "Language of this course?": "python"})', 2)
+case('check_quiz(qs, {})', 0)
+case('check_quiz(qs, {"What is 7 * 8?": "56"})', 1)
+case('check_quiz({"2 + 2?": "4"}, {"2 + 2?": "4"})', 1)
+case('grade(3, 3)', "excellent")
+case('grade(7, 10)', "good")
+case('grade(2, 3)', "not bad")
+case('grade(1, 3)', "try again")
+case('grade(0, 3)', "try again")</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="project-quiz"> Project done</label>
+    </div>
+  </li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel">
+  <div>
+    <h2 id="next-title">Next: part 4</h2>
+    <p class="lead cta-lead">Errors, modules and websites: how to read error messages, where to get ready-made tools and how all of this connects to websites.</p>
+  </div>
+  <div class="cta-actions">
+    <a class="btn btn-primary" href="../start-4.html" hreflang="ru">Part 4. Errors, modules and websites</a> <a class="btn btn-secondary" href="playground.html">Sandbox</a>
+  </div>
+</div>
+</div>
+</section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Start</strong><ul><li><a href="start.html">Python from scratch</a></li><li><a href="html-css.html">HTML and CSS</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="playground.html">Sandbox</a></li></ul></div>
+        <div><strong>Understand</strong><ul><li><a href="about.html">About Python</a></li><li><a href="frameworks.html">Frameworks</a></li><li><a href="databases.html">Databases</a></li><li><a href="templates.html">Templates and forms</a></li><li><a href="auth.html">Authentication</a></li><li><a href="api.html">REST API</a></li><li><a href="testing.html">Testing</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Build</strong><ul><li><a href="setup.html">Setting up your computer</a></li><li><a href="project.html">First project</a></li><li><a href="django-next.html">Django next steps</a></li><li><a href="fastapi.html">API with FastAPI</a></li><li><a href="project2.html">Second project</a></li><li><a href="deploy.html">Deployment</a></li></ul></div>
+        <div><strong>Practice</strong><ul><li><a href="practice.html">Exercises</a></li><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="exam.html">Final test</a></li></ul></div>
+        <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, a learning project about Python in web development</p>
+      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-01">01.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
+      <p class="note footer-note">This is a learning site. Messages from the form are sent through the public Issues section on GitHub. No GitHub account? <a href="contacts.html#no-github">Write directly</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Back to top">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

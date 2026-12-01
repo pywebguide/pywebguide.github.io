@@ -1,0 +1,674 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из start-4.html. Правьте tools/i18n/kk.json, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python-дағы қателер мен модульдер — PyWeb Guide</title>
+  <meta name="description" content="Python нөлден, 4-бөлім: қателерді оқу және try арқылы ұстау, дайын модульдер, «Санды тап» шағын жобасы және мұның бәрі сайттарға қалай қатысты.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/start-4.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/start-4.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/start-4.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/start-4.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/start-4.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python-дағы қателер мен модульдер">
+  <meta property="og:description" content="Python нөлден, 4-бөлім: қателерді оқу және try арқылы ұстау, дайын модульдер, «Санды тап» шағын жобасы және мұның бәрі сайттарға қалай қатысты.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/start-4.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/start-4.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Қателер, модульдер, сайттар — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/start-4.png">
+  <meta name="twitter:image:alt" content="Қателер, модульдер, сайттар — PyWeb Guide">
+  <meta name="theme-color" content="#ffd249">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/start-4.html#resource",
+     "name": "Қателер, модульдер, сайттар",
+     "description": "Python нөлден, 4-бөлім: қателерді оқу және try арқылы ұстау, дайын модульдер, «Санды тап» шағын жобасы және мұның бәрі сайттарға қалай қатысты.",
+     "url": "https://pywebguide.github.io/kk/start-4.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Сабақ",
+     "timeRequired": "PT1H15M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-01",
+     "image": "https://pywebguide.github.io/assets/og/kk/start-4.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/start-4.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Нөлден",
+       "item": "https://pywebguide.github.io/kk/start.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "4-бөлім",
+       "item": "https://pywebguide.github.io/kk/start-4.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link active" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../start-4.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="start-4.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/start-4.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Навигациялық тізбек">
+<a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <a href="start.html">Нөлден</a> <span aria-hidden="true">/</span> <span>4-бөлім</span>
+</nav>
+<h1>Қателер, модульдер, сайттар</h1>
+<p class="lead">«Python нөлден» курсының төртінші, соңғы бөлімі: қателерді қалай оқу керек, дайын құралдарды қайдан алуға болады және мұның бәрі сайттарға қалай қатысты. 10–12-сабақтар және «Санды тап» шағын жобасы.</p>
+<p class="note">Алғаш іске қосқанда браузер Python-ды жүктейді, бұл бірнеше секундқа созылады. Бейтаныс сөздер <a href="glossary.html">сөздікте</a> бар (әзірге орыс тілінде).</p>
+<div class="progress-box" data-progress="start" data-progress-total="17">
+  <p class="progress-label" role="status" aria-live="polite">17 сабақ пен жобаның <span data-progress-count>0</span> өтілді</p>
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+  <button class="btn btn-secondary progress-reset" type="button" data-progress-reset hidden>Прогресті тастау</button>
+</div>
+</div></div>
+<section class="section" aria-label="Сабақтар">
+<div class="container">
+<nav class="part-nav" aria-label="«Python нөлден» курсының бөлімдері">
+<ol class="course-list part-list">
+  <li><a href="start.html"><strong>Алғашқы қадамдар</strong><span>0–4-сабақтар: бағдарлама, сандар, айнымалылар, жолдар</span></a></li>
+  <li><a href="../start-2.html" hreflang="ru"><strong>Шарттар, тізімдер, циклдар</strong><span>5–7-сабақтар және «Жеңілдік калькуляторы» шағын жобасы</span></a></li>
+  <li><a href="../start-3.html" hreflang="ru"><strong>Функциялар мен сөздіктер</strong><span>8–9-сабақтар, «Сатып алу себеті» және «Викторина» шағын жобалары</span></a></li>
+  <li><a href="../start-4.html" aria-current="page" hreflang="ru"><strong>Қателер, модульдер, сайттар</strong><span>10–12-сабақтар және «Санды тап» шағын жобасы</span></a></li>
+</ol>
+</nav>
+<ol class="project-steps" data-progress-list="start">
+  <li class="project-step lesson" id="lesson-errors">
+    <div class="lesson-text">
+      <h2>10-сабақ. Қателер: оларды қалай оқу және ұстау керек</h2>
+      <p><strong>Не үшін.</strong> Қателер барлығында болады, тіпті тәжірибелі бағдарламашыларда да. Пайдаланушы санның орнына әріп енгізеді, керекті жазба жоқ, интернет жоғалды. Жақсы бағдарлама мұндайда «құламайды», нені дұрыс емес екенін сабырмен түсіндіреді.</p>
+      <p><strong>Қате туралы хабарламаны қалай оқу керек.</strong> Python бірнеше жол жазады, солардың ең маңыздысы — <strong>соңғысы</strong>. Онда қатенің түрі мен қысқа түсіндірме бар, мысалы <code>ValueError: invalid literal for int()</code>. <code>line 3</code> жазылған жол қай жерден іздеу керегін көрсетеді. Бұл сайтта қатенің астында «Бұл нені білдіреді» деген кеңес те шығады.</p>
+      <p><strong>Сіз кездестірген қателер:</strong></p>
+      <ul>
+      <li><code>SyntaxError</code> — код дұрыс жазылмаған: тырнақша, жақша, қос нүкте жоқ;</li>
+      <li><code>NameError</code> — мұндай ат жоқ, көбіне бұл жазудағы қате;</li>
+      <li><code>TypeError</code> — әрекет түрге сәйкес келмейді, мысалы мәтін қосу сан;</li>
+      <li><code>IndexError</code> және <code>KeyError</code> — мұндай нөмірі немесе кілті бар элемент жоқ;</li>
+      <li><code>ValueError</code> — мән сәйкес келмейді: <code>int("abc")</code>.</li>
+      </ul>
+      <p><strong>Қатені ұстауға</strong> <code>try</code> және <code>except</code> көмектеседі. Бұл: «мынаны істеп көр, ал мұндай қате болса, мынаны істе» дегенді білдіреді. Бағдарлама бұл кезде тоқтамайды.</p>
+      <p><strong>Нақты қатені ұстаңыз:</strong> бәрін қатарынан емес, <code>except ValueError:</code>. Әйтпесе <code>except</code> нағыз жазу қатесін де жасырады да, бағдарламаның неге дұрыс жұмыс істемейтінін ұзақ түсінбей жүресіз.</p>
+      <p><strong>Байқап көріңіз:</strong> бірінші мысалда тізімге өз жауабыңызды қосыңыз, мысалы <code>"жиырма"</code>. Екіншісінде нөлге бөліп, функцияның не жауап беретінін қараңыз.</p>
+      <details>
+        <summary>Жиі қате: мүлдем бәрін ұстау</summary>
+        <p>Қатенің атауы жоқ бос <code>except:</code> кез келген нәрсені, тіпті айнымалы атындағы жазу қатесін де ұстайды. Бағдарлама «үнсіз» басқа нәрсе істейді, ал себебін табу қиын болады. Қандай қате күтетініңізді әрқашан жазыңыз: <code>except ValueError:</code>.</p>
+      </details>
+      <details>
+        <summary>Жиі қате: хабарламаны жоғарыдан оқу</summary>
+        <p>Жаңадан бастағандар ұзын хабарламадан жиі қорқып, оның бірінші жолын оқиды. Соңғысынан бастаңыз: онда не болғаны жазылған, мысалы <code class="error-text">ValueError: invalid literal for int() with base 10: 'abc'</code> Бұл «<code>'abc'</code> бүтін санға айналдыруға болмайды» дегенді білдіреді.</p>
+      </details>
+      <p><strong>Қысқаша:</strong></p>
+      <ul>
+      <li>қате туралы хабарламада ең бастысы — соңғы жол: қатенің түрі және түсіндірме;</li>
+      <li><code>try:</code> — байқап көру, <code>except Түр:</code> — мұндай қате болса не істеу керек;</li>
+      <li>бәрін бірден емес, нақты қателерді ұстаңыз.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>1-мысал. Сауалнамадағы жауаптар</span></div>
+  <pre><code>answers = ["16", "abc", "20", ""]
+
+for text in answers:
+    try:
+        age = int(text)
+        print("Жасы:", age)
+    except ValueError:
+        print(f"«{text}» — сан емес, өткізіп жіберемін")</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>2-мысал. Қауіпсіз бөлу</span></div>
+  <pre><code>def divide(a, b):
+    try:
+        return a / b
+    except ZeroDivisionError:
+        return "нөлге бөлуге болмайды"
+
+print(divide(10, 4))
+print(divide(10, 0))</code></pre>
+</div>
+<article class="task" data-task="lesson-errors" data-level="easy">
+<div class="task-head"><h3>Тапсырма: бұл сан ба?</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
+<p><code>text</code> айнымалысына пайдаланушы енгізген нәрсе жазылған. Оны санға айналдырып, шығарып көріңіз. Шықпаса, <code>Бұл сан емес</code> деп шығарыңыз.</p>
+<textarea class="editor-area" rows="4" spellcheck="false" aria-label="Шешімі: бұл сан ба?">text = "12а"
+# try және except ValueError қолданыңыз
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> <code>try:</code> деп бастаңыз, ал ішіне шегініспен <code>print(int(text))</code> деп жазыңыз.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> <code>int()</code> «а» әрпін түсінбейді, сондықтан <code>ValueError</code> болады.</li>
+<li hidden tabindex="-1"><strong>3-кеңес.</strong> <code>except ValueError:</code> астында <code>"Бұл сан емес"</code> деп шығарыңыз.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>text = "12а"
+try:
+    print(int(text))
+except ValueError:
+    print("Бұл сан емес")</code></pre></details>
+<template data-kind="tests">case('printed()', "Бұл сан емес")</template>
+</article>
+<article class="task" data-task="lesson-errors-2" data-level="medium">
+<div class="task-head"><h3>Күрделірек тапсырма: санға сенімді айналдыру</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p><code>safe_int(text, default=0)</code> функциясын жазыңыз. Ол мәтіннен санды қайтарады, ал мәтін сан болмаса — <code>default</code> қайтарады. Мысалы, <code>safe_int("42")</code> <code>42</code> береді, ал <code>safe_int("abc")</code> <code>0</code> береді.</p>
+<textarea class="editor-area" rows="4" spellcheck="false" aria-label="Шешімі: санға сенімді айналдыру">def safe_int(text, default=0):
+    # int(text) байқап көріңіз, ал ValueError болса default қайтарыңыз
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Функцияның ішінде: <code>try:</code> және оның астында <code>return int(text)</code>.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> <code>except ValueError:</code> астында <code>return default</code> деп жазыңыз.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def safe_int(text, default=0):
+    try:
+        return int(text)
+    except ValueError:
+        return default</code></pre></details>
+<template data-kind="tests">case('safe_int("42")', 42)
+case('safe_int("abc")', 0)
+case('safe_int("")', 0)
+case('safe_int("x", -1)', -1)
+case('safe_int(" 7 ")', 7)</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="errors"> Сабақ өтілді</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="lesson-modules">
+    <div class="lesson-text">
+      <h2>11-сабақ. Модульдер: дайын құралдар</h2>
+      <p><strong>Не үшін.</strong> Бәрін өзіңіз жазудың қажеті жоқ. Python-мен бірге дайын құралдардың тұтас кітапханасы келеді: кездейсоқ сандар, математика, күндер. Бұл жинақтар <strong>модульдер</strong> деп аталады.</p>
+      <p><strong>Қалай қосу керек.</strong> Модуль бағдарламаның басында <code>import</code> командасымен қосылады: <code>import random</code>. Осыдан кейін оның құралдары нүкте арқылы қолжетімді: <code>random.randint(1, 6)</code>.</p>
+      <p><strong>Бір нәрсені алу</strong> үшін былай жазады: <code>from datetime import date</code>. Сонда модуль атауынсыз жай ғана <code>date</code> деп жазады.</p>
+      <p><strong>Үш пайдалы модуль:</strong></p>
+      <ul>
+      <li><code>random</code> — кездейсоқтық: <code>randint(1, 6)</code> сүйекті лақтырады, <code>choice(тізім)</code> кездейсоқ элементті таңдайды;</li>
+      <li><code>math</code> — математика: <code>sqrt(16)</code> — квадрат түбір, <code>pi</code> — π саны;</li>
+      <li><code>datetime</code> — күндер: <code>date.today()</code> — бүгінгі күн, ал екі күннің айырмасы олардың арасында неше күн бар екенін көрсетеді.</li>
+      </ul>
+      <p><strong>Интернеттегі модульдер.</strong> Кірістірілгендерден басқа, басқа адамдар жазған мыңдаған модуль бар, оларды пакеттер деп атайды. Олар <code>pip install</code> командасымен орнатылады. Flask пен Django осылай орнатылады, бұл туралы бірінші жобада айтамыз.</p>
+      <p><strong>Байқап көріңіз:</strong> бірінші мысалды бірнеше рет іске қосыңыз: жауаптар әртүрлі болады. Екіншісінде оқиғаның күнін өз туған күніңізге өзгертіңіз.</p>
+      <details>
+        <summary>Жиі қате: import ұмытылған</summary>
+        <p>Модульді қоспай, бірден <code>random.randint(1, 6)</code> деп жазсаңыз, Python оны білмейді және тіпті мәселенің неде екенін айтады: <code class="error-text">NameError: name 'random' is not defined. Did you forget to import 'random'?</code> Бағдарламаның басына <code>import random</code> қосыңыз.</p>
+      </details>
+      <details>
+        <summary>Жиі қате: модуль атауындағы қате</summary>
+        <p>Модульдің атауы дәл болуы керек. <code>import randon</code> қатемен аяқталады: <code class="error-text">ModuleNotFoundError: No module named 'randon'</code></p>
+      </details>
+      <p><strong>Қысқаша:</strong></p>
+      <ul>
+      <li>модуль — дайын құралдар жинағы, ол <code>import</code> арқылы қосылады;</li>
+      <li><code>import random</code> және <code>random.randint()</code>, немесе <code>from datetime import date</code> және жай ғана <code>date</code>;</li>
+      <li>кірістірілген модульдер Python-мен бірге келеді, қалғандары <code>pip install</code> арқылы орнатылады.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>1-мысал. Сүйек пен жеребе</span></div>
+  <pre><code>import random
+import math
+
+print("Сүйекте түскені:", random.randint(1, 6))
+
+students = ["Аружан", "Ерлан", "Дана", "Марат"]
+print("Жауап беруге шығады:", random.choice(students))
+
+print("144-тің түбірі:", math.sqrt(144))
+print("Пи саны:", round(math.pi, 4))</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>2-мысал. Неше күн қалды</span></div>
+  <pre><code>from datetime import date
+
+today = date.today()
+new_year = date(today.year + 1, 1, 1)
+
+print("Бүгін:", today)
+print("Жаңа жылға дейін күн:", (new_year - today).days)</code></pre>
+</div>
+<article class="task" data-task="lesson-modules" data-level="easy">
+<div class="task-head"><h3>Тапсырма: квадрат түбір</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
+<p><code>math</code> модулін қосып, <code>math.sqrt</code> көмегімен 144-тің квадрат түбірін шығарыңыз.</p>
+<textarea class="editor-area" rows="3" spellcheck="false" aria-label="Шешімі: квадрат түбір"># math қосып, 144-тің түбірін шығарыңыз
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Бірінші жол: <code>import math</code>.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Екіншісі: <code>print(math.sqrt(144))</code>. Жауап бөлшек болады: <code>12.0</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>import math
+print(math.sqrt(144))</code></pre></details>
+<template data-kind="tests">case('printed()', "12.0")
+case('math.sqrt(4)', 2.0)</template>
+</article>
+<article class="task" data-task="lesson-modules-2" data-level="medium">
+<div class="task-head"><h3>Күрделірек тапсырма: оқу күндері</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p>Оқу жылы 2026 жылғы 1 қыркүйекте басталып, 2027 жылғы 25 мамырда аяқталады. Осы күндердің арасында неше күн бар екенін шығарыңыз.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Шешімі: оқу күндері">from datetime import date
+
+start = date(2026, 9, 1)
+end = date(2027, 5, 25)
+# күндер арасындағы күн санын шығарыңыз
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Күндерді азайтуға болады: <code>end - start</code>. Уақыт аралығы шығады.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Аралықтағы күндер саны — <code>.days</code>: <code>print((end - start).days)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>from datetime import date
+
+start = date(2026, 9, 1)
+end = date(2027, 5, 25)
+print((end - start).days)</code></pre></details>
+<template data-kind="tests">case('printed()', "266")</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="modules"> Сабақ өтілді</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="project-guess">
+    <div class="lesson-text">
+      <h2>4-шағын жоба. Санды тап</h2>
+      <p><strong>Не жасаймыз.</strong> Компьютер 1-ден 100-ге дейінгі санды ойлайды, сосын оны өзі табады. Айласы мынада: қандай сан ойланса да, ол <strong>7 немесе одан аз әрекетпен</strong> табады. Бұл нағыз алгоритм, оны <strong>қақ бөлу</strong> немесе екілік іздеу деп атайды. Дерекқорлардағы іздеу, тіпті «ыстық — суық» ойыны да осылай жұмыс істейді.</p>
+      <p><strong>Не керек болады:</strong> шарттар (<a href="../start-2.html#lesson-3" hreflang="ru">5-сабақ</a>), <code>while</code> циклы (<a href="../start-2.html#lesson-loops" hreflang="ru">7-сабақ</a>), функциялар (<a href="../start-3.html#lesson-5" hreflang="ru">8-сабақ</a>) және <code>random</code> модулі (<a href="#lesson-modules">11-сабақ</a>).</p>
+      <p><strong>Қалай табу керек.</strong> Сан <code>low = 1</code> мен <code>high = 100</code> арасында бір жерде. Ортасын атаймыз: <code>(low + high) // 2</code>. Тапсақ — бітті. Ойланған сан үлкенірек болса, ортадан кішінің бәрін алып тастауға болады: <code>low = орта + 1</code>. Кішірек болса — жоғарғы жартысын алып тастаймыз: <code>high = орта - 1</code>. Әр әрекет аралықты қақ бөледі, сондықтан 100 сан өте тез таусылады.</p>
+      <p><strong>Қадамдық жоспар:</strong></p>
+      <ol>
+      <li><code>guess_number(secret, low=1, high=100)</code> функциясында әрекеттер санауышын жасаңыз: <code>tries = 0</code>;</li>
+      <li><code>while True:</code> циклын жасаңыз — «тоқта дегенше қайтала»;</li>
+      <li>циклда бір әрекет қосып, ортасын атаңыз;</li>
+      <li>тапсаңыз, әрекеттер санын бірден қайтарыңыз: <code>return</code> циклды да, функцияны да аяқтайды. Әйтпесе <code>low</code> немесе <code>high</code> жылжытыңыз.</li>
+      </ol>
+      <p><strong>Не қосуға болады:</strong> әр әрекетті шығару («50-ді байқаймын — үлкенірек»), сондай-ақ 100 санға шынымен 7 әрекет жететінін тексеру: 1-ден 100-ге дейінгі барлық сандарды циклмен аралап, әрекеттердің ең үлкен санын табыңыз.</p>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Қадам бойынша қалай көрінеді</span></div>
+  <pre><code>import random
+
+secret = random.randint(1, 100)
+low = 1
+high = 100
+tries = 0
+
+while True:
+    tries += 1
+    guess = (low + high) // 2
+    if guess == secret:
+        print(f"{tries}-әрекет: {guess} — таптым!")
+        break
+    elif guess &lt; secret:
+        print(f"{tries}-әрекет: {guess} — үлкенірек керек")
+        low = guess + 1
+    else:
+        print(f"{tries}-әрекет: {guess} — кішірек керек")
+        high = guess - 1</code></pre>
+</div>
+<article class="task" data-task="project-guess" data-level="hard">
+<div class="task-head"><h3>Жоба: табатын функция</h3><span class="level level-hard"><span class="visually-hidden">Деңгейі: </span>Күрделі</span></div>
+<p><code>secret</code> санын қақ бөлу арқылы тауып, неше әрекетпен тапқанын қайтаратын <code>guess_number(secret, low=1, high=100)</code> функциясын жазыңыз. Мысалы, <code>guess_number(50)</code> бірінші әрекеттен табады да, <code>1</code> қайтарады.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Шешімі: табатын функция">def guess_number(secret, low=1, high=100):
+    tries = 0
+    # қақ бөлу арқылы тауып, әрекеттер санын қайтарыңыз
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>1 / 4 кеңес</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> «Қадам бойынша қалай көрінеді» мысалы — дерлік дайын шешім. Айырмашылық біреу: <code>print</code> пен <code>break</code> орнына <code>return tries</code> керек.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> <code>while True:</code> ішінде бірінші жол <code>tries += 1</code>, екіншісі <code>guess = (low + high) // 2</code>.</li>
+<li hidden tabindex="-1"><strong>3-кеңес.</strong> <code>if guess == secret: return tries</code>.</li>
+<li hidden tabindex="-1"><strong>4-кеңес.</strong> <code>elif guess &lt; secret: low = guess + 1</code>, әйтпесе <code>high = guess - 1</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def guess_number(secret, low=1, high=100):
+    tries = 0
+    while True:
+        tries += 1
+        guess = (low + high) // 2
+        if guess == secret:
+            return tries
+        elif guess &lt; secret:
+            low = guess + 1
+        else:
+            high = guess - 1</code></pre></details>
+<template data-kind="tests">case('guess_number(50)', 1)
+case('guess_number(25)', 2)
+case('guess_number(1)', 6)
+case('guess_number(100)', 7)
+case('guess_number(73)', 6)
+case('max(guess_number(n) for n in range(1, 101))', 7)
+case('guess_number(5, 1, 10)', 1)
+case('guess_number(10, 1, 10)', 4)</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="project-guess"> Жоба дайын</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="lesson-7">
+    <div class="lesson-text">
+      <h2>12-сабақ. Бұның сайттарға қандай қатысы бар</h2>
+      <p><strong>Не үшін.</strong> Сіз Python негіздерін өттіңіз. Енді оларды біріктірейік: осы кірпіштерден сайт қалай шығатынын көрейік.</p>
+      <p><strong>Сайт қалай жұмыс істейді.</strong> Сіз браузерде мекенжайды тересіз, ал браузер серверге <strong>сұрау</strong> жібереді. Сервер — бағдарлама жұмыс істеп тұрған компьютер, мысалы Python-да. Ол мекенжайға қарап, керекті функцияны таңдайды, ал ол <strong>жауап</strong> қайтарады: беттің мәтінін. Толығырақ — <a href="about.html">«Сайт қалай жұмыс істейді»</a> бетінде.</p>
+      <p><strong>Мұнда сіздің сабақтарыңыз қайда:</strong></p>
+      <ul>
+      <li><strong>функциялар</strong> — сайттың әр беті: функция сұрау алып, бетті қайтарады;</li>
+      <li><strong>сөздік</strong> — «мекенжай → функция»: сайт нені көрсету керегін осылай таңдайды;</li>
+      <li><strong>f-жолдар</strong> — деректерді бетке қояды: «Сәлем, {name}!»;</li>
+      <li><strong>тізімдер мен циклдар</strong> — жазбалар таспасы, істер тізімі, каталогтағы тауарлар;</li>
+      <li><strong>шарттар</strong> — пайдаланушы кірді ме, құпиясөз дұрыс па;</li>
+      <li><strong>қателер</strong> — сайттың құлауының орнына «404: табылмады» беті;</li>
+      <li><strong>модульдер</strong> — Flask пен Django, сайттарға арналған дайын құралдар.</li>
+      </ul>
+      <p><strong>Flask.</strong> Екінші мысалда дәл сол сайт Flask-та. <code>@app.route("/")</code> жолы: «бұл мекенжай осы функцияны ашады» дейді. Шын мәнінде бұл сол мекенжайлар сөздігі, тек Flask оны сіз үшін жасайды.</p>
+      <p><strong>Байқап көріңіз:</strong> бірінші мысалда мекенжайды <code>"/"</code>, сосын <code>"/tasks"</code>, сосын жоқ мекенжайға өзгертіңіз. Тізімге өз ісіңізді қосыңыз.</p>
+      <details>
+        <summary>Жиі қате: мұндай бет жоқ</summary>
+        <p>Сөздікте жоқ мекенжайды ашсаңыз, <code>pages[address]</code> <code>KeyError</code> қатесімен құлайды. Нағыз сайт олай істемейді: ол «404: табылмады» бетін көрсетеді. Мысалда мұны <code>pages.get(address, not_found)</code> жасайды.</p>
+      </details>
+      <p><strong>Қысқаша:</strong></p>
+      <ul>
+      <li>сайт — бағдарлама: мекенжайды алып, бетті қайтарады;</li>
+      <li>беттер — функциялар, мекенжайлар — сөздік кілттері, деректер f-жолдармен қойылады;</li>
+      <li>Flask пен Django дәл соны істейді, тек ыңғайлырақ; әрі қарай олармен <a href="project.html">бірінші жобаны</a> құрастырасыз.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>1-мысал. Функциялар мен сөздіктен жасалған сайт</span></div>
+  <pre><code>tasks = ["нан сатып алу", "сабақ оқу"]
+
+def home():
+    return "Басты бет"
+
+def task_list():
+    lines = ""
+    for task in tasks:
+        lines += f"- {task}\n"
+    return f"Менің істерім ({len(tasks)}):\n{lines}"
+
+def not_found():
+    return "404: бет табылмады"
+
+pages = {"/": home, "/tasks": task_list}
+
+address = "/tasks"
+print("Сіз аштыңыз:", address)
+print(pages.get(address, not_found)())</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Дәл осы Flask-та</span></div>
+  <pre><code>from flask import Flask
+
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return "Басты бет"
+
+print("Сайт жауап берді:", app.test_client().get("/").text)</code></pre>
+</div>
+<article class="task" data-task="lesson-web" data-level="easy">
+<div class="task-head"><h3>Тапсырма: жаңа бет</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
+<p>Сайтқа «Біз туралы» бетін қосыңыз. <code>Біз туралы</code> қайтаратын <code>about()</code> функциясын жазып, оны <code>pages</code> сөздігіне <code>"/about"</code> мекенжайымен қосыңыз.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Шешімі: жаңа бет">def home():
+    return "Басты бет"
+
+# about() функциясын жазыңыз
+
+pages = {"/": home}
+# сөздікке "/about" қосыңыз
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> <code>home</code> сияқты функция: <code>def about():</code> және оның астында <code>return "Біз туралы"</code>.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Сөздікке функцияның өзін <strong>жақшасыз</strong> салады: <code>pages["/about"] = about</code>.</li>
+<li hidden tabindex="-1"><strong>3-кеңес.</strong> Өзіңізді былай тексеруге болады: <code>print(pages["/about"]())</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def home():
+    return "Басты бет"
+
+def about():
+    return "Біз туралы"
+
+pages = {"/": home}
+pages["/about"] = about</code></pre></details>
+<template data-kind="tests">case('pages["/about"]()', "Біз туралы")
+case('pages["/"]()', "Басты бет")</template>
+</article>
+<article class="task" data-task="lesson-web-2" data-level="medium">
+<div class="task-head"><h3>Күрделірек тапсырма: сервердің жауабы</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p>Нағыз сервердегідей <code>handle(address)</code> функциясын жазыңыз. Мекенжай <code>pages</code> сөздігінде болса, ол керекті функцияны шақырып, оның жауабын қайтарады. Мекенжай болмаса, <code>404: бет табылмады</code> қайтарады.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Шешімі: сервердің жауабы">def home():
+    return "Басты бет"
+
+def contacts():
+    return "Біздің байланыстар"
+
+pages = {"/": home, "/contacts": contacts}
+
+def handle(address):
+    # беттің жауабын немесе 404 мәтінін қайтарыңыз
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Мекенжайды <code>in</code> сөзімен тексеріңіз: <code>if address in pages:</code>.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Функцияны алып, бірден шақырыңыз: <code>return pages[address]()</code>.</li>
+<li hidden tabindex="-1"><strong>3-кеңес.</strong> Әйтпесе: <code>return "404: бет табылмады"</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def home():
+    return "Басты бет"
+
+def contacts():
+    return "Біздің байланыстар"
+
+pages = {"/": home, "/contacts": contacts}
+
+def handle(address):
+    if address in pages:
+        return pages[address]()
+    return "404: бет табылмады"</code></pre></details>
+<template data-kind="tests">case('handle("/")', "Басты бет")
+case('handle("/contacts")', "Біздің байланыстар")
+case('handle("/nope")', "404: бет табылмады")
+case('handle("")', "404: бет табылмады")</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="7"> Сабақ өтілді</label>
+    </div>
+  </li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel">
+  <div>
+    <h2 id="next-title">Әрі қарай не бар</h2>
+    <p class="lead cta-lead">Енді сіз Python негізін түсінесіз. Әрі қарай сайт беті неден жасалғанын білесіз: HTML және CSS. Ал сосын өзіңіздің алғашқы сайтыңызды құрастырасыз.</p>
+  </div>
+  <div class="cta-actions">
+    <a class="btn btn-primary" href="../html-css.html" hreflang="ru">HTML және CSS</a> <a class="btn btn-secondary" href="about.html">Сайт қалай жұмыс істейді</a>
+  </div>
+</div>
+</div>
+</section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-01">01.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>
