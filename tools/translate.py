@@ -281,9 +281,10 @@ def build(lang, slug, memory=None, write=True):
     # 404.html показывается на любом адресе, поэтому ссылки в нём считаются от <base>. У перевода база — его папка:
     # project.html ведёт на /en/project.html, а ../assets/ — по-прежнему в корень
     page = page.replace('<base href="/">', f'<base href="/{lang}/">', 1)
-    # Картинки с текстом: если есть версия на языке страницы (имя.kk.svg), берём её
-    page = re.sub(r'src="\.\./assets/([\w-]+)\.svg"',
-                  lambda m: f'src="../assets/{m.group(1)}.{lang}.svg"' if (ROOT / "assets" / f"{m.group(1)}.{lang}.svg").exists() else m.group(0), page)
+    # Картинки с текстом: если есть версия на языке страницы (имя.kk.svg, img/project/имя.en.webp), берём её
+    page = re.sub(r'src="\.\./assets/([\w/-]+)\.(svg|webp|png)"',
+                  lambda m: f'src="../assets/{m.group(1)}.{lang}.{m.group(2)}"'
+                  if (ROOT / "assets" / f"{m.group(1)}.{lang}.{m.group(2)}").exists() else m.group(0), page)
     if "<!-- tasks:start -->" in page:
         # Задачи на языке страницы собирает build_practice.py (тексты из tools/i18n/practice.json)
         sys.path.insert(0, str(ROOT / "tools"))
