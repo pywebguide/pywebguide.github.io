@@ -4,16 +4,8 @@ published: false
 description: Pyodide in a Web Worker, Flask through test_client in an iframe, and a CI that walks through the tutorial like a student would.
 tags: python, flask, webassembly, beginners
 cover_image: https://pywebguide.github.io/assets/og/en/index.png
-# canonical_url: если статья уже вышла на Хабре, можно указать её адрес (поле Canonical URL в настройках поста)
 ---
 
-<!--
-Перед публикацией (этот блок не копировать):
-- В Dev.to: New post → «...» → вставить весь файл (с блоком --- сверху), проверить предпросмотр, снять published: false.
-- Картинки: обложка подтянется по cover_image. Внутрь текста можно вставить скриншот мини-браузера с
-  https://pywebguide.github.io/en/project.html#flask — места отмечены строками [Image: …], их замените или удалите.
-- Абзац про университет и перевод — по желанию.
--->
 
 I'm a student in Kazakhstan, and I built a free course for people who have never written a line of code. It goes from `print()` to a to-do app in Flask or Django and then puts it online. No sign-up, nothing to install, and it's in English, Russian and Kazakh.
 
@@ -82,7 +74,6 @@ The traceback is still shown, but trimmed to the learner's own code. In CI, a sc
 
 This is my favorite part. In the first project, learners can try the finished Flask to-do app right on the page.
 
-[Image: the mini-browser with the Flask app]
 
 Flask isn't part of the Pyodide distribution, but it's pure Python, so `micropip` installs it on the first `import flask`. With Python it comes to about 15 MB, and the "Try it in the browser" button says so.
 
