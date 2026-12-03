@@ -218,7 +218,7 @@ def relink_body(text, lang):
 
     def fix(m):
         tag = m.group(0)
-        target = re.search(r'\shref="\.\./([a-z0-9]+\.html)(#[^"]*)?"', tag)
+        target = re.search(r'\shref="\.\./([a-z0-9-]+\.html)(#[^"]*)?"', tag)
         if 'hreflang="ru"' not in tag or not target or not exists(lang, target.group(1)):
             return tag
         tag = tag.replace(target.group(0), f' href="{target.group(1)}{target.group(2) or ""}"', 1)

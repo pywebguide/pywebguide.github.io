@@ -195,6 +195,21 @@ class StartParts(unittest.TestCase):
         self.assertEqual(sum(len(steps) for steps in parts.values()), 17)
 
 
+class TranslatedLinks(unittest.TestCase):
+    def test_no_links_to_russian_page_when_translation_exists(self):
+        """Ссылка с kk/ или en/ на русскую страницу (../имя.html, hreflang="ru") — только если перевода нет."""
+        import re
+        bad = []
+        for lang in ("kk", "en"):
+            for page in sorted((ROOT / lang).glob("*.html")):
+                text = page.read_text(encoding="utf-8")
+                text = re.sub(r'<li class="nav-lang".*?</li>', "", text, flags=re.S)
+                for target in re.findall(r'<a\b[^>]*href="\.\./([\w-]+\.html)[^"]*"[^>]*hreflang="ru"', text):
+                    if (ROOT / lang / target).exists():
+                        bad.append(f"{lang}/{page.name} -> {target}")
+        self.assertEqual(bad, [])
+
+
 class ServiceWorker(unittest.TestCase):
     def test_version_ignores_files_that_are_not_published(self):
         files = set(build_sw.site_files())
