@@ -1,0 +1,961 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из telegram-bot.html. Правьте tools/i18n/kk.json, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python мен aiogram-дағы Telegram-бот — PyWeb Guide</title>
+  <meta name="description" content="aiogram 3.34-тегі істер тізімі боты: /add, /list және /done командалары, орта айнымалысындағы токен, JSON-ға сақтау және Telegram-сыз тесттер.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/telegram-bot.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/telegram-bot.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/telegram-bot.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/telegram-bot.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/telegram-bot.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python мен aiogram-дағы Telegram-бот">
+  <meta property="og:description" content="aiogram 3.34-тегі істер тізімі боты: /add, /list және /done командалары, орта айнымалысындағы токен, JSON-ға сақтау және Telegram-сыз тесттер.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/telegram-bot.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/telegram-bot.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Telegram-бот — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/telegram-bot.png">
+  <meta name="twitter:image:alt" content="Telegram-бот — PyWeb Guide">
+  <meta name="theme-color" content="#ffd249">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/telegram-bot.html#resource",
+     "name": "Python-дағы Telegram-бот",
+     "description": "aiogram 3.34-тегі істер тізімі боты: /add, /list және /done командалары, орта айнымалысындағы токен, JSON-ға сақтау және Telegram-сыз тесттер.",
+     "url": "https://pywebguide.github.io/kk/telegram-bot.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Қадамдық нұсқаулық",
+     "timeRequired": "PT1H",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-03",
+     "image": "https://pywebguide.github.io/assets/og/kk/telegram-bot.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/telegram-bot.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Telegram-бот",
+       "item": "https://pywebguide.github.io/kk/telegram-bot.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/kk/telegram-bot.html#faq",
+     "url": "https://pywebguide.github.io/kk/telegram-bot.html",
+     "inLanguage": "kk",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "KeyError: 'BOT_TOKEN'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Орта айнымалысы берілмеген: бот терминалдың жаңа терезесінде іске қосылған немесе токені бар команда орындалмаған. 4-қадамдағы команданы ботты іске қосатын терезеде қайталаңыз."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "TokenValidationError: Token is invalid!",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Токен толық көшірілмеген немесе артық мәтінмен көшірілген. Дұрыс токен — сандар, қос нүкте және әріптер мен сандардан тұратын жол, ішінде бос орын мен тырнақша жоқ. Оны BotFather хабарламасынан қайта көшіріңіз."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Бот іске қосылған, бірақ жауап бермейді",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Токені айнымалыда тұрған дәл сол ботқа жазып жатқаныңызды және bot.py әлі жұмыс істеп тұрғанын тексеріңіз. Сол бот екінші рет іске қосылса, мысалы басқа терезеде, Telegram екі бағдарламаға оның хабарламаларын бір мезгілде алуға мүмкіндік бермейді: терминалда Conflict сөзі бар қателер шығады. Артығын тоқтатыңыз."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Бот /add командасына «Түсінбедім» деп жауап береді",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Бос @dp.message() бар other функциясы add функциясынан жоғары тұр. Диспетчер бірінші сәйкес келген функцияны шақырады, сондықтан «бәрін ұстайтын» функция соңғы болуы керек."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "ModuleNotFoundError: No module named 'aiogram'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Виртуалды орта белсенді емес: терминал жолының басында (.venv) жоқ. Оны 2-қадамдағы командамен белсендіріп, ботты қайта іске қосыңыз."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="telegram-bot.html" aria-current="page">Telegram-бот</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../telegram-bot.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="telegram-bot.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/telegram-bot.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Навигациялық тізбек">
+          <a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <span>Telegram-бот</span>
+        </nav>
+        <h1>Python-дағы Telegram-бот</h1>
+        <p class="lead">
+          Істер тізімінің боты: <code>/add</code>, <code>/list</code> және <code>/done</code> командалары, деректер JSON-файлға сақталады. Алдымен боттың логикасын тікелей браузерде байқап көреміз, ал соңында ботты тесттермен тексереміз — Telegram-сыз және интернетсіз. Шамамен 50 минут.
+        </p>
+        <p class="note">Функциялар, сөздіктер және <a href="start-5.html">«Python нөлден» курсының 5-бөлімі</a> пайдалы болады: файлдар, JSON және декораторлар.</p>
+
+        <nav class="page-toc" aria-label="Бет мазмұны">
+          <a href="#prep">Не қажет болады</a> <a href="#steps">7 қадам</a> <a href="#how">Бұл қалай жұмыс істейді</a> <a href="#errors">Жиі қателер</a> <a href="#sources">Дереккөздер</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="prep" aria-labelledby="prep-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="prep-title">Не қажет болады</h2>
+            <p>Жоба бос қалтадан басталады және басқа жобаларға тәуелді емес.</p>
+            <p class="download-row"><a class="btn btn-secondary" href="../examples/kk/telegram-bot.zip" download>Дайын кодты жүктеу (zip, 4 КБ)</a> <a href="https://github.com/pywebguide/pywebguide.github.io/tree/main/examples/telegram-bot" rel="noopener">GitHub-та қарау</a></p>
+          </div>
+
+          <div class="panel reveal">
+            <ul class="check-list">
+              <li>Python 3.12 немесе жаңарағы: <code>python --version</code> командасы.</li>
+              <li>Телефондағы немесе компьютердегі Telegram.</li>
+              <li>Функциялар, сөздіктер, файлдар және JSON — <a href="start-3.html">8–9</a> және <a href="start-5.html">13–14</a>-сабақтар.</li>
+            </ul>
+          </div>
+
+          <p class="notice" role="note">
+            <strong>Бот токені — бұл құпиясөз.</strong> Токенді білген адам сіздің ботыңызды басқара алады. Оны кодқа жазбаңыз, GitHub-қа салмаңыз және чаттарға жібермеңіз. Бұл жобада токен файлда емес, орта айнымалысында сақталады.
+          </p>
+        </div>
+      </section>
+
+      <section class="section project-track" id="steps" aria-labelledby="steps-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="steps-title">Істер тізімінің боты</h2>
+            <p>Алдымен таза Python-дағы логика, содан кейін оны шақыратын бот, содан кейін сақтау және тесттер.</p>
+          </div>
+
+          <div class="progress-box reveal" data-progress="bot">
+            <p class="progress-label" role="status" aria-live="polite">7 қадамның <span data-progress-count>0</span> қадамы өтілді</p>
+            <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+            <button class="btn btn-secondary progress-reset" type="button" data-progress-reset hidden>Прогресті тастау</button>
+          </div>
+
+          <ol class="project-steps" data-progress-list="bot">
+            <li class="project-step reveal">
+              <h3>1-қадам. @BotFather-ден токен алыңыз</h3>
+              <p>
+                Telegram-да боттарды ресми <strong>@BotFather</strong> боты арқылы жасайды. Оны Telegram іздеуінен табыңыз (нағызының атының қасында көк белгі бар), <strong>Start</strong> басып, <code>/newbot</code> командасын жіберіңіз. BotFather екі атауды сұрайды:
+              </p>
+              <ul class="list">
+                <li>чатта көрінетін атау — кез келгені, мысалы <code>Менің істерім</code>;</li>
+                <li>боттың мекенжайы — латын әріптерімен, бірегей және соңы міндетті түрде <code>bot</code> болуы керек, мысалы <code>aruzhan_todo_bot</code>.</li>
+              </ul>
+              <div class="step-result">
+                <p class="step-result-title">Күтілетін нәтиже</p>
+                <p>BotFather жаңа ботпен құттықтап, оның сілтемесін және <strong>токенді</strong> жібереді — <code>1234567890:AAH…</code> түріндегі жол: алдымен сандар, содан кейін қос нүкте және 35-ке жуық әріп пен сан. Токенді көшіріп алыңыз, ол 4-қадамда керек болады.</p>
+                <p class="step-result-note">Токен бөгде адамның қолына түсіп қалса, BotFather-ге <code>/revoke</code> командасын жіберіңіз: ескі токен жұмыс істеуін тоқтатады, ал бот жаңасын алады.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="1"> Қадам өтілді</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>2-қадам. Жоба жасап, aiogram орнатыңыз</h3>
+              <p>
+                <strong>aiogram</strong> — Python-дағы Telegram-боттарға арналған кітапхана. Ол Telegram-нан хабарламаларды өзі алады және Flask мекенжайға арналған функцияны шақыратындай, керек функцияны шақырады. Бірінші жобадағыдай жаңа қалта және өз виртуалды ортасы:
+              </p>
+              <div class="os-tabs" data-os-tabs>
+                <div class="os-tablist" role="tablist" aria-label="Компьютер жүйесі" hidden>
+                  <button type="button" role="tab" data-os="win">Windows</button>
+                  <button type="button" role="tab" data-os="unix">macOS және Linux</button>
+                </div>
+                <div role="tabpanel" data-os-panel="win">
+                  <p class="os-caption">Windows (PowerShell немесе пәрмен жолы)</p>
+                  <div class="code-block">
+                    <div class="code-head">
+                      <span>Терминал</span>
+                      <button class="copy-btn" type="button">Көшіру</button>
+                    </div>
+                    <pre><code>mkdir telegram-bot
+cd telegram-bot
+python -m venv .venv
+.venv\Scripts\activate
+pip install aiogram pytest</code></pre>
+                  </div>
+                </div>
+                <div role="tabpanel" data-os-panel="unix">
+                  <p class="os-caption">macOS және Linux (Терминал)</p>
+                  <div class="code-block">
+                    <div class="code-head">
+                      <span>Терминал</span>
+                      <button class="copy-btn" type="button">Көшіру</button>
+                    </div>
+                    <pre><code>mkdir telegram-bot
+cd telegram-bot
+python3 -m venv .venv
+source .venv/bin/activate
+pip install aiogram pytest</code></pre>
+                  </div>
+                </div>
+              </div>
+              <p><code>pytest</code> соңғы қадамда тесттер үшін керек болады. Орнатуды <code>pip show aiogram</code> командасымен тексеріңіз.</p>
+              <div class="step-result">
+                <p class="step-result-title">Күтілетін нәтиже</p>
+                <p>aiogram-мен бірге жиырмаға жуық пакет орнатылады, олардың ішінде <code>aiohttp</code> (желілік сұраулар) және <code>pydantic</code> (деректерді тексеру). <code>pip show aiogram</code> алғашқы жолдары:</p>
+                <pre class="step-output">Name: aiogram
+Version: 3.34.0
+Summary: Modern and fully asynchronous framework for Telegram Bot API</pre>
+                <p class="step-result-note">Нұсқа нөмірі жаңарақ болуы мүмкін — бұл қалыпты, жоба коды aiogram 3.34.0-де тексерілген.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="2"> Қадам өтілді</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>3-қадам. Боттың логикасы — Telegram-нан бөлек</h3>
+              <p>
+                Боттың командаларға не жауап беретінін кәдімгі функциялар шешеді. Олар Telegram туралы ештеңе білмейді: деректерді алып, жауап мәтінін қайтарады. Мұндай кодты тексеру де, басқа жерге көшіру де оңай, мысалы веб-қосымшаға. <code>logic.py</code> файлын жасаңыз:
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>logic.py</span>
+                  <button class="copy-btn" type="button">Көшіру</button>
+                </div>
+                <pre><code>def add_task(tasks, user, text):
+    text = text.strip()
+    if not text:
+        return "Командадан кейін істі жазыңыз: /add нан сатып алу"
+    if user not in tasks:
+        tasks[user] = []
+    tasks[user].append(text)
+    return f"Қосылды: {text}"
+
+
+def list_tasks(tasks, user):
+    items = tasks.get(user, [])
+    if not items:
+        return "Тізім бос. Іс қосыңыз: /add нан сатып алу"
+    answer = "Сіздің істеріңіз:"
+    for number, text in enumerate(items, 1):
+        answer += f"\n{number}. {text}"
+    return answer
+
+
+def done_task(tasks, user, number):
+    items = tasks.get(user, [])
+    if not number.isdigit() or not 1 &lt;= int(number) &lt;= len(items):
+        return "Мұндай нөмірлі іс жоқ. Нөмірлерді қараңыз: /list"
+    text = items.pop(int(number) - 1)
+    return f"Орындалды: {text}"</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>tasks</code> — «пайдаланушы → оның істер тізімі» сөздігі. Ботқа жазатын әр адамның өз тізімі бар.</li>
+                <li><code>enumerate(items, 1)</code> 1-ден бастап «нөмір, іс» жұптарын береді: тізімде нөмірлер осылай пайда болады.</li>
+                <li><code>number.isdigit()</code> <code>/done</code> кейін сан жазылғанын, ал <code>1 &lt;= int(number) &lt;= len(items)</code> осындай нөмірлі іс бар екенін тексереді. Бұл тексерулерсіз <code>/done abc</code> немесе <code>/done 99</code> ботты қатемен тоқтатар еді.</li>
+                <li><code>items.pop(нөмір)</code> элементті тізімнен алып тастап, оны қайтарады. Тізімдегі нөмірлер 1-ден, ал Python-да 0-ден басталады, сондықтан <code>- 1</code>.</li>
+              </ul>
+              <p>Логиканы дәл осы жерде байқап көріңіз: мысалда сол функциялар және пайдаланушыдан бірнеше «хабарлама» бар. Командаларды өзгертіп, қайта іске қосыңыз.</p>
+              <div class="code-block" data-run="python" data-open>
+                <div class="code-head"><span>Боттың логикасы браузерде</span></div>
+                <pre><code>def add_task(tasks, user, text):
+    text = text.strip()
+    if not text:
+        return "Командадан кейін істі жазыңыз: /add нан сатып алу"
+    if user not in tasks:
+        tasks[user] = []
+    tasks[user].append(text)
+    return f"Қосылды: {text}"
+
+
+def list_tasks(tasks, user):
+    items = tasks.get(user, [])
+    if not items:
+        return "Тізім бос. Іс қосыңыз: /add нан сатып алу"
+    answer = "Сіздің істеріңіз:"
+    for number, text in enumerate(items, 1):
+        answer += f"\n{number}. {text}"
+    return answer
+
+
+def done_task(tasks, user, number):
+    items = tasks.get(user, [])
+    if not number.isdigit() or not 1 &lt;= int(number) &lt;= len(items):
+        return "Мұндай нөмірлі іс жоқ. Нөмірлерді қараңыз: /list"
+    text = items.pop(int(number) - 1)
+    return f"Орындалды: {text}"
+
+
+tasks = {}
+print(add_task(tasks, "42", "нан сатып алу"))
+print(add_task(tasks, "42", "сабақ оқу"))
+print(list_tasks(tasks, "42"))
+print(done_task(tasks, "42", "1"))
+print(done_task(tasks, "42", "7"))
+print(list_tasks(tasks, "42"))
+print(list_tasks(tasks, "7"))</code></pre>
+              </div>
+              <div class="step-result">
+                <p class="step-result-title">Күтілетін нәтиже</p>
+                <p>«Іске қосу» батырмасын басқаннан кейін:</p>
+                <pre class="step-output" data-check="python">Қосылды: нан сатып алу
+Қосылды: сабақ оқу
+Сіздің істеріңіз:
+1. нан сатып алу
+2. сабақ оқу
+Орындалды: нан сатып алу
+Мұндай нөмірлі іс жоқ. Нөмірлерді қараңыз: /list
+Сіздің істеріңіз:
+1. сабақ оқу
+Тізім бос. Іс қосыңыз: /add нан сатып алу</pre>
+                <p class="step-result-note"><code>"7"</code> пайдаланушысының өз істері жоқ, сондықтан оның тізімі бос.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="3"> Қадам өтілді</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>4-қадам. Боттың алғашқы жауабы</h3>
+              <p><code>bot.py</code> файлын жасаңыз. Әзірге бот екі нәрсені біледі: <code>/start</code> командасына сәлемдесу және қалғанының бәрін қайталау.</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>bot.py</span>
+                  <button class="copy-btn" type="button">Көшіру</button>
+                </div>
+                <pre><code>import asyncio
+import os
+
+from aiogram import Bot, Dispatcher
+from aiogram.filters import CommandStart
+from aiogram.types import Message
+
+dp = Dispatcher()
+
+
+@dp.message(CommandStart())
+async def start(message: Message):
+    await message.answer("Сәлем! Мен істер тізімінің ботымын. Жақында оларды есте сақтауды үйренемін.")
+
+
+@dp.message()
+async def other(message: Message):
+    await message.answer(f"Сіз жаздыңыз: {message.text}")
+
+
+async def main():
+    bot = Bot(os.environ["BOT_TOKEN"])
+    print("Бот іске қосылды. Тоқтату: Ctrl+C")
+    await dp.start_polling(bot)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>Dispatcher</code> — «диспетчер»: хабарламаларды алып, қай функция жауап беретінін шешеді. <code>@dp.message(CommandStart())</code> декораторы функцияны <code>/start</code> командасы үшін жазады, <code>@app.route</code> функцияны мекенжай үшін жазатыны сияқты (бұл туралы <a href="start-5.html#lesson-decorators">17-сабақ</a>).</li>
+                <li>Шартсыз <code>@dp.message()</code> қалған барлық хабарламаларды ұстайды. Реті маңызды: диспетчер функцияларды жоғарыдан төмен тексеріп, бірінші сәйкес келетінін шақырады.</li>
+                <li><code>async def</code> және <code>await</code> — асинхронды код. Бот Telegram серверлерінен жауап күтіп тұрғанда, басқа пайдаланушыларға қызмет көрсете алады. Ереже қарапайым: боттың функцияларын <code>async def</code> арқылы жазыңыз, ал Telegram-мен әрекеттердің алдына, мысалы <code>message.answer(...)</code>, <code>await</code> қойыңыз.</li>
+                <li><code>os.environ["BOT_TOKEN"]</code> токенді орта айнымалысынан алады. Кодта токен жоқ, сондықтан файлды еркін көрсетуге және жариялауға болады.</li>
+                <li><code>start_polling</code> — «сұрау»: бот Telegram-нан жаңа хабарламалар бар-жоғын қайта-қайта өзі сұрайды.</li>
+              </ul>
+              <p>1-қадамдағы токенді орта айнымалысына жазып, ботты іске қосыңыз. Айнымалы осы терминал ашық тұрғанда ғана өмір сүреді: жаңа терезеде команданы қайталау керек.</p>
+              <div class="os-tabs" data-os-tabs>
+                <div class="os-tablist" role="tablist" aria-label="Компьютер жүйесі" hidden>
+                  <button type="button" role="tab" data-os="win">Windows</button>
+                  <button type="button" role="tab" data-os="unix">macOS және Linux</button>
+                </div>
+                <div role="tabpanel" data-os-panel="win">
+                  <p class="os-caption">Windows (PowerShell)</p>
+                  <div class="code-block">
+                    <div class="code-head">
+                      <span>Терминал</span>
+                      <button class="copy-btn" type="button">Көшіру</button>
+                    </div>
+                    <pre><code>$env:BOT_TOKEN="сіздің_токеніңіз"
+python bot.py</code></pre>
+                  </div>
+                  <p class="os-caption">Пәрмен жолында (cmd) бірінші команда басқаша: <code>set BOT_TOKEN=сіздің_токеніңіз</code> — тырнақшасыз.</p>
+                </div>
+                <div role="tabpanel" data-os-panel="unix">
+                  <p class="os-caption">macOS және Linux (Терминал)</p>
+                  <div class="code-block">
+                    <div class="code-head">
+                      <span>Терминал</span>
+                      <button class="copy-btn" type="button">Көшіру</button>
+                    </div>
+                    <pre><code>export BOT_TOKEN="сіздің_токеніңіз"
+python3 bot.py</code></pre>
+                  </div>
+                </div>
+              </div>
+              <div class="step-result">
+                <p class="step-result-title">Күтілетін нәтиже</p>
+                <p>Терминал бір жол жазады және бот жұмыс істеп тұрғанда бос болмайды:</p>
+                <pre class="step-output" data-check="start">Бот іске қосылды. Тоқтату: Ctrl+C</pre>
+                <p>BotFather жіберген сілтеме арқылы ботыңызды Telegram-да ашып, <strong>Start</strong> басыңыз да, бірдеңе жазыңыз:</p>
+                <pre class="step-output" data-check="chat" data-send="[&quot;/start&quot;, &quot;сәлем&quot;]">Сіз: /start
+Бот: Сәлем! Мен істер тізімінің ботымын. Жақында оларды есте сақтауды үйренемін.
+Сіз: сәлем
+Бот: Сіз жаздыңыз: сәлем</pre>
+                <p class="step-result-note">Бот <code>bot.py</code> іске қосулы тұрғанда ғана жауап береді. Оны терминалда Ctrl+C пернелерімен тоқтатыңыз — бот үнсіз қалады.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="4"> Қадам өтілді</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>5-қадам. Істер тізімінің командалары</h3>
+              <p>Ботты 3-қадамдағы логикамен байланыстырайық. Бүкіл <code>bot.py</code> файлын ауыстырыңыз:</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>bot.py</span>
+                  <button class="copy-btn" type="button">Көшіру</button>
+                </div>
+                <pre><code>import asyncio
+import os
+
+from aiogram import Bot, Dispatcher
+from aiogram.filters import Command, CommandObject, CommandStart
+from aiogram.types import Message
+
+import logic
+
+dp = Dispatcher()
+tasks = {}
+
+
+@dp.message(CommandStart())
+async def start(message: Message):
+    await message.answer(
+        "Сәлем! Мен істер тізімінің ботымын.\n"
+        "/add іс — қосу\n"
+        "/list — тізімді көрсету\n"
+        "/done нөмір — орындалды деп белгілеу"
+    )
+
+
+@dp.message(Command("add"))
+async def add(message: Message, command: CommandObject):
+    user = str(message.from_user.id)
+    await message.answer(logic.add_task(tasks, user, command.args or ""))
+
+
+@dp.message(Command("list"))
+async def show(message: Message):
+    user = str(message.from_user.id)
+    await message.answer(logic.list_tasks(tasks, user))
+
+
+@dp.message(Command("done"))
+async def done(message: Message, command: CommandObject):
+    user = str(message.from_user.id)
+    await message.answer(logic.done_task(tasks, user, command.args or ""))
+
+
+@dp.message()
+async def other(message: Message):
+    await message.answer("Түсінбедім. Командалар: /add, /list, /done")
+
+
+async def main():
+    bot = Bot(os.environ["BOT_TOKEN"])
+    print("Бот іске қосылды. Тоқтату: Ctrl+C")
+    await dp.start_polling(bot)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>Command("add")</code> <code>/add</code> деп басталатын хабарламаларда іске қосылады. Командадан кейінгі мәтін <code>command.args</code> ішінде жатады. Командадан кейін ештеңе болмаса, онда <code>None</code> тұрады, сондықтан <code>command.args or ""</code> оны бос жолмен алмастырады.</li>
+                <li><code>message.from_user.id</code> — пайдаланушының Telegram-дағы нөмірі, әркімде өзінікі. Ол <code>tasks</code> сөздігінде кілт болады. <code>str(...)</code> оны жолға айналдырады: 6-қадамда сөздік JSON-ға түседі, ал JSON-дағы кілттер тек жол бола алады.</li>
+              </ul>
+              <p>Ботты тоқтатып (Ctrl+C), қайта іске қосыңыз да, оған командалар жазыңыз.</p>
+              <div class="step-result">
+                <p class="step-result-title">Күтілетін нәтиже</p>
+                <pre class="step-output" data-check="chat" data-send="[&quot;/start&quot;, &quot;/add нан сатып алу&quot;, &quot;/add сабақ оқу&quot;, &quot;/list&quot;, &quot;/done 1&quot;, &quot;/done 7&quot;, &quot;/list&quot;, &quot;/add&quot;]">Сіз: /start
+Бот: Сәлем! Мен істер тізімінің ботымын.
+/add іс — қосу
+/list — тізімді көрсету
+/done нөмір — орындалды деп белгілеу
+Сіз: /add нан сатып алу
+Бот: Қосылды: нан сатып алу
+Сіз: /add сабақ оқу
+Бот: Қосылды: сабақ оқу
+Сіз: /list
+Бот: Сіздің істеріңіз:
+1. нан сатып алу
+2. сабақ оқу
+Сіз: /done 1
+Бот: Орындалды: нан сатып алу
+Сіз: /done 7
+Бот: Мұндай нөмірлі іс жоқ. Нөмірлерді қараңыз: /list
+Сіз: /list
+Бот: Сіздің істеріңіз:
+1. сабақ оқу
+Сіз: /add
+Бот: Командадан кейін істі жазыңыз: /add нан сатып алу</pre>
+                <p class="step-result-note">Досыңыздан ботыңызға жазуды сұраңыз: оның өз тізімі болады. Бірақ ботты тоқтатып, қайта іске қоссаңыз, барлық тізімдер жоғалады — олар тек бағдарлама жадында сақталады.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="5"> Қадам өтілді</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>6-қадам. JSON-файлға сақтау</h3>
+              <p>Істер қайта іске қосудан кейін де сақталуы үшін сөздікті <code>tasks.json</code> файлында сақтаймыз — <a href="start-5.html#project-habits">5-шағын жобадағы</a> әдеттер трекері сияқты. <code>logic.py</code> басына мынаны қосыңыз:</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>logic.py</span>
+                  <button class="copy-btn" type="button">Көшіру</button>
+                </div>
+                <pre><code>import json
+
+FILE = "tasks.json"
+
+
+def load():
+    try:
+        with open(FILE, encoding="utf-8") as file:
+            return json.load(file)
+    except FileNotFoundError:
+        return {}
+
+
+def save(tasks):
+    with open(FILE, "w", encoding="utf-8") as file:
+        json.dump(tasks, file, ensure_ascii=False, indent=2)
+
+
+def add_task(tasks, user, text):
+    text = text.strip()
+    if not text:
+        return "Командадан кейін істі жазыңыз: /add нан сатып алу"
+    if user not in tasks:
+        tasks[user] = []
+    tasks[user].append(text)
+    return f"Қосылды: {text}"
+
+
+def list_tasks(tasks, user):
+    items = tasks.get(user, [])
+    if not items:
+        return "Тізім бос. Іс қосыңыз: /add нан сатып алу"
+    answer = "Сіздің істеріңіз:"
+    for number, text in enumerate(items, 1):
+        answer += f"\n{number}. {text}"
+    return answer
+
+
+def done_task(tasks, user, number):
+    items = tasks.get(user, [])
+    if not number.isdigit() or not 1 &lt;= int(number) &lt;= len(items):
+        return "Мұндай нөмірлі іс жоқ. Нөмірлерді қараңыз: /list"
+    text = items.pop(int(number) - 1)
+    return f"Орындалды: {text}"</code></pre>
+              </div>
+              <p><code>bot.py</code> ішінде <code>tasks = {}</code> жолын <code>tasks = logic.load()</code> деп өзгертіп, әр өзгерістен кейін сөздікті сақтаңыз. Бүкіл файл:</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>bot.py</span>
+                  <button class="copy-btn" type="button">Көшіру</button>
+                </div>
+                <pre><code>import asyncio
+import os
+
+from aiogram import Bot, Dispatcher
+from aiogram.filters import Command, CommandObject, CommandStart
+from aiogram.types import Message
+
+import logic
+
+dp = Dispatcher()
+tasks = logic.load()
+
+
+@dp.message(CommandStart())
+async def start(message: Message):
+    await message.answer(
+        "Сәлем! Мен істер тізімінің ботымын.\n"
+        "/add іс — қосу\n"
+        "/list — тізімді көрсету\n"
+        "/done нөмір — орындалды деп белгілеу"
+    )
+
+
+@dp.message(Command("add"))
+async def add(message: Message, command: CommandObject):
+    user = str(message.from_user.id)
+    answer = logic.add_task(tasks, user, command.args or "")
+    logic.save(tasks)
+    await message.answer(answer)
+
+
+@dp.message(Command("list"))
+async def show(message: Message):
+    user = str(message.from_user.id)
+    await message.answer(logic.list_tasks(tasks, user))
+
+
+@dp.message(Command("done"))
+async def done(message: Message, command: CommandObject):
+    user = str(message.from_user.id)
+    answer = logic.done_task(tasks, user, command.args or "")
+    logic.save(tasks)
+    await message.answer(answer)
+
+
+@dp.message()
+async def other(message: Message):
+    await message.answer("Түсінбедім. Командалар: /add, /list, /done")
+
+
+async def main():
+    bot = Bot(os.environ["BOT_TOKEN"])
+    print("Бот іске қосылды. Тоқтату: Ctrl+C")
+    await dp.start_polling(bot)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())</code></pre>
+              </div>
+              <p>Ботты қайта іске қосып, бірнеше іс қосыңыз, тағы тоқтатып, іске қосыңыз — және тізімді сұраңыз.</p>
+              <div class="step-result">
+                <p class="step-result-title">Күтілетін нәтиже</p>
+                <p>Қайта іске қосуға дейін:</p>
+                <pre class="step-output" data-check="chat" data-send="[&quot;/add нан сатып алу&quot;, &quot;/add сабақ оқу&quot;]">Сіз: /add нан сатып алу
+Бот: Қосылды: нан сатып алу
+Сіз: /add сабақ оқу
+Бот: Қосылды: сабақ оқу</pre>
+                <p>Қайта іске қосқаннан кейін істер орнында:</p>
+                <pre class="step-output" data-check="chat" data-send="[&quot;/list&quot;]">Сіз: /list
+Бот: Сіздің істеріңіз:
+1. нан сатып алу
+2. сабақ оқу</pre>
+                <p class="step-result-note">Жоба қалтасында <code>tasks.json</code> файлы пайда болды: оны ашып, істеріңіз JSON-да қалай көрінетінін қараңыз.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="6"> Қадам өтілді</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>7-қадам. Telegram-сыз тесттер</h3>
+              <p>
+                Әр түзетуден кейін ботты қолмен тексеру ұзаққа созылады. Тесттер оны бір секундта тексереді, оның үстіне интернетсіз және токенсіз: Telegram серверлерінің орнына боттың жауаптарын есте сақтайтын <code>FakeTelegram</code> класын қоямыз. <code>test_bot.py</code> файлын жасаңыз:
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>test_bot.py</span>
+                  <button class="copy-btn" type="button">Көшіру</button>
+                </div>
+                <pre><code>import asyncio
+from datetime import datetime
+
+from aiogram import Bot
+from aiogram.client.session.base import BaseSession
+from aiogram.methods import SendMessage
+from aiogram.types import Chat, Message, Update, User
+
+import bot
+import logic
+
+
+class FakeTelegram(BaseSession):
+    """Telegram серверлерінің орнына: боттың жауаптарын есте сақтайды, желіге шықпайды."""
+
+    def __init__(self):
+        super().__init__()
+        self.replies = []
+
+    async def make_request(self, bot, method, timeout=None):
+        if isinstance(method, SendMessage):
+            self.replies.append(method.text)
+            return Message(message_id=len(self.replies), date=datetime.now(),
+                           chat=Chat(id=method.chat_id, type="private"), text=method.text)
+        return True
+
+    async def stream_content(self, *args, **kwargs):
+        raise NotImplementedError
+
+    async def close(self):
+        pass
+
+
+def send(*texts):
+    """Ботқа бір пайдаланушыдан хабарламалар жібереді және боттың жауаптарын қайтарады."""
+    telegram = FakeTelegram()
+    fake_bot = Bot("123456:TEST-TOKEN", session=telegram)
+    user = User(id=42, is_bot=False, first_name="Аружан")
+    for number, text in enumerate(texts, 1):
+        message = Message(message_id=number, date=datetime.now(),
+                          chat=Chat(id=42, type="private"), from_user=user, text=text)
+        asyncio.run(bot.dp.feed_update(fake_bot, Update(update_id=number, message=message)))
+    return telegram.replies
+
+
+def setup_function():
+    bot.tasks.clear()
+
+
+def test_list_numbers_tasks():
+    tasks = {}
+    logic.add_task(tasks, "1", "нан сатып алу")
+    logic.add_task(tasks, "1", "сабақ оқу")
+    assert logic.list_tasks(tasks, "1") == "Сіздің істеріңіз:\n1. нан сатып алу\n2. сабақ оқу"
+    assert logic.list_tasks(tasks, "2").startswith("Тізім бос")
+
+
+def test_done_checks_number():
+    tasks = {"1": ["нан сатып алу"]}
+    assert logic.done_task(tasks, "1", "5").startswith("Мұндай нөмірлі іс жоқ")
+    assert logic.done_task(tasks, "1", "abc").startswith("Мұндай нөмірлі іс жоқ")
+    assert logic.done_task(tasks, "1", "1") == "Орындалды: нан сатып алу"
+    assert tasks == {"1": []}
+
+
+def test_bot_answers_commands(tmp_path, monkeypatch):
+    monkeypatch.setattr(logic, "FILE", tmp_path / "tasks.json")
+    replies = send("/add нан сатып алу", "/list", "/done 1", "сәлем")
+    assert replies == ["Қосылды: нан сатып алу", "Сіздің істеріңіз:\n1. нан сатып алу",
+                       "Орындалды: нан сатып алу", "Түсінбедім. Командалар: /add, /list, /done"]
+    assert logic.load() == {"42": []}</code></pre>
+              </div>
+              <ul class="list">
+                <li>Алғашқы екі тест <code>logic.py</code> функцияларын тексереді — оларға Telegram мүлдем керек емес.</li>
+                <li>Үшіншісі хабарламаларды <code>feed_update</code> арқылы нағыз <code>bot.dp</code> диспетчеріне жібереді. aiogram оған Telegram-нан келген хабарламаларды да осылай береді, тек мұнда серверлердің орнында — <code>FakeTelegram</code>: оның <code>make_request</code> әдісі бот жіберетіннің бәрін алып, жауаптардың мәтінін есте сақтайды.</li>
+                <li><code>monkeypatch.setattr(logic, "FILE", …)</code> тест кезінде файл атын ауыстырады: тест уақытша <code>tmp_path</code> қалтасына жазады және сіздің <code>tasks.json</code> файлыңызға тимейді.</li>
+                <li><code>setup_function</code> функциясын pytest әр тест алдында шақырады: ол тесттер бір-біріне тәуелді болмауы үшін сөздікті тазалайды.</li>
+              </ul>
+              <p>Ботты тоқтатып, тесттерді іске қосыңыз:</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>Терминал</span>
+                  <button class="copy-btn" type="button">Көшіру</button>
+                </div>
+                <pre><code>pytest -q</code></pre>
+              </div>
+              <div class="step-result">
+                <p class="step-result-title">Күтілетін нәтиже</p>
+                <pre class="step-output" data-check="pytest">...                                                                      [100%]
+3 passed in 0.02s</pre>
+                <p class="step-result-note">Соңғы жолдағы уақыт басқа болады. Құлаған тест қалай көрінетінін көру үшін <code>logic.py</code> ішіндегі «Қосылды» мәтінін өзгертіп, тесттерді қайта іске қосыңыз.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="7"> Қадам өтілді</label>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section" id="how" aria-labelledby="how-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="how-title">Бұл қалай жұмыс істейді</h2>
+          </div>
+          <div class="panel reveal">
+            <ul class="list">
+              <li><strong>Хабарлама Telegram арқылы өтеді.</strong> Пайдаланушы ботқа жазады, хабарлама Telegram серверлеріне түседі. Сіздің бағдарламаңыз оны сол жерден алып, керек функцияны шақырады және жауапты серверлерге қайта жібереді, ал олар — пайдаланушыға. Сондықтан <code>bot.py</code> бар компьютер үйде роутердің артында тұрса да, бот жұмыс істейді.</li>
+              <li><strong>Polling және webhook.</strong> Бұл жобада бот Telegram-нан жаңа хабарламаларды өзі сұрайды (polling) — бұл ең оңай жол. Екінші жол, webhook: Telegram хабарламаларды сіздің серверіңіздің мекенжайына өзі жібереді, браузер сайтқа сұрау жібергені сияқты. Ол үшін интернетте мекенжайы бар сервер және HTTPS керек.</li>
+              <li><strong>Бот бағдарлама жұмыс істеп тұрғанда ғана жұмыс істейді.</strong> Терминалды жапсаңыз немесе компьютерді өшірсеңіз — бот үнсіз. Ол тәулік бойы жауап беруі үшін <code>bot.py</code> серверде іске қосылады, бұл туралы <a href="deploy.html">«Жариялау»</a> бөлімі.</li>
+              <li><strong>Логика Telegram-нан бөлек.</strong> <code>logic.py</code> файлы aiogram туралы да, Telegram туралы да білмейді. Сол логиканы Flask сайтына немесе FastAPI-дағы API-ға қосуға болады.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Жиі қателер</h2>
+          </div>
+          <div class="panel reveal">
+            <details>
+              <summary>KeyError: 'BOT_TOKEN'</summary>
+              <p>Орта айнымалысы берілмеген: бот терминалдың жаңа терезесінде іске қосылған немесе токені бар команда орындалмаған. 4-қадамдағы команданы ботты іске қосатын терезеде қайталаңыз.</p>
+            </details>
+            <details>
+              <summary>TokenValidationError: Token is invalid!</summary>
+              <p>Токен толық көшірілмеген немесе артық мәтінмен көшірілген. Дұрыс токен — сандар, қос нүкте және әріптер мен сандардан тұратын жол, ішінде бос орын мен тырнақша жоқ. Оны BotFather хабарламасынан қайта көшіріңіз.</p>
+            </details>
+            <details>
+              <summary>Бот іске қосылған, бірақ жауап бермейді</summary>
+              <p>Токені айнымалыда тұрған дәл сол ботқа жазып жатқаныңызды және <code>bot.py</code> әлі жұмыс істеп тұрғанын тексеріңіз. Сол бот екінші рет іске қосылса, мысалы басқа терезеде, Telegram екі бағдарламаға оның хабарламаларын бір мезгілде алуға мүмкіндік бермейді: терминалда Conflict сөзі бар қателер шығады. Артығын тоқтатыңыз.</p>
+            </details>
+            <details>
+              <summary>Бот /add командасына «Түсінбедім» деп жауап береді</summary>
+              <p>Бос <code>@dp.message()</code> бар <code>other</code> функциясы <code>add</code> функциясынан жоғары тұр. Диспетчер бірінші сәйкес келген функцияны шақырады, сондықтан «бәрін ұстайтын» функция соңғы болуы керек.</p>
+            </details>
+            <details>
+              <summary>ModuleNotFoundError: No module named 'aiogram'</summary>
+              <p>Виртуалды орта белсенді емес: терминал жолының басында <code>(.venv)</code> жоқ. Оны 2-қадамдағы командамен белсендіріп, ботты қайта іске қосыңыз.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Дереккөздер</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.aiogram.dev/" rel="noopener">aiogram құжаттамасы</a> — командалар, сүзгілер, пернетақталар және webhook.</li>
+            <li><a href="https://core.telegram.org/bots/tutorial" rel="noopener">From BotFather to ‘Hello World’</a> — бот әзірлеушілерге арналған Telegram нұсқаулығы (ағылшынша).</li>
+            <li><a href="https://core.telegram.org/bots/api" rel="noopener">Telegram Bot API</a> — бот шақыра алатын барлық әдістер.</li>
+          </ul>
+        </div>
+      </section>
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-03">03.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note">Сурет: <a href="https://commons.wikimedia.org/wiki/File:Photograph_of_Women_Working_at_a_Bell_System_Telephone_Switchboard_(3660047829).jpg" rel="noopener">Bell System коммутаторы, АҚШ Ұлттық архиві</a>.</p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

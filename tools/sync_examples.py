@@ -15,6 +15,7 @@
 кода страницы (последний блок с подписью-файлом в списке шагов), миграция 0002 — от makemigrations.
 Что шаги страницы проходятся по порядку, проверяет tools/check_django_next.py.
 Код раздела «Первое API на FastAPI» (fastapi.html) — examples/fastapi-todo, его проверяет tools/check_fastapi.py.
+Код проекта «Telegram-бот» (telegram-bot.html) — examples/telegram-bot, его проверяет tools/check_bot.py.
 
     python tools/sync_examples.py           # обновить examples/, снимки, архивы и ссылки на странице
     python tools/sync_examples.py --check   # только проверить совпадение (для CI)
@@ -84,7 +85,10 @@ NEXT_FILES = ["tasks/models.py", "tasks/admin.py", "tasks/forms.py", "tasks/view
 # Страница «Первое API на FastAPI»: main.py и test_main.py в examples/fastapi-todo
 FASTAPI_PAGE = ROOT / LANG / "fastapi.html"
 FASTAPI_FILES = ["main.py", "test_main.py"]
-ARCHIVES = [*PROJECTS, "django-next", "fastapi-todo"]
+# Проект «Telegram-бот»: logic.py, bot.py и test_bot.py в examples/telegram-bot
+BOT_PAGE = ROOT / LANG / "telegram-bot.html"
+BOT_FILES = ["logic.py", "bot.py", "test_bot.py"]
+ARCHIVES = [*PROJECTS, "django-next", "fastapi-todo", "telegram-bot"]
 
 
 def expected():
@@ -105,6 +109,11 @@ def expected():
     found = blocks(page[start:page.index("</ol>", start)])
     for rel in FASTAPI_FILES:
         files[f"fastapi-todo/{rel}"] = found[rel]
+    page = BOT_PAGE.read_text(encoding="utf-8")
+    start = page.index('data-progress-list="bot"')
+    found = blocks(page[start:page.index("</ol>", start)])
+    for rel in BOT_FILES:
+        files[f"telegram-bot/{rel}"] = found[rel]
     return files
 
 

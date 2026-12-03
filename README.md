@@ -18,7 +18,7 @@
 - **How a website works:** requests and responses, routes, templates and forms, databases and SQL, sign-in and sessions, REST APIs, testing, Git.
 - **Django or Flask:** a mini quiz suggests which one to start with. FastAPI is covered too.
 - **First project, a to-do list** with Flask or Django, step by step. Every step shows the terminal output and has its code as a `.zip`. The Flask version can be tried right on the page: the app runs in the browser, and every click goes through Flask's test client.
-- **More projects:** a blog API with Flask and SQLite, relations and class-based views in Django, a first API with FastAPI, and publishing on PythonAnywhere.
+- **More projects:** a blog API with Flask and SQLite, relations and class-based views in Django, a first API with FastAPI, a Telegram bot with aiogram, and publishing on PythonAnywhere.
 - **Sandbox, glossary and cheat sheet:** a Python editor with ready-made samples (including Flask and SQLite), and terms explained in plain words.
 - **Final test:** a learning certificate for 16 or more correct answers. Progress stays in your browser and can be saved to a file.
 
@@ -29,7 +29,7 @@
 The site is plain HTML, CSS and JavaScript on GitHub Pages, with no backend and no build step.
 
 - **Python in the browser.** [Pyodide](https://pyodide.org/) (CPython compiled to WebAssembly) runs in a Web Worker. It downloads only when you first press Run, so pages open fast. Flask, Jinja and SQLite examples run the same way.
-- **The examples are tested.** CI runs every runnable code block on all three language versions, executes the steps of the projects in real Flask, Django and FastAPI projects, compares the output shown on the page with the real output, and checks every exercise against its reference solution (see [`tools/`](tools) and [`.github/workflows/checks.yml`](.github/workflows/checks.yml)).
+- **The examples are tested.** CI runs every runnable code block on all three language versions, executes the steps of the projects in real Flask, Django, FastAPI and aiogram projects, compares the output shown on the page with the real output, and checks every exercise against its reference solution (see [`tools/`](tools) and [`.github/workflows/checks.yml`](.github/workflows/checks.yml)).
 - **Three languages from one source.** The Russian pages are the source. `tools/translate.py` builds `kk/` and `en/` from translation memories in [`tools/i18n/`](tools/i18n), including translated code samples and screenshots.
 - **Privacy.** There are no accounts, no ads and no cookies. Visits are counted with cookie-free [GoatCounter](https://www.goatcounter.com/). Progress is kept in your browser.
 

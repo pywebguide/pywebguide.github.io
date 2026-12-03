@@ -63,6 +63,14 @@ jobs:
           (cd examples/fastapi-todo && python -m pytest -q)
           (cd examples/en/fastapi-todo && python -m pytest -q)
           (cd examples/kk/fastapi-todo && python -m pytest -q)
+      - name: «Telegram-бот» — шаги страницы дают тот же вывод, итоговый код проходит тесты
+        run: |
+          python tools/check_bot.py
+          python tools/check_bot.py en
+          python tools/check_bot.py kk
+          (cd examples/telegram-bot && python -m pytest -q)
+          (cd examples/en/telegram-bot && python -m pytest -q)
+          (cd examples/kk/telegram-bot && python -m pytest -q)
       - name: Переводы kk/ и en/ не отстали от русских страниц
         run: python tools/translate.py check
       - name: Версия кэша service worker актуальна

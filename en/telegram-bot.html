@@ -1,0 +1,960 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из telegram-bot.html. Правьте tools/i18n/en.json, а не этот файл. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Telegram bot in Python with aiogram — PyWeb Guide</title>
+  <meta name="description" content="A to-do list bot with aiogram 3.34: the /add, /list and /done commands, a token in an environment variable, saving to JSON and tests without Telegram.">
+  <link rel="canonical" href="https://pywebguide.github.io/en/telegram-bot.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/telegram-bot.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/telegram-bot.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/telegram-bot.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/telegram-bot.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="A Telegram bot in Python with aiogram">
+  <meta property="og:description" content="A to-do list bot with aiogram 3.34: the /add, /list and /done commands, a token in an environment variable, saving to JSON and tests without Telegram.">
+  <meta property="og:url" content="https://pywebguide.github.io/en/telegram-bot.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/telegram-bot.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Telegram bot — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/en/telegram-bot.png">
+  <meta name="twitter:image:alt" content="Telegram bot — PyWeb Guide">
+  <meta name="theme-color" content="#ffd249">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/en/telegram-bot.html#resource",
+     "name": "A Telegram bot in Python",
+     "description": "A to-do list bot with aiogram 3.34: the /add, /list and /done commands, a token in an environment variable, saving to JSON and tests without Telegram.",
+     "url": "https://pywebguide.github.io/en/telegram-bot.html",
+     "inLanguage": "en",
+     "educationalLevel": "Beginner",
+     "learningResourceType": "Step-by-step guide",
+     "timeRequired": "PT1H",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-03",
+     "image": "https://pywebguide.github.io/assets/og/en/telegram-bot.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/en/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "E. Zhanguzhin",
+      "url": "https://pywebguide.github.io/en/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/en/telegram-bot.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Home",
+       "item": "https://pywebguide.github.io/en/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Telegram bot",
+       "item": "https://pywebguide.github.io/en/telegram-bot.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/en/telegram-bot.html#faq",
+     "url": "https://pywebguide.github.io/en/telegram-bot.html",
+     "inLanguage": "en",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "KeyError: 'BOT_TOKEN'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The environment variable is not set: the bot was started in a new terminal window, or the command with the token did not run. Repeat the command from step 4 in the same window where you start the bot."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "TokenValidationError: Token is invalid!",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The token was copied only partly or with extra text. A correct token is digits, a colon and a string of letters and digits, with no spaces or quotes inside. Copy it from BotFather’s message again."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "The bot is running but does not answer",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Check that you are writing to the same bot whose token is in the variable, and that bot.py is still running. If the same bot is started a second time, for example in another window, Telegram will not let two programs fetch its messages at once: errors with the word Conflict will appear in the terminal. Stop the extra one."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "The bot answers “I don’t understand” to /add",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The function other with an empty @dp.message() is above the function add. The dispatcher calls the first function that fits, so the “catch everything” one must come last."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "ModuleNotFoundError: No module named 'aiogram'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The virtual environment is not active: there is no (.venv) at the start of the terminal line. Activate it with the command from step 2 and start the bot again."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">From scratch</a></li>
+          <li><a class="nav-link" href="course.html">Full course</a></li>
+          <li><a class="nav-link" href="project.html">First project</a></li>
+          <li><a class="nav-link" href="playground.html">Sandbox</a></li>
+          <li><a class="nav-link" href="glossary.html">Glossary</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">More <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Understand</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">About Python</a></li>
+              <li><a href="frameworks.html">Frameworks</a></li>
+              <li><a href="databases.html">Databases</a></li>
+              <li><a href="templates.html">Templates and forms</a></li>
+              <li><a href="auth.html">Authentication</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="testing.html">Testing</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Build</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Setting up your computer</a></li>
+              <li><a href="django-next.html">Django next steps</a></li>
+              <li><a href="fastapi.html">API with FastAPI</a></li>
+              <li><a href="telegram-bot.html" aria-current="page">Telegram bot</a></li>
+              <li><a href="project2.html">Second project</a></li>
+              <li><a href="deploy.html">Deployment</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Practice</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Exercises</a></li>
+              <li><a href="cheatsheet.html">Cheat sheet</a></li>
+              <li><a href="exam.html">Final test</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Site</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">My progress</a></li>
+              <li><a href="contacts.html">Contact</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Site language">
+            <a href="../telegram-bot.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="../kk/telegram-bot.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="telegram-bot.html" hreflang="en" lang="en" aria-current="true">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Light theme">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a> <span aria-hidden="true">/</span> <span>Telegram bot</span>
+        </nav>
+        <h1>A Telegram bot in Python</h1>
+        <p class="lead">
+          A to-do list bot: the commands <code>/add</code>, <code>/list</code> and <code>/done</code>, with the data saved to a JSON file. First we try the bot’s logic right in the browser, and at the end we check the bot with tests — without Telegram and without the internet. About 50 minutes.
+        </p>
+        <p class="note">Functions, dictionaries and <a href="start-5.html">part 5 of “Python from scratch”</a> will help: files, JSON and decorators.</p>
+
+        <nav class="page-toc" aria-label="On this page">
+          <a href="#prep">What you need</a> <a href="#steps">7 steps</a> <a href="#how">How it works</a> <a href="#errors">Common mistakes</a> <a href="#sources">Sources</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="prep" aria-labelledby="prep-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="prep-title">What you need</h2>
+            <p>The project starts from an empty folder and does not depend on other projects.</p>
+            <p class="download-row"><a class="btn btn-secondary" href="../examples/en/telegram-bot.zip" download>Download the finished code (zip, 4 KB)</a> <a href="https://github.com/pywebguide/pywebguide.github.io/tree/main/examples/telegram-bot" rel="noopener">View on GitHub</a></p>
+          </div>
+
+          <div class="panel reveal">
+            <ul class="check-list">
+              <li>Python 3.12 or newer: the command <code>python --version</code>.</li>
+              <li>Telegram on your phone or computer.</li>
+              <li>Functions, dictionaries, files and JSON — lessons <a href="start-3.html">8–9</a> and <a href="start-5.html">13–14</a>.</li>
+            </ul>
+          </div>
+
+          <p class="notice" role="note">
+            <strong>A bot token is a password.</strong> Anyone who knows the token can control your bot. Do not write it in your code, do not put it on GitHub and do not send it in chats. In this project the token is kept in an environment variable, not in a file.
+          </p>
+        </div>
+      </section>
+
+      <section class="section project-track" id="steps" aria-labelledby="steps-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="steps-title">A to-do list bot</h2>
+            <p>First the logic in plain Python, then a bot that calls it, then saving and tests.</p>
+          </div>
+
+          <div class="progress-box reveal" data-progress="bot">
+            <p class="progress-label" role="status" aria-live="polite"><span data-progress-count>0</span> of 7 steps done</p>
+            <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+            <button class="btn btn-secondary progress-reset" type="button" data-progress-reset hidden>Reset progress</button>
+          </div>
+
+          <ol class="project-steps" data-progress-list="bot">
+            <li class="project-step reveal">
+              <h3>Step 1. Get a token from @BotFather</h3>
+              <p>
+                Telegram bots are created through the official bot <strong>@BotFather</strong>. Find it in Telegram search (the real one has a blue check mark next to its name), press <strong>Start</strong> and send the command <code>/newbot</code>. BotFather asks for two names:
+              </p>
+              <ul class="list">
+                <li>the name people see in the chat — anything, for example <code>My to-do list</code>;</li>
+                <li>the bot’s username — in Latin letters, unique and always ending in <code>bot</code>, for example <code>aruzhan_todo_bot</code>.</li>
+              </ul>
+              <div class="step-result">
+                <p class="step-result-title">Expected result</p>
+                <p>BotFather congratulates you on the new bot and sends a link to it and a <strong>token</strong> — a string like <code>1234567890:AAH…</code>: digits first, then a colon and about 35 letters and digits. Copy the token, you will need it in step 4.</p>
+                <p class="step-result-note">If someone else gets your token, send BotFather the command <code>/revoke</code>: the old token stops working and the bot gets a new one.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="1"> Step done</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Step 2. Create a project and install aiogram</h3>
+              <p>
+                <strong>aiogram</strong> is a library for Telegram bots in Python. It receives messages from Telegram by itself and calls the right function, just as Flask calls the function for an address. A new folder and its own virtual environment, as in the first project:
+              </p>
+              <div class="os-tabs" data-os-tabs>
+                <div class="os-tablist" role="tablist" aria-label="Your computer&#x27;s system" hidden>
+                  <button type="button" role="tab" data-os="win">Windows</button>
+                  <button type="button" role="tab" data-os="unix">macOS and Linux</button>
+                </div>
+                <div role="tabpanel" data-os-panel="win">
+                  <p class="os-caption">Windows (PowerShell or Command Prompt)</p>
+                  <div class="code-block">
+                    <div class="code-head">
+                      <span>Terminal</span>
+                      <button class="copy-btn" type="button">Copy</button>
+                    </div>
+                    <pre><code>mkdir telegram-bot
+cd telegram-bot
+python -m venv .venv
+.venv\Scripts\activate
+pip install aiogram pytest</code></pre>
+                  </div>
+                </div>
+                <div role="tabpanel" data-os-panel="unix">
+                  <p class="os-caption">macOS and Linux (Terminal)</p>
+                  <div class="code-block">
+                    <div class="code-head">
+                      <span>Terminal</span>
+                      <button class="copy-btn" type="button">Copy</button>
+                    </div>
+                    <pre><code>mkdir telegram-bot
+cd telegram-bot
+python3 -m venv .venv
+source .venv/bin/activate
+pip install aiogram pytest</code></pre>
+                  </div>
+                </div>
+              </div>
+              <p>You will need <code>pytest</code> in the last step for tests. Check the installation with <code>pip show aiogram</code>.</p>
+              <div class="step-result">
+                <p class="step-result-title">Expected result</p>
+                <p>About twenty packages are installed together with aiogram, among them <code>aiohttp</code> (network requests) and <code>pydantic</code> (data validation). The first lines of <code>pip show aiogram</code>:</p>
+                <pre class="step-output">Name: aiogram
+Version: 3.34.0
+Summary: Modern and fully asynchronous framework for Telegram Bot API</pre>
+                <p class="step-result-note">The version number may be newer — that’s fine, the project code was checked on aiogram 3.34.0.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="2"> Step done</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Step 3. The bot’s logic — separate from Telegram</h3>
+              <p>
+                What the bot answers to commands is decided by ordinary functions. They know nothing about Telegram: they get data and return the text of the answer. Such code is easy to test and easy to reuse, for example in a web app. Create a file <code>logic.py</code>:
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>logic.py</span>
+                  <button class="copy-btn" type="button">Copy</button>
+                </div>
+                <pre><code>def add_task(tasks, user, text):
+    text = text.strip()
+    if not text:
+        return "Write a task after the command: /add buy bread"
+    if user not in tasks:
+        tasks[user] = []
+    tasks[user].append(text)
+    return f"Added: {text}"
+
+
+def list_tasks(tasks, user):
+    items = tasks.get(user, [])
+    if not items:
+        return "The list is empty. Add a task: /add buy bread"
+    answer = "Your tasks:"
+    for number, text in enumerate(items, 1):
+        answer += f"\n{number}. {text}"
+    return answer
+
+
+def done_task(tasks, user, number):
+    items = tasks.get(user, [])
+    if not number.isdigit() or not 1 &lt;= int(number) &lt;= len(items):
+        return "There is no task with this number. See the numbers: /list"
+    text = items.pop(int(number) - 1)
+    return f"Done: {text}"</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>tasks</code> is a dictionary “user → their list of tasks”. Everyone who writes to the bot has their own list.</li>
+                <li><code>enumerate(items, 1)</code> gives pairs “number, task” starting from 1: that is how the list gets its numbers.</li>
+                <li><code>number.isdigit()</code> checks that a number is written after <code>/done</code>, and <code>1 &lt;= int(number) &lt;= len(items)</code> checks that a task with this number exists. Without these checks <code>/done abc</code> or <code>/done 99</code> would stop the bot with an error.</li>
+                <li><code>items.pop(number)</code> removes an item from the list and returns it. Numbers in the list start at 1, but in Python they start at 0, hence <code>- 1</code>.</li>
+              </ul>
+              <p>Try the logic right here: the example has the same functions and a few “messages” from a user. Change the commands and run it again.</p>
+              <div class="code-block" data-run="python" data-open>
+                <div class="code-head"><span>The bot’s logic in the browser</span></div>
+                <pre><code>def add_task(tasks, user, text):
+    text = text.strip()
+    if not text:
+        return "Write a task after the command: /add buy bread"
+    if user not in tasks:
+        tasks[user] = []
+    tasks[user].append(text)
+    return f"Added: {text}"
+
+
+def list_tasks(tasks, user):
+    items = tasks.get(user, [])
+    if not items:
+        return "The list is empty. Add a task: /add buy bread"
+    answer = "Your tasks:"
+    for number, text in enumerate(items, 1):
+        answer += f"\n{number}. {text}"
+    return answer
+
+
+def done_task(tasks, user, number):
+    items = tasks.get(user, [])
+    if not number.isdigit() or not 1 &lt;= int(number) &lt;= len(items):
+        return "There is no task with this number. See the numbers: /list"
+    text = items.pop(int(number) - 1)
+    return f"Done: {text}"
+
+
+tasks = {}
+print(add_task(tasks, "42", "buy bread"))
+print(add_task(tasks, "42", "do homework"))
+print(list_tasks(tasks, "42"))
+print(done_task(tasks, "42", "1"))
+print(done_task(tasks, "42", "7"))
+print(list_tasks(tasks, "42"))
+print(list_tasks(tasks, "7"))</code></pre>
+              </div>
+              <div class="step-result">
+                <p class="step-result-title">Expected result</p>
+                <p>After you press “Run”:</p>
+                <pre class="step-output" data-check="python">Added: buy bread
+Added: do homework
+Your tasks:
+1. buy bread
+2. do homework
+Done: buy bread
+There is no task with this number. See the numbers: /list
+Your tasks:
+1. do homework
+The list is empty. Add a task: /add buy bread</pre>
+                <p class="step-result-note">User <code>"7"</code> has no tasks, so their list is empty.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="3"> Step done</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Step 4. The bot’s first answer</h3>
+              <p>Create a file <code>bot.py</code>. For now the bot can do two things: say hello on <code>/start</code> and repeat everything else.</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>bot.py</span>
+                  <button class="copy-btn" type="button">Copy</button>
+                </div>
+                <pre><code>import asyncio
+import os
+
+from aiogram import Bot, Dispatcher
+from aiogram.filters import CommandStart
+from aiogram.types import Message
+
+dp = Dispatcher()
+
+
+@dp.message(CommandStart())
+async def start(message: Message):
+    await message.answer("Hi! I am a to-do list bot. Soon I will learn to remember tasks.")
+
+
+@dp.message()
+async def other(message: Message):
+    await message.answer(f"You wrote: {message.text}")
+
+
+async def main():
+    bot = Bot(os.environ["BOT_TOKEN"])
+    print("The bot is running. To stop it, press Ctrl+C")
+    await dp.start_polling(bot)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>Dispatcher</code> receives messages and decides which function will answer. The decorator <code>@dp.message(CommandStart())</code> registers a function for the <code>/start</code> command, just as <code>@app.route</code> registers a function for an address (see <a href="start-5.html#lesson-decorators">lesson 17</a>).</li>
+                <li><code>@dp.message()</code> with no condition catches all other messages. Order matters: the dispatcher checks the functions from top to bottom and calls the first one that fits.</li>
+                <li><code>async def</code> and <code>await</code> are asynchronous code. While the bot waits for an answer from Telegram’s servers, it can serve other users. The rule is simple: write the bot’s functions with <code>async def</code>, and put <code>await</code> before actions with Telegram, such as <code>message.answer(...)</code>.</li>
+                <li><code>os.environ["BOT_TOKEN"]</code> takes the token from an environment variable. There is no token in the code, so the file is safe to show and publish.</li>
+                <li><code>start_polling</code> means the bot asks Telegram again and again whether there are new messages.</li>
+              </ul>
+              <p>Put the token from step 1 into an environment variable and start the bot. The variable lives while this terminal is open: in a new window you need to repeat the command.</p>
+              <div class="os-tabs" data-os-tabs>
+                <div class="os-tablist" role="tablist" aria-label="Your computer&#x27;s system" hidden>
+                  <button type="button" role="tab" data-os="win">Windows</button>
+                  <button type="button" role="tab" data-os="unix">macOS and Linux</button>
+                </div>
+                <div role="tabpanel" data-os-panel="win">
+                  <p class="os-caption">Windows (PowerShell)</p>
+                  <div class="code-block">
+                    <div class="code-head">
+                      <span>Terminal</span>
+                      <button class="copy-btn" type="button">Copy</button>
+                    </div>
+                    <pre><code>$env:BOT_TOKEN="your_token"
+python bot.py</code></pre>
+                  </div>
+                  <p class="os-caption">In the Command Prompt (cmd) the first command is different: <code>set BOT_TOKEN=your_token</code> — without quotes.</p>
+                </div>
+                <div role="tabpanel" data-os-panel="unix">
+                  <p class="os-caption">macOS and Linux (Terminal)</p>
+                  <div class="code-block">
+                    <div class="code-head">
+                      <span>Terminal</span>
+                      <button class="copy-btn" type="button">Copy</button>
+                    </div>
+                    <pre><code>export BOT_TOKEN="your_token"
+python3 bot.py</code></pre>
+                  </div>
+                </div>
+              </div>
+              <div class="step-result">
+                <p class="step-result-title">Expected result</p>
+                <p>The terminal prints one line and stays busy while the bot is running:</p>
+                <pre class="step-output" data-check="start">The bot is running. To stop it, press Ctrl+C</pre>
+                <p>Open your bot in Telegram using the link from BotFather, press <strong>Start</strong> and write something:</p>
+                <pre class="step-output" data-check="chat" data-send="[&quot;/start&quot;, &quot;hello&quot;]">You: /start
+Bot: Hi! I am a to-do list bot. Soon I will learn to remember tasks.
+You: hello
+Bot: You wrote: hello</pre>
+                <p class="step-result-note">The bot answers only while <code>bot.py</code> is running. Stop it in the terminal with Ctrl+C — and the bot goes silent.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="4"> Step done</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Step 5. To-do list commands</h3>
+              <p>Let’s connect the bot to the logic from step 3. Replace the whole <code>bot.py</code>:</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>bot.py</span>
+                  <button class="copy-btn" type="button">Copy</button>
+                </div>
+                <pre><code>import asyncio
+import os
+
+from aiogram import Bot, Dispatcher
+from aiogram.filters import Command, CommandObject, CommandStart
+from aiogram.types import Message
+
+import logic
+
+dp = Dispatcher()
+tasks = {}
+
+
+@dp.message(CommandStart())
+async def start(message: Message):
+    await message.answer(
+        "Hi! I am a to-do list bot.\n"
+        "/add task — add a task\n"
+        "/list — show the list\n"
+        "/done number — mark as done"
+    )
+
+
+@dp.message(Command("add"))
+async def add(message: Message, command: CommandObject):
+    user = str(message.from_user.id)
+    await message.answer(logic.add_task(tasks, user, command.args or ""))
+
+
+@dp.message(Command("list"))
+async def show(message: Message):
+    user = str(message.from_user.id)
+    await message.answer(logic.list_tasks(tasks, user))
+
+
+@dp.message(Command("done"))
+async def done(message: Message, command: CommandObject):
+    user = str(message.from_user.id)
+    await message.answer(logic.done_task(tasks, user, command.args or ""))
+
+
+@dp.message()
+async def other(message: Message):
+    await message.answer("I don't understand. Commands: /add, /list, /done")
+
+
+async def main():
+    bot = Bot(os.environ["BOT_TOKEN"])
+    print("The bot is running. To stop it, press Ctrl+C")
+    await dp.start_polling(bot)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>Command("add")</code> fires for messages that start with <code>/add</code>. The text after the command is in <code>command.args</code>. If there is nothing after the command, it holds <code>None</code>, so <code>command.args or ""</code> replaces it with an empty string.</li>
+                <li><code>message.from_user.id</code> is the user’s number in Telegram, everyone has their own. It becomes the key in the <code>tasks</code> dictionary. <code>str(...)</code> turns it into a string: in step 6 the dictionary goes into JSON, and keys in JSON can only be strings.</li>
+              </ul>
+              <p>Stop the bot (Ctrl+C), start it again and send it commands.</p>
+              <div class="step-result">
+                <p class="step-result-title">Expected result</p>
+                <pre class="step-output" data-check="chat" data-send="[&quot;/start&quot;, &quot;/add buy bread&quot;, &quot;/add do homework&quot;, &quot;/list&quot;, &quot;/done 1&quot;, &quot;/done 7&quot;, &quot;/list&quot;, &quot;/add&quot;]">You: /start
+Bot: Hi! I am a to-do list bot.
+/add task — add a task
+/list — show the list
+/done number — mark as done
+You: /add buy bread
+Bot: Added: buy bread
+You: /add do homework
+Bot: Added: do homework
+You: /list
+Bot: Your tasks:
+1. buy bread
+2. do homework
+You: /done 1
+Bot: Done: buy bread
+You: /done 7
+Bot: There is no task with this number. See the numbers: /list
+You: /list
+Bot: Your tasks:
+1. do homework
+You: /add
+Bot: Write a task after the command: /add buy bread</pre>
+                <p class="step-result-note">Ask a friend to write to your bot: they will have their own list. But if you stop and restart the bot, all the lists are gone — they are kept only in the program’s memory.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="5"> Step done</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Step 6. Saving to a JSON file</h3>
+              <p>To keep the tasks after a restart, we will store the dictionary in the file <code>tasks.json</code> — like the habit tracker from <a href="start-5.html#project-habits">mini-project 5</a>. Add this to the beginning of <code>logic.py</code>:</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>logic.py</span>
+                  <button class="copy-btn" type="button">Copy</button>
+                </div>
+                <pre><code>import json
+
+FILE = "tasks.json"
+
+
+def load():
+    try:
+        with open(FILE, encoding="utf-8") as file:
+            return json.load(file)
+    except FileNotFoundError:
+        return {}
+
+
+def save(tasks):
+    with open(FILE, "w", encoding="utf-8") as file:
+        json.dump(tasks, file, ensure_ascii=False, indent=2)
+
+
+def add_task(tasks, user, text):
+    text = text.strip()
+    if not text:
+        return "Write a task after the command: /add buy bread"
+    if user not in tasks:
+        tasks[user] = []
+    tasks[user].append(text)
+    return f"Added: {text}"
+
+
+def list_tasks(tasks, user):
+    items = tasks.get(user, [])
+    if not items:
+        return "The list is empty. Add a task: /add buy bread"
+    answer = "Your tasks:"
+    for number, text in enumerate(items, 1):
+        answer += f"\n{number}. {text}"
+    return answer
+
+
+def done_task(tasks, user, number):
+    items = tasks.get(user, [])
+    if not number.isdigit() or not 1 &lt;= int(number) &lt;= len(items):
+        return "There is no task with this number. See the numbers: /list"
+    text = items.pop(int(number) - 1)
+    return f"Done: {text}"</code></pre>
+              </div>
+              <p>In <code>bot.py</code> change the line <code>tasks = {}</code> to <code>tasks = logic.load()</code> and save the dictionary after every change. The whole file:</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>bot.py</span>
+                  <button class="copy-btn" type="button">Copy</button>
+                </div>
+                <pre><code>import asyncio
+import os
+
+from aiogram import Bot, Dispatcher
+from aiogram.filters import Command, CommandObject, CommandStart
+from aiogram.types import Message
+
+import logic
+
+dp = Dispatcher()
+tasks = logic.load()
+
+
+@dp.message(CommandStart())
+async def start(message: Message):
+    await message.answer(
+        "Hi! I am a to-do list bot.\n"
+        "/add task — add a task\n"
+        "/list — show the list\n"
+        "/done number — mark as done"
+    )
+
+
+@dp.message(Command("add"))
+async def add(message: Message, command: CommandObject):
+    user = str(message.from_user.id)
+    answer = logic.add_task(tasks, user, command.args or "")
+    logic.save(tasks)
+    await message.answer(answer)
+
+
+@dp.message(Command("list"))
+async def show(message: Message):
+    user = str(message.from_user.id)
+    await message.answer(logic.list_tasks(tasks, user))
+
+
+@dp.message(Command("done"))
+async def done(message: Message, command: CommandObject):
+    user = str(message.from_user.id)
+    answer = logic.done_task(tasks, user, command.args or "")
+    logic.save(tasks)
+    await message.answer(answer)
+
+
+@dp.message()
+async def other(message: Message):
+    await message.answer("I don't understand. Commands: /add, /list, /done")
+
+
+async def main():
+    bot = Bot(os.environ["BOT_TOKEN"])
+    print("The bot is running. To stop it, press Ctrl+C")
+    await dp.start_polling(bot)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())</code></pre>
+              </div>
+              <p>Restart the bot, add a couple of tasks, stop and start it again — and ask for the list.</p>
+              <div class="step-result">
+                <p class="step-result-title">Expected result</p>
+                <p>Before the restart:</p>
+                <pre class="step-output" data-check="chat" data-send="[&quot;/add buy bread&quot;, &quot;/add do homework&quot;]">You: /add buy bread
+Bot: Added: buy bread
+You: /add do homework
+Bot: Added: do homework</pre>
+                <p>After the restart the tasks are still there:</p>
+                <pre class="step-output" data-check="chat" data-send="[&quot;/list&quot;]">You: /list
+Bot: Your tasks:
+1. buy bread
+2. do homework</pre>
+                <p class="step-result-note">A file <code>tasks.json</code> has appeared in the project folder: open it and see what your tasks look like in JSON.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="6"> Step done</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Step 7. Tests without Telegram</h3>
+              <p>
+                Checking the bot by hand after every change takes a long time. Tests check it in a second, and without the internet or a token: instead of Telegram’s servers we plug in a <code>FakeTelegram</code> class that remembers the bot’s replies. Create a file <code>test_bot.py</code>:
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>test_bot.py</span>
+                  <button class="copy-btn" type="button">Copy</button>
+                </div>
+                <pre><code>import asyncio
+from datetime import datetime
+
+from aiogram import Bot
+from aiogram.client.session.base import BaseSession
+from aiogram.methods import SendMessage
+from aiogram.types import Chat, Message, Update, User
+
+import bot
+import logic
+
+
+class FakeTelegram(BaseSession):
+    """Instead of Telegram servers: remembers the bot's replies and never goes online."""
+
+    def __init__(self):
+        super().__init__()
+        self.replies = []
+
+    async def make_request(self, bot, method, timeout=None):
+        if isinstance(method, SendMessage):
+            self.replies.append(method.text)
+            return Message(message_id=len(self.replies), date=datetime.now(),
+                           chat=Chat(id=method.chat_id, type="private"), text=method.text)
+        return True
+
+    async def stream_content(self, *args, **kwargs):
+        raise NotImplementedError
+
+    async def close(self):
+        pass
+
+
+def send(*texts):
+    """Sends the bot messages from one user and returns the bot's replies."""
+    telegram = FakeTelegram()
+    fake_bot = Bot("123456:TEST-TOKEN", session=telegram)
+    user = User(id=42, is_bot=False, first_name="Aruzhan")
+    for number, text in enumerate(texts, 1):
+        message = Message(message_id=number, date=datetime.now(),
+                          chat=Chat(id=42, type="private"), from_user=user, text=text)
+        asyncio.run(bot.dp.feed_update(fake_bot, Update(update_id=number, message=message)))
+    return telegram.replies
+
+
+def setup_function():
+    bot.tasks.clear()
+
+
+def test_list_numbers_tasks():
+    tasks = {}
+    logic.add_task(tasks, "1", "buy bread")
+    logic.add_task(tasks, "1", "do homework")
+    assert logic.list_tasks(tasks, "1") == "Your tasks:\n1. buy bread\n2. do homework"
+    assert logic.list_tasks(tasks, "2").startswith("The list is empty")
+
+
+def test_done_checks_number():
+    tasks = {"1": ["buy bread"]}
+    assert logic.done_task(tasks, "1", "5").startswith("There is no task")
+    assert logic.done_task(tasks, "1", "abc").startswith("There is no task")
+    assert logic.done_task(tasks, "1", "1") == "Done: buy bread"
+    assert tasks == {"1": []}
+
+
+def test_bot_answers_commands(tmp_path, monkeypatch):
+    monkeypatch.setattr(logic, "FILE", tmp_path / "tasks.json")
+    replies = send("/add buy bread", "/list", "/done 1", "hello")
+    assert replies == ["Added: buy bread", "Your tasks:\n1. buy bread",
+                       "Done: buy bread", "I don't understand. Commands: /add, /list, /done"]
+    assert logic.load() == {"42": []}</code></pre>
+              </div>
+              <ul class="list">
+                <li>The first two tests check the functions from <code>logic.py</code> — they do not need Telegram at all.</li>
+                <li>The third one sends messages to the real dispatcher <code>bot.dp</code> through <code>feed_update</code>. This is how aiogram passes it messages from Telegram, only here <code>FakeTelegram</code> stands in for the servers: its <code>make_request</code> method receives everything the bot sends and remembers the text of the replies.</li>
+                <li><code>monkeypatch.setattr(logic, "FILE", …)</code> swaps the file name for the duration of the test: the test writes to the temporary folder <code>tmp_path</code> and does not touch your <code>tasks.json</code>.</li>
+                <li>pytest calls <code>setup_function</code> before each test: it clears the dictionary so that the tests do not depend on each other.</li>
+              </ul>
+              <p>Stop the bot and run the tests:</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>Terminal</span>
+                  <button class="copy-btn" type="button">Copy</button>
+                </div>
+                <pre><code>pytest -q</code></pre>
+              </div>
+              <div class="step-result">
+                <p class="step-result-title">Expected result</p>
+                <pre class="step-output" data-check="pytest">...                                                                      [100%]
+3 passed in 0.02s</pre>
+                <p class="step-result-note">The time in the last line will be different. To see what a failing test looks like, change the text “Added” in <code>logic.py</code> and run the tests again.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="7"> Step done</label>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section" id="how" aria-labelledby="how-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="how-title">How it works</h2>
+          </div>
+          <div class="panel reveal">
+            <ul class="list">
+              <li><strong>A message goes through Telegram.</strong> A user writes to the bot, and the message reaches Telegram’s servers. Your program picks it up from there, calls the right function and sends the answer back to the servers, and they pass it to the user. That is why the bot works even if the computer with <code>bot.py</code> sits at home behind a router.</li>
+              <li><strong>Polling and webhook.</strong> In this project the bot itself asks Telegram for new messages (polling) — that is the simplest way. The second way is a webhook: Telegram sends messages to your server’s address, the way a browser sends a request to a website. It needs a server with an address on the internet and HTTPS.</li>
+              <li><strong>The bot works while the program works.</strong> Close the terminal or switch off the computer, and the bot goes silent. To make it answer around the clock, <code>bot.py</code> is run on a server; see the <a href="deploy.html">“Deployment”</a> section.</li>
+              <li><strong>Logic separate from Telegram.</strong> The file <code>logic.py</code> knows nothing about aiogram or Telegram. The same logic can be connected to a Flask website or a FastAPI API.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Common mistakes</h2>
+          </div>
+          <div class="panel reveal">
+            <details>
+              <summary>KeyError: 'BOT_TOKEN'</summary>
+              <p>The environment variable is not set: the bot was started in a new terminal window, or the command with the token did not run. Repeat the command from step 4 in the same window where you start the bot.</p>
+            </details>
+            <details>
+              <summary>TokenValidationError: Token is invalid!</summary>
+              <p>The token was copied only partly or with extra text. A correct token is digits, a colon and a string of letters and digits, with no spaces or quotes inside. Copy it from BotFather’s message again.</p>
+            </details>
+            <details>
+              <summary>The bot is running but does not answer</summary>
+              <p>Check that you are writing to the same bot whose token is in the variable, and that <code>bot.py</code> is still running. If the same bot is started a second time, for example in another window, Telegram will not let two programs fetch its messages at once: errors with the word Conflict will appear in the terminal. Stop the extra one.</p>
+            </details>
+            <details>
+              <summary>The bot answers “I don’t understand” to /add</summary>
+              <p>The function <code>other</code> with an empty <code>@dp.message()</code> is above the function <code>add</code>. The dispatcher calls the first function that fits, so the “catch everything” one must come last.</p>
+            </details>
+            <details>
+              <summary>ModuleNotFoundError: No module named 'aiogram'</summary>
+              <p>The virtual environment is not active: there is no <code>(.venv)</code> at the start of the terminal line. Activate it with the command from step 2 and start the bot again.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Sources</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.aiogram.dev/" rel="noopener">aiogram documentation</a> — commands, filters, keyboards and webhooks.</li>
+            <li><a href="https://core.telegram.org/bots/tutorial" rel="noopener">From BotFather to ‘Hello World’</a> — Telegram’s guide for bot developers.</li>
+            <li><a href="https://core.telegram.org/bots/api" rel="noopener">Telegram Bot API</a> — every method a bot can call.</li>
+          </ul>
+        </div>
+      </section>
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Start</strong><ul><li><a href="start.html">Python from scratch</a></li><li><a href="html-css.html">HTML and CSS</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="playground.html">Sandbox</a></li></ul></div>
+        <div><strong>Understand</strong><ul><li><a href="about.html">About Python</a></li><li><a href="frameworks.html">Frameworks</a></li><li><a href="databases.html">Databases</a></li><li><a href="templates.html">Templates and forms</a></li><li><a href="auth.html">Authentication</a></li><li><a href="api.html">REST API</a></li><li><a href="testing.html">Testing</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Build</strong><ul><li><a href="setup.html">Setting up your computer</a></li><li><a href="project.html">First project</a></li><li><a href="django-next.html">Django next steps</a></li><li><a href="fastapi.html">API with FastAPI</a></li><li><a href="telegram-bot.html">Telegram bot</a></li><li><a href="project2.html">Second project</a></li><li><a href="deploy.html">Deployment</a></li></ul></div>
+        <div><strong>Practice</strong><ul><li><a href="practice.html">Exercises</a></li><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="exam.html">Final test</a></li></ul></div>
+        <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, a learning project about Python in web development</p>
+      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-03">03.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
+      <p class="note footer-note">Photo: <a href="https://commons.wikimedia.org/wiki/File:Photograph_of_Women_Working_at_a_Bell_System_Telephone_Switchboard_(3660047829).jpg" rel="noopener">Bell System switchboard, U.S. National Archives</a>.</p>
+      <p class="note footer-note"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
+      <p class="note footer-note">This is a learning site. Messages from the form are sent through the public Issues section on GitHub. No GitHub account? <a href="contacts.html#no-github">Write directly</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Back to top">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>
