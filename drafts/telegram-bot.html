@@ -1,0 +1,739 @@
+<!doctype html>
+<!-- Черновик страницы telegram-bot.html (см. docs/roadmap.md). На сайт не публикуется.
+     Проверка: python tools/check_bot.py drafts/telegram-bot.html --show -->
+<html lang="ru">
+<head><meta charset="utf-8"><title>Черновик: Telegram-бот на Python</title></head>
+<body>
+<main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Хлебные крошки">
+          <a href="index.html">Главная</a>
+          <span aria-hidden="true">/</span>
+          <span>Telegram-бот</span>
+        </nav>
+        <h1>Telegram-бот на Python</h1>
+        <p class="lead">
+          Бот со списком дел: команды <code>/add</code>, <code>/list</code> и <code>/done</code>, данные сохраняются в JSON-файл.
+          Логику бота сначала попробуем прямо в браузере, а в конце проверим бота тестами — без Telegram и без интернета. Около 50 минут.
+        </p>
+        <p class="note">Пригодятся функции, словари и <a href="start-5.html">часть 5 «Python с нуля»</a>: файлы, JSON и декораторы.</p>
+
+        <nav class="page-toc" aria-label="Содержание страницы">
+          <a href="#prep">Что понадобится</a>
+          <a href="#steps">7 шагов</a>
+          <a href="#how">Как это работает</a>
+          <a href="#errors">Частые ошибки</a>
+          <a href="#sources">Источники</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="prep" aria-labelledby="prep-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="prep-title">Что понадобится</h2>
+            <p>Проект начинается с пустой папки и не зависит от других проектов.</p>
+          </div>
+
+          <div class="panel reveal">
+            <ul class="check-list">
+              <li>Python 3.12 или новее: команда <code>python --version</code>.</li>
+              <li>Telegram на телефоне или компьютере.</li>
+              <li>Функции, словари, файлы и JSON — уроки <a href="start-3.html">8–9</a> и <a href="start-5.html">13–14</a>.</li>
+            </ul>
+          </div>
+
+          <p class="notice" role="note">
+            <strong>Токен бота — это пароль.</strong> Кто знает токен, может управлять вашим ботом. Не пишите его в коде, не выкладывайте на GitHub
+            и не отправляйте в чаты. В этом проекте токен хранится в переменной окружения, а не в файле.
+          </p>
+        </div>
+      </section>
+
+      <section class="section project-track" id="steps" aria-labelledby="steps-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="steps-title">Бот со списком дел</h2>
+            <p>Сначала логика на чистом Python, потом бот, который её вызывает, потом сохранение и тесты.</p>
+          </div>
+
+          <div class="progress-box reveal" data-progress="bot">
+            <p class="progress-label" role="status" aria-live="polite"><span data-progress-count>0</span> из 7 шагов пройдено</p>
+            <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+            <button class="btn btn-secondary progress-reset" type="button" data-progress-reset hidden>Сбросить прогресс</button>
+          </div>
+
+          <ol class="project-steps" data-progress-list="bot">
+            <li class="project-step reveal">
+              <h3>Шаг 1. Получите токен у @BotFather</h3>
+              <p>
+                Ботов в Telegram создают через официального бота <strong>@BotFather</strong>. Найдите его в поиске Telegram (у настоящего рядом с именем синяя галочка),
+                нажмите <strong>Start</strong> и отправьте команду <code>/newbot</code>. BotFather спросит два имени:
+              </p>
+              <ul class="list">
+                <li>имя, которое видят в чате, — любое, например <code>Мой список дел</code>;</li>
+                <li>адрес бота — латиницей, уникальный и обязательно с <code>bot</code> на конце, например <code>aruzhan_todo_bot</code>.</li>
+              </ul>
+              <div class="step-result">
+                <p class="step-result-title">Ожидаемый результат</p>
+                <p>BotFather поздравит с новым ботом и пришлёт ссылку на него и <strong>токен</strong> — строку вида <code>1234567890:AAH…</code>: сначала цифры, потом двоеточие и около 35 букв и цифр.
+                Скопируйте токен, он понадобится в шаге 4.</p>
+                <p class="step-result-note">Если токен попал в чужие руки, отправьте BotFather команду <code>/revoke</code>: старый токен перестанет работать, и бот получит новый.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="1"> Шаг пройден</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Шаг 2. Создайте проект и установите aiogram</h3>
+              <p>
+                <strong>aiogram</strong> — библиотека для Telegram-ботов на Python. Она сама получает сообщения от Telegram и вызывает нужную функцию, как Flask вызывает функцию для адреса.
+                Новая папка и своё виртуальное окружение, как в первом проекте:
+              </p>
+              <div class="os-tabs" data-os-tabs>
+                <div class="os-tablist" role="tablist" aria-label="Система компьютера" hidden>
+                  <button type="button" role="tab" data-os="win">Windows</button>
+                  <button type="button" role="tab" data-os="unix">macOS и Linux</button>
+                </div>
+                <div role="tabpanel" data-os-panel="win">
+                  <p class="os-caption">Windows (PowerShell или командная строка)</p>
+                  <div class="code-block">
+                    <div class="code-head">
+                      <span>Терминал</span>
+                      <button class="copy-btn" type="button">Копировать</button>
+                    </div>
+                    <pre><code>mkdir telegram-bot
+cd telegram-bot
+python -m venv .venv
+.venv\Scripts\activate
+pip install aiogram pytest</code></pre>
+                  </div>
+                </div>
+                <div role="tabpanel" data-os-panel="unix">
+                  <p class="os-caption">macOS и Linux (Терминал)</p>
+                  <div class="code-block">
+                    <div class="code-head">
+                      <span>Терминал</span>
+                      <button class="copy-btn" type="button">Копировать</button>
+                    </div>
+                    <pre><code>mkdir telegram-bot
+cd telegram-bot
+python3 -m venv .venv
+source .venv/bin/activate
+pip install aiogram pytest</code></pre>
+                  </div>
+                </div>
+              </div>
+              <p><code>pytest</code> понадобится в последнем шаге для тестов. Проверьте установку командой <code>pip show aiogram</code>.</p>
+              <div class="step-result">
+                <p class="step-result-title">Ожидаемый результат</p>
+                <p>Вместе с aiogram установится около двадцати пакетов, среди них <code>aiohttp</code> (сетевые запросы) и <code>pydantic</code> (проверка данных). Первые строки <code>pip show aiogram</code>:</p>
+                <pre class="step-output">Name: aiogram
+Version: 3.34.0
+Summary: Modern and fully asynchronous framework for Telegram Bot API</pre>
+                <p class="step-result-note">Номер версии может быть новее — это нормально, код проекта проверен на aiogram 3.34.0.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="2"> Шаг пройден</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Шаг 3. Логика бота — отдельно от Telegram</h3>
+              <p>
+                Что бот отвечает на команды, решают обычные функции. Они ничего не знают о Telegram: получают данные и возвращают текст ответа.
+                Такой код легко проверить и легко перенести, например в веб-приложение. Создайте файл <code>logic.py</code>:
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>logic.py</span>
+                  <button class="copy-btn" type="button">Копировать</button>
+                </div>
+                <pre><code>def add_task(tasks, user, text):
+    text = text.strip()
+    if not text:
+        return "Напишите дело после команды: /add купить хлеб"
+    if user not in tasks:
+        tasks[user] = []
+    tasks[user].append(text)
+    return f"Добавлено: {text}"
+
+
+def list_tasks(tasks, user):
+    items = tasks.get(user, [])
+    if not items:
+        return "Список пуст. Добавьте дело: /add купить хлеб"
+    answer = "Ваши дела:"
+    for number, text in enumerate(items, 1):
+        answer += f"\n{number}. {text}"
+    return answer
+
+
+def done_task(tasks, user, number):
+    items = tasks.get(user, [])
+    if not number.isdigit() or not 1 &lt;= int(number) &lt;= len(items):
+        return "Нет дела с таким номером. Посмотрите номера: /list"
+    text = items.pop(int(number) - 1)
+    return f"Готово: {text}"</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>tasks</code> — словарь «пользователь → список его дел». У каждого, кто пишет боту, свой список.</li>
+                <li><code>enumerate(items, 1)</code> выдаёт пары «номер, дело», начиная с 1: так в списке появляются номера.</li>
+                <li><code>number.isdigit()</code> проверяет, что после <code>/done</code> написано число, а <code>1 &lt;= int(number) &lt;= len(items)</code> — что дело с таким номером есть.
+                  Без этих проверок <code>/done abc</code> или <code>/done 99</code> остановили бы бота ошибкой.</li>
+                <li><code>items.pop(номер)</code> убирает элемент из списка и возвращает его. Номера в списке начинаются с 1, а в Python — с 0, поэтому <code>- 1</code>.</li>
+              </ul>
+              <p>Попробуйте логику прямо здесь: в примере те же функции и несколько «сообщений» от пользователя. Поменяйте команды и запустите снова.</p>
+              <div class="code-block" data-run="python" data-open>
+                <div class="code-head"><span>Логика бота в браузере</span></div>
+                <pre><code>def add_task(tasks, user, text):
+    text = text.strip()
+    if not text:
+        return "Напишите дело после команды: /add купить хлеб"
+    if user not in tasks:
+        tasks[user] = []
+    tasks[user].append(text)
+    return f"Добавлено: {text}"
+
+
+def list_tasks(tasks, user):
+    items = tasks.get(user, [])
+    if not items:
+        return "Список пуст. Добавьте дело: /add купить хлеб"
+    answer = "Ваши дела:"
+    for number, text in enumerate(items, 1):
+        answer += f"\n{number}. {text}"
+    return answer
+
+
+def done_task(tasks, user, number):
+    items = tasks.get(user, [])
+    if not number.isdigit() or not 1 &lt;= int(number) &lt;= len(items):
+        return "Нет дела с таким номером. Посмотрите номера: /list"
+    text = items.pop(int(number) - 1)
+    return f"Готово: {text}"
+
+
+tasks = {}
+print(add_task(tasks, "42", "купить хлеб"))
+print(add_task(tasks, "42", "сделать уроки"))
+print(list_tasks(tasks, "42"))
+print(done_task(tasks, "42", "1"))
+print(done_task(tasks, "42", "7"))
+print(list_tasks(tasks, "42"))
+print(list_tasks(tasks, "7"))</code></pre>
+              </div>
+              <div class="step-result">
+                <p class="step-result-title">Ожидаемый результат</p>
+                <p>После нажатия «Запустить»:</p>
+                <pre class="step-output" data-check="python">Добавлено: купить хлеб
+Добавлено: сделать уроки
+Ваши дела:
+1. купить хлеб
+2. сделать уроки
+Готово: купить хлеб
+Нет дела с таким номером. Посмотрите номера: /list
+Ваши дела:
+1. сделать уроки
+Список пуст. Добавьте дело: /add купить хлеб</pre>
+                <p class="step-result-note">У пользователя <code>"7"</code> своих дел нет, поэтому для него список пуст.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="3"> Шаг пройден</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Шаг 4. Первый ответ бота</h3>
+              <p>Создайте файл <code>bot.py</code>. Пока бот умеет две вещи: здороваться на <code>/start</code> и повторять всё остальное.</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>bot.py</span>
+                  <button class="copy-btn" type="button">Копировать</button>
+                </div>
+                <pre><code>import asyncio
+import os
+
+from aiogram import Bot, Dispatcher
+from aiogram.filters import CommandStart
+from aiogram.types import Message
+
+dp = Dispatcher()
+
+
+@dp.message(CommandStart())
+async def start(message: Message):
+    await message.answer("Привет! Я бот со списком дел. Скоро научусь их запоминать.")
+
+
+@dp.message()
+async def other(message: Message):
+    await message.answer(f"Вы написали: {message.text}")
+
+
+async def main():
+    bot = Bot(os.environ["BOT_TOKEN"])
+    print("Бот запущен. Остановить: Ctrl+C")
+    await dp.start_polling(bot)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>Dispatcher</code> — «диспетчер»: получает сообщения и решает, какая функция ответит. Декоратор <code>@dp.message(CommandStart())</code> записывает функцию для команды <code>/start</code>,
+                  как <code>@app.route</code> записывает функцию для адреса (об этом <a href="start-5.html#lesson-decorators">урок 17</a>).</li>
+                <li><code>@dp.message()</code> без условия ловит все остальные сообщения. Порядок важен: диспетчер проверяет функции сверху вниз и вызывает первую подходящую.</li>
+                <li><code>async def</code> и <code>await</code> — асинхронный код. Пока бот ждёт ответа от серверов Telegram, он может обслуживать других пользователей.
+                  Правило простое: функции бота пишите через <code>async def</code>, а перед действиями с Telegram, например <code>message.answer(...)</code>, ставьте <code>await</code>.</li>
+                <li><code>os.environ["BOT_TOKEN"]</code> берёт токен из переменной окружения. В коде токена нет, поэтому файл можно спокойно показывать и выкладывать.</li>
+                <li><code>start_polling</code> — «опрос»: бот сам раз за разом спрашивает у Telegram, нет ли новых сообщений.</li>
+              </ul>
+              <p>Запишите токен из шага 1 в переменную окружения и запустите бота. Переменная живёт, пока открыт этот терминал: в новом окне команду нужно повторить.</p>
+              <div class="os-tabs" data-os-tabs>
+                <div class="os-tablist" role="tablist" aria-label="Система компьютера" hidden>
+                  <button type="button" role="tab" data-os="win">Windows</button>
+                  <button type="button" role="tab" data-os="unix">macOS и Linux</button>
+                </div>
+                <div role="tabpanel" data-os-panel="win">
+                  <p class="os-caption">Windows (PowerShell)</p>
+                  <div class="code-block">
+                    <div class="code-head">
+                      <span>Терминал</span>
+                      <button class="copy-btn" type="button">Копировать</button>
+                    </div>
+                    <pre><code>$env:BOT_TOKEN="ваш_токен"
+python bot.py</code></pre>
+                  </div>
+                  <p class="os-caption">В командной строке (cmd) первая команда другая: <code>set BOT_TOKEN=ваш_токен</code> — без кавычек.</p>
+                </div>
+                <div role="tabpanel" data-os-panel="unix">
+                  <p class="os-caption">macOS и Linux (Терминал)</p>
+                  <div class="code-block">
+                    <div class="code-head">
+                      <span>Терминал</span>
+                      <button class="copy-btn" type="button">Копировать</button>
+                    </div>
+                    <pre><code>export BOT_TOKEN="ваш_токен"
+python3 bot.py</code></pre>
+                  </div>
+                </div>
+              </div>
+              <div class="step-result">
+                <p class="step-result-title">Ожидаемый результат</p>
+                <p>Терминал напишет одну строку и останется занятым, пока работает бот:</p>
+                <pre class="step-output" data-check="start">Бот запущен. Остановить: Ctrl+C</pre>
+                <p>Откройте своего бота в Telegram по ссылке от BotFather, нажмите <strong>Start</strong> и напишите что-нибудь:</p>
+                <pre class="step-output" data-check="chat" data-send="[&quot;/start&quot;, &quot;привет&quot;]">Вы: /start
+Бот: Привет! Я бот со списком дел. Скоро научусь их запоминать.
+Вы: привет
+Бот: Вы написали: привет</pre>
+                <p class="step-result-note">Бот отвечает, только пока запущен <code>bot.py</code>. Остановите его в терминале клавишами Ctrl+C — и бот замолчит.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="4"> Шаг пройден</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Шаг 5. Команды списка дел</h3>
+              <p>Соединим бота с логикой из шага 3. Замените весь <code>bot.py</code>:</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>bot.py</span>
+                  <button class="copy-btn" type="button">Копировать</button>
+                </div>
+                <pre><code>import asyncio
+import os
+
+from aiogram import Bot, Dispatcher
+from aiogram.filters import Command, CommandObject, CommandStart
+from aiogram.types import Message
+
+import logic
+
+dp = Dispatcher()
+tasks = {}
+
+
+@dp.message(CommandStart())
+async def start(message: Message):
+    await message.answer(
+        "Привет! Я бот со списком дел.\n"
+        "/add дело — добавить\n"
+        "/list — показать список\n"
+        "/done номер — отметить сделанным"
+    )
+
+
+@dp.message(Command("add"))
+async def add(message: Message, command: CommandObject):
+    user = str(message.from_user.id)
+    await message.answer(logic.add_task(tasks, user, command.args or ""))
+
+
+@dp.message(Command("list"))
+async def show(message: Message):
+    user = str(message.from_user.id)
+    await message.answer(logic.list_tasks(tasks, user))
+
+
+@dp.message(Command("done"))
+async def done(message: Message, command: CommandObject):
+    user = str(message.from_user.id)
+    await message.answer(logic.done_task(tasks, user, command.args or ""))
+
+
+@dp.message()
+async def other(message: Message):
+    await message.answer("Не понимаю. Команды: /add, /list, /done")
+
+
+async def main():
+    bot = Bot(os.environ["BOT_TOKEN"])
+    print("Бот запущен. Остановить: Ctrl+C")
+    await dp.start_polling(bot)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>Command("add")</code> срабатывает на сообщения, которые начинаются с <code>/add</code>. Текст после команды лежит в <code>command.args</code>.
+                  Если после команды ничего нет, там <code>None</code>, поэтому <code>command.args or ""</code> заменяет его пустой строкой.</li>
+                <li><code>message.from_user.id</code> — номер пользователя в Telegram, у каждого свой. Он становится ключом в словаре <code>tasks</code>.
+                  <code>str(...)</code> превращает его в строку: в шаге 6 словарь попадёт в JSON, а ключи в JSON бывают только строками.</li>
+              </ul>
+              <p>Остановите бота (Ctrl+C), запустите снова и напишите ему команды.</p>
+              <div class="step-result">
+                <p class="step-result-title">Ожидаемый результат</p>
+                <pre class="step-output" data-check="chat" data-send="[&quot;/start&quot;, &quot;/add купить хлеб&quot;, &quot;/add сделать уроки&quot;, &quot;/list&quot;, &quot;/done 1&quot;, &quot;/done 7&quot;, &quot;/list&quot;, &quot;/add&quot;]">Вы: /start
+Бот: Привет! Я бот со списком дел.
+/add дело — добавить
+/list — показать список
+/done номер — отметить сделанным
+Вы: /add купить хлеб
+Бот: Добавлено: купить хлеб
+Вы: /add сделать уроки
+Бот: Добавлено: сделать уроки
+Вы: /list
+Бот: Ваши дела:
+1. купить хлеб
+2. сделать уроки
+Вы: /done 1
+Бот: Готово: купить хлеб
+Вы: /done 7
+Бот: Нет дела с таким номером. Посмотрите номера: /list
+Вы: /list
+Бот: Ваши дела:
+1. сделать уроки
+Вы: /add
+Бот: Напишите дело после команды: /add купить хлеб</pre>
+                <p class="step-result-note">Попросите друга написать вашему боту: у него будет свой список. Но если остановить и снова запустить бота, все списки пропадут — они хранятся только в памяти программы.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="5"> Шаг пройден</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Шаг 6. Сохранение в JSON-файл</h3>
+              <p>Чтобы дела переживали перезапуск, будем хранить словарь в файле <code>tasks.json</code> — как трекер привычек из <a href="start-5.html#project-habits">мини-проекта 5</a>. Добавьте в начало <code>logic.py</code>:</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>logic.py</span>
+                  <button class="copy-btn" type="button">Копировать</button>
+                </div>
+                <pre><code>import json
+
+FILE = "tasks.json"
+
+
+def load():
+    try:
+        with open(FILE, encoding="utf-8") as file:
+            return json.load(file)
+    except FileNotFoundError:
+        return {}
+
+
+def save(tasks):
+    with open(FILE, "w", encoding="utf-8") as file:
+        json.dump(tasks, file, ensure_ascii=False, indent=2)
+
+
+def add_task(tasks, user, text):
+    text = text.strip()
+    if not text:
+        return "Напишите дело после команды: /add купить хлеб"
+    if user not in tasks:
+        tasks[user] = []
+    tasks[user].append(text)
+    return f"Добавлено: {text}"
+
+
+def list_tasks(tasks, user):
+    items = tasks.get(user, [])
+    if not items:
+        return "Список пуст. Добавьте дело: /add купить хлеб"
+    answer = "Ваши дела:"
+    for number, text in enumerate(items, 1):
+        answer += f"\n{number}. {text}"
+    return answer
+
+
+def done_task(tasks, user, number):
+    items = tasks.get(user, [])
+    if not number.isdigit() or not 1 &lt;= int(number) &lt;= len(items):
+        return "Нет дела с таким номером. Посмотрите номера: /list"
+    text = items.pop(int(number) - 1)
+    return f"Готово: {text}"</code></pre>
+              </div>
+              <p>В <code>bot.py</code> поменяйте строку <code>tasks = {}</code> на <code>tasks = logic.load()</code> и сохраняйте словарь после каждого изменения. Весь файл:</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>bot.py</span>
+                  <button class="copy-btn" type="button">Копировать</button>
+                </div>
+                <pre><code>import asyncio
+import os
+
+from aiogram import Bot, Dispatcher
+from aiogram.filters import Command, CommandObject, CommandStart
+from aiogram.types import Message
+
+import logic
+
+dp = Dispatcher()
+tasks = logic.load()
+
+
+@dp.message(CommandStart())
+async def start(message: Message):
+    await message.answer(
+        "Привет! Я бот со списком дел.\n"
+        "/add дело — добавить\n"
+        "/list — показать список\n"
+        "/done номер — отметить сделанным"
+    )
+
+
+@dp.message(Command("add"))
+async def add(message: Message, command: CommandObject):
+    user = str(message.from_user.id)
+    answer = logic.add_task(tasks, user, command.args or "")
+    logic.save(tasks)
+    await message.answer(answer)
+
+
+@dp.message(Command("list"))
+async def show(message: Message):
+    user = str(message.from_user.id)
+    await message.answer(logic.list_tasks(tasks, user))
+
+
+@dp.message(Command("done"))
+async def done(message: Message, command: CommandObject):
+    user = str(message.from_user.id)
+    answer = logic.done_task(tasks, user, command.args or "")
+    logic.save(tasks)
+    await message.answer(answer)
+
+
+@dp.message()
+async def other(message: Message):
+    await message.answer("Не понимаю. Команды: /add, /list, /done")
+
+
+async def main():
+    bot = Bot(os.environ["BOT_TOKEN"])
+    print("Бот запущен. Остановить: Ctrl+C")
+    await dp.start_polling(bot)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())</code></pre>
+              </div>
+              <p>Перезапустите бота, добавьте пару дел, снова остановите и запустите его — и попросите список.</p>
+              <div class="step-result">
+                <p class="step-result-title">Ожидаемый результат</p>
+                <p>До перезапуска:</p>
+                <pre class="step-output" data-check="chat" data-send="[&quot;/add купить хлеб&quot;, &quot;/add сделать уроки&quot;]">Вы: /add купить хлеб
+Бот: Добавлено: купить хлеб
+Вы: /add сделать уроки
+Бот: Добавлено: сделать уроки</pre>
+                <p>После перезапуска дела на месте:</p>
+                <pre class="step-output" data-check="chat" data-send="[&quot;/list&quot;]">Вы: /list
+Бот: Ваши дела:
+1. купить хлеб
+2. сделать уроки</pre>
+                <p class="step-result-note">В папке проекта появился файл <code>tasks.json</code>: откройте его и посмотрите, как выглядят ваши дела в JSON.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="6"> Шаг пройден</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Шаг 7. Тесты без Telegram</h3>
+              <p>
+                Проверять бота вручную после каждой правки долго. Тесты проверят его за секунду, причём без интернета и без токена: вместо серверов Telegram
+                подставим класс <code>FakeTelegram</code>, который запоминает ответы бота. Создайте файл <code>test_bot.py</code>:
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>test_bot.py</span>
+                  <button class="copy-btn" type="button">Копировать</button>
+                </div>
+                <pre><code>import asyncio
+from datetime import datetime
+
+from aiogram import Bot
+from aiogram.client.session.base import BaseSession
+from aiogram.methods import SendMessage
+from aiogram.types import Chat, Message, Update, User
+
+import bot
+import logic
+
+
+class FakeTelegram(BaseSession):
+    """Вместо серверов Telegram: запоминает ответы бота, в сеть не ходит."""
+
+    def __init__(self):
+        super().__init__()
+        self.replies = []
+
+    async def make_request(self, bot, method, timeout=None):
+        if isinstance(method, SendMessage):
+            self.replies.append(method.text)
+            return Message(message_id=len(self.replies), date=datetime.now(),
+                           chat=Chat(id=method.chat_id, type="private"), text=method.text)
+        return True
+
+    async def stream_content(self, *args, **kwargs):
+        raise NotImplementedError
+
+    async def close(self):
+        pass
+
+
+def send(*texts):
+    """Отправляет боту сообщения от одного пользователя и возвращает ответы бота."""
+    telegram = FakeTelegram()
+    fake_bot = Bot("123456:TEST-TOKEN", session=telegram)
+    user = User(id=42, is_bot=False, first_name="Аружан")
+    for number, text in enumerate(texts, 1):
+        message = Message(message_id=number, date=datetime.now(),
+                          chat=Chat(id=42, type="private"), from_user=user, text=text)
+        asyncio.run(bot.dp.feed_update(fake_bot, Update(update_id=number, message=message)))
+    return telegram.replies
+
+
+def setup_function():
+    bot.tasks.clear()
+
+
+def test_list_numbers_tasks():
+    tasks = {}
+    logic.add_task(tasks, "1", "купить хлеб")
+    logic.add_task(tasks, "1", "сделать уроки")
+    assert logic.list_tasks(tasks, "1") == "Ваши дела:\n1. купить хлеб\n2. сделать уроки"
+    assert logic.list_tasks(tasks, "2").startswith("Список пуст")
+
+
+def test_done_checks_number():
+    tasks = {"1": ["купить хлеб"]}
+    assert logic.done_task(tasks, "1", "5").startswith("Нет дела")
+    assert logic.done_task(tasks, "1", "abc").startswith("Нет дела")
+    assert logic.done_task(tasks, "1", "1") == "Готово: купить хлеб"
+    assert tasks == {"1": []}
+
+
+def test_bot_answers_commands(tmp_path, monkeypatch):
+    monkeypatch.setattr(logic, "FILE", tmp_path / "tasks.json")
+    replies = send("/add купить хлеб", "/list", "/done 1", "привет")
+    assert replies == ["Добавлено: купить хлеб", "Ваши дела:\n1. купить хлеб",
+                       "Готово: купить хлеб", "Не понимаю. Команды: /add, /list, /done"]
+    assert logic.load() == {"42": []}</code></pre>
+              </div>
+              <ul class="list">
+                <li>Первые два теста проверяют функции из <code>logic.py</code> — им Telegram вообще не нужен.</li>
+                <li>Третий отправляет сообщения настоящему диспетчеру <code>bot.dp</code> через <code>feed_update</code>. Так же aiogram передаёт ему сообщения из Telegram,
+                  только здесь вместо серверов — <code>FakeTelegram</code>: его метод <code>make_request</code> получает всё, что бот отправляет, и запоминает текст ответов.</li>
+                <li><code>monkeypatch.setattr(logic, "FILE", …)</code> на время теста подменяет имя файла: тест пишет во временную папку <code>tmp_path</code> и не трогает ваш <code>tasks.json</code>.</li>
+                <li><code>setup_function</code> pytest вызывает перед каждым тестом: она очищает словарь, чтобы тесты не зависели друг от друга.</li>
+              </ul>
+              <p>Остановите бота и запустите тесты:</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>Терминал</span>
+                  <button class="copy-btn" type="button">Копировать</button>
+                </div>
+                <pre><code>pytest -q</code></pre>
+              </div>
+              <div class="step-result">
+                <p class="step-result-title">Ожидаемый результат</p>
+                <pre class="step-output" data-check="pytest">...                                                                      [100%]
+3 passed in 0.02s</pre>
+                <p class="step-result-note">Время в последней строке будет другим. Чтобы увидеть, как выглядит упавший тест, поменяйте в <code>logic.py</code> текст «Добавлено» и запустите тесты снова.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="7"> Шаг пройден</label>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section" id="how" aria-labelledby="how-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="how-title">Как это работает</h2>
+          </div>
+          <div class="panel reveal">
+            <ul class="list">
+              <li><strong>Сообщение идёт через Telegram.</strong> Пользователь пишет боту, сообщение попадает на серверы Telegram. Ваша программа забирает его оттуда, вызывает нужную функцию
+                и отправляет ответ обратно на серверы, а те — пользователю. Поэтому бот работает, даже если компьютер с <code>bot.py</code> стоит дома за роутером.</li>
+              <li><strong>Polling и webhook.</strong> В этом проекте бот сам спрашивает у Telegram о новых сообщениях (polling) — это проще всего. Второй способ, webhook: Telegram сам присылает
+                сообщения на адрес вашего сервера, как браузер присылает запрос сайту. Для него нужен сервер с адресом в интернете и HTTPS.</li>
+              <li><strong>Бот работает, пока работает программа.</strong> Закрыли терминал или выключили компьютер — бот молчит. Чтобы он отвечал круглые сутки, <code>bot.py</code> запускают
+                на сервере, об этом раздел <a href="deploy.html">«Деплой»</a>.</li>
+              <li><strong>Логика отдельно от Telegram.</strong> Файл <code>logic.py</code> не знает ни про aiogram, ни про Telegram. Ту же логику можно подключить к сайту на Flask или к API на FastAPI.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Частые ошибки</h2>
+          </div>
+          <div class="panel reveal">
+            <details>
+              <summary>KeyError: 'BOT_TOKEN'</summary>
+              <p>Переменная окружения не задана: бот запущен в новом окне терминала или команда с токеном не выполнилась. Повторите команду из шага 4 в том же окне, где запускаете бота.</p>
+            </details>
+            <details>
+              <summary>TokenValidationError: Token is invalid!</summary>
+              <p>Токен скопирован не полностью или с лишним текстом. Правильный токен — цифры, двоеточие и строка букв и цифр, без пробелов и кавычек внутри. Скопируйте его из сообщения BotFather ещё раз.</p>
+            </details>
+            <details>
+              <summary>Бот запущен, но не отвечает</summary>
+              <p>Проверьте, что пишете тому самому боту, чей токен в переменной, и что <code>bot.py</code> всё ещё работает. Если тот же бот запущен второй раз, например в другом окне,
+                Telegram не даст двум программам забирать его сообщения одновременно: в терминале появятся ошибки со словом Conflict. Остановите лишнюю.</p>
+            </details>
+            <details>
+              <summary>Бот отвечает «Не понимаю» на /add</summary>
+              <p>Функция <code>other</code> с пустым <code>@dp.message()</code> стоит выше функции <code>add</code>. Диспетчер вызывает первую подходящую функцию, поэтому «ловить всё» нужно последней.</p>
+            </details>
+            <details>
+              <summary>ModuleNotFoundError: No module named 'aiogram'</summary>
+              <p>Виртуальное окружение не активно: в начале строки терминала нет <code>(.venv)</code>. Активируйте его командой из шага 2 и запустите бота снова.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Источники</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.aiogram.dev/" rel="noopener">Документация aiogram</a> — команды, фильтры, клавиатуры и webhook.</li>
+            <li><a href="https://core.telegram.org/bots/tutorial" rel="noopener">From BotFather to ‘Hello World’</a> — руководство Telegram для разработчиков ботов (на английском).</li>
+            <li><a href="https://core.telegram.org/bots/api" rel="noopener">Telegram Bot API</a> — все методы, которые бот может вызвать.</li>
+          </ul>
+        </div>
+      </section>
+</main>
+</body>
+</html>
