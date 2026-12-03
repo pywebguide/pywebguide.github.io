@@ -289,6 +289,20 @@
   });
 
   /* Copy code */
+  // Результат копирования для скринридеров: смену надписи на кнопке они часто не озвучивают.
+  // Область создаётся сразу при загрузке: живая область, добавленная в момент сообщения, может промолчать
+  const copyStatus = document.createElement("p");
+  copyStatus.className = "visually-hidden";
+  copyStatus.setAttribute("role", "status");
+  copyStatus.setAttribute("aria-live", "polite");
+  document.body.appendChild(copyStatus);
+
+  function announceCopy(text) {
+    // Сначала пусто, потом текст: тогда и повторное «Скопировано» прозвучит
+    copyStatus.textContent = "";
+    setTimeout(function () { copyStatus.textContent = text; }, 50);
+  }
+
   document.addEventListener("click", async function (event) {
     const button = event.target.closest(".copy-btn");
 
@@ -306,6 +320,7 @@
       await copyText(code.innerText);
       button.textContent = t("Скопировано");
       button.classList.add("copied");
+      announceCopy(t("Скопировано"));
 
       setTimeout(function () {
         button.textContent = oldText;
@@ -313,6 +328,7 @@
       }, 1800);
     } catch (error) {
       button.textContent = t("Ошибка");
+      announceCopy(t("Ошибка"));
 
       setTimeout(function () {
         button.textContent = oldText;
