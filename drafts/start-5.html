@@ -119,6 +119,703 @@ case('count_lines("empty-test.txt")', 0, "В пустом файле дел не
       <label class="step-check"><input type="checkbox" data-step="files"> Урок пройден</label>
     </div>
   </li>
+  <li class="project-step lesson" id="lesson-json">
+    <div class="lesson-text">
+      <h2>Урок 14. JSON: данные, которые понимают все</h2>
+      <p><strong>Зачем.</strong> В файл можно записать только текст. А как сохранить список задач или словарь с настройками, чтобы потом получить их обратно? Для этого есть <strong>JSON</strong> — текстовый формат для данных. Его понимают почти все языки программирования, и именно в нём сайты и API передают данные: в разделе про REST API вы увидите JSON в каждом ответе сервера.</p>
+      <p><strong>Как выглядит JSON.</strong> Почти как словари и списки Python: <code>{"name": "Аружан", "courses": ["Python", "HTML"]}</code>. Отличия небольшие: строки только в двойных кавычках, <code>True</code> и <code>False</code> пишутся как <code>true</code> и <code>false</code>, а <code>None</code> — как <code>null</code>.</p>
+      <p><strong>Модуль json</strong> переводит данные туда и обратно:</p>
+      <ul>
+      <li><code>json.dumps(данные)</code> — Python → строка JSON; <code>json.loads(строка)</code> — строка JSON → Python;</li>
+      <li><code>json.dump(данные, file)</code> и <code>json.load(file)</code> — то же самое, но сразу с файлом.</li>
+      </ul>
+      <p>Буква <code>s</code> на конце значит «string», строка. Без неё функции работают с файлом.</p>
+      <p><strong>Две полезные настройки.</strong> <code>ensure_ascii=False</code> оставляет русские и казахские буквы как есть, иначе вместо «Аружан» получится <code>Аружан</code>. <code>indent=2</code> раскладывает JSON по строкам с отступами, чтобы его было удобно читать.</p>
+      <p><strong>Попробуйте:</strong> в первом примере уберите <code>ensure_ascii=False</code> и посмотрите, что станет с именем. Во втором добавьте в список свою задачу.</p>
+      <details>
+        <summary>Частая ошибка: одинарные кавычки</summary>
+        <p>В JSON строки пишутся только в двойных кавычках. <code>json.loads("{'name': 'Аня'}")</code> закончится ошибкой:
+          <code class="error-text">json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)</code></p>
+      </details>
+      <details>
+        <summary>Частая ошибка: перепутали dump и dumps</summary>
+        <p><code>json.dumps</code> возвращает строку, а <code>json.dump</code> пишет в файл и ждёт его вторым значением. Если вызвать <code>json.dump(tasks)</code> без файла, Python напомнит:
+          <code class="error-text">TypeError: dump() missing 1 required positional argument: 'fp'</code></p>
+      </details>
+      <p><strong>Коротко:</strong></p>
+      <ul>
+      <li>JSON — текстовый формат для словарей, списков, строк, чисел и <code>true</code> / <code>false</code> / <code>null</code>;</li>
+      <li><code>dumps</code> и <code>loads</code> работают со строкой, <code>dump</code> и <code>load</code> — с файлом;</li>
+      <li><code>ensure_ascii=False</code> сохраняет буквы, <code>indent=2</code> делает JSON читаемым.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Пример 1. Словарь в JSON и обратно</span></div>
+  <pre><code>import json
+
+student = {"name": "Аружан", "age": 16, "courses": ["Python", "HTML"], "online": True}
+
+text = json.dumps(student, ensure_ascii=False)
+print(text)
+print(type(text))
+
+back = json.loads(text)
+print(back["courses"][0])</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Пример 2. Список задач в файле</span></div>
+  <pre><code>import json
+
+tasks = [
+    {"title": "Купить хлеб", "done": False},
+    {"title": "Выучить JSON", "done": True},
+]
+
+with open("tasks.json", "w", encoding="utf-8") as file:
+    json.dump(tasks, file, ensure_ascii=False, indent=2)
+
+with open("tasks.json", encoding="utf-8") as file:
+    loaded = json.load(file)
+
+for task in loaded:
+    if task["done"]:
+        print("[x]", task["title"])
+    else:
+        print("[ ]", task["title"])</code></pre>
+</div>
+<article class="task" data-task="lesson-json" data-level="easy">
+<div class="task-head"><h3>Задание: в JSON с буквами</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите функцию <code>to_json(data)</code>, которая возвращает строку JSON, где русские и казахские буквы остаются буквами.</p>
+<textarea class="editor-area" rows="4" spellcheck="false" aria-label="Решение: в JSON с буквами">import json
+
+def to_json(data):
+    # верните строку JSON
+    pass
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Строку JSON возвращает <code>json.dumps(data)</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Чтобы буквы не превратились в коды вроде <code>А</code>, добавьте <code>ensure_ascii=False</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>import json
+
+def to_json(data):
+    return json.dumps(data, ensure_ascii=False)</code></pre></details>
+<template data-kind="tests">case('to_json({"город": "Алматы"})', '{"город": "Алматы"}', "Нужен ensure_ascii=False")
+case('to_json([1, 2, True, None])', '[1, 2, true, null]')</template>
+</article>
+<article class="task" data-task="lesson-json-2" data-level="medium">
+<div class="task-head"><h3>Задание посложнее: лучший игрок</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Очки игроков сохранены в JSON-файле как словарь: <code>{"Ерлан": 15, "Дана": 22}</code>. Напишите функцию <code>best_player(path)</code>, которая читает файл и возвращает имя игрока с наибольшим числом очков.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: лучший игрок">import json
+
+def best_player(path):
+    # прочитайте словарь из файла и найдите имя с наибольшими очками
+    pass
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Прочитайте словарь: <code>with open(path, encoding="utf-8") as file:</code> и <code>scores = json.load(file)</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Заведите <code>best = None</code> и пройдите по именам: <code>for name in scores:</code>. Если <code>best is None</code> или очков у <code>name</code> больше, чем у <code>best</code>, запомните <code>name</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> После цикла верните <code>best</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>import json
+
+def best_player(path):
+    with open(path, encoding="utf-8") as file:
+        scores = json.load(file)
+    best = None
+    for name in scores:
+        if best is None or scores[name] &gt; scores[best]:
+            best = name
+    return best</code></pre></details>
+<template data-kind="tests">import json as _json
+with open("scores-test.json", "w", encoding="utf-8") as f:
+    _json.dump({"Ерлан": 15, "Дана": 22, "Марат": 9}, f, ensure_ascii=False)
+case('best_player("scores-test.json")', "Дана")
+with open("scores-one.json", "w", encoding="utf-8") as f:
+    _json.dump({"Аня": 5}, f, ensure_ascii=False)
+case('best_player("scores-one.json")', "Аня", "Если игрок один, он и лучший")</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="json"> Урок пройден</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="lesson-classes">
+    <div class="lesson-text">
+      <h2>Урок 15. Классы: свой тип данных</h2>
+      <p><strong>Зачем.</strong> У задачи есть название и отметка «сделано», у ученика — имя и оценки. Хранить это в отдельных переменных неудобно, а словарь не умеет «делать» что-то сам. <strong>Класс</strong> описывает новый тип данных: какие у него есть значения и что он умеет. В Django модели — это классы: <code>class Task(models.Model)</code> из первого проекта.</p>
+      <p><strong>Класс и объект.</strong> Класс — это чертёж, а <strong>объект</strong> — вещь, сделанная по чертежу. По одному классу <code>Task</code> можно сделать сколько угодно задач: <code>bread = Task("Купить хлеб")</code>.</p>
+      <p><strong>Как устроен класс:</strong></p>
+      <ul>
+      <li><code>class Task:</code> — начало описания, название класса принято писать с большой буквы;</li>
+      <li><code>def __init__(self, title):</code> — функция, которая срабатывает при создании объекта. В ней задают начальные значения: <code>self.title = title</code>;</li>
+      <li><code>self</code> — сам объект. Через него объект хранит свои значения, их называют <strong>атрибутами</strong>: <code>self.title</code>, <code>self.done</code>;</li>
+      <li>функции внутри класса называются <strong>методами</strong>: <code>def finish(self):</code>. Вызывают их через точку: <code>bread.finish()</code>.</li>
+      </ul>
+      <p>У каждого объекта свои атрибуты: если отметить одну задачу сделанной, другие не изменятся.</p>
+      <p><strong>Попробуйте:</strong> в первом примере создайте третью задачу и отметьте её. Во втором потратьте больше, чем есть в кошельке.</p>
+      <details>
+        <summary>Частая ошибка: забыли self в методе</summary>
+        <p>Python сам передаёт объект в метод первым значением. Если написать <code>def finish():</code> без <code>self</code>, вызов <code>bread.finish()</code> закончится ошибкой:
+          <code class="error-text">TypeError: Task.finish() takes 0 positional arguments but 1 was given</code></p>
+      </details>
+      <details>
+        <summary>Частая ошибка: без self. значение не сохранится</summary>
+        <p>Если в <code>__init__</code> написать <code>title = title</code> вместо <code>self.title = title</code>, это обычная переменная: после <code>__init__</code> она пропадёт. Обращение <code>bread.title</code> даст
+          <code class="error-text">AttributeError: 'Task' object has no attribute 'title'</code></p>
+      </details>
+      <p><strong>Коротко:</strong></p>
+      <ul>
+      <li>класс — чертёж, объект — вещь по чертежу: <code>bread = Task("Купить хлеб")</code>;</li>
+      <li><code>__init__</code> задаёт начальные значения, <code>self</code> — сам объект;</li>
+      <li>атрибуты — значения объекта (<code>self.title</code>), методы — его функции (<code>bread.finish()</code>).</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Пример 1. Задачи как объекты</span></div>
+  <pre><code>class Task:
+    def __init__(self, title):
+        self.title = title
+        self.done = False
+
+    def finish(self):
+        self.done = True
+
+bread = Task("Купить хлеб")
+lesson = Task("Выучить классы")
+lesson.finish()
+
+print(bread.title, bread.done)
+print(lesson.title, lesson.done)</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Пример 2. Кошелёк</span></div>
+  <pre><code>class Wallet:
+    def __init__(self, owner):
+        self.owner = owner
+        self.balance = 0
+
+    def add(self, amount):
+        self.balance += amount
+
+    def spend(self, amount):
+        if amount &gt; self.balance:
+            print("Не хватает денег на покупку за", amount)
+        else:
+            self.balance -= amount
+
+wallet = Wallet("Ерлан")
+wallet.add(5000)
+wallet.spend(1200)
+wallet.spend(10000)
+print(wallet.owner, "— осталось:", wallet.balance)</code></pre>
+</div>
+<article class="task" data-task="lesson-classes" data-level="easy">
+<div class="task-head"><h3>Задание: ученик и оценки</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите класс <code>Student</code>. При создании <code>Student("Аружан")</code> у объекта появляются атрибуты <code>name</code> и пустой список <code>grades</code>. Метод <code>add(grade)</code> добавляет оценку в список.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: ученик и оценки">class Student:
+    def __init__(self, name):
+        # сохраните имя и заведите пустой список оценок
+        pass
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> В <code>__init__</code>: <code>self.name = name</code> и <code>self.grades = []</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Метод: <code>def add(self, grade):</code> и внутри <code>self.grades.append(grade)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>class Student:
+    def __init__(self, name):
+        self.name = name
+        self.grades = []
+
+    def add(self, grade):
+        self.grades.append(grade)</code></pre></details>
+<template data-kind="tests">s = Student("Аружан")
+case('s.name', "Аружан")
+case('s.grades', [], "Сначала список оценок пустой")
+s.add(5)
+s.add(4)
+case('s.grades', [5, 4])
+case('Student("Ерлан").grades', [], "У каждого ученика свой список: создавайте его в __init__")</template>
+</article>
+<article class="task" data-task="lesson-classes-2" data-level="medium">
+<div class="task-head"><h3>Задание посложнее: средний балл</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Добавьте классу <code>Student</code> метод <code>average()</code>: он возвращает средний балл, округлённый до одного знака после запятой. Если оценок ещё нет, метод возвращает 0.</p>
+<textarea class="editor-area" rows="10" spellcheck="false" aria-label="Решение: средний балл">class Student:
+    def __init__(self, name):
+        self.name = name
+        self.grades = []
+
+    def add(self, grade):
+        self.grades.append(grade)
+
+    # допишите метод average
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Метод начинается так: <code>def average(self):</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Если список пустой, сразу верните 0: <code>if not self.grades: return 0</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Среднее — сумма, делённая на количество: <code>round(sum(self.grades) / len(self.grades), 1)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>class Student:
+    def __init__(self, name):
+        self.name = name
+        self.grades = []
+
+    def add(self, grade):
+        self.grades.append(grade)
+
+    def average(self):
+        if not self.grades:
+            return 0
+        return round(sum(self.grades) / len(self.grades), 1)</code></pre></details>
+<template data-kind="tests">s = Student("Дана")
+case('s.average()', 0, "Без оценок средний балл — 0")
+s.add(5)
+s.add(4)
+s.add(4)
+case('s.average()', 4.3)
+s.add(5)
+case('s.average()', 4.5)</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="classes"> Урок пройден</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="lesson-inherit">
+    <div class="lesson-text">
+      <h2>Урок 16. Классы дальше: __str__ и наследование</h2>
+      <p><strong>Зачем.</strong> Если напечатать объект, Python покажет что-то вроде <code>&lt;__main__.Task object at 0x7f3a…&gt;</code> — бесполезно. А ещё бывает, что один класс почти такой же, как другой, но с небольшим отличием. Копировать код целиком не нужно: для этого есть <strong>наследование</strong>.</p>
+      <p><strong>Метод __str__</strong> возвращает строку, которой объект показывается в <code>print()</code> и <code>str()</code>. В Django у моделей тоже есть <code>__str__</code>: именно его вы видите в админке вместо «Task object (1)».</p>
+      <p><strong>Наследование.</strong> <code>class SaleItem(Item):</code> значит «товар со скидкой — это тоже товар». Новый класс получает все атрибуты и методы старого, а менять можно только то, что отличается. Метод с тем же именем в новом классе заменяет старый.</p>
+      <p><strong>super()</strong> — обращение к классу-родителю. <code>super().__init__(title, price)</code> выполняет <code>__init__</code> родителя, чтобы не повторять его код.</p>
+      <p><strong>Где это в Django.</strong> <code>class Task(models.Model):</code> — ваша модель наследует от класса <code>Model</code> всё умение работать с базой данных: <code>save()</code>, <code>delete()</code>, <code>Task.objects</code>. Вы описываете только поля.</p>
+      <p><strong>Попробуйте:</strong> в первом примере поменяйте вид строки в <code>__str__</code>. Во втором добавьте в корзину ещё один товар со скидкой.</p>
+      <details>
+        <summary>Частая ошибка: __str__ ничего не вернул</summary>
+        <p>Метод <code>__str__</code> должен вернуть строку через <code>return</code>. Если вместо этого написать <code>print(...)</code>, вызов <code>print(task)</code> закончится ошибкой:
+          <code class="error-text">TypeError: __str__ returned non-string (type NoneType)</code></p>
+      </details>
+      <details>
+        <summary>Частая ошибка: забыли super().__init__</summary>
+        <p>Если в <code>__init__</code> наследника не вызвать <code>super().__init__(...)</code>, атрибуты родителя не появятся. Обращение к <code>item.title</code> даст
+          <code class="error-text">AttributeError: 'SaleItem' object has no attribute 'title'</code></p>
+      </details>
+      <p><strong>Коротко:</strong></p>
+      <ul>
+      <li><code>__str__</code> возвращает строку для <code>print()</code>;</li>
+      <li><code>class Child(Parent):</code> — наследник получает всё от родителя и меняет только нужное;</li>
+      <li><code>super().__init__(...)</code> выполняет <code>__init__</code> родителя.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Пример 1. Объект, который красиво печатается</span></div>
+  <pre><code>class Task:
+    def __init__(self, title):
+        self.title = title
+        self.done = False
+
+    def __str__(self):
+        if self.done:
+            return "[x] " + self.title
+        return "[ ] " + self.title
+
+task = Task("Сдать лабораторную")
+print(task)
+task.done = True
+print(task)</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Пример 2. Товар и товар со скидкой</span></div>
+  <pre><code>class Item:
+    def __init__(self, title, price):
+        self.title = title
+        self.price = price
+
+    def total(self):
+        return self.price
+
+class SaleItem(Item):
+    def __init__(self, title, price, discount):
+        super().__init__(title, price)
+        self.discount = discount
+
+    def total(self):
+        return self.price - self.price * self.discount // 100
+
+cart = [Item("Тетрадь", 350), SaleItem("Рюкзак", 12000, 25)]
+for item in cart:
+    print(item.title, item.total())</code></pre>
+</div>
+<article class="task" data-task="lesson-inherit" data-level="easy">
+<div class="task-head"><h3>Задание: книга на полке</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Допишите классу <code>Book</code> метод <code>__str__</code>, чтобы <code>print(Book("Абай жолы", "Мухтар Ауэзов"))</code> печатал <code>«Абай жолы», Мухтар Ауэзов</code>.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: книга на полке">class Book:
+    def __init__(self, title, author):
+        self.title = title
+        self.author = author
+
+    # допишите __str__
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Метод начинается так: <code>def __str__(self):</code> и должен вернуть строку через <code>return</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Удобно собрать строку через f-строку: <code>return f"«{self.title}», {self.author}"</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>class Book:
+    def __init__(self, title, author):
+        self.title = title
+        self.author = author
+
+    def __str__(self):
+        return f"«{self.title}», {self.author}"</code></pre></details>
+<template data-kind="tests">case('str(Book("Абай жолы", "Мухтар Ауэзов"))', "«Абай жолы», Мухтар Ауэзов")
+case('str(Book("Кто я?", "Аружан"))', "«Кто я?», Аружан")</template>
+</article>
+<article class="task" data-task="lesson-inherit-2" data-level="medium">
+<div class="task-head"><h3>Задание посложнее: кто как говорит</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>У класса <code>Animal</code> есть имя и метод <code>intro()</code>, который возвращает «Имя говорит: звук». Сделайте два наследника: <code>Cat</code>, у которого <code>speak()</code> возвращает <code>"Мяу"</code>, и <code>Dog</code> — <code>"Гав"</code>. Метод <code>intro()</code> трогать не нужно.</p>
+<textarea class="editor-area" rows="12" spellcheck="false" aria-label="Решение: кто как говорит">class Animal:
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        return "..."
+
+    def intro(self):
+        return f"{self.name} говорит: {self.speak()}"
+
+# сделайте классы Cat и Dog
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Наследник объявляется так: <code>class Cat(Animal):</code>. <code>__init__</code> писать не нужно — он достанется от <code>Animal</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Внутри наследника замените только звук: <code>def speak(self): return "Мяу"</code>. Так же сделайте <code>Dog</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>class Animal:
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        return "..."
+
+    def intro(self):
+        return f"{self.name} говорит: {self.speak()}"
+
+class Cat(Animal):
+    def speak(self):
+        return "Мяу"
+
+class Dog(Animal):
+    def speak(self):
+        return "Гав"</code></pre></details>
+<template data-kind="tests">case('Cat("Барсик").intro()', "Барсик говорит: Мяу")
+case('Dog("Шарик").intro()', "Шарик говорит: Гав")
+case('isinstance(Cat("Мурка"), Animal)', True, "Cat должен наследовать от Animal: class Cat(Animal)")
+case('Animal("Кто-то").intro()', "Кто-то говорит: ...", "Класс Animal менять не нужно")</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="inherit"> Урок пройден</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="lesson-decorators">
+    <div class="lesson-text">
+      <h2>Урок 17. Декораторы: что значит @ над функцией</h2>
+      <p><strong>Зачем.</strong> В первом проекте страница на Flask начинается со строки <code>@app.route("/")</code>. Это <strong>декоратор</strong>. Разберёмся, как он устроен, — и он перестанет быть магией.</p>
+      <p><strong>Функция — тоже значение.</strong> Функцию можно положить в переменную или в словарь и передать в другую функцию, как число или строку. Важно не путать: <code>greet</code> — сама функция, а <code>greet()</code> — её вызов и результат.</p>
+      <p><strong>Декоратор</strong> — функция, которая получает функцию и возвращает функцию: ту же самую или новую «обёртку» вокруг неё. Запись</p>
+      <p><code>@shout</code><br><code>def greet(): …</code></p>
+      <p>значит ровно то же, что <code>greet = shout(greet)</code> после обычного <code>def</code>. Символ <code>@</code> — короткая запись.</p>
+      <p><strong>Как работает @app.route.</strong> Помните словарь страниц из урока 12? <code>app.route("/")</code> возвращает декоратор, который кладёт вашу функцию в такой же словарь «адрес → функция» и возвращает её обратно. Когда браузер просит <code>/</code>, Flask находит функцию в словаре и вызывает. Во втором примере — маленькая копия этого механизма.</p>
+      <p><strong>Попробуйте:</strong> в первом примере уберите строку <code>@shout</code> и запустите снова. Во втором добавьте страницу <code>/contacts</code>.</p>
+      <details>
+        <summary>Частая ошибка: декоратор ничего не вернул</summary>
+        <p>Декоратор обязан вернуть функцию. Если забыть <code>return</code>, на месте функции окажется <code>None</code>, и её вызов закончится ошибкой:
+          <code class="error-text">TypeError: 'NoneType' object is not callable</code></p>
+      </details>
+      <details>
+        <summary>Частая ошибка: вызвали функцию вместо того, чтобы передать</summary>
+        <p><code>pages["/"] = home()</code> кладёт в словарь не функцию, а её результат — строку. Чтобы положить саму функцию, пишите без скобок: <code>pages["/"] = home</code>.</p>
+      </details>
+      <p><strong>Коротко:</strong></p>
+      <ul>
+      <li>функцию можно передавать и хранить, как любое значение: <code>greet</code> без скобок;</li>
+      <li>декоратор получает функцию и возвращает функцию; <code>@shout</code> над <code>def greet</code> — это <code>greet = shout(greet)</code>;</li>
+      <li><code>@app.route("/")</code> записывает функцию в словарь адресов Flask.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Пример 1. Обёртка вокруг функции</span></div>
+  <pre><code>def shout(func):
+    def wrapper():
+        return func().upper() + "!"
+    return wrapper
+
+@shout
+def greet():
+    return "привет"
+
+print(greet())</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Пример 2. Свой маленький route</span></div>
+  <pre><code>pages = {}
+
+def route(path):
+    def register(func):
+        pages[path] = func
+        return func
+    return register
+
+@route("/")
+def home():
+    return "Главная страница"
+
+@route("/about")
+def about():
+    return "О нас"
+
+for path in pages:
+    print(path, "→", pages[path]())</code></pre>
+</div>
+<article class="task" data-task="lesson-decorators" data-level="easy">
+<div class="task-head"><h3>Задание: восклицательный знак</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите декоратор <code>exclaim</code>: функция, обёрнутая им, возвращает тот же текст, но с восклицательным знаком в конце.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: восклицательный знак">def exclaim(func):
+    # верните обёртку, которая добавляет "!" к результату func()
+    pass
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Внутри <code>exclaim</code> опишите обёртку: <code>def wrapper():</code> и в ней <code>return func() + "!"</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Последняя строка декоратора — <code>return wrapper</code>, без скобок: возвращаем саму обёртку.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def exclaim(func):
+    def wrapper():
+        return func() + "!"
+    return wrapper</code></pre></details>
+<template data-kind="tests">@exclaim
+def hello():
+    return "Сәлем"
+
+@exclaim
+def done():
+    return "Готово"
+
+case('hello()', "Сәлем!")
+case('done()', "Готово!")</template>
+</article>
+<article class="task" data-task="lesson-decorators-2" data-level="medium">
+<div class="task-head"><h3>Задание посложнее: маршруты как во Flask</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите декоратор <code>route(path)</code>, который записывает функцию в словарь <code>ROUTES</code> под адресом <code>path</code> и возвращает её без изменений. И функцию <code>handle(path)</code>: она вызывает функцию для этого адреса и возвращает её ответ, а если адреса нет — возвращает <code>"404"</code>.</p>
+<textarea class="editor-area" rows="9" spellcheck="false" aria-label="Решение: маршруты как во Flask">ROUTES = {}
+
+def route(path):
+    # верните декоратор, который кладёт функцию в ROUTES[path]
+    pass
+
+def handle(path):
+    # вызовите функцию для path или верните "404"
+    pass
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Как во втором примере: внутри <code>route</code> опишите <code>def register(func):</code>, а в конце <code>route</code> напишите <code>return register</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> В <code>register</code>: <code>ROUTES[path] = func</code> и <code>return func</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> В <code>handle</code>: <code>if path in ROUTES: return ROUTES[path]()</code>, а после условия — <code>return "404"</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>ROUTES = {}
+
+def route(path):
+    def register(func):
+        ROUTES[path] = func
+        return func
+    return register
+
+def handle(path):
+    if path in ROUTES:
+        return ROUTES[path]()
+    return "404"</code></pre></details>
+<template data-kind="tests">@route("/")
+def home():
+    return "Главная"
+
+@route("/contacts")
+def contacts():
+    return "Контакты"
+
+case('handle("/")', "Главная")
+case('handle("/contacts")', "Контакты")
+case('handle("/nope")', "404", "Если адреса нет в ROUTES, верните \"404\"")
+case('home()', "Главная", "Декоратор должен вернуть саму функцию: return func")</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="decorators"> Урок пройден</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="project-habits">
+    <div class="lesson-text">
+      <h2>Мини-проект 5. Трекер привычек</h2>
+      <p><strong>Что сделаем.</strong> Программу, которая помнит привычки — «Зарядка», «Читать 20 минут» — и сколько дней подряд вы их выполняли. Данные сохраняются в JSON-файл, поэтому не пропадают между запусками. Здесь соединяется всё из этой части: файлы, JSON и классы.</p>
+      <p><strong>Как устроено:</strong></p>
+      <ul>
+      <li>класс <code>Tracker</code> хранит словарь <code>habits</code>: название привычки → сколько раз она выполнена;</li>
+      <li>метод <code>add(name)</code> добавляет привычку со счётом 0, <code>mark(name)</code> прибавляет единицу, <code>count(name)</code> возвращает счёт;</li>
+      <li><code>save(path)</code> записывает словарь в JSON-файл, а <code>load(path)</code> читает его обратно.</li>
+      </ul>
+      <p>Так же устроены настоящие приложения: объект с данными в памяти и файл или база, куда данные сохраняются.</p>
+      <p><strong>Попробуйте:</strong> запустите пример несколько раз подряд. Счёт растёт, потому что трекер загружает прошлое состояние из файла.</p>
+      <p><strong>Коротко:</strong> класс держит данные и умеет с ними работать, JSON-файл хранит их между запусками.</p>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Пример. Трекер, который помнит прошлые запуски</span></div>
+  <pre><code>import json
+
+class Tracker:
+    def __init__(self):
+        self.habits = {}
+
+    def add(self, name):
+        if name not in self.habits:
+            self.habits[name] = 0
+
+    def mark(self, name):
+        self.habits[name] += 1
+
+    def save(self, path):
+        with open(path, "w", encoding="utf-8") as file:
+            json.dump(self.habits, file, ensure_ascii=False)
+
+    def load(self, path):
+        try:
+            with open(path, encoding="utf-8") as file:
+                self.habits = json.load(file)
+        except FileNotFoundError:
+            self.habits = {}
+
+tracker = Tracker()
+tracker.load("habits.json")
+tracker.add("Зарядка")
+tracker.add("Читать 20 минут")
+tracker.mark("Зарядка")
+tracker.save("habits.json")
+
+for name in tracker.habits:
+    print(name, "— выполнено раз:", tracker.habits[name])</code></pre>
+</div>
+<article class="task" data-task="project-habits" data-level="hard">
+<div class="task-head"><h3>Задание: сохранить и загрузить трекер</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p>В классе <code>Tracker</code> уже есть <code>add</code>, <code>mark</code> и <code>count</code>. Допишите <code>save(path)</code> и <code>load(path)</code>: первый сохраняет словарь <code>habits</code> в JSON-файл, второй читает его обратно. Если файла нет, <code>load</code> оставляет трекер пустым.</p>
+<textarea class="editor-area" rows="18" spellcheck="false" aria-label="Решение: сохранить и загрузить трекер">import json
+
+class Tracker:
+    def __init__(self):
+        self.habits = {}
+
+    def add(self, name):
+        if name not in self.habits:
+            self.habits[name] = 0
+
+    def mark(self, name):
+        self.habits[name] += 1
+
+    def count(self, name):
+        return self.habits.get(name, 0)
+
+    def save(self, path):
+        pass
+
+    def load(self, path):
+        pass
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> В <code>save</code>: откройте файл в режиме <code>"w"</code> и вызовите <code>json.dump(self.habits, file, ensure_ascii=False)</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> В <code>load</code>: откройте файл для чтения и присвойте <code>self.habits = json.load(file)</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Чтобы отсутствие файла не было ошибкой, оберните чтение в <code>try:</code> и <code>except FileNotFoundError:</code> — как в уроке 10. В <code>except</code> оставьте <code>self.habits = {}</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>import json
+
+class Tracker:
+    def __init__(self):
+        self.habits = {}
+
+    def add(self, name):
+        if name not in self.habits:
+            self.habits[name] = 0
+
+    def mark(self, name):
+        self.habits[name] += 1
+
+    def count(self, name):
+        return self.habits.get(name, 0)
+
+    def save(self, path):
+        with open(path, "w", encoding="utf-8") as file:
+            json.dump(self.habits, file, ensure_ascii=False)
+
+    def load(self, path):
+        try:
+            with open(path, encoding="utf-8") as file:
+                self.habits = json.load(file)
+        except FileNotFoundError:
+            self.habits = {}</code></pre></details>
+<template data-kind="tests">first = Tracker()
+first.add("Зарядка")
+first.mark("Зарядка")
+first.mark("Зарядка")
+first.add("Чтение")
+first.save("habits-test.json")
+second = Tracker()
+second.load("habits-test.json")
+case('second.count("Зарядка")', 2, "load должен вернуть то, что сохранил save")
+case('second.count("Чтение")', 0)
+case('sorted(second.habits)', ["Зарядка", "Чтение"])
+empty = Tracker()
+empty.load("no-such-file.json")
+case('empty.habits', {}, "Если файла нет, трекер остаётся пустым: try и except FileNotFoundError")</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="project-habits"> Урок пройден</label>
+    </div>
+  </li>
 </ol>
 </body>
 </html>
