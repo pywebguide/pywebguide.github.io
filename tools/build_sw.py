@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SKIP_DIRS = {".git", ".github", "tools", "docs", "examples", "pagefind", "node_modules", "__pycache__"}
+SKIP_DIRS = {".git", ".github", "tools", "docs", "drafts", "examples", "pagefind", "node_modules", "__pycache__"}
 # Не публикуются (см. .github/workflows/pages.yml): их правка не должна менять версию кэша
 SKIP_FILES = {"sw.js", "README.txt", "README.md", "LICENSE", "CLAUDE.md", ".gitignore"}
 

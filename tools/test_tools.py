@@ -217,7 +217,7 @@ class ServiceWorker(unittest.TestCase):
         self.assertNotIn("README.txt", files)
         self.assertNotIn("CLAUDE.md", files)
         self.assertNotIn("sw.js", files)
-        self.assertFalse(any(name.startswith(("tools/", "docs/", "examples/")) or "__pycache__" in name for name in files))
+        self.assertFalse(any(name.startswith(("tools/", "docs/", "drafts/", "examples/")) or "__pycache__" in name for name in files))
 
 
 if __name__ == "__main__":

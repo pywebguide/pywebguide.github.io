@@ -1,0 +1,124 @@
+<!doctype html>
+<!-- Черновик части 5 «Python с нуля» (см. docs/roadmap.md). На сайт не публикуется.
+     Уроки пишутся здесь по одному; когда часть готова, она становится страницей start-5.html.
+     Проверка черновика: python tools/check_draft.py drafts/start-5.html -->
+<html lang="ru">
+<head><meta charset="utf-8"><title>Черновик: Python с нуля, часть 5</title></head>
+<body>
+<ol class="project-steps" data-progress-list="start">
+  <li class="project-step lesson" id="lesson-files">
+    <div class="lesson-text">
+      <h2>Урок 13. Файлы: сохранить и прочитать</h2>
+      <p><strong>Зачем.</strong> Пока программа работает, данные живут в переменных. Программа закончилась — всё пропало. Чтобы список задач, заметки или рекорд в игре дожили до следующего запуска, их записывают в <strong>файл</strong>. Сайты делают так же: журналы работы сервера, настройки и загруженные картинки лежат в файлах.</p>
+      <p><strong>Как открыть файл.</strong> Функция <code>open()</code> открывает файл, а конструкция <code>with</code> сама закроет его, когда блок закончится: <code>with open("notes.txt", "w", encoding="utf-8") as file:</code>. Внутри блока с файлом работают через переменную <code>file</code>.</p>
+      <p><strong>Режим</strong> — второе значение в скобках:</p>
+      <ul>
+      <li><code>"r"</code> — прочитать. Это режим по умолчанию, его можно не писать. Если файла нет, будет ошибка;</li>
+      <li><code>"w"</code> — записать заново: файл создаётся, а всё, что в нём было, стирается;</li>
+      <li><code>"a"</code> — дописать в конец, ничего не стирая.</li>
+      </ul>
+      <p><strong>Запись и чтение.</strong> <code>file.write("текст\n")</code> записывает строку. Перенос строки <code>\n</code> ставьте сами, иначе строки слипнутся. <code>file.read()</code> возвращает всё содержимое одной строкой, <code>file.readlines()</code> — список строк, а цикл <code>for line in file:</code> читает файл по строке.</p>
+      <p><strong>Кодировка.</strong> Пишите <code>encoding="utf-8"</code>. Без неё на Windows русские и казахские буквы могут превратиться в непонятные символы.</p>
+      <p><strong>Где лежит файл.</strong> На компьютере файл появится в той папке, откуда запущена программа. Здесь, в браузере, файлы хранятся в памяти страницы и пропадают после её перезагрузки.</p>
+      <p><strong>Попробуйте:</strong> запустите второй пример несколько раз подряд — записей станет больше, потому что режим <code>"a"</code> дописывает. Затем замените <code>"a"</code> на <code>"w"</code> и посмотрите, что изменится.</p>
+      <details>
+        <summary>Частая ошибка: файла ещё нет</summary>
+        <p>Если открыть для чтения файл, которого нет, Python остановится:
+          <code class="error-text">FileNotFoundError: [Errno 2] No such file or directory: 'notes.txt'</code>
+          Проверьте имя файла и папку, из которой запускаете программу. Или сначала создайте файл режимом <code>"w"</code>.</p>
+      </details>
+      <details>
+        <summary>Частая ошибка: режим "w" стёр всё</summary>
+        <p>Хотели добавить строку, а открыли файл в режиме <code>"w"</code> — старое содержимое пропало. Чтобы дописать, нужен режим <code>"a"</code>.</p>
+      </details>
+      <p><strong>Коротко:</strong></p>
+      <ul>
+      <li><code>with open(имя, режим, encoding="utf-8") as file:</code> — открыть файл, <code>with</code> закроет его сам;</li>
+      <li><code>"w"</code> — записать заново, <code>"a"</code> — дописать, <code>"r"</code> — прочитать;</li>
+      <li><code>file.write()</code> пишет строку, <code>file.read()</code> читает всё, <code>for line in file:</code> — по строке.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Пример 1. Записать и прочитать</span></div>
+  <pre><code>with open("notes.txt", "w", encoding="utf-8") as file:
+    file.write("Купить хлеб\n")
+    file.write("Выучить Python\n")
+
+with open("notes.txt", encoding="utf-8") as file:
+    text = file.read()
+
+print(text)
+print("Символов в файле:", len(text))</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Пример 2. Журнал запусков</span></div>
+  <pre><code>with open("visits.txt", "a", encoding="utf-8") as file:
+    file.write("Программа запущена\n")
+
+with open("visits.txt", encoding="utf-8") as file:
+    lines = file.readlines()
+
+print("Записей в журнале:", len(lines))</code></pre>
+</div>
+<article class="task" data-task="lesson-files" data-level="easy">
+<div class="task-head"><h3>Задание: сохранить заметку</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите функцию <code>save(text)</code>, которая записывает <code>text</code> в файл <code>note.txt</code>. Каждый вызов должен заменять старую заметку новой.</p>
+<textarea class="editor-area" rows="4" spellcheck="false" aria-label="Решение: сохранить заметку">def save(text):
+    # запишите text в файл note.txt
+    pass
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Откройте файл в режиме <code>"w"</code>: <code>with open("note.txt", "w", encoding="utf-8") as file:</code>. Этот режим стирает старую заметку.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Внутри блока запишите текст: <code>file.write(text)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def save(text):
+    with open("note.txt", "w", encoding="utf-8") as file:
+        file.write(text)</code></pre></details>
+<template data-kind="tests">save("Первая заметка")
+case('open("note.txt", encoding="utf-8").read()', "Первая заметка")
+save("Вторая")
+case('open("note.txt", encoding="utf-8").read()', "Вторая", "Старая заметка должна стираться: нужен режим \"w\"")</template>
+</article>
+<article class="task" data-task="lesson-files-2" data-level="medium">
+<div class="task-head"><h3>Задание посложнее: сколько дел в списке</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>В файле записаны дела, по одному в строке, но встречаются и пустые строки. Напишите функцию <code>count_lines(path)</code>, которая возвращает, сколько в файле <code>path</code> непустых строк.</p>
+<textarea class="editor-area" rows="4" spellcheck="false" aria-label="Решение: сколько дел в списке">def count_lines(path):
+    # откройте файл и посчитайте непустые строки
+    pass
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Откройте файл для чтения и пройдите по строкам: <code>with open(path, encoding="utf-8") as file:</code> и внутри <code>for line in file:</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> У пустой строки после <code>line.strip()</code> ничего не остаётся, а пустая строка в <code>if</code> считается ложью. Поэтому подойдёт <code>if line.strip():</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Заведите счётчик <code>count = 0</code>, прибавляйте единицу для каждой непустой строки и верните его в конце: <code>return count</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def count_lines(path):
+    count = 0
+    with open(path, encoding="utf-8") as file:
+        for line in file:
+            if line.strip():
+                count += 1
+    return count</code></pre></details>
+<template data-kind="tests">with open("todo-test.txt", "w", encoding="utf-8") as f:
+    f.write("Купить хлеб\nВыучить Python\n\nПозвонить маме\n")
+case('count_lines("todo-test.txt")', 3, "Пустые строки не считаются: проверьте line.strip()")
+with open("empty-test.txt", "w", encoding="utf-8") as f:
+    f.write("")
+case('count_lines("empty-test.txt")', 0, "В пустом файле дел нет: должно получиться 0")</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="files"> Урок пройден</label>
+    </div>
+  </li>
+</ol>
+</body>
+</html>
