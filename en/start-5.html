@@ -1,0 +1,1051 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из start-5.html. Правьте tools/i18n/en.json, а не этот файл. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Files, JSON, classes and decorators in Python — PyWeb Guide</title>
+  <meta name="description" content="Python from scratch, part 5: reading and writing files, JSON, your own classes and inheritance, decorators and the Habit Tracker project. Runs in a browser.">
+  <link rel="canonical" href="https://pywebguide.github.io/en/start-5.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/start-5.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/start-5.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/start-5.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/start-5.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Files, JSON, classes and decorators in Python">
+  <meta property="og:description" content="Python from scratch, part 5: reading and writing files, JSON, your own classes and inheritance, decorators and the Habit Tracker project. Runs in a browser.">
+  <meta property="og:url" content="https://pywebguide.github.io/en/start-5.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/start-5.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Files, classes and decorators — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/en/start-5.png">
+  <meta name="twitter:image:alt" content="Files, classes and decorators — PyWeb Guide">
+  <meta name="theme-color" content="#ffd249">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/en/start-5.html#resource",
+     "name": "Files, classes and decorators",
+     "description": "Python from scratch, part 5: reading and writing files, JSON, your own classes and inheritance, decorators and the Habit Tracker project. Runs in a browser.",
+     "url": "https://pywebguide.github.io/en/start-5.html",
+     "inLanguage": "en",
+     "educationalLevel": "Beginner",
+     "learningResourceType": "Lesson",
+     "timeRequired": "PT1H30M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-03",
+     "image": "https://pywebguide.github.io/assets/og/en/start-5.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/en/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "E. Zhanguzhin",
+      "url": "https://pywebguide.github.io/en/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/en/start-5.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Home",
+       "item": "https://pywebguide.github.io/en/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "From scratch",
+       "item": "https://pywebguide.github.io/en/start.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "Part 5",
+       "item": "https://pywebguide.github.io/en/start-5.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+        <ul class="nav-menu">
+          <li><a class="nav-link active" href="start.html">From scratch</a></li>
+          <li><a class="nav-link" href="course.html">Full course</a></li>
+          <li><a class="nav-link" href="project.html">First project</a></li>
+          <li><a class="nav-link" href="playground.html">Sandbox</a></li>
+          <li><a class="nav-link" href="glossary.html">Glossary</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link">More <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Understand</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">About Python</a></li>
+              <li><a href="frameworks.html">Frameworks</a></li>
+              <li><a href="databases.html">Databases</a></li>
+              <li><a href="templates.html">Templates and forms</a></li>
+              <li><a href="auth.html">Authentication</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="testing.html">Testing</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Build</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Setting up your computer</a></li>
+              <li><a href="django-next.html">Django next steps</a></li>
+              <li><a href="fastapi.html">API with FastAPI</a></li>
+              <li><a href="project2.html">Second project</a></li>
+              <li><a href="deploy.html">Deployment</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Practice</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Exercises</a></li>
+              <li><a href="cheatsheet.html">Cheat sheet</a></li>
+              <li><a href="exam.html">Final test</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Site</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">My progress</a></li>
+              <li><a href="contacts.html">Contact</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Site language">
+            <a href="../start-5.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="../kk/start-5.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="start-5.html" hreflang="en" lang="en" aria-current="true">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Light theme">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<a href="index.html">Home</a> <span aria-hidden="true">/</span> <a href="start.html">From scratch</a> <span aria-hidden="true">/</span> <span>Part 5</span>
+</nav>
+<h1>Files, classes and decorators</h1>
+<p class="lead">The fifth and final part of the “Python from scratch” course: how to save data to files and JSON, describe your own data types with classes and what <code>@</code> above a function means. You will meet all of this in every Flask and Django project. Lessons 13–17 and a mini-project: a habit tracker.</p>
+<p class="note">On the first run the browser loads Python, which takes a few seconds. Unfamiliar words are in the <a href="glossary.html">glossary</a> (in Russian for now).</p>
+<div class="progress-box" data-progress="start" data-progress-total="23">
+  <p class="progress-label" role="status" aria-live="polite"><span data-progress-count>0</span> of 23 lessons and projects done</p>
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+  <button class="btn btn-secondary progress-reset" type="button" data-progress-reset hidden>Reset progress</button>
+</div>
+</div></div>
+<section class="section" aria-label="Lessons">
+<div class="container">
+<nav class="part-nav" aria-label="Parts of the “Python from scratch” course">
+<ol class="course-list part-list">
+  <li><a href="start.html"><strong>First steps</strong><span>Lessons 0–4: programs, numbers, variables, strings</span></a></li>
+  <li><a href="start-2.html"><strong>Conditions, lists and loops</strong><span>Lessons 5–7 and a mini-project: a discount calculator</span></a></li>
+  <li><a href="start-3.html"><strong>Functions and dictionaries</strong><span>Lessons 8–9 and two mini-projects: a shopping cart and a quiz</span></a></li>
+  <li><a href="start-4.html"><strong>Errors, modules and websites</strong><span>Lessons 10–12 and a mini-project: guess the number</span></a></li>
+  <li><a href="start-5.html" aria-current="page"><strong>Files, classes and decorators</strong><span>Lessons 13–17 and a mini-project: a habit tracker</span></a></li>
+</ol>
+</nav>
+<ol class="project-steps" data-progress-list="start">
+  <li class="project-step lesson" id="lesson-files">
+    <div class="lesson-text">
+      <h2>Lesson 13. Files: save and read</h2>
+      <p><strong>Why.</strong> While a program runs, its data lives in variables. When the program ends, everything is gone. To keep a to-do list, notes or a high score until the next run, you write them to a <strong>file</strong>. Websites do the same: server logs, settings and uploaded pictures are stored in files.</p>
+      <p><strong>How to open a file.</strong> The <code>open()</code> function opens a file, and the <code>with</code> statement closes it for you when the block ends: <code>with open("notes.txt", "w", encoding="utf-8") as file:</code>. Inside the block you work with the file through the <code>file</code> variable.</p>
+      <p>The <strong>mode</strong> is the second value in the brackets:</p>
+      <ul>
+      <li><code>"r"</code> — read. This is the default mode, so you can leave it out. If the file does not exist, you get an error;</li>
+      <li><code>"w"</code> — write from scratch: the file is created, and everything that was in it is erased;</li>
+      <li><code>"a"</code> — append to the end without erasing anything.</li>
+      </ul>
+      <p><strong>Writing and reading.</strong> <code>file.write("text\n")</code> writes a string. Add the line break <code>\n</code> yourself, or the lines will run together. <code>file.read()</code> returns the whole content as one string, <code>file.readlines()</code> returns a list of lines, and the loop <code>for line in file:</code> reads the file line by line.</p>
+      <p><strong>Encoding.</strong> Write <code>encoding="utf-8"</code>. Without it, letters such as ü or Kazakh ә may turn into strange symbols on Windows.</p>
+      <p><strong>Where the file is.</strong> On a computer the file appears in the folder the program was started from. Here, in the browser, files live in the page’s memory and disappear when you reload it.</p>
+      <p><strong>Try it:</strong> run the second example several times in a row — the number of entries grows, because mode <code>"a"</code> appends. Then replace <code>"a"</code> with <code>"w"</code> and see what changes.</p>
+      <details>
+        <summary>Common mistake: the file does not exist yet</summary>
+        <p>If you open a file for reading and it does not exist, Python stops: <code class="error-text">FileNotFoundError: [Errno 2] No such file or directory: 'notes.txt'</code> Check the file name and the folder you run the program from. Or create the file first with mode <code>"w"</code>.</p>
+      </details>
+      <details>
+        <summary>Common mistake: mode "w" erased everything</summary>
+        <p>You wanted to add a line but opened the file in mode <code>"w"</code> — the old content is gone. To append, you need mode <code>"a"</code>.</p>
+      </details>
+      <p><strong>In short:</strong></p>
+      <ul>
+      <li><code>with open(name, mode, encoding="utf-8") as file:</code> — open a file, <code>with</code> closes it for you;</li>
+      <li><code>"w"</code> — write from scratch, <code>"a"</code> — append, <code>"r"</code> — read;</li>
+      <li><code>file.write()</code> writes a string, <code>file.read()</code> reads everything, <code>for line in file:</code> reads line by line.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Example 1. Write and read</span></div>
+  <pre><code>with open("notes.txt", "w", encoding="utf-8") as file:
+    file.write("Buy bread\n")
+    file.write("Learn Python\n")
+
+with open("notes.txt", encoding="utf-8") as file:
+    text = file.read()
+
+print(text)
+print("Characters in the file:", len(text))</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Example 2. A run log</span></div>
+  <pre><code>with open("visits.txt", "a", encoding="utf-8") as file:
+    file.write("The program started\n")
+
+with open("visits.txt", encoding="utf-8") as file:
+    lines = file.readlines()
+
+print("Entries in the log:", len(lines))</code></pre>
+</div>
+<article class="task" data-task="lesson-files" data-level="easy">
+<div class="task-head"><h3>Exercise: save a note</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Write a function <code>save(text)</code> that writes <code>text</code> to the file <code>note.txt</code>. Every call should replace the old note with the new one.</p>
+<textarea class="editor-area" rows="4" spellcheck="false" aria-label="Solution: save a note">def save(text):
+    # write text to the file note.txt
+    pass
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Open the file in mode <code>"w"</code>: <code>with open("note.txt", "w", encoding="utf-8") as file:</code>. This mode erases the old note.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Inside the block write the text: <code>file.write(text)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show the solution</summary><pre><code>def save(text):
+    with open("note.txt", "w", encoding="utf-8") as file:
+        file.write(text)</code></pre></details>
+<template data-kind="tests">save("First note")
+case('open("note.txt", encoding="utf-8").read()', "First note")
+save("Second")
+case('open("note.txt", encoding="utf-8").read()', "Second", "The old note must be erased: you need mode \"w\"")</template>
+</article>
+<article class="task" data-task="lesson-files-2" data-level="medium">
+<div class="task-head"><h3>A harder exercise: how many tasks are on the list</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>A file holds tasks, one per line, but there are empty lines too. Write a function <code>count_lines(path)</code> that returns how many non-empty lines the file <code>path</code> has.</p>
+<textarea class="editor-area" rows="4" spellcheck="false" aria-label="Solution: how many tasks are on the list">def count_lines(path):
+    # open the file and count the non-empty lines
+    pass
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Open the file for reading and go through the lines: <code>with open(path, encoding="utf-8") as file:</code> and inside it <code>for line in file:</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> After <code>line.strip()</code> nothing is left of an empty line, and an empty string counts as false in <code>if</code>. So <code>if line.strip():</code> will do.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Start a counter <code>count = 0</code>, add one for every non-empty line and return it at the end: <code>return count</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show the solution</summary><pre><code>def count_lines(path):
+    count = 0
+    with open(path, encoding="utf-8") as file:
+        for line in file:
+            if line.strip():
+                count += 1
+    return count</code></pre></details>
+<template data-kind="tests">with open("todo-test.txt", "w", encoding="utf-8") as f:
+    f.write("Buy bread\nLearn Python\n\nCall mum\n")
+case('count_lines("todo-test.txt")', 3, "Empty lines do not count: check line.strip()")
+with open("empty-test.txt", "w", encoding="utf-8") as f:
+    f.write("")
+case('count_lines("empty-test.txt")', 0, "An empty file has no tasks: the answer should be 0")</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="files"> Lesson done</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="lesson-json">
+    <div class="lesson-text">
+      <h2>Lesson 14. JSON: data everyone understands</h2>
+      <p><strong>Why.</strong> You can only write text to a file. So how do you save a to-do list or a dictionary of settings and get them back later? That is what <strong>JSON</strong> is for — a text format for data. Almost every programming language understands it, and it is how websites and APIs pass data around: in the REST API section you will see JSON in every server response.</p>
+      <p><strong>What JSON looks like.</strong> Almost like Python dictionaries and lists: <code>{"name": "Aruzhan", "courses": ["Python", "HTML"]}</code>. The differences are small: strings use double quotes only, <code>True</code> and <code>False</code> are written as <code>true</code> and <code>false</code>, and <code>None</code> as <code>null</code>.</p>
+      <p>The <strong>json module</strong> converts data both ways:</p>
+      <ul>
+      <li><code>json.dumps(data)</code> — Python → JSON string; <code>json.loads(string)</code> — JSON string → Python;</li>
+      <li><code>json.dump(data, file)</code> and <code>json.load(file)</code> — the same, but straight to or from a file.</li>
+      </ul>
+      <p>The <code>s</code> at the end stands for “string”. Without it, the functions work with a file.</p>
+      <p><strong>Two useful settings.</strong> <code>ensure_ascii=False</code> keeps letters such as ë, ó or Kazakh ә as they are; otherwise “Zoë” becomes <code>Zo\u00eb</code>. <code>indent=2</code> spreads JSON over lines with indents, so it is easy to read.</p>
+      <p><strong>Try it:</strong> in the first example remove <code>ensure_ascii=False</code> and see what happens to the name. In the second add your own task to the list.</p>
+      <details>
+        <summary>Common mistake: single quotes</summary>
+        <p>JSON strings use double quotes only. <code>json.loads("{'name': 'Anya'}")</code> ends with an error: <code class="error-text">json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)</code></p>
+      </details>
+      <details>
+        <summary>Common mistake: mixing up dump and dumps</summary>
+        <p><code>json.dumps</code> returns a string, while <code>json.dump</code> writes to a file and expects it as the second value. If you call <code>json.dump(tasks)</code> without a file, Python reminds you: <code class="error-text">TypeError: dump() missing 1 required positional argument: 'fp'</code></p>
+      </details>
+      <p><strong>In short:</strong></p>
+      <ul>
+      <li>JSON is a text format for dictionaries, lists, strings, numbers and <code>true</code> / <code>false</code> / <code>null</code>;</li>
+      <li><code>dumps</code> and <code>loads</code> work with a string, <code>dump</code> and <code>load</code> with a file;</li>
+      <li><code>ensure_ascii=False</code> keeps letters as they are, <code>indent=2</code> makes JSON readable.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Example 1. A dictionary to JSON and back</span></div>
+  <pre><code>import json
+
+student = {"name": "Zoë", "age": 16, "courses": ["Python", "HTML"], "online": True}
+
+text = json.dumps(student, ensure_ascii=False)
+print(text)
+print(type(text))
+
+back = json.loads(text)
+print(back["courses"][0])</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Example 2. A to-do list in a file</span></div>
+  <pre><code>import json
+
+tasks = [
+    {"title": "Buy bread", "done": False},
+    {"title": "Learn JSON", "done": True},
+]
+
+with open("tasks.json", "w", encoding="utf-8") as file:
+    json.dump(tasks, file, ensure_ascii=False, indent=2)
+
+with open("tasks.json", encoding="utf-8") as file:
+    loaded = json.load(file)
+
+for task in loaded:
+    if task["done"]:
+        print("[x]", task["title"])
+    else:
+        print("[ ]", task["title"])</code></pre>
+</div>
+<article class="task" data-task="lesson-json" data-level="easy">
+<div class="task-head"><h3>Exercise: JSON with letters</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Write a function <code>to_json(data)</code> that returns a JSON string in which letters such as ó or ә stay letters.</p>
+<textarea class="editor-area" rows="4" spellcheck="false" aria-label="Solution: JSON with letters">import json
+
+def to_json(data):
+    # return a JSON string
+    pass
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>json.dumps(data)</code> returns a JSON string.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> To keep letters from turning into codes like <code>\u00f3</code>, add <code>ensure_ascii=False</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show the solution</summary><pre><code>import json
+
+def to_json(data):
+    return json.dumps(data, ensure_ascii=False)</code></pre></details>
+<template data-kind="tests">case('to_json({"city": "Kraków"})', '{"city": "Kraków"}', "You need ensure_ascii=False")
+case('to_json([1, 2, True, None])', '[1, 2, true, null]')</template>
+</article>
+<article class="task" data-task="lesson-json-2" data-level="medium">
+<div class="task-head"><h3>A harder exercise: the best player</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Player scores are saved in a JSON file as a dictionary: <code>{"Erlan": 15, "Dana": 22}</code>. Write a function <code>best_player(path)</code> that reads the file and returns the name of the player with the most points.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: the best player">import json
+
+def best_player(path):
+    # read the dictionary from the file and find the name with the most points
+    pass
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Read the dictionary: <code>with open(path, encoding="utf-8") as file:</code> and <code>scores = json.load(file)</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Start with <code>best = None</code> and go through the names: <code>for name in scores:</code>. If <code>best is None</code> or <code>name</code> has more points than <code>best</code>, remember <code>name</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> After the loop return <code>best</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show the solution</summary><pre><code>import json
+
+def best_player(path):
+    with open(path, encoding="utf-8") as file:
+        scores = json.load(file)
+    best = None
+    for name in scores:
+        if best is None or scores[name] &gt; scores[best]:
+            best = name
+    return best</code></pre></details>
+<template data-kind="tests">import json as _json
+with open("scores-test.json", "w", encoding="utf-8") as f:
+    _json.dump({"Erlan": 15, "Dana": 22, "Marat": 9}, f, ensure_ascii=False)
+case('best_player("scores-test.json")', "Dana")
+with open("scores-one.json", "w", encoding="utf-8") as f:
+    _json.dump({"Anya": 5}, f, ensure_ascii=False)
+case('best_player("scores-one.json")', "Anya", "If there is only one player, they are the best")</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="json"> Lesson done</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="lesson-classes">
+    <div class="lesson-text">
+      <h2>Lesson 15. Classes: your own data type</h2>
+      <p><strong>Why.</strong> A task has a title and a “done” mark, a student has a name and grades. Keeping these in separate variables is awkward, and a dictionary cannot “do” anything by itself. A <strong>class</strong> describes a new data type: what values it has and what it can do. In Django, models are classes: <code>class Task(models.Model)</code> from the first project.</p>
+      <p><strong>Class and object.</strong> A class is a blueprint, and an <strong>object</strong> is a thing made from the blueprint. From one <code>Task</code> class you can make as many tasks as you like: <code>bread = Task("Buy bread")</code>.</p>
+      <p><strong>How a class is built:</strong></p>
+      <ul>
+      <li><code>class Task:</code> — the start of the description; class names are usually written with a capital letter;</li>
+      <li><code>def __init__(self, title):</code> — a function that runs when an object is created. It sets the starting values: <code>self.title = title</code>;</li>
+      <li><code>self</code> is the object itself. Through it the object keeps its values, which are called <strong>attributes</strong>: <code>self.title</code>, <code>self.done</code>;</li>
+      <li>functions inside a class are called <strong>methods</strong>: <code>def finish(self):</code>. You call them with a dot: <code>bread.finish()</code>.</li>
+      </ul>
+      <p>Every object has its own attributes: if you mark one task as done, the others do not change.</p>
+      <p><strong>Try it:</strong> in the first example create a third task and mark it done. In the second spend more than there is in the wallet.</p>
+      <details>
+        <summary>Common mistake: forgot self in a method</summary>
+        <p>Python passes the object to a method as the first value by itself. If you write <code>def finish():</code> without <code>self</code>, the call <code>bread.finish()</code> ends with an error: <code class="error-text">TypeError: Task.finish() takes 0 positional arguments but 1 was given</code></p>
+      </details>
+      <details>
+        <summary>Common mistake: without self. the value is not kept</summary>
+        <p>If you write <code>title = title</code> in <code>__init__</code> instead of <code>self.title = title</code>, it is an ordinary variable: it disappears after <code>__init__</code>. Reading <code>bread.title</code> gives <code class="error-text">AttributeError: 'Task' object has no attribute 'title'</code></p>
+      </details>
+      <p><strong>In short:</strong></p>
+      <ul>
+      <li>a class is a blueprint, an object is a thing made from it: <code>bread = Task("Buy bread")</code>;</li>
+      <li><code>__init__</code> sets the starting values, <code>self</code> is the object itself;</li>
+      <li>attributes are the object’s values (<code>self.title</code>), methods are its functions (<code>bread.finish()</code>).</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Example 1. Tasks as objects</span></div>
+  <pre><code>class Task:
+    def __init__(self, title):
+        self.title = title
+        self.done = False
+
+    def finish(self):
+        self.done = True
+
+bread = Task("Buy bread")
+lesson = Task("Learn classes")
+lesson.finish()
+
+print(bread.title, bread.done)
+print(lesson.title, lesson.done)</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Example 2. A wallet</span></div>
+  <pre><code>class Wallet:
+    def __init__(self, owner):
+        self.owner = owner
+        self.balance = 0
+
+    def add(self, amount):
+        self.balance += amount
+
+    def spend(self, amount):
+        if amount &gt; self.balance:
+            print("Not enough money for a purchase of", amount)
+        else:
+            self.balance -= amount
+
+wallet = Wallet("Erlan")
+wallet.add(5000)
+wallet.spend(1200)
+wallet.spend(10000)
+print(wallet.owner, "has left:", wallet.balance)</code></pre>
+</div>
+<article class="task" data-task="lesson-classes" data-level="easy">
+<div class="task-head"><h3>Exercise: a student and grades</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Write a class <code>Student</code>. When you create <code>Student("Aruzhan")</code>, the object gets the attributes <code>name</code> and an empty list <code>grades</code>. The method <code>add(grade)</code> adds a grade to the list.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Solution: a student and grades">class Student:
+    def __init__(self, name):
+        # save the name and start an empty list of grades
+        pass
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> In <code>__init__</code>: <code>self.name = name</code> and <code>self.grades = []</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> The method: <code>def add(self, grade):</code> and inside it <code>self.grades.append(grade)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show the solution</summary><pre><code>class Student:
+    def __init__(self, name):
+        self.name = name
+        self.grades = []
+
+    def add(self, grade):
+        self.grades.append(grade)</code></pre></details>
+<template data-kind="tests">s = Student("Aruzhan")
+case('s.name', "Aruzhan")
+case('s.grades', [], "The list of grades starts empty")
+s.add(5)
+s.add(4)
+case('s.grades', [5, 4])
+case('Student("Erlan").grades', [], "Every student has their own list: create it in __init__")</template>
+</article>
+<article class="task" data-task="lesson-classes-2" data-level="medium">
+<div class="task-head"><h3>A harder exercise: the average grade</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Add a method <code>average()</code> to the <code>Student</code> class: it returns the average grade rounded to one decimal place. If there are no grades yet, the method returns 0.</p>
+<textarea class="editor-area" rows="10" spellcheck="false" aria-label="Solution: the average grade">class Student:
+    def __init__(self, name):
+        self.name = name
+        self.grades = []
+
+    def add(self, grade):
+        self.grades.append(grade)
+
+    # add the average method
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> The method starts like this: <code>def average(self):</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> If the list is empty, return 0 straight away: <code>if not self.grades: return 0</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> The average is the sum divided by the count: <code>round(sum(self.grades) / len(self.grades), 1)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show the solution</summary><pre><code>class Student:
+    def __init__(self, name):
+        self.name = name
+        self.grades = []
+
+    def add(self, grade):
+        self.grades.append(grade)
+
+    def average(self):
+        if not self.grades:
+            return 0
+        return round(sum(self.grades) / len(self.grades), 1)</code></pre></details>
+<template data-kind="tests">s = Student("Dana")
+case('s.average()', 0, "With no grades the average is 0")
+s.add(5)
+s.add(4)
+s.add(4)
+case('s.average()', 4.3)
+s.add(5)
+case('s.average()', 4.5)</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="classes"> Lesson done</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="lesson-inherit">
+    <div class="lesson-text">
+      <h2>Lesson 16. More about classes: __str__ and inheritance</h2>
+      <p><strong>Why.</strong> If you print an object, Python shows something like <code>&lt;__main__.Task object at 0x7f3a…&gt;</code> — not much use. Also, one class is sometimes almost the same as another, with a small difference. You do not need to copy the whole code: that is what <strong>inheritance</strong> is for.</p>
+      <p>The <strong>__str__ method</strong> returns the string that shows the object in <code>print()</code> and <code>str()</code>. Django models have <code>__str__</code> too: that is what you see in the admin instead of “Task object (1)”.</p>
+      <p><strong>Inheritance.</strong> <code>class SaleItem(Item):</code> means “an item on sale is an item too”. The new class gets all the attributes and methods of the old one, and you change only what is different. A method with the same name in the new class replaces the old one.</p>
+      <p><strong>super()</strong> refers to the parent class. <code>super().__init__(title, price)</code> runs the parent’s <code>__init__</code>, so you do not repeat its code.</p>
+      <p><strong>Where this is in Django.</strong> <code>class Task(models.Model):</code> — your model inherits from the <code>Model</code> class everything it needs to work with the database: <code>save()</code>, <code>delete()</code>, <code>Task.objects</code>. You only describe the fields.</p>
+      <p><strong>Try it:</strong> in the first example change how the string in <code>__str__</code> looks. In the second add one more item on sale to the cart.</p>
+      <details>
+        <summary>Common mistake: __str__ returned nothing</summary>
+        <p>The <code>__str__</code> method must return a string with <code>return</code>. If you write <code>print(...)</code> instead, the call <code>print(task)</code> ends with an error: <code class="error-text">TypeError: __str__ returned non-string (type NoneType)</code></p>
+      </details>
+      <details>
+        <summary>Common mistake: forgot super().__init__</summary>
+        <p>If the child’s <code>__init__</code> does not call <code>super().__init__(...)</code>, the parent’s attributes never appear. Reading <code>item.title</code> gives <code class="error-text">AttributeError: 'SaleItem' object has no attribute 'title'</code></p>
+      </details>
+      <p><strong>In short:</strong></p>
+      <ul>
+      <li><code>__str__</code> returns the string for <code>print()</code>;</li>
+      <li><code>class Child(Parent):</code> — the child gets everything from the parent and changes only what it needs;</li>
+      <li><code>super().__init__(...)</code> runs the parent’s <code>__init__</code>.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Example 1. An object that prints nicely</span></div>
+  <pre><code>class Task:
+    def __init__(self, title):
+        self.title = title
+        self.done = False
+
+    def __str__(self):
+        if self.done:
+            return "[x] " + self.title
+        return "[ ] " + self.title
+
+task = Task("Hand in the lab report")
+print(task)
+task.done = True
+print(task)</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Example 2. An item and an item on sale</span></div>
+  <pre><code>class Item:
+    def __init__(self, title, price):
+        self.title = title
+        self.price = price
+
+    def total(self):
+        return self.price
+
+class SaleItem(Item):
+    def __init__(self, title, price, discount):
+        super().__init__(title, price)
+        self.discount = discount
+
+    def total(self):
+        return self.price - self.price * self.discount // 100
+
+cart = [Item("Notebook", 350), SaleItem("Backpack", 12000, 25)]
+for item in cart:
+    print(item.title, item.total())</code></pre>
+</div>
+<article class="task" data-task="lesson-inherit" data-level="easy">
+<div class="task-head"><h3>Exercise: a book on the shelf</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Add a <code>__str__</code> method to the <code>Book</code> class so that <code>print(Book("The Path of Abai", "Mukhtar Auezov"))</code> prints <code>“The Path of Abai” by Mukhtar Auezov</code>.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Solution: a book on the shelf">class Book:
+    def __init__(self, title, author):
+        self.title = title
+        self.author = author
+
+    # add __str__
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> The method starts like this: <code>def __str__(self):</code> and must return a string with <code>return</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> An f-string is handy here: <code>return f"“{self.title}” by {self.author}"</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show the solution</summary><pre><code>class Book:
+    def __init__(self, title, author):
+        self.title = title
+        self.author = author
+
+    def __str__(self):
+        return f"“{self.title}” by {self.author}"</code></pre></details>
+<template data-kind="tests">case('str(Book("The Path of Abai", "Mukhtar Auezov"))', "“The Path of Abai” by Mukhtar Auezov")
+case('str(Book("Who Am I?", "Aruzhan"))', "“Who Am I?” by Aruzhan")</template>
+</article>
+<article class="task" data-task="lesson-inherit-2" data-level="medium">
+<div class="task-head"><h3>A harder exercise: who says what</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>The <code>Animal</code> class has a name and a method <code>intro()</code> that returns “Name says: sound”. Make two children: <code>Cat</code>, whose <code>speak()</code> returns <code>"Meow"</code>, and <code>Dog</code> — <code>"Woof"</code>. You do not need to touch <code>intro()</code>.</p>
+<textarea class="editor-area" rows="12" spellcheck="false" aria-label="Solution: who says what">class Animal:
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        return "..."
+
+    def intro(self):
+        return f"{self.name} says: {self.speak()}"
+
+# make the classes Cat and Dog
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> A child class is declared like this: <code>class Cat(Animal):</code>. You do not need to write <code>__init__</code> — it comes from <code>Animal</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Inside the child replace only the sound: <code>def speak(self): return "Meow"</code>. Do the same for <code>Dog</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show the solution</summary><pre><code>class Animal:
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        return "..."
+
+    def intro(self):
+        return f"{self.name} says: {self.speak()}"
+
+class Cat(Animal):
+    def speak(self):
+        return "Meow"
+
+class Dog(Animal):
+    def speak(self):
+        return "Woof"</code></pre></details>
+<template data-kind="tests">case('Cat("Tom").intro()', "Tom says: Meow")
+case('Dog("Rex").intro()', "Rex says: Woof")
+case('isinstance(Cat("Kitty"), Animal)', True, "Cat must inherit from Animal: class Cat(Animal)")
+case('Animal("Someone").intro()', "Someone says: ...", "You do not need to change the Animal class")</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="inherit"> Lesson done</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="lesson-decorators">
+    <div class="lesson-text">
+      <h2>Lesson 17. Decorators: what @ above a function means</h2>
+      <p><strong>Why.</strong> In the first project, a Flask page starts with the line <code>@app.route("/")</code>. That is a <strong>decorator</strong>. Let’s see how it works, and it will stop being magic.</p>
+      <p><strong>A function is a value too.</strong> You can put a function into a variable or a dictionary and pass it to another function, just like a number or a string. Do not mix them up: <code>greet</code> is the function itself, while <code>greet()</code> is a call and its result.</p>
+      <p>A <strong>decorator</strong> is a function that takes a function and returns a function: the same one or a new “wrapper” around it. Writing</p>
+      <p><code>@shout</code><br><code>def greet(): …</code></p>
+      <p>means exactly the same as <code>greet = shout(greet)</code> after an ordinary <code>def</code>. The <code>@</code> sign is a shorthand.</p>
+      <p><strong>How @app.route works.</strong> Remember the dictionary of pages from lesson 12? <code>app.route("/")</code> returns a decorator that puts your function into the same kind of “address → function” dictionary and returns it back. When the browser asks for <code>/</code>, Flask finds the function in the dictionary and calls it. The second example is a small copy of this mechanism.</p>
+      <p><strong>Try it:</strong> in the first example remove the <code>@shout</code> line and run it again. In the second add a <code>/contacts</code> page.</p>
+      <details>
+        <summary>Common mistake: the decorator returned nothing</summary>
+        <p>A decorator must return a function. If you forget <code>return</code>, the function is replaced with <code>None</code>, and calling it ends with an error: <code class="error-text">TypeError: 'NoneType' object is not callable</code></p>
+      </details>
+      <details>
+        <summary>Common mistake: calling the function instead of passing it</summary>
+        <p><code>pages["/"] = home()</code> puts into the dictionary not the function but its result, a string. To store the function itself, write it without brackets: <code>pages["/"] = home</code>.</p>
+      </details>
+      <p><strong>In short:</strong></p>
+      <ul>
+      <li>you can pass and store a function like any value: <code>greet</code> without brackets;</li>
+      <li>a decorator takes a function and returns a function; <code>@shout</code> above <code>def greet</code> is <code>greet = shout(greet)</code>;</li>
+      <li><code>@app.route("/")</code> stores the function in Flask’s dictionary of addresses.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Example 1. A wrapper around a function</span></div>
+  <pre><code>def shout(func):
+    def wrapper():
+        return func().upper() + "!"
+    return wrapper
+
+@shout
+def greet():
+    return "hello"
+
+print(greet())</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Example 2. Your own little route</span></div>
+  <pre><code>pages = {}
+
+def route(path):
+    def register(func):
+        pages[path] = func
+        return func
+    return register
+
+@route("/")
+def home():
+    return "Home page"
+
+@route("/about")
+def about():
+    return "About us"
+
+for path in pages:
+    print(path, "→", pages[path]())</code></pre>
+</div>
+<article class="task" data-task="lesson-decorators" data-level="easy">
+<div class="task-head"><h3>Exercise: an exclamation mark</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Write a decorator <code>exclaim</code>: a function wrapped in it returns the same text, but with an exclamation mark at the end.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Solution: an exclamation mark">def exclaim(func):
+    # return a wrapper that adds "!" to the result of func()
+    pass
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Inside <code>exclaim</code> describe a wrapper: <code>def wrapper():</code> and in it <code>return func() + "!"</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> The last line of the decorator is <code>return wrapper</code>, without brackets: we return the wrapper itself.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show the solution</summary><pre><code>def exclaim(func):
+    def wrapper():
+        return func() + "!"
+    return wrapper</code></pre></details>
+<template data-kind="tests">@exclaim
+def hello():
+    return "Hello"
+
+@exclaim
+def done():
+    return "Done"
+
+case('hello()', "Hello!")
+case('done()', "Done!")</template>
+</article>
+<article class="task" data-task="lesson-decorators-2" data-level="medium">
+<div class="task-head"><h3>A harder exercise: routes like in Flask</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Write a decorator <code>route(path)</code> that stores the function in the dictionary <code>ROUTES</code> under the address <code>path</code> and returns it unchanged. And a function <code>handle(path)</code>: it calls the function for that address and returns its answer, and if there is no such address, it returns <code>"404"</code>.</p>
+<textarea class="editor-area" rows="9" spellcheck="false" aria-label="Solution: routes like in Flask">ROUTES = {}
+
+def route(path):
+    # return a decorator that puts the function into ROUTES[path]
+    pass
+
+def handle(path):
+    # call the function for path or return "404"
+    pass
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> As in the second example: inside <code>route</code> describe <code>def register(func):</code>, and at the end of <code>route</code> write <code>return register</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> In <code>register</code>: <code>ROUTES[path] = func</code> and <code>return func</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> In <code>handle</code>: <code>if path in ROUTES: return ROUTES[path]()</code>, and after the condition <code>return "404"</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show the solution</summary><pre><code>ROUTES = {}
+
+def route(path):
+    def register(func):
+        ROUTES[path] = func
+        return func
+    return register
+
+def handle(path):
+    if path in ROUTES:
+        return ROUTES[path]()
+    return "404"</code></pre></details>
+<template data-kind="tests">@route("/")
+def home():
+    return "Home"
+
+@route("/contacts")
+def contacts():
+    return "Contacts"
+
+case('handle("/")', "Home")
+case('handle("/contacts")', "Contacts")
+case('handle("/nope")', "404", "If the address is not in ROUTES, return \"404\"")
+case('home()', "Home", "The decorator must return the function itself: return func")</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="decorators"> Lesson done</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="project-habits">
+    <div class="lesson-text">
+      <h2>Mini-project 5. Habit tracker</h2>
+      <p><strong>What we will build.</strong> A program that remembers your habits — “Morning exercise”, “Read for 20 minutes” — and how many times you have done them. The data is saved to a JSON file, so it is not lost between runs. Everything from this part comes together here: files, JSON and classes.</p>
+      <p><strong>How it works:</strong></p>
+      <ul>
+      <li>the <code>Tracker</code> class keeps a dictionary <code>habits</code>: habit name → how many times it was done;</li>
+      <li>the method <code>add(name)</code> adds a habit with a count of 0, <code>mark(name)</code> adds one, <code>count(name)</code> returns the count;</li>
+      <li><code>save(path)</code> writes the dictionary to a JSON file, and <code>load(path)</code> reads it back.</li>
+      </ul>
+      <p>Real applications work the same way: an object with data in memory and a file or a database where the data is saved.</p>
+      <p><strong>Try it:</strong> run the example several times in a row. The count grows because the tracker loads its previous state from the file.</p>
+      <p><strong>In short:</strong> a class holds the data and knows how to work with it, a JSON file keeps it between runs.</p>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Example. A tracker that remembers previous runs</span></div>
+  <pre><code>import json
+
+class Tracker:
+    def __init__(self):
+        self.habits = {}
+
+    def add(self, name):
+        if name not in self.habits:
+            self.habits[name] = 0
+
+    def mark(self, name):
+        self.habits[name] += 1
+
+    def save(self, path):
+        with open(path, "w", encoding="utf-8") as file:
+            json.dump(self.habits, file, ensure_ascii=False)
+
+    def load(self, path):
+        try:
+            with open(path, encoding="utf-8") as file:
+                self.habits = json.load(file)
+        except FileNotFoundError:
+            self.habits = {}
+
+tracker = Tracker()
+tracker.load("habits.json")
+tracker.add("Morning exercise")
+tracker.add("Read for 20 minutes")
+tracker.mark("Morning exercise")
+tracker.save("habits.json")
+
+for name in tracker.habits:
+    print(name, "- times done:", tracker.habits[name])</code></pre>
+</div>
+<article class="task" data-task="project-habits" data-level="hard">
+<div class="task-head"><h3>Exercise: save and load the tracker</h3><span class="level level-hard"><span class="visually-hidden">Level: </span>Hard</span></div>
+<p>The <code>Tracker</code> class already has <code>add</code>, <code>mark</code> and <code>count</code>. Add <code>save(path)</code> and <code>load(path)</code>: the first saves the <code>habits</code> dictionary to a JSON file, the second reads it back. If there is no file, <code>load</code> leaves the tracker empty.</p>
+<textarea class="editor-area" rows="18" spellcheck="false" aria-label="Solution: save and load the tracker">import json
+
+class Tracker:
+    def __init__(self):
+        self.habits = {}
+
+    def add(self, name):
+        if name not in self.habits:
+            self.habits[name] = 0
+
+    def mark(self, name):
+        self.habits[name] += 1
+
+    def count(self, name):
+        return self.habits.get(name, 0)
+
+    def save(self, path):
+        pass
+
+    def load(self, path):
+        pass
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> In <code>save</code>: open the file in mode <code>"w"</code> and call <code>json.dump(self.habits, file, ensure_ascii=False)</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> In <code>load</code>: open the file for reading and assign <code>self.habits = json.load(file)</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> So that a missing file is not an error, wrap the reading in <code>try:</code> and <code>except FileNotFoundError:</code>, as in lesson 10. In <code>except</code> leave <code>self.habits = {}</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show the solution</summary><pre><code>import json
+
+class Tracker:
+    def __init__(self):
+        self.habits = {}
+
+    def add(self, name):
+        if name not in self.habits:
+            self.habits[name] = 0
+
+    def mark(self, name):
+        self.habits[name] += 1
+
+    def count(self, name):
+        return self.habits.get(name, 0)
+
+    def save(self, path):
+        with open(path, "w", encoding="utf-8") as file:
+            json.dump(self.habits, file, ensure_ascii=False)
+
+    def load(self, path):
+        try:
+            with open(path, encoding="utf-8") as file:
+                self.habits = json.load(file)
+        except FileNotFoundError:
+            self.habits = {}</code></pre></details>
+<template data-kind="tests">first = Tracker()
+first.add("Exercise")
+first.mark("Exercise")
+first.mark("Exercise")
+first.add("Reading")
+first.save("habits-test.json")
+second = Tracker()
+second.load("habits-test.json")
+case('second.count("Exercise")', 2, "load must return what save stored")
+case('second.count("Reading")', 0)
+case('sorted(second.habits)', ["Exercise", "Reading"])
+empty = Tracker()
+empty.load("no-such-file.json")
+case('empty.habits', {}, "If there is no file, the tracker stays empty: try and except FileNotFoundError")</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="project-habits"> Lesson done</label>
+    </div>
+  </li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel">
+  <div>
+    <h2 id="next-title">What's next</h2>
+    <p class="lead cta-lead">Now you understand the basics of Python. Next you'll learn what a website page is made of: HTML and CSS. And then you'll build your first site.</p>
+  </div>
+  <div class="cta-actions">
+    <a class="btn btn-primary" href="html-css.html">HTML and CSS</a> <a class="btn btn-secondary" href="about.html">How a website works</a>
+  </div>
+</div>
+</div>
+</section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Start</strong><ul><li><a href="start.html">Python from scratch</a></li><li><a href="html-css.html">HTML and CSS</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="playground.html">Sandbox</a></li></ul></div>
+        <div><strong>Understand</strong><ul><li><a href="about.html">About Python</a></li><li><a href="frameworks.html">Frameworks</a></li><li><a href="databases.html">Databases</a></li><li><a href="templates.html">Templates and forms</a></li><li><a href="auth.html">Authentication</a></li><li><a href="api.html">REST API</a></li><li><a href="testing.html">Testing</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Build</strong><ul><li><a href="setup.html">Setting up your computer</a></li><li><a href="project.html">First project</a></li><li><a href="django-next.html">Django next steps</a></li><li><a href="fastapi.html">API with FastAPI</a></li><li><a href="project2.html">Second project</a></li><li><a href="deploy.html">Deployment</a></li></ul></div>
+        <div><strong>Practice</strong><ul><li><a href="practice.html">Exercises</a></li><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="exam.html">Final test</a></li></ul></div>
+        <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, a learning project about Python in web development</p>
+      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-03">03.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
+      <p class="note footer-note">This is a learning site. Messages from the form are sent through the public Issues section on GitHub. No GitHub account? <a href="contacts.html#no-github">Write directly</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Back to top">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

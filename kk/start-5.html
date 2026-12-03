@@ -1,0 +1,1052 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из start-5.html. Правьте tools/i18n/kk.json, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python: файлдар, JSON, кластар, декораторлар — PyWeb Guide</title>
+  <meta name="description" content="Python нөлден, 5-бөлім: файлдарды оқу және жазу, JSON, өз кластарыңыз бен мұрагерлік, декораторлар және «Әдеттер трекері» шағын жобасы. Браузерде жұмыс істейді.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/start-5.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/start-5.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/start-5.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/start-5.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/start-5.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python: файлдар, JSON, кластар, декораторлар">
+  <meta property="og:description" content="Python нөлден, 5-бөлім: файлдарды оқу және жазу, JSON, өз кластарыңыз бен мұрагерлік, декораторлар және «Әдеттер трекері» шағын жобасы. Браузерде жұмыс істейді.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/start-5.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/start-5.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Файлдар, кластар, декораторлар — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/start-5.png">
+  <meta name="twitter:image:alt" content="Файлдар, кластар, декораторлар — PyWeb Guide">
+  <meta name="theme-color" content="#ffd249">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/start-5.html#resource",
+     "name": "Файлдар, кластар, декораторлар",
+     "description": "Python нөлден, 5-бөлім: файлдарды оқу және жазу, JSON, өз кластарыңыз бен мұрагерлік, декораторлар және «Әдеттер трекері» шағын жобасы. Браузерде жұмыс істейді.",
+     "url": "https://pywebguide.github.io/kk/start-5.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Сабақ",
+     "timeRequired": "PT1H30M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-03",
+     "image": "https://pywebguide.github.io/assets/og/kk/start-5.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/start-5.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Нөлден",
+       "item": "https://pywebguide.github.io/kk/start.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "5-бөлім",
+       "item": "https://pywebguide.github.io/kk/start-5.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link active" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../start-5.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="start-5.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/start-5.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Навигациялық тізбек">
+<a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <a href="start.html">Нөлден</a> <span aria-hidden="true">/</span> <span>5-бөлім</span>
+</nav>
+<h1>Файлдар, кластар, декораторлар</h1>
+<p class="lead">«Python нөлден» курсының бесінші, соңғы бөлімі: деректерді файлға және JSON-ға қалай сақтау керек, өз деректер түрлеріңізді кластармен қалай сипаттау керек және функцияның үстіндегі <code>@</code> нені білдіреді. Мұның бәрі Flask пен Django-дағы әр жобада кездеседі. 13–17-сабақтар және «Әдеттер трекері» шағын жобасы.</p>
+<p class="note">Алғаш іске қосқанда браузер Python-ды жүктейді, бұл бірнеше секундқа созылады. Бейтаныс сөздер <a href="glossary.html">сөздікте</a> бар (әзірге орыс тілінде).</p>
+<div class="progress-box" data-progress="start" data-progress-total="23">
+  <p class="progress-label" role="status" aria-live="polite">23 сабақ пен жобаның <span data-progress-count>0</span> өтілді</p>
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+  <button class="btn btn-secondary progress-reset" type="button" data-progress-reset hidden>Прогресті тастау</button>
+</div>
+</div></div>
+<section class="section" aria-label="Сабақтар">
+<div class="container">
+<nav class="part-nav" aria-label="«Python нөлден» курсының бөлімдері">
+<ol class="course-list part-list">
+  <li><a href="start.html"><strong>Алғашқы қадамдар</strong><span>0–4-сабақтар: бағдарлама, сандар, айнымалылар, жолдар</span></a></li>
+  <li><a href="start-2.html"><strong>Шарттар, тізімдер, циклдар</strong><span>5–7-сабақтар және «Жеңілдік калькуляторы» шағын жобасы</span></a></li>
+  <li><a href="start-3.html"><strong>Функциялар мен сөздіктер</strong><span>8–9-сабақтар, «Сатып алу себеті» және «Викторина» шағын жобалары</span></a></li>
+  <li><a href="start-4.html"><strong>Қателер, модульдер, сайттар</strong><span>10–12-сабақтар және «Санды тап» шағын жобасы</span></a></li>
+  <li><a href="start-5.html" aria-current="page"><strong>Файлдар, кластар, декораторлар</strong><span>13–17-сабақтар және «Әдеттер трекері» шағын жобасы</span></a></li>
+</ol>
+</nav>
+<ol class="project-steps" data-progress-list="start">
+  <li class="project-step lesson" id="lesson-files">
+    <div class="lesson-text">
+      <h2>13-сабақ. Файлдар: сақтау және оқу</h2>
+      <p><strong>Не үшін.</strong> Бағдарлама жұмыс істеп тұрғанда деректер айнымалыларда сақталады. Бағдарлама аяқталды — бәрі жоғалды. Тапсырмалар тізімі, жазбалар немесе ойындағы рекорд келесі іске қосуға дейін сақталуы үшін оларды <strong>файлға</strong> жазады. Сайттар да солай істейді: сервер журналдары, баптаулар және жүктелген суреттер файлдарда сақталады.</p>
+      <p><strong>Файлды қалай ашу керек.</strong> <code>open()</code> функциясы файлды ашады, ал <code>with</code> құрылымы блок аяқталғанда оны өзі жабады: <code>with open("notes.txt", "w", encoding="utf-8") as file:</code>. Блок ішінде файлмен <code>file</code> айнымалысы арқылы жұмыс істейді.</p>
+      <p><strong>Режим</strong> — жақшадағы екінші мән:</p>
+      <ul>
+      <li><code>"r"</code> — оқу. Бұл әдепкі режим, оны жазбауға болады. Файл жоқ болса, қате шығады;</li>
+      <li><code>"w"</code> — қайтадан жазу: файл жасалады, ал ондағы бұрынғы мазмұнның бәрі өшіріледі;</li>
+      <li><code>"a"</code> — ештеңені өшірмей, соңына қосып жазу.</li>
+      </ul>
+      <p><strong>Жазу және оқу.</strong> <code>file.write("мәтін\n")</code> жолды жазады. Жол ауыстыру белгісін <code>\n</code> өзіңіз қойыңыз, әйтпесе жолдар жабысып қалады. <code>file.read()</code> бүкіл мазмұнды бір жол етіп қайтарады, <code>file.readlines()</code> — жолдар тізімін, ал <code>for line in file:</code> циклы файлды жол-жолымен оқиды.</p>
+      <p><strong>Кодтау.</strong> <code>encoding="utf-8"</code> деп жазыңыз. Онсыз Windows-та қазақ және орыс әріптері түсініксіз таңбаларға айналып кетуі мүмкін.</p>
+      <p><strong>Файл қайда жатады.</strong> Компьютерде файл бағдарлама іске қосылған қалтада пайда болады. Мұнда, браузерде, файлдар бет жадында сақталады және бетті қайта жүктегенде жоғалады.</p>
+      <p><strong>Байқап көріңіз:</strong> екінші мысалды қатарынан бірнеше рет іске қосыңыз — жазбалар көбейеді, өйткені <code>"a"</code> режимі соңына қосып жазады. Содан кейін <code>"a"</code> орнына <code>"w"</code> жазып, не өзгеретінін қараңыз.</p>
+      <details>
+        <summary>Жиі қате: файл әлі жоқ</summary>
+        <p>Жоқ файлды оқуға ашсаңыз, Python тоқтайды: <code class="error-text">FileNotFoundError: [Errno 2] No such file or directory: 'notes.txt'</code> Файл атын және бағдарламаны іске қосатын қалтаны тексеріңіз. Немесе алдымен файлды <code>"w"</code> режимімен жасаңыз.</p>
+      </details>
+      <details>
+        <summary>Жиі қате: "w" режимі бәрін өшірді</summary>
+        <p>Жол қосқыңыз келді, бірақ файлды <code>"w"</code> режимінде аштыңыз — бұрынғы мазмұн жоғалды. Соңына қосу үшін <code>"a"</code> режимі керек.</p>
+      </details>
+      <p><strong>Қысқаша:</strong></p>
+      <ul>
+      <li><code>with open(аты, режим, encoding="utf-8") as file:</code> — файлды ашу, <code>with</code> оны өзі жабады;</li>
+      <li><code>"w"</code> — қайтадан жазу, <code>"a"</code> — соңына қосу, <code>"r"</code> — оқу;</li>
+      <li><code>file.write()</code> жолды жазады, <code>file.read()</code> бәрін оқиды, <code>for line in file:</code> — жол-жолымен.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>1-мысал. Жазу және оқу</span></div>
+  <pre><code>with open("notes.txt", "w", encoding="utf-8") as file:
+    file.write("Нан сатып алу\n")
+    file.write("Python үйрену\n")
+
+with open("notes.txt", encoding="utf-8") as file:
+    text = file.read()
+
+print(text)
+print("Файлдағы таңбалар саны:", len(text))</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>2-мысал. Іске қосу журналы</span></div>
+  <pre><code>with open("visits.txt", "a", encoding="utf-8") as file:
+    file.write("Бағдарлама іске қосылды\n")
+
+with open("visits.txt", encoding="utf-8") as file:
+    lines = file.readlines()
+
+print("Журналдағы жазбалар саны:", len(lines))</code></pre>
+</div>
+<article class="task" data-task="lesson-files" data-level="easy">
+<div class="task-head"><h3>Тапсырма: жазбаны сақтау</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
+<p><code>text</code> мәтінін <code>note.txt</code> файлына жазатын <code>save(text)</code> функциясын жазыңыз. Әр шақыру ескі жазбаны жаңасымен алмастыруы керек.</p>
+<textarea class="editor-area" rows="4" spellcheck="false" aria-label="Шешімі: жазбаны сақтау">def save(text):
+    # text мәтінін note.txt файлына жазыңыз
+    pass
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Файлды <code>"w"</code> режимінде ашыңыз: <code>with open("note.txt", "w", encoding="utf-8") as file:</code>. Бұл режим ескі жазбаны өшіреді.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Блок ішінде мәтінді жазыңыз: <code>file.write(text)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def save(text):
+    with open("note.txt", "w", encoding="utf-8") as file:
+        file.write(text)</code></pre></details>
+<template data-kind="tests">save("Бірінші жазба")
+case('open("note.txt", encoding="utf-8").read()', "Бірінші жазба")
+save("Екінші")
+case('open("note.txt", encoding="utf-8").read()', "Екінші", "Ескі жазба өшірілуі керек: \"w\" режимі қажет")</template>
+</article>
+<article class="task" data-task="lesson-files-2" data-level="medium">
+<div class="task-head"><h3>Күрделірек тапсырма: тізімде қанша іс бар</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p>Файлда істер әр жолға біреуден жазылған, бірақ бос жолдар да кездеседі. <code>path</code> файлында қанша бос емес жол бар екенін қайтаратын <code>count_lines(path)</code> функциясын жазыңыз.</p>
+<textarea class="editor-area" rows="4" spellcheck="false" aria-label="Шешімі: тізімде қанша іс бар">def count_lines(path):
+    # файлды ашып, бос емес жолдарды санаңыз
+    pass
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Файлды оқуға ашып, жолдарды аралаңыз: <code>with open(path, encoding="utf-8") as file:</code> және ішінде <code>for line in file:</code>.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Бос жолдан <code>line.strip()</code> кейін ештеңе қалмайды, ал бос жол <code>if</code> ішінде жалған болып саналады. Сондықтан <code>if line.strip():</code> жарайды.</li>
+<li hidden tabindex="-1"><strong>3-кеңес.</strong> <code>count = 0</code> санауышын бастаңыз, әр бос емес жол үшін бір қосыңыз және соңында оны қайтарыңыз: <code>return count</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def count_lines(path):
+    count = 0
+    with open(path, encoding="utf-8") as file:
+        for line in file:
+            if line.strip():
+                count += 1
+    return count</code></pre></details>
+<template data-kind="tests">with open("todo-test.txt", "w", encoding="utf-8") as f:
+    f.write("Нан сатып алу\nPython үйрену\n\nАнама қоңырау шалу\n")
+case('count_lines("todo-test.txt")', 3, "Бос жолдар саналмайды: line.strip() тексеріңіз")
+with open("empty-test.txt", "w", encoding="utf-8") as f:
+    f.write("")
+case('count_lines("empty-test.txt")', 0, "Бос файлда іс жоқ: 0 шығуы керек")</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="files"> Сабақ өтілді</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="lesson-json">
+    <div class="lesson-text">
+      <h2>14-сабақ. JSON: бәрі түсінетін деректер</h2>
+      <p><strong>Не үшін.</strong> Файлға тек мәтін жазуға болады. Ал тапсырмалар тізімін немесе баптаулар сөздігін кейін қайта алу үшін қалай сақтау керек? Ол үшін <strong>JSON</strong> бар — деректерге арналған мәтіндік формат. Оны бағдарламалау тілдерінің барлығы дерлік түсінеді, сайттар мен API деректерді дәл осы форматта жібереді: REST API бөлімінде JSON-ды сервердің әр жауабында көресіз.</p>
+      <p><strong>JSON қандай болады.</strong> Python сөздіктері мен тізімдеріне өте ұқсас: <code>{"name": "Аружан", "courses": ["Python", "HTML"]}</code>. Айырмашылығы аз: жолдар тек қос тырнақшада жазылады, <code>True</code> мен <code>False</code> — <code>true</code> және <code>false</code> болып, ал <code>None</code> — <code>null</code> болып жазылады.</p>
+      <p><strong>json модулі</strong> деректерді екі жаққа да аударады:</p>
+      <ul>
+      <li><code>json.dumps(деректер)</code> — Python → JSON жолы; <code>json.loads(жол)</code> — JSON жолы → Python;</li>
+      <li><code>json.dump(деректер, file)</code> және <code>json.load(file)</code> — дәл солай, бірақ бірден файлмен.</li>
+      </ul>
+      <p>Соңындағы <code>s</code> әрпі «string», яғни жол дегенді білдіреді. Онсыз функциялар файлмен жұмыс істейді.</p>
+      <p><strong>Екі пайдалы баптау.</strong> <code>ensure_ascii=False</code> қазақ және орыс әріптерін сол күйінде қалдырады, әйтпесе «Аружан» орнына <code>\u0410\u0440\u0443\u0436\u0430\u043d</code> шығады. <code>indent=2</code> JSON-ды оқуға ыңғайлы болуы үшін шегіністермен жолдарға бөліп орналастырады.</p>
+      <p><strong>Байқап көріңіз:</strong> бірінші мысалда <code>ensure_ascii=False</code> өшіріп, атқа не болатынын қараңыз. Екіншісінде тізімге өз тапсырмаңызды қосыңыз.</p>
+      <details>
+        <summary>Жиі қате: дара тырнақша</summary>
+        <p>JSON-да жолдар тек қос тырнақшада жазылады. <code>json.loads("{'name': 'Аня'}")</code> қатемен аяқталады: <code class="error-text">json.decoder.JSONDecodeError: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)</code></p>
+      </details>
+      <details>
+        <summary>Жиі қате: dump пен dumps-ты шатастыру</summary>
+        <p><code>json.dumps</code> жолды қайтарады, ал <code>json.dump</code> файлға жазады және оны екінші мән ретінде күтеді. <code>json.dump(tasks)</code> функциясын файлсыз шақырсаңыз, Python еске салады: <code class="error-text">TypeError: dump() missing 1 required positional argument: 'fp'</code></p>
+      </details>
+      <p><strong>Қысқаша:</strong></p>
+      <ul>
+      <li>JSON — сөздіктерге, тізімдерге, жолдарға, сандарға және <code>true</code> / <code>false</code> / <code>null</code> мәндеріне арналған мәтіндік формат;</li>
+      <li><code>dumps</code> пен <code>loads</code> жолмен, <code>dump</code> пен <code>load</code> файлмен жұмыс істейді;</li>
+      <li><code>ensure_ascii=False</code> әріптерді сақтайды, <code>indent=2</code> JSON-ды оқуға ыңғайлы етеді.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>1-мысал. Сөздік JSON-ға және кері</span></div>
+  <pre><code>import json
+
+student = {"name": "Аружан", "age": 16, "courses": ["Python", "HTML"], "online": True}
+
+text = json.dumps(student, ensure_ascii=False)
+print(text)
+print(type(text))
+
+back = json.loads(text)
+print(back["courses"][0])</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>2-мысал. Файлдағы тапсырмалар тізімі</span></div>
+  <pre><code>import json
+
+tasks = [
+    {"title": "Нан сатып алу", "done": False},
+    {"title": "JSON үйрену", "done": True},
+]
+
+with open("tasks.json", "w", encoding="utf-8") as file:
+    json.dump(tasks, file, ensure_ascii=False, indent=2)
+
+with open("tasks.json", encoding="utf-8") as file:
+    loaded = json.load(file)
+
+for task in loaded:
+    if task["done"]:
+        print("[x]", task["title"])
+    else:
+        print("[ ]", task["title"])</code></pre>
+</div>
+<article class="task" data-task="lesson-json" data-level="easy">
+<div class="task-head"><h3>Тапсырма: әріптері бар JSON</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
+<p>Қазақ және орыс әріптері әріп күйінде қалатын JSON жолын қайтаратын <code>to_json(data)</code> функциясын жазыңыз.</p>
+<textarea class="editor-area" rows="4" spellcheck="false" aria-label="Шешімі: әріптері бар JSON">import json
+
+def to_json(data):
+    # JSON жолын қайтарыңыз
+    pass
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> JSON жолын <code>json.dumps(data)</code> қайтарады.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Әріптер <code>\u0410</code> сияқты кодтарға айналмауы үшін <code>ensure_ascii=False</code> қосыңыз.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>import json
+
+def to_json(data):
+    return json.dumps(data, ensure_ascii=False)</code></pre></details>
+<template data-kind="tests">case('to_json({"қала": "Алматы"})', '{"қала": "Алматы"}', "ensure_ascii=False керек")
+case('to_json([1, 2, True, None])', '[1, 2, true, null]')</template>
+</article>
+<article class="task" data-task="lesson-json-2" data-level="medium">
+<div class="task-head"><h3>Күрделірек тапсырма: үздік ойыншы</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p>Ойыншылардың ұпайлары JSON-файлда сөздік ретінде сақталған: <code>{"Ерлан": 15, "Дана": 22}</code>. Файлды оқып, ең көп ұпай жинаған ойыншының атын қайтаратын <code>best_player(path)</code> функциясын жазыңыз.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Шешімі: үздік ойыншы">import json
+
+def best_player(path):
+    # сөздікті файлдан оқып, ең көп ұпайы бар атты табыңыз
+    pass
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Сөздікті оқыңыз: <code>with open(path, encoding="utf-8") as file:</code> және <code>scores = json.load(file)</code>.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> <code>best = None</code> деп бастап, аттарды аралаңыз: <code>for name in scores:</code>. Егер <code>best is None</code> болса немесе <code>name</code> ұпайы <code>best</code> ұпайынан көп болса, <code>name</code> есте сақтаңыз.</li>
+<li hidden tabindex="-1"><strong>3-кеңес.</strong> Циклдан кейін <code>best</code> қайтарыңыз.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>import json
+
+def best_player(path):
+    with open(path, encoding="utf-8") as file:
+        scores = json.load(file)
+    best = None
+    for name in scores:
+        if best is None or scores[name] &gt; scores[best]:
+            best = name
+    return best</code></pre></details>
+<template data-kind="tests">import json as _json
+with open("scores-test.json", "w", encoding="utf-8") as f:
+    _json.dump({"Ерлан": 15, "Дана": 22, "Марат": 9}, f, ensure_ascii=False)
+case('best_player("scores-test.json")', "Дана")
+with open("scores-one.json", "w", encoding="utf-8") as f:
+    _json.dump({"Аня": 5}, f, ensure_ascii=False)
+case('best_player("scores-one.json")', "Аня", "Ойыншы біреу болса, үздігі де сол")</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="json"> Сабақ өтілді</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="lesson-classes">
+    <div class="lesson-text">
+      <h2>15-сабақ. Кластар: өз деректер түріңіз</h2>
+      <p><strong>Не үшін.</strong> Тапсырманың атауы мен «орындалды» белгісі бар, оқушының — аты мен бағалары. Оларды бөлек айнымалыларда сақтау ыңғайсыз, ал сөздік өздігінен ештеңе «істей» алмайды. <strong>Класс</strong> жаңа деректер түрін сипаттайды: онда қандай мәндер бар және ол не істей алады. Django-да модельдер — кластар: бірінші жобадағы <code>class Task(models.Model)</code>.</p>
+      <p><strong>Класс және объект.</strong> Класс — сызба, ал <strong>объект</strong> — сызба бойынша жасалған зат. Бір <code>Task</code> класынан қанша болса да тапсырма жасауға болады: <code>bread = Task("Нан сатып алу")</code>.</p>
+      <p><strong>Класс қалай құрылған:</strong></p>
+      <ul>
+      <li><code>class Task:</code> — сипаттаманың басы, класс атауын бас әріппен жазу қабылданған;</li>
+      <li><code>def __init__(self, title):</code> — объект жасалғанда іске қосылатын функция. Онда бастапқы мәндер беріледі: <code>self.title = title</code>;</li>
+      <li><code>self</code> — объектінің өзі. Ол арқылы объект өз мәндерін сақтайды, оларды <strong>атрибуттар</strong> деп атайды: <code>self.title</code>, <code>self.done</code>;</li>
+      <li>класс ішіндегі функциялар <strong>әдістер</strong> деп аталады: <code>def finish(self):</code>. Оларды нүкте арқылы шақырады: <code>bread.finish()</code>.</li>
+      </ul>
+      <p>Әр объектінің өз атрибуттары бар: бір тапсырманы орындалды деп белгілесеңіз, басқалары өзгермейді.</p>
+      <p><strong>Байқап көріңіз:</strong> бірінші мысалда үшінші тапсырма жасап, оны белгілеңіз. Екіншісінде әмиянда бардан көп жұмсаңыз.</p>
+      <details>
+        <summary>Жиі қате: әдісте self ұмытылды</summary>
+        <p>Python объектіні әдіске бірінші мән ретінде өзі береді. <code>self</code> жоқ <code>def finish():</code> деп жазсаңыз, <code>bread.finish()</code> шақыруы қатемен аяқталады: <code class="error-text">TypeError: Task.finish() takes 0 positional arguments but 1 was given</code></p>
+      </details>
+      <details>
+        <summary>Жиі қате: self. болмаса, мән сақталмайды</summary>
+        <p><code>__init__</code> ішінде <code>self.title = title</code> орнына <code>title = title</code> деп жазсаңыз, бұл кәдімгі айнымалы: <code>__init__</code> аяқталған соң ол жоғалады. <code>bread.title</code> деп жүгінсеңіз, мынаны аласыз: <code class="error-text">AttributeError: 'Task' object has no attribute 'title'</code></p>
+      </details>
+      <p><strong>Қысқаша:</strong></p>
+      <ul>
+      <li>класс — сызба, объект — сызба бойынша жасалған зат: <code>bread = Task("Нан сатып алу")</code>;</li>
+      <li><code>__init__</code> бастапқы мәндерді береді, <code>self</code> — объектінің өзі;</li>
+      <li>атрибуттар — объектінің мәндері (<code>self.title</code>), әдістер — оның функциялары (<code>bread.finish()</code>).</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>1-мысал. Тапсырмалар объект ретінде</span></div>
+  <pre><code>class Task:
+    def __init__(self, title):
+        self.title = title
+        self.done = False
+
+    def finish(self):
+        self.done = True
+
+bread = Task("Нан сатып алу")
+lesson = Task("Кластарды үйрену")
+lesson.finish()
+
+print(bread.title, bread.done)
+print(lesson.title, lesson.done)</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>2-мысал. Әмиян</span></div>
+  <pre><code>class Wallet:
+    def __init__(self, owner):
+        self.owner = owner
+        self.balance = 0
+
+    def add(self, amount):
+        self.balance += amount
+
+    def spend(self, amount):
+        if amount &gt; self.balance:
+            print("Сатып алуға ақша жетпейді:", amount)
+        else:
+            self.balance -= amount
+
+wallet = Wallet("Ерлан")
+wallet.add(5000)
+wallet.spend(1200)
+wallet.spend(10000)
+print(wallet.owner, "— қалды:", wallet.balance)</code></pre>
+</div>
+<article class="task" data-task="lesson-classes" data-level="easy">
+<div class="task-head"><h3>Тапсырма: оқушы және бағалар</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
+<p><code>Student</code> класын жазыңыз. <code>Student("Аружан")</code> жасалғанда объектіде <code>name</code> атрибуты және бос <code>grades</code> тізімі пайда болады. <code>add(grade)</code> әдісі бағаны тізімге қосады.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Шешімі: оқушы және бағалар">class Student:
+    def __init__(self, name):
+        # атты сақтап, бағалардың бос тізімін жасаңыз
+        pass
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> <code>__init__</code> ішінде: <code>self.name = name</code> және <code>self.grades = []</code>.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Әдіс: <code>def add(self, grade):</code> және ішінде <code>self.grades.append(grade)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>class Student:
+    def __init__(self, name):
+        self.name = name
+        self.grades = []
+
+    def add(self, grade):
+        self.grades.append(grade)</code></pre></details>
+<template data-kind="tests">s = Student("Аружан")
+case('s.name', "Аружан")
+case('s.grades', [], "Алдымен бағалар тізімі бос")
+s.add(5)
+s.add(4)
+case('s.grades', [5, 4])
+case('Student("Ерлан").grades', [], "Әр оқушының өз тізімі бар: оны __init__ ішінде жасаңыз")</template>
+</article>
+<article class="task" data-task="lesson-classes-2" data-level="medium">
+<div class="task-head"><h3>Күрделірек тапсырма: орташа баға</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p><code>Student</code> класына <code>average()</code> әдісін қосыңыз: ол үтірден кейін бір таңбаға дейін дөңгелектенген орташа бағаны қайтарады. Әзірге бағалар болмаса, әдіс 0 қайтарады.</p>
+<textarea class="editor-area" rows="10" spellcheck="false" aria-label="Шешімі: орташа баға">class Student:
+    def __init__(self, name):
+        self.name = name
+        self.grades = []
+
+    def add(self, grade):
+        self.grades.append(grade)
+
+    # average әдісін жазыңыз
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Әдіс былай басталады: <code>def average(self):</code>.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Тізім бос болса, бірден 0 қайтарыңыз: <code>if not self.grades: return 0</code>.</li>
+<li hidden tabindex="-1"><strong>3-кеңес.</strong> Орташа мән — қосындыны санына бөлу: <code>round(sum(self.grades) / len(self.grades), 1)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>class Student:
+    def __init__(self, name):
+        self.name = name
+        self.grades = []
+
+    def add(self, grade):
+        self.grades.append(grade)
+
+    def average(self):
+        if not self.grades:
+            return 0
+        return round(sum(self.grades) / len(self.grades), 1)</code></pre></details>
+<template data-kind="tests">s = Student("Дана")
+case('s.average()', 0, "Бағалар болмаса, орташа балл — 0")
+s.add(5)
+s.add(4)
+s.add(4)
+case('s.average()', 4.3)
+s.add(5)
+case('s.average()', 4.5)</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="classes"> Сабақ өтілді</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="lesson-inherit">
+    <div class="lesson-text">
+      <h2>16-сабақ. Кластар әрі қарай: __str__ және мұрагерлік</h2>
+      <p><strong>Не үшін.</strong> Объектіні басып шығарсаңыз, Python <code>&lt;__main__.Task object at 0x7f3a…&gt;</code> сияқты бірдеңе көрсетеді — пайдасыз. Сондай-ақ бір класс екіншісімен бірдей дерлік, тек аздаған айырмашылығы болатын кездер бар. Бүкіл кодты көшірудің қажеті жоқ: ол үшін <strong>мұрагерлік</strong> бар.</p>
+      <p><strong>__str__ әдісі</strong> объект <code>print()</code> және <code>str()</code> ішінде қалай көрсетілетін жолды қайтарады. Django-дағы модельдерде де <code>__str__</code> бар: әкімші панелінде «Task object (1)» орнына дәл соны көресіз.</p>
+      <p><strong>Мұрагерлік.</strong> <code>class SaleItem(Item):</code> «жеңілдікпен сатылатын тауар да — тауар» дегенді білдіреді. Жаңа класс ескі кластың барлық атрибуттары мен әдістерін алады, ал тек айырмашылығы бар бөлігін өзгертесіз. Жаңа класта аты бірдей әдіс ескісін алмастырады.</p>
+      <p><strong>super()</strong> — ата-класқа жүгіну. <code>super().__init__(title, price)</code> оның кодын қайталамау үшін ата-кластың <code>__init__</code> әдісін орындайды.</p>
+      <p><strong>Бұл Django-да қайда.</strong> <code>class Task(models.Model):</code> — сіздің моделіңіз <code>Model</code> класынан дерекқормен жұмыс істеудің бүкіл қабілетін мұраға алады: <code>save()</code>, <code>delete()</code>, <code>Task.objects</code>. Сіз тек өрістерді сипаттайсыз.</p>
+      <p><strong>Байқап көріңіз:</strong> бірінші мысалда <code>__str__</code> ішіндегі жолдың түрін өзгертіңіз. Екіншісінде себетке жеңілдікпен тағы бір тауар қосыңыз.</p>
+      <details>
+        <summary>Жиі қате: __str__ ештеңе қайтармады</summary>
+        <p><code>__str__</code> әдісі жолды <code>return</code> арқылы қайтаруы керек. Оның орнына <code>print(...)</code> деп жазсаңыз, <code>print(task)</code> шақыруы қатемен аяқталады: <code class="error-text">TypeError: __str__ returned non-string (type NoneType)</code></p>
+      </details>
+      <details>
+        <summary>Жиі қате: super().__init__ ұмытылды</summary>
+        <p>Мұрагердің <code>__init__</code> ішінде <code>super().__init__(...)</code> шақырылмаса, ата-кластың атрибуттары пайда болмайды. <code>item.title</code> деп жүгінсеңіз, мынаны аласыз: <code class="error-text">AttributeError: 'SaleItem' object has no attribute 'title'</code></p>
+      </details>
+      <p><strong>Қысқаша:</strong></p>
+      <ul>
+      <li><code>__str__</code> <code>print()</code> үшін жолды қайтарады;</li>
+      <li><code>class Child(Parent):</code> — мұрагер ата-кластан бәрін алады және тек керегін өзгертеді;</li>
+      <li><code>super().__init__(...)</code> ата-кластың <code>__init__</code> әдісін орындайды.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>1-мысал. Әдемі басылатын объект</span></div>
+  <pre><code>class Task:
+    def __init__(self, title):
+        self.title = title
+        self.done = False
+
+    def __str__(self):
+        if self.done:
+            return "[x] " + self.title
+        return "[ ] " + self.title
+
+task = Task("Зертханалық жұмысты тапсыру")
+print(task)
+task.done = True
+print(task)</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>2-мысал. Тауар және жеңілдікпен сатылатын тауар</span></div>
+  <pre><code>class Item:
+    def __init__(self, title, price):
+        self.title = title
+        self.price = price
+
+    def total(self):
+        return self.price
+
+class SaleItem(Item):
+    def __init__(self, title, price, discount):
+        super().__init__(title, price)
+        self.discount = discount
+
+    def total(self):
+        return self.price - self.price * self.discount // 100
+
+cart = [Item("Дәптер", 350), SaleItem("Арқа сөмке", 12000, 25)]
+for item in cart:
+    print(item.title, item.total())</code></pre>
+</div>
+<article class="task" data-task="lesson-inherit" data-level="easy">
+<div class="task-head"><h3>Тапсырма: сөредегі кітап</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
+<p><code>Book</code> класына <code>__str__</code> әдісін қосыңыз: <code>print(Book("Абай жолы", "Мұхтар Әуезов"))</code> <code>«Абай жолы», Мұхтар Әуезов</code> деп басып шығаруы керек.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Шешімі: сөредегі кітап">class Book:
+    def __init__(self, title, author):
+        self.title = title
+        self.author = author
+
+    # __str__ әдісін жазыңыз
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Әдіс былай басталады: <code>def __str__(self):</code> және жолды <code>return</code> арқылы қайтаруы керек.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Жолды f-жол арқылы құрастыру ыңғайлы: <code>return f"«{self.title}», {self.author}"</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>class Book:
+    def __init__(self, title, author):
+        self.title = title
+        self.author = author
+
+    def __str__(self):
+        return f"«{self.title}», {self.author}"</code></pre></details>
+<template data-kind="tests">case('str(Book("Абай жолы", "Мұхтар Әуезов"))', "«Абай жолы», Мұхтар Әуезов")
+case('str(Book("Мен кіммін?", "Аружан"))', "«Мен кіммін?», Аружан")</template>
+</article>
+<article class="task" data-task="lesson-inherit-2" data-level="medium">
+<div class="task-head"><h3>Күрделірек тапсырма: кім қалай сөйлейді</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p><code>Animal</code> класында аты және «Аты айтады: дыбыс» деп қайтаратын <code>intro()</code> әдісі бар. Екі мұрагер жасаңыз: <code>speak()</code> әдісі <code>"Мияу"</code> қайтаратын <code>Cat</code> және <code>"Арс"</code> қайтаратын <code>Dog</code>. <code>intro()</code> әдісін өзгертудің қажеті жоқ.</p>
+<textarea class="editor-area" rows="12" spellcheck="false" aria-label="Шешімі: кім қалай сөйлейді">class Animal:
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        return "..."
+
+    def intro(self):
+        return f"{self.name} айтады: {self.speak()}"
+
+# Cat және Dog кластарын жасаңыз
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Мұрагер былай жарияланады: <code>class Cat(Animal):</code>. <code>__init__</code> жазудың қажеті жоқ — ол <code>Animal</code> класынан келеді.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Мұрагердің ішінде тек дыбысты алмастырыңыз: <code>def speak(self): return "Мияу"</code>. <code>Dog</code> класын да солай жасаңыз.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>class Animal:
+    def __init__(self, name):
+        self.name = name
+
+    def speak(self):
+        return "..."
+
+    def intro(self):
+        return f"{self.name} айтады: {self.speak()}"
+
+class Cat(Animal):
+    def speak(self):
+        return "Мияу"
+
+class Dog(Animal):
+    def speak(self):
+        return "Арс"</code></pre></details>
+<template data-kind="tests">case('Cat("Барсик").intro()', "Барсик айтады: Мияу")
+case('Dog("Ақтөс").intro()', "Ақтөс айтады: Арс")
+case('isinstance(Cat("Мурка"), Animal)', True, "Cat Animal класынан мұраға алуы керек: class Cat(Animal)")
+case('Animal("Біреу").intro()', "Біреу айтады: ...", "Animal класын өзгертудің қажеті жоқ")</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="inherit"> Сабақ өтілді</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="lesson-decorators">
+    <div class="lesson-text">
+      <h2>17-сабақ. Декораторлар: функцияның үстіндегі @ нені білдіреді</h2>
+      <p><strong>Не үшін.</strong> Бірінші жобада Flask-тағы бет <code>@app.route("/")</code> жолынан басталады. Бұл — <strong>декоратор</strong>. Оның қалай құрылғанын түсінейік, сонда ол сиқыр болудан қалады.</p>
+      <p><strong>Функция да — мән.</strong> Функцияны айнымалыға немесе сөздікке салуға және басқа функцияға сан немесе жол сияқты беруге болады. Шатастырмаңыз: <code>greet</code> — функцияның өзі, ал <code>greet()</code> — оның шақырылуы мен нәтижесі.</p>
+      <p><strong>Декоратор</strong> — функцияны алып, функцияны қайтаратын функция: сол функцияның өзін немесе оның айналасындағы жаңа «орауышты». Мына жазу</p>
+      <p><code>@shout</code><br><code>def greet(): …</code></p>
+      <p>кәдімгі <code>def</code> кейінгі <code>greet = shout(greet)</code> жазуымен дәл бірдей. <code>@</code> таңбасы — қысқа жазу.</p>
+      <p><strong>@app.route қалай жұмыс істейді.</strong> 12-сабақтағы беттер сөздігі есіңізде ме? <code>app.route("/")</code> декоратор қайтарады, ол сіздің функцияңызды дәл сондай «мекенжай → функция» сөздігіне салып, оны кері қайтарады. Браузер <code>/</code> сұрағанда, Flask функцияны сөздіктен тауып, шақырады. Екінші мысалда — осы механизмнің кішкентай көшірмесі.</p>
+      <p><strong>Байқап көріңіз:</strong> бірінші мысалда <code>@shout</code> жолын өшіріп, қайта іске қосыңыз. Екіншісінде <code>/contacts</code> бетін қосыңыз.</p>
+      <details>
+        <summary>Жиі қате: декоратор ештеңе қайтармады</summary>
+        <p>Декоратор міндетті түрде функция қайтаруы керек. <code>return</code> ұмытсаңыз, функцияның орнында <code>None</code> болады, ал оны шақыру қатемен аяқталады: <code class="error-text">TypeError: 'NoneType' object is not callable</code></p>
+      </details>
+      <details>
+        <summary>Жиі қате: функцияны берудің орнына шақырып қойдыңыз</summary>
+        <p><code>pages["/"] = home()</code> сөздікке функцияны емес, оның нәтижесін — жолды салады. Функцияның өзін салу үшін жақшасыз жазыңыз: <code>pages["/"] = home</code>.</p>
+      </details>
+      <p><strong>Қысқаша:</strong></p>
+      <ul>
+      <li>функцияны кез келген мән сияқты беруге және сақтауға болады: жақшасыз <code>greet</code>;</li>
+      <li>декоратор функцияны алып, функцияны қайтарады; <code>def greet</code> үстіндегі <code>@shout</code> — бұл <code>greet = shout(greet)</code>;</li>
+      <li><code>@app.route("/")</code> функцияны Flask-тың мекенжайлар сөздігіне жазады.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>1-мысал. Функцияның айналасындағы орауыш</span></div>
+  <pre><code>def shout(func):
+    def wrapper():
+        return func().upper() + "!"
+    return wrapper
+
+@shout
+def greet():
+    return "сәлем"
+
+print(greet())</code></pre>
+</div>
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>2-мысал. Өзіміздің кішкентай route</span></div>
+  <pre><code>pages = {}
+
+def route(path):
+    def register(func):
+        pages[path] = func
+        return func
+    return register
+
+@route("/")
+def home():
+    return "Басты бет"
+
+@route("/about")
+def about():
+    return "Біз туралы"
+
+for path in pages:
+    print(path, "→", pages[path]())</code></pre>
+</div>
+<article class="task" data-task="lesson-decorators" data-level="easy">
+<div class="task-head"><h3>Тапсырма: леп белгісі</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
+<p><code>exclaim</code> декораторын жазыңыз: ол орап тұрған функция сол мәтінді, бірақ соңында леп белгісімен қайтарады.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Шешімі: леп белгісі">def exclaim(func):
+    # func() нәтижесіне "!" қосатын орауышты қайтарыңыз
+    pass
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> <code>exclaim</code> ішінде орауышты сипаттаңыз: <code>def wrapper():</code> және онда <code>return func() + "!"</code>.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Декоратордың соңғы жолы — жақшасыз <code>return wrapper</code>: орауыштың өзін қайтарамыз.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def exclaim(func):
+    def wrapper():
+        return func() + "!"
+    return wrapper</code></pre></details>
+<template data-kind="tests">@exclaim
+def hello():
+    return "Сәлем"
+
+@exclaim
+def done():
+    return "Дайын"
+
+case('hello()', "Сәлем!")
+case('done()', "Дайын!")</template>
+</article>
+<article class="task" data-task="lesson-decorators-2" data-level="medium">
+<div class="task-head"><h3>Күрделірек тапсырма: Flask-тағыдай маршруттар</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p>Функцияны <code>ROUTES</code> сөздігіне <code>path</code> мекенжайы бойынша жазып, оны өзгертпей қайтаратын <code>route(path)</code> декораторын жазыңыз. Және <code>handle(path)</code> функциясын: ол осы мекенжайға арналған функцияны шақырып, оның жауабын қайтарады, ал мекенжай жоқ болса — <code>"404"</code> қайтарады.</p>
+<textarea class="editor-area" rows="9" spellcheck="false" aria-label="Шешімі: Flask-тағыдай маршруттар">ROUTES = {}
+
+def route(path):
+    # функцияны ROUTES[path] ішіне салатын декораторды қайтарыңыз
+    pass
+
+def handle(path):
+    # path үшін функцияны шақырыңыз немесе "404" қайтарыңыз
+    pass
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Екінші мысалдағыдай: <code>route</code> ішінде <code>def register(func):</code> сипаттаңыз, ал <code>route</code> соңында <code>return register</code> деп жазыңыз.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> <code>register</code> ішінде: <code>ROUTES[path] = func</code> және <code>return func</code>.</li>
+<li hidden tabindex="-1"><strong>3-кеңес.</strong> <code>handle</code> ішінде: <code>if path in ROUTES: return ROUTES[path]()</code>, ал шарттан кейін — <code>return "404"</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>ROUTES = {}
+
+def route(path):
+    def register(func):
+        ROUTES[path] = func
+        return func
+    return register
+
+def handle(path):
+    if path in ROUTES:
+        return ROUTES[path]()
+    return "404"</code></pre></details>
+<template data-kind="tests">@route("/")
+def home():
+    return "Басты бет"
+
+@route("/contacts")
+def contacts():
+    return "Байланыс"
+
+case('handle("/")', "Басты бет")
+case('handle("/contacts")', "Байланыс")
+case('handle("/nope")', "404", "ROUTES ішінде мекенжай жоқ болса, \"404\" қайтарыңыз")
+case('home()', "Басты бет", "Декоратор функцияның өзін қайтаруы керек: return func")</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="decorators"> Сабақ өтілді</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="project-habits">
+    <div class="lesson-text">
+      <h2>5-шағын жоба. Әдеттер трекері</h2>
+      <p><strong>Не жасаймыз.</strong> Әдеттерді — «Жаттығу», «20 минут кітап оқу» — және оларды неше рет орындағаныңызды есте сақтайтын бағдарлама. Деректер JSON-файлға сақталады, сондықтан іске қосулар арасында жоғалмайды. Мұнда осы бөлімнің бәрі бірігеді: файлдар, JSON және кластар.</p>
+      <p><strong>Қалай құрылған:</strong></p>
+      <ul>
+      <li><code>Tracker</code> класы <code>habits</code> сөздігін сақтайды: әдеттің атауы → ол неше рет орындалды;</li>
+      <li><code>add(name)</code> әдісі әдетті 0 есебімен қосады, <code>mark(name)</code> бір қосады, <code>count(name)</code> есепті қайтарады;</li>
+      <li><code>save(path)</code> сөздікті JSON-файлға жазады, ал <code>load(path)</code> оны кері оқиды.</li>
+      </ul>
+      <p>Нағыз қосымшалар да осылай құрылған: жадтағы деректері бар объект және деректер сақталатын файл немесе дерекқор.</p>
+      <p><strong>Байқап көріңіз:</strong> мысалды қатарынан бірнеше рет іске қосыңыз. Есеп өседі, өйткені трекер алдыңғы күйін файлдан жүктейді.</p>
+      <p><strong>Қысқаша:</strong> класс деректерді ұстайды және олармен жұмыс істей алады, JSON-файл оларды іске қосулар арасында сақтайды.</p>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="python" data-open>
+  <div class="code-head"><span>Мысал. Алдыңғы іске қосуларды есте сақтайтын трекер</span></div>
+  <pre><code>import json
+
+class Tracker:
+    def __init__(self):
+        self.habits = {}
+
+    def add(self, name):
+        if name not in self.habits:
+            self.habits[name] = 0
+
+    def mark(self, name):
+        self.habits[name] += 1
+
+    def save(self, path):
+        with open(path, "w", encoding="utf-8") as file:
+            json.dump(self.habits, file, ensure_ascii=False)
+
+    def load(self, path):
+        try:
+            with open(path, encoding="utf-8") as file:
+                self.habits = json.load(file)
+        except FileNotFoundError:
+            self.habits = {}
+
+tracker = Tracker()
+tracker.load("habits.json")
+tracker.add("Жаттығу")
+tracker.add("20 минут кітап оқу")
+tracker.mark("Жаттығу")
+tracker.save("habits.json")
+
+for name in tracker.habits:
+    print(name, "— орындалды, рет:", tracker.habits[name])</code></pre>
+</div>
+<article class="task" data-task="project-habits" data-level="hard">
+<div class="task-head"><h3>Тапсырма: трекерді сақтау және жүктеу</h3><span class="level level-hard"><span class="visually-hidden">Деңгейі: </span>Күрделі</span></div>
+<p><code>Tracker</code> класында <code>add</code>, <code>mark</code> және <code>count</code> бар. <code>save(path)</code> және <code>load(path)</code> әдістерін жазыңыз: біріншісі <code>habits</code> сөздігін JSON-файлға сақтайды, екіншісі оны кері оқиды. Файл жоқ болса, <code>load</code> трекерді бос қалдырады.</p>
+<textarea class="editor-area" rows="18" spellcheck="false" aria-label="Шешімі: трекерді сақтау және жүктеу">import json
+
+class Tracker:
+    def __init__(self):
+        self.habits = {}
+
+    def add(self, name):
+        if name not in self.habits:
+            self.habits[name] = 0
+
+    def mark(self, name):
+        self.habits[name] += 1
+
+    def count(self, name):
+        return self.habits.get(name, 0)
+
+    def save(self, path):
+        pass
+
+    def load(self, path):
+        pass
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> <code>save</code> ішінде: файлды <code>"w"</code> режимінде ашып, <code>json.dump(self.habits, file, ensure_ascii=False)</code> шақырыңыз.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> <code>load</code> ішінде: файлды оқуға ашып, <code>self.habits = json.load(file)</code> меншіктеңіз.</li>
+<li hidden tabindex="-1"><strong>3-кеңес.</strong> Файлдың жоқтығы қате болмауы үшін оқуды <code>try:</code> және <code>except FileNotFoundError:</code> ішіне алыңыз — 10-сабақтағыдай. <code>except</code> ішінде <code>self.habits = {}</code> қалдырыңыз.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>import json
+
+class Tracker:
+    def __init__(self):
+        self.habits = {}
+
+    def add(self, name):
+        if name not in self.habits:
+            self.habits[name] = 0
+
+    def mark(self, name):
+        self.habits[name] += 1
+
+    def count(self, name):
+        return self.habits.get(name, 0)
+
+    def save(self, path):
+        with open(path, "w", encoding="utf-8") as file:
+            json.dump(self.habits, file, ensure_ascii=False)
+
+    def load(self, path):
+        try:
+            with open(path, encoding="utf-8") as file:
+                self.habits = json.load(file)
+        except FileNotFoundError:
+            self.habits = {}</code></pre></details>
+<template data-kind="tests">first = Tracker()
+first.add("Жаттығу")
+first.mark("Жаттығу")
+first.mark("Жаттығу")
+first.add("Кітап оқу")
+first.save("habits-test.json")
+second = Tracker()
+second.load("habits-test.json")
+case('second.count("Жаттығу")', 2, "load әдісі save сақтағанды қайтаруы керек")
+case('second.count("Кітап оқу")', 0)
+case('sorted(second.habits)', ["Жаттығу", "Кітап оқу"])
+empty = Tracker()
+empty.load("no-such-file.json")
+case('empty.habits', {}, "Файл жоқ болса, трекер бос қалады: try және except FileNotFoundError")</template>
+</article>
+      <label class="step-check"><input type="checkbox" data-step="project-habits"> Сабақ өтілді</label>
+    </div>
+  </li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel">
+  <div>
+    <h2 id="next-title">Әрі қарай не бар</h2>
+    <p class="lead cta-lead">Енді сіз Python негізін түсінесіз. Әрі қарай сайт беті неден жасалғанын білесіз: HTML және CSS. Ал сосын өзіңіздің алғашқы сайтыңызды құрастырасыз.</p>
+  </div>
+  <div class="cta-actions">
+    <a class="btn btn-primary" href="html-css.html">HTML және CSS</a> <a class="btn btn-secondary" href="about.html">Сайт қалай жұмыс істейді</a>
+  </div>
+</div>
+</div>
+</section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-03">03.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

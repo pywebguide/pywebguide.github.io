@@ -1,10 +1,211 @@
 <!doctype html>
-<!-- Черновик части 5 «Python с нуля» (см. docs/roadmap.md). На сайт не публикуется.
-     Уроки пишутся здесь по одному; когда часть готова, она становится страницей start-5.html.
-     Проверка черновика: python tools/check_draft.py drafts/start-5.html -->
 <html lang="ru">
-<head><meta charset="utf-8"><title>Черновик: Python с нуля, часть 5</title></head>
-<body>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Файлы, JSON, классы и декораторы в Python — PyWeb Guide</title>
+  <meta name="description" content="Python с нуля, часть 5: чтение и запись файлов, JSON, свои классы и наследование, декораторы и мини-проект «Трекер привычек». Код работает в браузере.">
+  <link rel="canonical" href="https://pywebguide.github.io/start-5.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/start-5.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/start-5.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/start-5.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/start-5.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Файлы, JSON, классы и декораторы в Python">
+  <meta property="og:description" content="Python с нуля, часть 5: чтение и запись файлов, JSON, свои классы и наследование, декораторы и мини-проект «Трекер привычек». Код работает в браузере.">
+  <meta property="og:url" content="https://pywebguide.github.io/start-5.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/start-5.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Файлы, классы и декораторы — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/start-5.png">
+  <meta name="twitter:image:alt" content="Файлы, классы и декораторы — PyWeb Guide">
+  <meta name="theme-color" content="#ffd249">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/start-5.html#resource",
+     "name": "Файлы, классы и декораторы",
+     "description": "Python с нуля, часть 5: чтение и запись файлов, JSON, свои классы и наследование, декораторы и мини-проект «Трекер привычек». Код работает в браузере.",
+     "url": "https://pywebguide.github.io/start-5.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT1H30M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-03",
+     "image": "https://pywebguide.github.io/assets/og/ru/start-5.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/start-5.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "С нуля",
+       "item": "https://pywebguide.github.io/start.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "Часть 5",
+       "item": "https://pywebguide.github.io/start-5.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link active" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="start-5.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/start-5.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/start-5.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Хлебные крошки">
+<a href="index.html">Главная</a>
+<span aria-hidden="true">/</span>
+<a href="start.html">С нуля</a>
+<span aria-hidden="true">/</span>
+<span>Часть 5</span>
+</nav>
+<h1>Файлы, классы и декораторы</h1>
+<p class="lead">Пятая, последняя часть курса «Python с нуля»: как сохранять данные в файлы и JSON, описывать свои типы данных классами и что значит <code>@</code> над функцией. Это встречается в каждом проекте на Flask и Django. Уроки 13–17 и мини-проект «Трекер привычек».</p>
+<p class="note">При первом запуске браузер загружает Python, это займёт несколько секунд. Незнакомые слова есть в <a href="glossary.html">словаре</a>.</p>
+<div class="progress-box" data-progress="start" data-progress-total="23">
+  <p class="progress-label" role="status" aria-live="polite"><span data-progress-count>0</span> из 23 уроков и проектов пройдено</p>
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+  <button class="btn btn-secondary progress-reset" type="button" data-progress-reset hidden>Сбросить прогресс</button>
+</div>
+</div></div>
+<section class="section" aria-label="Уроки">
+<div class="container">
+<nav class="part-nav" aria-label="Части курса «Python с нуля»">
+<ol class="course-list part-list">
+  <li><a href="start.html"><strong>Первые шаги</strong><span>Уроки 0–4: программа, числа, переменные, строки</span></a></li>
+  <li><a href="start-2.html"><strong>Условия, списки и циклы</strong><span>Уроки 5–7 и мини-проект «Калькулятор скидок»</span></a></li>
+  <li><a href="start-3.html"><strong>Функции и словари</strong><span>Уроки 8–9, мини-проекты «Корзина покупок» и «Викторина»</span></a></li>
+  <li><a href="start-4.html"><strong>Ошибки, модули и сайты</strong><span>Уроки 10–12 и мини-проект «Угадай число»</span></a></li>
+  <li><a href="start-5.html" aria-current="page"><strong>Файлы, классы и декораторы</strong><span>Уроки 13–17 и мини-проект «Трекер привычек»</span></a></li>
+</ol>
+</nav>
 <ol class="project-steps" data-progress-list="start">
   <li class="project-step lesson" id="lesson-files">
     <div class="lesson-text">
@@ -130,7 +331,7 @@ case('count_lines("empty-test.txt")', 0, "В пустом файле дел не
       <li><code>json.dump(данные, file)</code> и <code>json.load(file)</code> — то же самое, но сразу с файлом.</li>
       </ul>
       <p>Буква <code>s</code> на конце значит «string», строка. Без неё функции работают с файлом.</p>
-      <p><strong>Две полезные настройки.</strong> <code>ensure_ascii=False</code> оставляет русские и казахские буквы как есть, иначе вместо «Аружан» получится <code>Аружан</code>. <code>indent=2</code> раскладывает JSON по строкам с отступами, чтобы его было удобно читать.</p>
+      <p><strong>Две полезные настройки.</strong> <code>ensure_ascii=False</code> оставляет русские и казахские буквы как есть, иначе вместо «Аружан» получится <code>\u0410\u0440\u0443\u0436\u0430\u043d</code>. <code>indent=2</code> раскладывает JSON по строкам с отступами, чтобы его было удобно читать.</p>
       <p><strong>Попробуйте:</strong> в первом примере уберите <code>ensure_ascii=False</code> и посмотрите, что станет с именем. Во втором добавьте в список свою задачу.</p>
       <details>
         <summary>Частая ошибка: одинарные кавычки</summary>
@@ -199,7 +400,7 @@ def to_json(data):
 <button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
 <ol class="hint-list" aria-label="Подсказки" aria-live="polite">
 <li hidden tabindex="-1"><strong>Подсказка 1.</strong> Строку JSON возвращает <code>json.dumps(data)</code>.</li>
-<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Чтобы буквы не превратились в коды вроде <code>А</code>, добавьте <code>ensure_ascii=False</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Чтобы буквы не превратились в коды вроде <code>\u0410</code>, добавьте <code>ensure_ascii=False</code>.</li>
 </ol>
 </div>
 <details class="solution"><summary>Показать решение</summary><pre><code>import json
@@ -689,7 +890,7 @@ case('home()', "Главная", "Декоратор должен вернуть
   <li class="project-step lesson" id="project-habits">
     <div class="lesson-text">
       <h2>Мини-проект 5. Трекер привычек</h2>
-      <p><strong>Что сделаем.</strong> Программу, которая помнит привычки — «Зарядка», «Читать 20 минут» — и сколько дней подряд вы их выполняли. Данные сохраняются в JSON-файл, поэтому не пропадают между запусками. Здесь соединяется всё из этой части: файлы, JSON и классы.</p>
+      <p><strong>Что сделаем.</strong> Программу, которая помнит привычки — «Зарядка», «Читать 20 минут» — и сколько раз вы их выполнили. Данные сохраняются в JSON-файл, поэтому не пропадают между запусками. Здесь соединяется всё из этой части: файлы, JSON и классы.</p>
       <p><strong>Как устроено:</strong></p>
       <ul>
       <li>класс <code>Tracker</code> хранит словарь <code>habits</code>: название привычки → сколько раз она выполнена;</li>
@@ -817,5 +1018,46 @@ case('empty.habits', {}, "Если файла нет, трекер остаёт�
     </div>
   </li>
 </ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel">
+  <div>
+    <h2 id="next-title">Что дальше</h2>
+    <p class="lead cta-lead">Теперь вы понимаете основу Python. Дальше узнаете, из чего сделана страница сайта: HTML и CSS. А потом соберёте свой первый сайт.</p>
+  </div>
+  <div class="cta-actions">
+    <a class="btn btn-primary" href="html-css.html">HTML и CSS</a>
+    <a class="btn btn-secondary" href="about.html">Как работает сайт</a>
+  </div>
+</div>
+</div>
+</section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-03">03.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
 </body>
 </html>

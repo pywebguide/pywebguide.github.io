@@ -47,6 +47,7 @@ NAMES = {
     "start-2.html": ("Python с нуля. Часть 2", "Python нөлден. 2-бөлім", "Python from scratch. Part 2"),
     "start-3.html": ("Python с нуля. Часть 3", "Python нөлден. 3-бөлім", "Python from scratch. Part 3"),
     "start-4.html": ("Python с нуля. Часть 4", "Python нөлден. 4-бөлім", "Python from scratch. Part 4"),
+    "start-5.html": ("Python с нуля. Часть 5", "Python нөлден. 5-бөлім", "Python from scratch. Part 5"),
     "html-css.html": ("HTML и CSS", "HTML және CSS", "HTML and CSS"),
     "setup.html": ("Подготовка компьютера", "Компьютерді дайындау", "Setting up your computer"),
     "glossary.html": ("Словарь", "Сөздік", "Glossary"),
@@ -76,7 +77,7 @@ NAMES = {
 
 # Продолжения страницы: части курса «Python с нуля». В меню и подвале их нет — пункт раздела подсвечен
 # и на них, а в llms.txt они идут сразу после первой части
-PARTS = {"start-2.html": "start.html", "start-3.html": "start.html", "start-4.html": "start.html"}
+PARTS = {"start-2.html": "start.html", "start-3.html": "start.html", "start-4.html": "start.html", "start-5.html": "start.html"}
 
 # Верхняя строка меню; у первого пункта короткая подпись
 TOP = [

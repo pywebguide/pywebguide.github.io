@@ -26,7 +26,8 @@
     "start.html": ["intro", "1", "numbers", "2", "strings"],
     "start-2.html": ["3", "project-discount", "4", "loops"],
     "start-3.html": ["5", "project-cart", "6", "project-quiz"],
-    "start-4.html": ["errors", "modules", "project-guess", "7"]
+    "start-4.html": ["errors", "modules", "project-guess", "7"],
+    "start-5.html": ["files", "json", "classes", "inherit", "decorators", "project-habits"]
   };
 
   function startAnchor(step) {

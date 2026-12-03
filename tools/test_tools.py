@@ -176,14 +176,14 @@ class StepSnapshots(unittest.TestCase):
 
 
 class StartParts(unittest.TestCase):
-    """«Python с нуля» на четырёх страницах: список уроков в script.js (START_PARTS) совпадает с разметкой."""
+    """«Python с нуля» на пяти страницах: список уроков в script.js (START_PARTS) совпадает с разметкой."""
 
     def test_script_knows_every_lesson_of_every_part(self):
         import re
         script = (ROOT / "script.js").read_text(encoding="utf-8")
         block = re.search(r"const START_PARTS = \{(.*?)\};", script, re.S).group(1)
         parts = {page: re.findall(r'"([^"]+)"', steps) for page, steps in re.findall(r'"([\w-]+\.html)": \[([^\]]*)\]', block)}
-        self.assertEqual(list(parts), ["start.html", "start-2.html", "start-3.html", "start-4.html"])
+        self.assertEqual(list(parts), ["start.html", "start-2.html", "start-3.html", "start-4.html", "start-5.html"])
         for lang in ("", "kk", "en"):
             for page, steps in parts.items():
                 text = (ROOT / lang / page).read_text(encoding="utf-8")
@@ -191,8 +191,24 @@ class StartParts(unittest.TestCase):
                 for step in steps:
                     anchor = step if step.startswith("project-") else "lesson-" + step
                     self.assertIn(f'id="{anchor}"', text, f"{lang}/{page}")
-        # Счётчик на каждой части — по всем 17 отметкам курса
-        self.assertEqual(sum(len(steps) for steps in parts.values()), 17)
+        # Счётчик на каждой части — по всем 23 отметкам курса
+        total = sum(len(steps) for steps in parts.values())
+        self.assertEqual(total, 23)
+        for lang in ("", "kk", "en"):
+            for page in parts:
+                text = (ROOT / lang / page).read_text(encoding="utf-8")
+                self.assertIn(f'data-progress-total="{total}"', text, f"{lang}/{page}")
+            home = (ROOT / lang / "index.html").read_text(encoding="utf-8")
+            self.assertIn(f'data-track="start" data-total="{total}"', home, f"{lang}/index.html")
+        self.assertIn(f'total: {total},', (ROOT / "features.js").read_text(encoding="utf-8"))
+
+    def test_progress_page_counts_every_lesson_task(self):
+        import re
+        pages = ["start.html", "start-2.html", "start-3.html", "start-4.html", "start-5.html", "html-css.html"]
+        total = sum(len(re.findall(r'<article class="task" data-task=', (ROOT / page).read_text(encoding="utf-8"))) for page in pages)
+        for lang in ("", "kk", "en"):
+            text = (ROOT / lang / "progress.html").read_text(encoding="utf-8")
+            self.assertIn(f'data-lesson-tasks="{total}"', text, f"{lang}/progress.html")
 
 
 class TranslatedLinks(unittest.TestCase):

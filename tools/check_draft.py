@@ -8,7 +8,7 @@
 Черновики не публикуются на сайте (см. .github/workflows/pages.yml). Когда часть готова,
 её уроки переносятся на страницу сайта, и дальше их проверяет обычный CI.
 
-    python tools/check_draft.py drafts/start-5.html
+    python tools/check_draft.py drafts/имя.html
 """
 import os
 import subprocess

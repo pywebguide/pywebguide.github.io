@@ -1282,8 +1282,8 @@
 
   if (dash) {
     const TRACKS = {
-      // total = число отметок «пройдено» на странице: в «Python с нуля» 13 уроков и 4 мини-проекта
-      "start": { name: t("Python с нуля"), total: 17, url: "start.html" },
+      // total = число отметок «пройдено» на странице: в «Python с нуля» 18 уроков и 5 мини-проектов
+      "start": { name: t("Python с нуля"), total: 23, url: "start.html" },
       "html": { name: t("HTML и CSS"), total: 5, url: "html-css.html" },
       "setup": { name: t("Подготовка компьютера"), total: 2, url: "setup.html" },
       "roadmap": { name: t("Дорожная карта"), total: 5, url: "index.html" },
