@@ -25,6 +25,7 @@ PyWeb Guide — учебный веб-ресурс о Python в веб-разр�
     sitemap.xml, llms.txt     — карта сайта для поисковых систем и описание сайта для ИИ (tools/layout.py)
     google782fb83ab40c9a14.html — подтверждение прав в Google Search Console (не удалять и не менять)
     googleffd0daa39af104f6.html — подтверждение прав в Google Search Console, второй аккаунт (не удалять и не менять)
+    yandex_d306492629c14f17.html — подтверждение прав в Яндекс Вебмастере (не удалять и не менять)
 
   Старые адреса ЛР3 (#/about, #/frameworks, #/contacts) перенаправляются
   на отдельные страницы.
