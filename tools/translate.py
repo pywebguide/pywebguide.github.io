@@ -202,8 +202,22 @@ def save(lang, memory):
     (MEMORY / f"{lang}.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
 
 
-def tags_of(fragment):
-    return sorted(re.findall(r"<[^>]+>", fragment))
+# Ссылки, которые в переводе ведут на версию для этого языка: документация MDN на английском,
+# файлы с данными для примеров на языке страницы. Остальные ссылки в переводе те же, что в оригинале
+LINKS = {
+    "en": {"https://developer.mozilla.org/ru/docs/": "https://developer.mozilla.org/en-US/docs/",
+           "https://learn.javascript.ru/": "https://javascript.info/",
+           "assets/data/tasks.json": "assets/data/tasks.en.json"},
+    "kk": {"assets/data/tasks.json": "assets/data/tasks.kk.json"},
+}
+
+
+def tags_of(fragment, lang=None):
+    """Теги фрагмента по порядку букв. С lang — теги, какие должны быть в переводе (с заменами из LINKS)."""
+    tags = re.findall(r"<[^>]+>", fragment)
+    for old, new in LINKS.get(lang, {}).items():
+        tags = [tag.replace(old, new) for tag in tags]
+    return sorted(tags)
 
 
 def localize_links(page):
@@ -325,7 +339,7 @@ def add(lang, path):
     problems = []
     for number, value in given.items():
         key = items[str(number)]
-        if tags_of(key) != tags_of(value):
+        if tags_of(key, lang) != tags_of(value):
             problems.append(f"{number}: разметка перевода не совпадает с оригиналом\n  ru: {key}\n  {lang}: {value}")
             continue
         memory[key] = value
@@ -435,7 +449,7 @@ def seed():
                 if b[0] == "text":
                     value = re.sub(r'(href="[^"]*")\s+hreflang="ru"', r"\1", value)
                     value = value.replace('href="../', 'href="')
-                if key not in memory and value != key and tags_of(key) == tags_of(value):
+                if key not in memory and value != key and tags_of(key, lang) == tags_of(value):
                     memory[key] = value
                     added += 1
         save(lang, memory)

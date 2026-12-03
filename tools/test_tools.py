@@ -121,6 +121,9 @@ class Translate(unittest.TestCase):
         self.assertEqual(translate.tags_of("Напишите <code>x</code> и <a href=\"a.html\">сюда</a>"),
                          translate.tags_of("<a href=\"a.html\">Here</a>: write <code>x</code>"))
         self.assertNotEqual(translate.tags_of("<code>x</code>"), translate.tags_of("<b>x</b>"))
+        # Ссылка на MDN в английском переводе ведёт на английскую версию
+        self.assertEqual(translate.tags_of('<a href="https://developer.mozilla.org/ru/docs/Web">MDN</a>', "en"),
+                         translate.tags_of('<a href="https://developer.mozilla.org/en-US/docs/Web">MDN</a>'))
 
     def test_localize_links(self):
         page = translate.localize_links('<a href="about.html#top">a</a><img src="assets/x.png"><a href="https://example.com">b</a><a href="#id">c</a>')
@@ -132,7 +135,7 @@ class Translate(unittest.TestCase):
     def test_memory_keeps_markup_of_the_original(self):
         for lang in ("kk", "en"):
             for key, value in translate.load(lang).items():
-                self.assertEqual(translate.tags_of(key), translate.tags_of(value), f"{lang}: {key[:60]}")
+                self.assertEqual(translate.tags_of(key, lang), translate.tags_of(value), f"{lang}: {key[:60]}")
 
 
 class Practice(unittest.TestCase):

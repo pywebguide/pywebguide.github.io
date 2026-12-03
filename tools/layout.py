@@ -61,6 +61,7 @@ NAMES = {
     "api.html": ("REST API", "REST API", "REST API"),
     "testing.html": ("Тесты", "Тесттер", "Testing"),
     "git.html": ("Git", "Git", "Git"),
+    "javascript.html": ("JavaScript", "JavaScript", "JavaScript"),
     "project.html": ("Первый проект", "Алғашқы жоба", "First project"),
     "django-next.html": ("Django дальше", "Django: келесі қадам", "Django next steps"),
     "fastapi.html": ("API на FastAPI", "FastAPI-дағы API", "API with FastAPI"),
@@ -91,7 +92,7 @@ TOP = [
 
 # Группы меню «Ещё» (третий элемент True) и колонки подвала
 GROUPS = [
-    (("Начать", "Бастау", "Start"), ["start.html", "html-css.html", "glossary.html", "playground.html"], False),
+    (("Начать", "Бастау", "Start"), ["start.html", "html-css.html", "javascript.html", "glossary.html", "playground.html"], False),
     (("Понять", "Түсіну", "Understand"), ["about.html", "frameworks.html", "databases.html", "templates.html", "auth.html", "api.html", "testing.html", "git.html"], True),
     (("Сделать", "Жасау", "Build"), ["setup.html", "project.html", "django-next.html", "fastapi.html", "telegram-bot.html", "project2.html", "deploy.html"], True),
     (("Практика", "Практика", "Practice"), ["practice.html", "cheatsheet.html", "exam.html"], True),

@@ -1,0 +1,725 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из javascript.html. Правьте tools/i18n/en.json, а не этот файл. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JavaScript for Python developers: the minimum — PyWeb Guide</title>
+  <meta name="description" content="Six JavaScript lessons side by side with Python: variables, functions, the DOM, events and forms, fetch and async/await, and a to-do list project.">
+  <link rel="canonical" href="https://pywebguide.github.io/en/javascript.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/javascript.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/javascript.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/javascript.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/javascript.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="JavaScript for Python developers: the minimum">
+  <meta property="og:description" content="Six JavaScript lessons side by side with Python: variables, functions, the DOM, events and forms, fetch and async/await, and a to-do list project.">
+  <meta property="og:url" content="https://pywebguide.github.io/en/javascript.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/javascript.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="JavaScript for Pythonistas — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/en/javascript.png">
+  <meta name="twitter:image:alt" content="JavaScript for Pythonistas — PyWeb Guide">
+  <meta name="theme-color" content="#ffd249">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/en/javascript.html#resource",
+     "name": "JavaScript: the minimum for Python developers",
+     "description": "Six JavaScript lessons side by side with Python: variables, functions, the DOM, events and forms, fetch and async/await, and a to-do list project.",
+     "url": "https://pywebguide.github.io/en/javascript.html",
+     "inLanguage": "en",
+     "educationalLevel": "Beginner",
+     "learningResourceType": "Lesson",
+     "timeRequired": "PT2H",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-03",
+     "image": "https://pywebguide.github.io/assets/og/en/javascript.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/en/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "E. Zhanguzhin",
+      "url": "https://pywebguide.github.io/en/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/en/javascript.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Home",
+       "item": "https://pywebguide.github.io/en/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "JavaScript",
+       "item": "https://pywebguide.github.io/en/javascript.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">From scratch</a></li>
+          <li><a class="nav-link" href="course.html">Full course</a></li>
+          <li><a class="nav-link" href="project.html">First project</a></li>
+          <li><a class="nav-link" href="playground.html">Sandbox</a></li>
+          <li><a class="nav-link" href="glossary.html">Glossary</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link">More <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Understand</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">About Python</a></li>
+              <li><a href="frameworks.html">Frameworks</a></li>
+              <li><a href="databases.html">Databases</a></li>
+              <li><a href="templates.html">Templates and forms</a></li>
+              <li><a href="auth.html">Authentication</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="testing.html">Testing</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Build</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Setting up your computer</a></li>
+              <li><a href="django-next.html">Django next steps</a></li>
+              <li><a href="fastapi.html">API with FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram bot</a></li>
+              <li><a href="project2.html">Second project</a></li>
+              <li><a href="deploy.html">Deployment</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Practice</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Exercises</a></li>
+              <li><a href="cheatsheet.html">Cheat sheet</a></li>
+              <li><a href="exam.html">Final test</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Site</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">My progress</a></li>
+              <li><a href="contacts.html">Contact</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Site language">
+            <a href="../javascript.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="../kk/javascript.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="javascript.html" hreflang="en" lang="en" aria-current="true">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Light theme">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero page-hero--picture">
+<nav class="breadcrumb" aria-label="Breadcrumb">
+<a href="index.html">Home</a> <span aria-hidden="true">/</span> <span>JavaScript</span>
+</nav>
+<h1>JavaScript: the minimum for Python developers</h1>
+<p class="lead">Six lessons about the language that runs right in the browser: variables and functions compared with Python, changing a page, buttons and forms, loading data from a server. At the end — a to-do list that works without reloading the page. Press “Run”: the code runs right here.</p>
+<p class="note">It is best to start after <a href="start.html">“Python from scratch”</a> and <a href="html-css.html">“HTML and CSS”</a>: JavaScript is explained here by comparison with Python, and it changes an HTML page. Unfamiliar words are in the <a href="glossary.html">glossary</a>.</p>
+<div class="progress-box" data-progress="js">
+  <p class="progress-label" role="status" aria-live="polite"><span data-progress-count>0</span> of 6 lessons done</p>
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+  <button class="btn btn-secondary progress-reset" type="button" data-progress-reset hidden>Reset progress</button>
+</div>
+<img class="band-picture" src="../assets/img/typecase.webp" width="1000" height="524" alt="The composing room of a newspaper in Medan: rows of type cases, 1898" decoding="async" fetchpriority="high">
+</div></div>
+<section class="section" aria-label="Lessons">
+<div class="container">
+<ol class="project-steps" data-progress-list="js">
+  <li class="project-step lesson" id="js-1">
+    <div class="lesson-text">
+      <h2>Lesson 1. Your first script: console.log and variables</h2>
+      <p><strong>Why.</strong> Python works on the server: it builds a page and sends it to the browser. Everything that happens after that without the server — a button opens a menu, a form points out a mistake, a list updates without reloading — is done by <strong>JavaScript</strong>. It is the only language that every browser understands.</p>
+      <p><strong>Where it runs.</strong> Every browser has a console: press <kbd>F12</kbd> and open the Console tab. On a website, code is added with the <code>&lt;script&gt;</code> tag. Here the “Run” button is enough: the code runs in a separate window, and the result appears under the example.</p>
+      <p><strong><code>console.log</code></strong> is Python’s <code>print</code>: it prints values to the console. Several values are separated by commas, and a space goes between them. It is customary to end a statement with a semicolon.</p>
+      <p><strong>Variables</strong> are declared with a keyword. <code>let</code> is a variable that can be given a new value later. <code>const</code> is a constant: you cannot assign another value to it. Start with <code>const</code> and change it to <code>let</code> only if the value really changes. Old code uses <code>var</code>; new code does not.</p>
+      <p><strong>Template strings</strong> are JavaScript’s f-strings. They are written in backticks <code>`…`</code>, and a value is inserted with <code>${…}</code>: <code>`I am ${age} years old`</code>.</p>
+      <p><strong>Types.</strong> There are no separate <code>int</code> and <code>float</code>: all numbers are <code>number</code>. Booleans are written in lower case: <code>true</code> and <code>false</code>. Instead of <code>None</code> there are <code>null</code> (“no value”) and <code>undefined</code> (“no value was given”). <code>typeof</code> tells you the type.</p>
+      <p><strong>Try it:</strong> change the name and the year in the first example and press “Run”. In the second example, add up <code>"10" + 5</code> and <code>Number("10") + 5</code>.</p>
+      <details>
+        <summary>Common mistake: "5" + 3 gives 53</summary>
+        <p>Python gives a <code>TypeError</code> for <code>"5" + 3</code>. JavaScript shows no error: it turns the number into a string and joins them, giving <code>"53"</code>. This happens with data from input fields — they always hold strings. Convert the string to a number explicitly: <code>Number("5") + 3</code> gives <code>8</code>.</p>
+      </details>
+      <details>
+        <summary>Common mistake: TypeError: Assignment to constant variable.</summary>
+        <p>A new value was assigned to a <code>const</code>. If the value has to change, declare the variable with <code>let</code>.</p>
+      </details>
+      <p><strong>In short:</strong></p>
+      <ul>
+      <li><code>console.log(…)</code> is like <code>print(…)</code>;</li>
+      <li><code>const</code> is for values that do not change, <code>let</code> is for those that do;</li>
+      <li><code>`Hello, ${name}`</code> is like <code>f"Hello, {name}"</code>;</li>
+      <li>a number and a string are not an error when added, they are joined: convert strings to numbers with <code>Number(…)</code>.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="js" data-open>
+  <div class="code-head"><span>Example 1. The first lines</span></div>
+  <pre><code>console.log("Hello from JavaScript!");
+
+let name = "Aruzhan";
+const year = 2026;
+console.log(`My name is ${name}, the year is ${year}`);
+
+name = "Yerlan";
+console.log("And now my name is", name);</code></pre>
+</div>
+<div class="step-result">
+  <p class="step-result-title">What appears in the console</p>
+  <pre class="step-output" data-check="js">Hello from JavaScript!
+My name is Aruzhan, the year is 2026
+And now my name is Yerlan</pre>
+</div>
+<div class="code-block" data-run="js" data-open>
+  <div class="code-head"><span>Example 2. Numbers, strings and types</span></div>
+  <pre><code>console.log(7 / 2);
+console.log(Math.floor(7 / 2));
+console.log("5" + 3);
+console.log(Number("5") + 3);
+console.log(typeof 3.5, typeof "text", typeof true);</code></pre>
+</div>
+<div class="step-result">
+  <p class="step-result-title">What appears in the console</p>
+  <pre class="step-output" data-check="js">3.5
+3
+53
+8
+number string boolean</pre>
+</div>
+      <p class="note"><code>7 / 2</code> divides as in Python, and <code>Math.floor</code> drops the fractional part, like <code>//</code>. The string <code>"5" + 3</code> was joined, not added.</p>
+      <label class="step-check"><input type="checkbox" data-step="j1"> Lesson done</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="js-2">
+    <div class="lesson-text">
+      <h2>Lesson 2. Conditions, loops, functions and objects</h2>
+      <p><strong>Why.</strong> You already know conditions, loops and functions from Python. JavaScript has the same ideas with a different notation: curly braces instead of indentation, and the condition goes in parentheses.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Table: the same thing in Python and JavaScript">
+        <table>
+          <caption>The same thing in Python and JavaScript</caption>
+          <thead>
+            <tr><th scope="col">Python</th><th scope="col">JavaScript</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>if x &gt; 0:</code> … <code>elif</code> … <code>else:</code></td><td><code>if (x &gt; 0) { … } else if (…) { … } else { … }</code></td></tr>
+            <tr><td><code>and</code>, <code>or</code>, <code>not</code></td><td><code>&amp;&amp;</code>, <code>||</code>, <code>!</code></td></tr>
+            <tr><td><code>==</code></td><td><code>===</code> (strict comparison)</td></tr>
+            <tr><td><code>for item in items:</code></td><td><code>for (const item of items) { … }</code></td></tr>
+            <tr><td><code>def add(a, b): return a + b</code></td><td><code>function add(a, b) { return a + b; }</code></td></tr>
+            <tr><td><code>lambda x: x * 2</code></td><td><code>(x) =&gt; x * 2</code></td></tr>
+            <tr><td>list <code>[1, 2]</code>, <code>len(items)</code>, <code>items.append(3)</code></td><td>array <code>[1, 2]</code>, <code>items.length</code>, <code>items.push(3)</code></td></tr>
+            <tr><td>dictionary <code>{"title": "Bread"}</code>, <code>task["title"]</code></td><td>object <code>{ title: "Bread" }</code>, <code>task.title</code></td></tr>
+            <tr><td><code>json.dumps(task)</code></td><td><code>JSON.stringify(task)</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Comparison.</strong> Always write <code>===</code> and <code>!==</code>. The old <code>==</code> converts types before comparing, so <code>5 == "5"</code> is <code>true</code>. <code>5 === "5"</code> is <code>false</code>, just as in Python.</p>
+      <p><strong>Functions</strong> are declared with the word <code>function</code>. A short function is written with an arrow: <code>(n) =&gt; n * 2</code> — it is like <code>lambda</code>, but it can also be long, in curly braces.</p>
+      <p><strong>Arrays and objects.</strong> An array is a Python list. The <code>map</code> and <code>filter</code> methods replace list comprehensions: <code>numbers.filter((n) =&gt; n &gt; 2)</code> is the same as <code>[n for n in numbers if n &gt; 2]</code>. An object is like a dictionary, but its fields are accessed with a dot.</p>
+      <p><strong>Try it:</strong> add one more task to the first example with <code>push</code>. In the second example, add the score <code>100</code>.</p>
+      <details>
+        <summary>Common mistake: SyntaxError: missing ) after argument list</summary>
+        <p>A bracket is missing. If a curly brace is not closed, the message is different: <code>SyntaxError: Unexpected end of input</code> — the code ended before the block did. As in Python, every opening bracket — <code>(</code>, <code>{</code>, <code>[</code> — needs a closing one.</p>
+      </details>
+      <details>
+        <summary>Common mistake: console.log prints [object Object]</summary>
+        <p>An object was joined with a string: <code>"Task: " + task</code>. Pass it as a separate value after a comma, or turn it into text: <code>JSON.stringify(task)</code>.</p>
+      </details>
+      <p><strong>In short:</strong></p>
+      <ul>
+      <li>blocks of code go in curly braces, conditions in parentheses;</li>
+      <li>compare with <code>===</code>;</li>
+      <li><code>for (const item of items)</code> is like <code>for item in items</code>;</li>
+      <li>an array is a list, an object is a dictionary accessed with a dot.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="js" data-open>
+  <div class="code-head"><span>Example 1. An array and a loop</span></div>
+  <pre><code>const tasks = ["Buy bread", "Learn JavaScript"];
+tasks.push("Call a friend");
+console.log("Total tasks:", tasks.length);
+
+for (const task of tasks) {
+  console.log("- " + task);
+}</code></pre>
+</div>
+<div class="code-block" data-run="js" data-open>
+  <div class="code-head"><span>Example 2. A function with a condition</span></div>
+  <pre><code>function grade(score) {
+  if (score &gt;= 90) {
+    return "excellent";
+  } else if (score &gt;= 60) {
+    return "pass";
+  } else {
+    return "fail";
+  }
+}
+
+const scores = [95, 72, 40];
+for (const score of scores) {
+  console.log(score, "→", grade(score));
+}
+console.log(5 == "5", 5 === "5");</code></pre>
+</div>
+<div class="code-block" data-run="js" data-open>
+  <div class="code-head"><span>Example 3. An object, map and filter</span></div>
+  <pre><code>const task = { id: 1, title: "Buy bread", done: false };
+console.log(task.title);
+task.done = true;
+console.log(JSON.stringify(task));
+
+const numbers = [3, 8, 1, 10];
+const big = numbers.filter((n) =&gt; n &gt; 2);
+const doubled = numbers.map((n) =&gt; n * 2);
+console.log(big.join(", "));
+console.log(doubled.join(", "));</code></pre>
+</div>
+      <label class="step-check"><input type="checkbox" data-step="j2"> Lesson done</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="js-3">
+    <div class="lesson-text">
+      <h2>Lesson 3. The DOM: JavaScript changes the page</h2>
+      <p><strong>Why.</strong> So far JavaScript has only printed to the console. Its main job is to change the page a person sees: the text, the colour, a list.</p>
+      <p><strong>The DOM.</strong> The browser reads HTML and builds a tree of objects from it — the DOM (Document Object Model). Every tag becomes an object whose text, classes and styles you can read and change. The whole page is available through the <code>document</code> object.</p>
+      <p><strong>Find an element.</strong> <code>document.querySelector("…")</code> takes a CSS selector, as in the CSS lesson: <code>"#title"</code> is the element with <code>id="title"</code>, <code>".note"</code> is one with the class <code>note</code>, <code>"li"</code> finds by tag. It returns the first matching element, or <code>null</code> if there is none. <code>querySelectorAll</code> returns all matching elements at once.</p>
+      <p><strong>Change it.</strong> <code>element.textContent</code> is the text inside an element; you can read it and assign to it. <code>element.style.color = "teal"</code> changes a style, <code>element.classList.add("done")</code> adds a class.</p>
+      <p><strong>Create one.</strong> <code>document.createElement("li")</code> creates a new element. Until it is inserted into the page, it is not visible: <code>list.append(li)</code> adds it to the end of the list.</p>
+      <p><strong>Where to put the script.</strong> The browser runs a <code>&lt;script&gt;</code> as soon as it reaches it. The elements below the script do not exist yet, so scripts go at the end of <code>&lt;body&gt;</code>. Example 2 shows what happens otherwise.</p>
+      <p><strong>Try it:</strong> add one more product to the <code>items</code> array and change the colour of the heading, for example to <code>"crimson"</code>.</p>
+      <details>
+        <summary>Common mistake: TypeError: Cannot set properties of null (setting 'textContent')</summary>
+        <p><code>querySelector</code> did not find the element and returned <code>null</code>. Check the selector: a hash for <code>id</code>, a dot for a class, the letters exactly as in the HTML. If the selector is right, the script is above the element — move it to the end of <code>&lt;body&gt;</code>.</p>
+      </details>
+      <details>
+        <summary>Security: textContent, not innerHTML</summary>
+        <p>There is also an <code>innerHTML</code> property: a string in it is parsed as HTML. If you put there what a person typed, they can insert their own code into the page — this is an XSS vulnerability. For text, always use <code>textContent</code>: it shows the string as it is.</p>
+      </details>
+      <p><strong>In short:</strong></p>
+      <ul>
+      <li>the DOM is the page as objects, and the way into it is <code>document</code>;</li>
+      <li><code>querySelector</code> finds an element by a CSS selector;</li>
+      <li><code>textContent</code>, <code>style</code> and <code>classList</code> change an element, <code>createElement</code> and <code>append</code> add a new one;</li>
+      <li>scripts go at the end of <code>&lt;body&gt;</code>.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="page" data-open>
+  <div class="code-head"><span>Example 1. A list from an array</span></div>
+  <pre><code>&lt;h1 id="title"&gt;Shopping list&lt;/h1&gt;
+&lt;ul id="list"&gt;&lt;/ul&gt;
+&lt;p class="note"&gt;Empty for now&lt;/p&gt;
+
+&lt;script&gt;
+  const title = document.querySelector("#title");
+  title.textContent = "My shopping";
+  title.style.color = "teal";
+
+  const list = document.querySelector("#list");
+  const items = ["Bread", "Milk", "Apples"];
+  for (const item of items) {
+    const li = document.createElement("li");
+    li.textContent = item;
+    list.append(li);
+  }
+
+  document.querySelector(".note").textContent = "Total: " + items.length;
+  console.log("Items in the list:", list.children.length);
+&lt;/script&gt;</code></pre>
+</div>
+<div class="step-result">
+  <p class="step-result-title">What appears in the console</p>
+  <pre class="step-output" data-check="js">Items in the list: 3</pre>
+</div>
+<div class="code-block" data-run="page" data-open>
+  <div class="code-head"><span>Example 2. A script above the element</span></div>
+  <pre><code>&lt;script&gt;
+  const box = document.querySelector("#box");
+  console.log("Found the element:", box);
+&lt;/script&gt;
+
+&lt;p id="box"&gt;I come after the script&lt;/p&gt;</code></pre>
+</div>
+<div class="step-result">
+  <p class="step-result-title">What appears in the console</p>
+  <pre class="step-output" data-check="js">Found the element: null</pre>
+</div>
+      <p class="note">In the second example the script ran before the browser reached the paragraph, so <code>querySelector</code> returned <code>null</code>. Move the <code>&lt;script&gt;</code> below the paragraph and run it again.</p>
+      <label class="step-check"><input type="checkbox" data-step="j3"> Lesson done</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="js-4">
+    <div class="lesson-text">
+      <h2>Lesson 4. Events: buttons and forms</h2>
+      <p><strong>Why.</strong> A page has to respond to a person: a button is pressed — something happens. A click, typing, submitting a form — all of these are events.</p>
+      <p><strong>An event handler.</strong> <code>element.addEventListener("click", function)</code> tells the browser: “when the element is clicked, call this function”. The function is written right there with an arrow: <code>() =&gt; { … }</code>. It is like the <code>@app.route</code> decorator in Flask: you do not call the function yourself, it is called when a request arrives — here, when the event happens.</p>
+      <p><strong>Forms.</strong> A form has a <code>submit</code> event: a button inside the form or <kbd>Enter</kbd> in a field submits it. Without JavaScript the browser sends the data to the server and loads a new page — this is how Flask and Django forms work. To handle the form in place, call <code>event.preventDefault()</code> at the start of the handler: “do not do what you do by default”.</p>
+      <p><strong>The value of a field</strong> is in <code>input.value</code>, and it is always a string. <code>trim()</code> removes extra spaces at the edges — like <code>strip()</code> in Python.</p>
+      <p><strong>Try it:</strong> in the first example, add a second button that resets the counter to zero. In the second, print the name in capital letters: <code>name.toUpperCase()</code>.</p>
+      <details>
+        <summary>Common mistake: everything disappears after the form is submitted</summary>
+        <p>You forgot <code>event.preventDefault()</code>: the browser submitted the form and loaded the page again, and everything the script did disappeared. Add this line first in the <code>submit</code> handler, and give the function an <code>event</code> parameter.</p>
+      </details>
+      <details>
+        <summary>Common mistake: the handler runs at once, without a click</summary>
+        <p>In <code>addEventListener("click", greet())</code> the function was called with brackets, and its result went into the handler. Pass the function itself, without brackets: <code>addEventListener("click", greet)</code>.</p>
+      </details>
+      <p><strong>In short:</strong></p>
+      <ul>
+      <li><code>addEventListener("event", function)</code> calls the function when the event happens;</li>
+      <li>the main events: <code>click</code>, <code>submit</code>, <code>input</code>, <code>change</code>;</li>
+      <li>the first line of a form handler is <code>event.preventDefault()</code>;</li>
+      <li><code>input.value</code> is a string, <code>trim()</code> removes spaces at the edges.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="page" data-open>
+  <div class="code-head"><span>Example 1. A click counter</span></div>
+  <pre><code>&lt;button id="add"&gt;Click me&lt;/button&gt;
+&lt;p&gt;Clicks: &lt;span id="count"&gt;0&lt;/span&gt;&lt;/p&gt;
+
+&lt;script&gt;
+  let count = 0;
+  const button = document.querySelector("#add");
+
+  button.addEventListener("click", () =&gt; {
+    count = count + 1;
+    document.querySelector("#count").textContent = count;
+    console.log("Click number", count);
+  });
+&lt;/script&gt;</code></pre>
+</div>
+<div class="code-block" data-run="page" data-open>
+  <div class="code-head"><span>Example 2. A form without reloading</span></div>
+  <pre><code>&lt;form id="form"&gt;
+  &lt;label&gt;Your name: &lt;input id="name" required&gt;&lt;/label&gt;
+  &lt;button&gt;Say hello&lt;/button&gt;
+&lt;/form&gt;
+&lt;p id="answer"&gt;&lt;/p&gt;
+
+&lt;script&gt;
+  const form = document.querySelector("#form");
+
+  form.addEventListener("submit", (event) =&gt; {
+    event.preventDefault();
+    const name = document.querySelector("#name").value.trim();
+    document.querySelector("#answer").textContent = `Hello, ${name}!`;
+    console.log("Form submitted, name:", name);
+  });
+&lt;/script&gt;</code></pre>
+</div>
+      <p class="note">Press “Run” and then the buttons in the result window: lines appear in the console on every event.</p>
+      <label class="step-check"><input type="checkbox" data-step="j4"> Lesson done</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="js-5">
+    <div class="lesson-text">
+      <h2>Lesson 5. fetch: data from a server</h2>
+      <p><strong>Why.</strong> A site gets fresh data without reloading: new messages, a list of products, an answer from your FastAPI API. For this the browser itself sends an HTTP request — with the <code>fetch</code> function. It is like <code>requests.get</code> in Python.</p>
+      <p><strong>Waiting for the response.</strong> The response from the server does not arrive at once. So that the page does not freeze, <code>fetch</code> returns not the response but a promise of a response — a <code>Promise</code>. The word <code>await</code> waits until the promise is fulfilled. You can write <code>await</code> only inside a function marked <code>async</code>.</p>
+      <p><strong>The response.</strong> A response has a status code <code>response.status</code> (200, 404…) and <code>response.ok</code> — <code>true</code> if the code is from 200 to 299. <code>await response.json()</code> turns a JSON body into arrays and objects — like <code>response.json()</code> in <code>requests</code>.</p>
+      <p><strong>Errors.</strong> <code>try { … } catch (error) { … }</code> is <code>try</code>/<code>except</code>. An important difference: <code>fetch</code> does not treat a 404 or 500 response as an error. There is an exception only if there is no response at all: the network is down, the server is unreachable, or the browser did not let the script read the response because of CORS. Check the status code yourself with <code>response.ok</code>.</p>
+      <p><strong>Other sites and CORS.</strong> The browser lets a script read a response from another site only if that site allows it with the <code>Access-Control-Allow-Origin</code> header. Our site sends it, which is why the examples work. To let a page at another address call your FastAPI API, add <code>CORSMiddleware</code> to it.</p>
+      <p><strong>Try it:</strong> in the first example, print only the unfinished tasks. Hint: <code>tasks.filter((task) =&gt; !task.done)</code>.</p>
+      <details>
+        <summary>Common mistake: a Promise in the console instead of data</summary>
+        <p>You forgot <code>await</code>: <code>const data = response.json()</code> puts a promise into the variable, not the data. Write <code>await response.json()</code> and mark the function <code>async</code>.</p>
+      </details>
+      <details>
+        <summary>Common mistake: blocked by CORS policy</summary>
+        <p>The server did not allow pages from another site to read its response. This is a browser rule: the same address opens fine with <code>requests</code> in Python. If the server is yours, allow your site’s address in its CORS settings. If it is someone else’s, call it from your own Python server.</p>
+      </details>
+      <p><strong>In short:</strong></p>
+      <ul>
+      <li><code>await fetch(url)</code> is an HTTP request from the browser, <code>await response.json()</code> is the data from the response;</li>
+      <li><code>await</code> works inside <code>async</code> functions;</li>
+      <li>404 is not an exception: check <code>response.ok</code>;</li>
+      <li>the server has to allow requests from other sites (CORS).</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="js" data-open>
+  <div class="code-head"><span>Example 1. Load a list of tasks</span></div>
+  <pre><code>const url = "https://pywebguide.github.io/assets/data/tasks.en.json";
+
+async function loadTasks() {
+  const response = await fetch(url);
+  console.log("Status code:", response.status);
+  const tasks = await response.json();
+  for (const task of tasks) {
+    const mark = task.done ? "[x]" : "[ ]";
+    console.log(mark, task.title);
+  }
+}
+
+loadTasks();</code></pre>
+</div>
+<div class="step-result">
+  <p class="step-result-title">What appears in the console</p>
+  <pre class="step-output" data-check="js">Status code: 200
+[x] Buy bread
+[ ] Learn JavaScript
+[ ] Call a friend</pre>
+</div>
+<div class="code-block" data-run="js" data-open>
+  <div class="code-head"><span>Example 2. A 404 response and try/catch</span></div>
+  <pre><code>async function load(url) {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error("the server responded with " + response.status);
+    }
+    const tasks = await response.json();
+    console.log("Tasks loaded:", tasks.length);
+  } catch (error) {
+    console.log("Failed:", error.message);
+  }
+}
+
+async function main() {
+  await load("https://pywebguide.github.io/assets/data/tasks.en.json");
+  await load("https://pywebguide.github.io/assets/data/no-such-file.json");
+}
+
+main();</code></pre>
+</div>
+<div class="step-result">
+  <p class="step-result-title">What appears in the console</p>
+  <pre class="step-output" data-check="js">Tasks loaded: 3
+Failed: the server responded with 404</pre>
+</div>
+      <p class="note">The file <a href="../assets/data/tasks.en.json">tasks.en.json</a> is on this site and has the same shape as the <code>GET /tasks</code> response from the lesson <a href="fastapi.html">“API with FastAPI”</a>: <code>id</code>, <code>title</code> and <code>done</code>.</p>
+      <label class="step-check"><input type="checkbox" data-step="j5"> Lesson done</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="js-6">
+    <div class="lesson-text">
+      <h2>Lesson 6. Mini-project: a to-do list in the browser</h2>
+      <p><strong>What you get.</strong> The page loads tasks from the server with <code>fetch</code>, shows them as a list with checkboxes and counts how many are left. A new task is added with a form, and a button removes the finished ones. The page never reloads.</p>
+      <p><strong>How it works.</strong> The data is kept in the <code>tasks</code> array. The <code>render</code> function redraws the list from this array every time. Event handlers change only the array and call <code>render</code>. This gives a simple rule: change the data — redraw the page. The same idea is at the heart of the React and Vue libraries.</p>
+      <p><strong>Piece by piece:</strong></p>
+      <ul>
+      <li><code>render()</code> clears the list (<code>list.textContent = ""</code>) and creates an <code>&lt;li&gt;</code> with a checkbox for each task — lessons 3 and 4;</li>
+      <li>the checkbox’s <code>change</code> event saves the tick in the task;</li>
+      <li>the form adds an object <code>{ title, done: false }</code> to the array — lesson 4;</li>
+      <li>the button keeps only the unfinished tasks in the array with <code>filter</code> — lesson 2;</li>
+      <li><code>start()</code> loads the initial list with <code>fetch</code> — lesson 5. If the network is unavailable, the list simply starts empty.</li>
+      </ul>
+      <p><strong>Try it:</strong> add a “Mark all” button that sets <code>done = true</code> for every task. The solution is below.</p>
+      <details>
+        <summary>Solution: the “Mark all” button</summary>
+        <p>Add a button to the HTML: <code>&lt;button id="all"&gt;Mark all&lt;/button&gt;</code>, and a handler to the script:</p>
+        <pre><code>document.querySelector("#all").addEventListener("click", () =&gt; {
+  for (const task of tasks) {
+    task.done = true;
+  }
+  render();
+});</code></pre>
+      </details>
+      <details>
+        <summary>Why tasks disappear after a reload</summary>
+        <p>The <code>tasks</code> array lives only in the open tab. To keep tasks, they are sent to a server: <code>fetch</code> with the <code>POST</code> method to your API, as in the lesson <a href="fastapi.html">“API with FastAPI”</a>, and the server writes them to a database.</p>
+      </details>
+      <p><strong>In short:</strong></p>
+      <ul>
+      <li>the data is in an array, and the page is drawn from the data by the <code>render</code> function;</li>
+      <li>events change the data and call <code>render</code>;</li>
+      <li>the initial data comes from the server with <code>fetch</code>.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="page" data-open>
+  <div class="code-head"><span>Mini-project. A to-do list</span></div>
+  <pre><code>&lt;h1&gt;My tasks&lt;/h1&gt;
+&lt;form id="form"&gt;
+  &lt;input id="title" placeholder="New task" required&gt;
+  &lt;button&gt;Add&lt;/button&gt;
+&lt;/form&gt;
+&lt;ul id="list"&gt;&lt;/ul&gt;
+&lt;p id="left"&gt;&lt;/p&gt;
+&lt;button id="clear"&gt;Remove finished&lt;/button&gt;
+
+&lt;script&gt;
+  const list = document.querySelector("#list");
+  let tasks = [];
+
+  function render() {
+    list.textContent = "";
+    for (const task of tasks) {
+      const li = document.createElement("li");
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = task.done;
+      box.addEventListener("change", () =&gt; {
+        task.done = box.checked;
+        render();
+      });
+      li.append(box, " " + task.title);
+      list.append(li);
+    }
+    const left = tasks.filter((task) =&gt; !task.done).length;
+    document.querySelector("#left").textContent = "Left: " + left;
+  }
+
+  document.querySelector("#form").addEventListener("submit", (event) =&gt; {
+    event.preventDefault();
+    const input = document.querySelector("#title");
+    const title = input.value.trim();
+    if (title === "") {
+      return;
+    }
+    tasks.push({ title: title, done: false });
+    input.value = "";
+    render();
+  });
+
+  document.querySelector("#clear").addEventListener("click", () =&gt; {
+    tasks = tasks.filter((task) =&gt; !task.done);
+    render();
+  });
+
+  async function start() {
+    try {
+      const response = await fetch("https://pywebguide.github.io/assets/data/tasks.en.json");
+      tasks = await response.json();
+    } catch (error) {
+      console.log("The list did not load:", error.message);
+    }
+    render();
+    console.log("Tasks in the list:", tasks.length);
+  }
+
+  start();
+&lt;/script&gt;</code></pre>
+</div>
+<div class="step-result">
+  <p class="step-result-title">What appears in the console</p>
+  <pre class="step-output" data-check="js">Tasks in the list: 3</pre>
+</div>
+      <label class="step-check"><input type="checkbox" data-step="j6"> Lesson done</label>
+    </div>
+  </li>
+</ol>
+</div>
+</section>
+<section class="section" id="sources" aria-labelledby="sources-title">
+<div class="container">
+<div class="section-head">
+<h2 id="sources-title">Sources</h2>
+</div>
+<ul class="list">
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide" rel="noopener">The JavaScript Guide on MDN</a> — a reference for the language from the makers of Firefox.</li>
+<li><a href="https://javascript.info/" rel="noopener">The Modern JavaScript Tutorial</a> — a detailed free tutorial.</li>
+<li><a href="https://developer.mozilla.org/en-US/docs/Web/API/Fetch_API/Using_Fetch" rel="noopener">Using the Fetch API on MDN</a> — requests, responses and errors.</li>
+<li><a href="https://fastapi.tiangolo.com/tutorial/cors/" rel="noopener">CORS in FastAPI</a> — how to allow requests to your API from pages on another site.</li>
+</ul>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel">
+  <div>
+    <h2 id="next-title">What's next</h2>
+    <p class="lead cta-lead">Now a page can load data and respond to clicks. The next step is your own Python API that such a page will call.</p>
+  </div>
+  <div class="cta-actions">
+    <a class="btn btn-primary" href="fastapi.html">API with FastAPI</a> <a class="btn btn-secondary" href="api.html">What is a REST API</a>
+  </div>
+</div>
+</div>
+</section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Start</strong><ul><li><a href="start.html">Python from scratch</a></li><li><a href="html-css.html">HTML and CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="playground.html">Sandbox</a></li></ul></div>
+        <div><strong>Understand</strong><ul><li><a href="about.html">About Python</a></li><li><a href="frameworks.html">Frameworks</a></li><li><a href="databases.html">Databases</a></li><li><a href="templates.html">Templates and forms</a></li><li><a href="auth.html">Authentication</a></li><li><a href="api.html">REST API</a></li><li><a href="testing.html">Testing</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Build</strong><ul><li><a href="setup.html">Setting up your computer</a></li><li><a href="project.html">First project</a></li><li><a href="django-next.html">Django next steps</a></li><li><a href="fastapi.html">API with FastAPI</a></li><li><a href="telegram-bot.html">Telegram bot</a></li><li><a href="project2.html">Second project</a></li><li><a href="deploy.html">Deployment</a></li></ul></div>
+        <div><strong>Practice</strong><ul><li><a href="practice.html">Exercises</a></li><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="exam.html">Final test</a></li></ul></div>
+        <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, a learning project about Python in web development</p>
+      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-03">03.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
+      <p class="note footer-note">Image: <a href="https://www.rawpixel.com/image/13959871/image-paper-cartoon-art" rel="noopener">engraving with snakes, rawpixel, CC0</a>.</p>
+      <p class="note footer-note"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
+      <p class="note footer-note">This is a learning site. Messages from the form are sent through the public Issues section on GitHub. No GitHub account? <a href="contacts.html#no-github">Write directly</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Back to top">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

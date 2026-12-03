@@ -23,6 +23,9 @@ def main():
         name = path.relative_to(ROOT).as_posix()
         for block in read(path):
             label = block["label"].strip()
+            if block.get("lang") in ("js", "page"):
+                # JavaScript-примеры запускает в браузере tools/check_js.cjs
+                continue
             if block.get("lang") == "html":
                 # HTML-пример показывается в окне предпросмотра: он должен разбираться без ошибок
                 checked += 1

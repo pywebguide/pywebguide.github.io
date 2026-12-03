@@ -1,0 +1,726 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JavaScript для тех, кто знает Python: минимум — PyWeb Guide</title>
+  <meta name="description" content="Шесть уроков JavaScript в сравнении с Python: переменные, функции, DOM, кнопки и формы, fetch и async/await, мини-проект «Список дел». Всё в браузере.">
+  <link rel="canonical" href="https://pywebguide.github.io/javascript.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/javascript.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/javascript.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/javascript.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/javascript.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="JavaScript для тех, кто знает Python: минимум">
+  <meta property="og:description" content="Шесть уроков JavaScript в сравнении с Python: переменные, функции, DOM, кнопки и формы, fetch и async/await, мини-проект «Список дел». Всё в браузере.">
+  <meta property="og:url" content="https://pywebguide.github.io/javascript.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/javascript.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="JavaScript для питониста — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/javascript.png">
+  <meta name="twitter:image:alt" content="JavaScript для питониста — PyWeb Guide">
+  <meta name="theme-color" content="#ffd249">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/javascript.html#resource",
+     "name": "JavaScript: минимум для питониста",
+     "description": "Шесть уроков JavaScript в сравнении с Python: переменные, функции, DOM, кнопки и формы, fetch и async/await, мини-проект «Список дел». Всё в браузере.",
+     "url": "https://pywebguide.github.io/javascript.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT2H",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-03",
+     "image": "https://pywebguide.github.io/assets/og/ru/javascript.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/javascript.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "JavaScript",
+       "item": "https://pywebguide.github.io/javascript.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="javascript.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/javascript.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/javascript.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero page-hero--picture">
+<nav class="breadcrumb" aria-label="Хлебные крошки">
+<a href="index.html">Главная</a>
+<span aria-hidden="true">/</span>
+<span>JavaScript</span>
+</nav>
+<h1>JavaScript: минимум для питониста</h1>
+<p class="lead">Шесть уроков о языке, который работает прямо в браузере: переменные и функции в сравнении с Python, изменение страницы, кнопки и формы, загрузка данных с сервера. В конце — список дел, который работает без перезагрузки страницы. Нажимайте «Запустить»: код выполнится здесь же.</p>
+<p class="note">Лучше начинать после уроков <a href="start.html">«Python с нуля»</a> и <a href="html-css.html">«HTML и CSS»</a>: JavaScript здесь объясняется через сравнение с Python и меняет HTML-страницу. Незнакомые слова есть в <a href="glossary.html">словаре</a>.</p>
+<div class="progress-box" data-progress="js">
+  <p class="progress-label" role="status" aria-live="polite"><span data-progress-count>0</span> из 6 уроков пройдено</p>
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+  <button class="btn btn-secondary progress-reset" type="button" data-progress-reset hidden>Сбросить прогресс</button>
+</div>
+<img class="band-picture" src="assets/img/typecase.webp" width="1000" height="524" alt="Наборный цех газеты в Медане: ряды наборных касс с литерами, 1898 год" decoding="async" fetchpriority="high">
+</div></div>
+<section class="section" aria-label="Уроки">
+<div class="container">
+<ol class="project-steps" data-progress-list="js">
+  <li class="project-step lesson" id="js-1">
+    <div class="lesson-text">
+      <h2>Урок 1. Первый скрипт: console.log и переменные</h2>
+      <p><strong>Зачем.</strong> Python работает на сервере: он собирает страницу и отправляет её браузеру. Всё, что происходит потом, уже без сервера, — кнопка открывает меню, форма подсказывает ошибку, список обновляется без перезагрузки — делает <strong>JavaScript</strong>. Это единственный язык, который понимают все браузеры.</p>
+      <p><strong>Где он запускается.</strong> В каждом браузере есть консоль: нажмите <kbd>F12</kbd> и откройте вкладку Console. На сайте код подключают тегом <code>&lt;script&gt;</code>. Здесь достаточно кнопки «Запустить»: код выполнится в отдельном окне, а результат появится под примером.</p>
+      <p><strong><code>console.log</code></strong> — это <code>print</code> из Python: выводит значения в консоль. Несколько значений перечисляют через запятую, между ними встанет пробел. В конце команды принято ставить точку с запятой.</p>
+      <p><strong>Переменные</strong> объявляют словом. <code>let</code> — переменная, которой потом можно присвоить новое значение. <code>const</code> — константа, присвоить ей другое значение нельзя. Начинайте с <code>const</code> и меняйте на <code>let</code>, только если значение правда меняется. В старом коде встречается <code>var</code>, в новом его не используют.</p>
+      <p><strong>Шаблонные строки</strong> — это f-строки JavaScript. Пишутся в обратных кавычках <code>`…`</code>, значение подставляется через <code>${…}</code>: <code>`Мне ${age} лет`</code>.</p>
+      <p><strong>Типы.</strong> Отдельных <code>int</code> и <code>float</code> нет: все числа — <code>number</code>. Логические значения пишутся с маленькой буквы: <code>true</code> и <code>false</code>. Вместо <code>None</code> — <code>null</code> («значения нет») и <code>undefined</code> («значение не задавали»). Узнать тип помогает <code>typeof</code>.</p>
+      <p><strong>Попробуйте:</strong> поменяйте имя и год в первом примере и нажмите «Запустить». Во втором примере сложите <code>"10" + 5</code> и <code>Number("10") + 5</code>.</p>
+      <details>
+        <summary>Частая ошибка: "5" + 3 даёт 53</summary>
+        <p>Python на <code>"5" + 3</code> выдаст <code>TypeError</code>. JavaScript ошибку не покажет: он превратит число в строку и склеит, получится <code>"53"</code>. Так бывает с данными из полей ввода — там всегда строки. Переведите строку в число явно: <code>Number("5") + 3</code> даёт <code>8</code>.</p>
+      </details>
+      <details>
+        <summary>Частая ошибка: TypeError: Assignment to constant variable.</summary>
+        <p>Константе <code>const</code> присвоили новое значение. Если значение должно меняться, объявите переменную через <code>let</code>.</p>
+      </details>
+      <p><strong>Коротко:</strong></p>
+      <ul>
+      <li><code>console.log(…)</code> — как <code>print(…)</code>;</li>
+      <li><code>const</code> — для значений, которые не меняются, <code>let</code> — для тех, что меняются;</li>
+      <li><code>`Привет, ${name}`</code> — как <code>f"Привет, {name}"</code>;</li>
+      <li>число и строка не ругаются при сложении, а склеиваются: переводите строки в числа через <code>Number(…)</code>.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="js" data-open>
+  <div class="code-head"><span>Пример 1. Первые строки</span></div>
+  <pre><code>console.log("Привет из JavaScript!");
+
+let name = "Аружан";
+const year = 2026;
+console.log(`Меня зовут ${name}, сейчас ${year} год`);
+
+name = "Ерлан";
+console.log("А теперь меня зовут", name);</code></pre>
+</div>
+<div class="step-result">
+  <p class="step-result-title">Что появится в консоли</p>
+  <pre class="step-output" data-check="js">Привет из JavaScript!
+Меня зовут Аружан, сейчас 2026 год
+А теперь меня зовут Ерлан</pre>
+</div>
+<div class="code-block" data-run="js" data-open>
+  <div class="code-head"><span>Пример 2. Числа, строки и типы</span></div>
+  <pre><code>console.log(7 / 2);
+console.log(Math.floor(7 / 2));
+console.log("5" + 3);
+console.log(Number("5") + 3);
+console.log(typeof 3.5, typeof "текст", typeof true);</code></pre>
+</div>
+<div class="step-result">
+  <p class="step-result-title">Что появится в консоли</p>
+  <pre class="step-output" data-check="js">3.5
+3
+53
+8
+number string boolean</pre>
+</div>
+      <p class="note"><code>7 / 2</code> делит как в Python, а <code>Math.floor</code> отбрасывает дробную часть, как <code>//</code>. Строка <code>"5" + 3</code> склеилась, а не сложилась.</p>
+      <label class="step-check"><input type="checkbox" data-step="j1"> Урок пройден</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="js-2">
+    <div class="lesson-text">
+      <h2>Урок 2. Условия, циклы, функции и объекты</h2>
+      <p><strong>Зачем.</strong> Условия, циклы и функции вы уже знаете по Python. В JavaScript те же идеи, другая запись: вместо отступов — фигурные скобки, условие пишут в круглых скобках.</p>
+      <div class="table-wrap" tabindex="0" role="region" aria-label="Таблица: одно и то же на Python и JavaScript">
+        <table>
+          <caption>Одно и то же на Python и JavaScript</caption>
+          <thead>
+            <tr><th scope="col">Python</th><th scope="col">JavaScript</th></tr>
+          </thead>
+          <tbody>
+            <tr><td><code>if x &gt; 0:</code> … <code>elif</code> … <code>else:</code></td><td><code>if (x &gt; 0) { … } else if (…) { … } else { … }</code></td></tr>
+            <tr><td><code>and</code>, <code>or</code>, <code>not</code></td><td><code>&amp;&amp;</code>, <code>||</code>, <code>!</code></td></tr>
+            <tr><td><code>==</code></td><td><code>===</code> (строгое сравнение)</td></tr>
+            <tr><td><code>for item in items:</code></td><td><code>for (const item of items) { … }</code></td></tr>
+            <tr><td><code>def add(a, b): return a + b</code></td><td><code>function add(a, b) { return a + b; }</code></td></tr>
+            <tr><td><code>lambda x: x * 2</code></td><td><code>(x) =&gt; x * 2</code></td></tr>
+            <tr><td>список <code>[1, 2]</code>, <code>len(items)</code>, <code>items.append(3)</code></td><td>массив <code>[1, 2]</code>, <code>items.length</code>, <code>items.push(3)</code></td></tr>
+            <tr><td>словарь <code>{"title": "Хлеб"}</code>, <code>task["title"]</code></td><td>объект <code>{ title: "Хлеб" }</code>, <code>task.title</code></td></tr>
+            <tr><td><code>json.dumps(task)</code></td><td><code>JSON.stringify(task)</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p><strong>Сравнение.</strong> Всегда пишите <code>===</code> и <code>!==</code>. Старое <code>==</code> перед сравнением приводит типы, поэтому <code>5 == "5"</code> — <code>true</code>. <code>5 === "5"</code> — <code>false</code>, как и в Python.</p>
+      <p><strong>Функции</strong> объявляют словом <code>function</code>. Короткую функцию пишут стрелкой: <code>(n) =&gt; n * 2</code> — это как <code>lambda</code>, только может быть и длинной, в фигурных скобках.</p>
+      <p><strong>Массивы и объекты.</strong> Массив — это список Python. Методы <code>map</code> и <code>filter</code> заменяют генераторы списков: <code>numbers.filter((n) =&gt; n &gt; 2)</code> — то же, что <code>[n for n in numbers if n &gt; 2]</code>. Объект похож на словарь, но к полям обращаются через точку.</p>
+      <p><strong>Попробуйте:</strong> добавьте в первый пример ещё одну задачу через <code>push</code>. Во втором примере добавьте оценку <code>100</code>.</p>
+      <details>
+        <summary>Частая ошибка: SyntaxError: missing ) after argument list</summary>
+        <p>Пропущена скобка. Если не закрыта фигурная скобка, сообщение будет другим: <code>SyntaxError: Unexpected end of input</code> — код кончился раньше, чем блок. Как и в Python, у каждой открытой скобки — <code>(</code>, <code>{</code>, <code>[</code> — должна быть закрывающая.</p>
+      </details>
+      <details>
+        <summary>Частая ошибка: console.log печатает [object Object]</summary>
+        <p>Объект склеили со строкой: <code>"Задача: " + task</code>. Передайте его отдельным значением через запятую или превратите в текст: <code>JSON.stringify(task)</code>.</p>
+      </details>
+      <p><strong>Коротко:</strong></p>
+      <ul>
+      <li>блоки кода — в фигурных скобках, условия — в круглых;</li>
+      <li>сравнивайте через <code>===</code>;</li>
+      <li><code>for (const item of items)</code> — как <code>for item in items</code>;</li>
+      <li>массив — это список, объект — словарь с доступом через точку.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="js" data-open>
+  <div class="code-head"><span>Пример 1. Массив и цикл</span></div>
+  <pre><code>const tasks = ["Купить хлеб", "Выучить JavaScript"];
+tasks.push("Позвонить другу");
+console.log("Всего задач:", tasks.length);
+
+for (const task of tasks) {
+  console.log("- " + task);
+}</code></pre>
+</div>
+<div class="code-block" data-run="js" data-open>
+  <div class="code-head"><span>Пример 2. Функция с условием</span></div>
+  <pre><code>function grade(score) {
+  if (score &gt;= 90) {
+    return "отлично";
+  } else if (score &gt;= 60) {
+    return "зачёт";
+  } else {
+    return "незачёт";
+  }
+}
+
+const scores = [95, 72, 40];
+for (const score of scores) {
+  console.log(score, "→", grade(score));
+}
+console.log(5 == "5", 5 === "5");</code></pre>
+</div>
+<div class="code-block" data-run="js" data-open>
+  <div class="code-head"><span>Пример 3. Объект, map и filter</span></div>
+  <pre><code>const task = { id: 1, title: "Купить хлеб", done: false };
+console.log(task.title);
+task.done = true;
+console.log(JSON.stringify(task));
+
+const numbers = [3, 8, 1, 10];
+const big = numbers.filter((n) =&gt; n &gt; 2);
+const doubled = numbers.map((n) =&gt; n * 2);
+console.log(big.join(", "));
+console.log(doubled.join(", "));</code></pre>
+</div>
+      <label class="step-check"><input type="checkbox" data-step="j2"> Урок пройден</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="js-3">
+    <div class="lesson-text">
+      <h2>Урок 3. DOM: JavaScript меняет страницу</h2>
+      <p><strong>Зачем.</strong> Пока JavaScript только печатал в консоль. Главная его работа — менять страницу, которую видит человек: текст, цвет, список.</p>
+      <p><strong>DOM.</strong> Браузер читает HTML и строит из него дерево объектов — DOM (Document Object Model). Каждый тег становится объектом, у которого можно прочитать и поменять текст, классы и стили. Вся страница доступна через объект <code>document</code>.</p>
+      <p><strong>Найти элемент.</strong> <code>document.querySelector("…")</code> принимает CSS-селектор, как в уроке про CSS: <code>"#title"</code> — элемент с <code>id="title"</code>, <code>".note"</code> — с классом <code>note</code>, <code>"li"</code> — по тегу. Возвращает первый подходящий элемент или <code>null</code>, если такого нет. Все подходящие сразу вернёт <code>querySelectorAll</code>.</p>
+      <p><strong>Поменять.</strong> <code>element.textContent</code> — текст внутри элемента, его можно прочитать и присвоить. <code>element.style.color = "teal"</code> меняет стиль, <code>element.classList.add("done")</code> добавляет класс.</p>
+      <p><strong>Создать.</strong> <code>document.createElement("li")</code> создаёт новый элемент. Пока его не вставили на страницу, его не видно: <code>list.append(li)</code> добавляет его в конец списка.</p>
+      <p><strong>Где ставить скрипт.</strong> Браузер выполняет <code>&lt;script&gt;</code> сразу, как дочитал до него. Элементов ниже скрипта ещё нет, поэтому скрипт ставят в конец <code>&lt;body&gt;</code>. Пример 2 показывает, что будет иначе.</p>
+      <p><strong>Попробуйте:</strong> добавьте в массив <code>items</code> ещё один продукт и поменяйте цвет заголовка, например на <code>"crimson"</code>.</p>
+      <details>
+        <summary>Частая ошибка: TypeError: Cannot set properties of null (setting 'textContent')</summary>
+        <p><code>querySelector</code> не нашёл элемент и вернул <code>null</code>. Проверьте селектор: решётка для <code>id</code>, точка для класса, буквы как в HTML. Если селектор верный, скрипт стоит выше элемента — перенесите его в конец <code>&lt;body&gt;</code>.</p>
+      </details>
+      <details>
+        <summary>Безопасность: textContent, а не innerHTML</summary>
+        <p>Есть свойство <code>innerHTML</code>: строка в нём разбирается как HTML. Если подставить туда то, что ввёл человек, он сможет вставить на страницу свой код — это уязвимость XSS. Для текста всегда используйте <code>textContent</code>: он показывает строку как есть.</p>
+      </details>
+      <p><strong>Коротко:</strong></p>
+      <ul>
+      <li>DOM — страница в виде объектов, вход в неё — <code>document</code>;</li>
+      <li><code>querySelector</code> находит элемент по CSS-селектору;</li>
+      <li><code>textContent</code>, <code>style</code> и <code>classList</code> меняют элемент, <code>createElement</code> и <code>append</code> добавляют новый;</li>
+      <li>скрипт ставят в конец <code>&lt;body&gt;</code>.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="page" data-open>
+  <div class="code-head"><span>Пример 1. Список из массива</span></div>
+  <pre><code>&lt;h1 id="title"&gt;Список покупок&lt;/h1&gt;
+&lt;ul id="list"&gt;&lt;/ul&gt;
+&lt;p class="note"&gt;Пока пусто&lt;/p&gt;
+
+&lt;script&gt;
+  const title = document.querySelector("#title");
+  title.textContent = "Мои покупки";
+  title.style.color = "teal";
+
+  const list = document.querySelector("#list");
+  const items = ["Хлеб", "Молоко", "Яблоки"];
+  for (const item of items) {
+    const li = document.createElement("li");
+    li.textContent = item;
+    list.append(li);
+  }
+
+  document.querySelector(".note").textContent = "Всего: " + items.length;
+  console.log("Пунктов в списке:", list.children.length);
+&lt;/script&gt;</code></pre>
+</div>
+<div class="step-result">
+  <p class="step-result-title">Что появится в консоли</p>
+  <pre class="step-output" data-check="js">Пунктов в списке: 3</pre>
+</div>
+<div class="code-block" data-run="page" data-open>
+  <div class="code-head"><span>Пример 2. Скрипт выше элемента</span></div>
+  <pre><code>&lt;script&gt;
+  const box = document.querySelector("#box");
+  console.log("Нашли элемент:", box);
+&lt;/script&gt;
+
+&lt;p id="box"&gt;Я стою после скрипта&lt;/p&gt;</code></pre>
+</div>
+<div class="step-result">
+  <p class="step-result-title">Что появится в консоли</p>
+  <pre class="step-output" data-check="js">Нашли элемент: null</pre>
+</div>
+      <p class="note">Во втором примере скрипт выполнился раньше, чем браузер дошёл до абзаца, поэтому <code>querySelector</code> вернул <code>null</code>. Перенесите <code>&lt;script&gt;</code> под абзац и запустите снова.</p>
+      <label class="step-check"><input type="checkbox" data-step="j3"> Урок пройден</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="js-4">
+    <div class="lesson-text">
+      <h2>Урок 4. События: кнопки и формы</h2>
+      <p><strong>Зачем.</strong> Страница должна отвечать человеку: нажали кнопку — что-то произошло. Нажатие, ввод текста, отправка формы — всё это события.</p>
+      <p><strong>Обработчик события.</strong> <code>element.addEventListener("click", функция)</code> говорит браузеру: «когда по элементу кликнут, вызови эту функцию». Функцию пишут прямо на месте стрелкой: <code>() =&gt; { … }</code>. Это похоже на декоратор <code>@app.route</code> из Flask: вы не вызываете функцию сами, её вызовут, когда придёт запрос — здесь, когда случится событие.</p>
+      <p><strong>Формы.</strong> У формы есть событие <code>submit</code>: кнопка внутри формы или <kbd>Enter</kbd> в поле отправляют её. Без JavaScript браузер отправит данные на сервер и загрузит новую страницу — так работают формы Flask и Django. Чтобы обработать форму на месте, в начале обработчика вызывают <code>event.preventDefault()</code>: «не делай того, что делаешь по умолчанию».</p>
+      <p><strong>Значение поля</strong> лежит в <code>input.value</code> и всегда является строкой. Лишние пробелы по краям убирает <code>trim()</code> — как <code>strip()</code> в Python.</p>
+      <p><strong>Попробуйте:</strong> в первом примере добавьте вторую кнопку, которая сбрасывает счётчик на ноль. Во втором — выведите имя большими буквами: <code>name.toUpperCase()</code>.</p>
+      <details>
+        <summary>Частая ошибка: после отправки формы всё пропадает</summary>
+        <p>Забыли <code>event.preventDefault()</code>: браузер отправил форму и загрузил страницу заново, а всё, что сделал скрипт, исчезло. Добавьте эту строку первой в обработчик <code>submit</code>, а у функции — параметр <code>event</code>.</p>
+      </details>
+      <details>
+        <summary>Частая ошибка: обработчик срабатывает сразу, без клика</summary>
+        <p>В <code>addEventListener("click", greet())</code> функцию вызвали скобками, и в обработчик попал её результат. Передайте саму функцию, без скобок: <code>addEventListener("click", greet)</code>.</p>
+      </details>
+      <p><strong>Коротко:</strong></p>
+      <ul>
+      <li><code>addEventListener("событие", функция)</code> — вызвать функцию, когда случится событие;</li>
+      <li>основные события: <code>click</code>, <code>submit</code>, <code>input</code>, <code>change</code>;</li>
+      <li>в обработчике формы первой строкой — <code>event.preventDefault()</code>;</li>
+      <li><code>input.value</code> — строка, <code>trim()</code> убирает пробелы по краям.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="page" data-open>
+  <div class="code-head"><span>Пример 1. Счётчик нажатий</span></div>
+  <pre><code>&lt;button id="add"&gt;Нажми меня&lt;/button&gt;
+&lt;p&gt;Нажатий: &lt;span id="count"&gt;0&lt;/span&gt;&lt;/p&gt;
+
+&lt;script&gt;
+  let count = 0;
+  const button = document.querySelector("#add");
+
+  button.addEventListener("click", () =&gt; {
+    count = count + 1;
+    document.querySelector("#count").textContent = count;
+    console.log("Клик номер", count);
+  });
+&lt;/script&gt;</code></pre>
+</div>
+<div class="code-block" data-run="page" data-open>
+  <div class="code-head"><span>Пример 2. Форма без перезагрузки</span></div>
+  <pre><code>&lt;form id="form"&gt;
+  &lt;label&gt;Ваше имя: &lt;input id="name" required&gt;&lt;/label&gt;
+  &lt;button&gt;Поздороваться&lt;/button&gt;
+&lt;/form&gt;
+&lt;p id="answer"&gt;&lt;/p&gt;
+
+&lt;script&gt;
+  const form = document.querySelector("#form");
+
+  form.addEventListener("submit", (event) =&gt; {
+    event.preventDefault();
+    const name = document.querySelector("#name").value.trim();
+    document.querySelector("#answer").textContent = `Привет, ${name}!`;
+    console.log("Форма отправлена, имя:", name);
+  });
+&lt;/script&gt;</code></pre>
+</div>
+      <p class="note">Нажмите «Запустить», а потом кнопки в окне результата: строки в консоли появляются при каждом событии.</p>
+      <label class="step-check"><input type="checkbox" data-step="j4"> Урок пройден</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="js-5">
+    <div class="lesson-text">
+      <h2>Урок 5. fetch: данные с сервера</h2>
+      <p><strong>Зачем.</strong> Сайт без перезагрузки получает свежие данные: новые сообщения, список товаров, ответ вашего API на FastAPI. Для этого браузер сам отправляет HTTP-запрос — функцией <code>fetch</code>. Это как <code>requests.get</code> в Python.</p>
+      <p><strong>Ожидание ответа.</strong> Ответ от сервера приходит не сразу. Чтобы страница не замирала, <code>fetch</code> возвращает не ответ, а обещание ответа — <code>Promise</code>. Слово <code>await</code> ждёт, пока обещание выполнится. Писать <code>await</code> можно только внутри функции с пометкой <code>async</code>.</p>
+      <p><strong>Ответ.</strong> У ответа есть код <code>response.status</code> (200, 404…) и <code>response.ok</code> — <code>true</code>, если код от 200 до 299. Тело в формате JSON превращает в массивы и объекты <code>await response.json()</code> — как <code>response.json()</code> в <code>requests</code>.</p>
+      <p><strong>Ошибки.</strong> <code>try { … } catch (error) { … }</code> — это <code>try</code>/<code>except</code>. Важная разница: <code>fetch</code> не считает ошибкой ответ 404 или 500. Исключение будет, только если ответа нет совсем: пропала сеть, сервер недоступен или браузер не дал прочитать ответ из-за CORS. Код ответа проверяйте сами через <code>response.ok</code>.</p>
+      <p><strong>Чужие сайты и CORS.</strong> Браузер даёт скрипту прочитать ответ другого сайта, только если тот разрешил это заголовком <code>Access-Control-Allow-Origin</code>. Наш сайт его отправляет, поэтому примеры работают. Чтобы страница на другом адресе могла обращаться к вашему API на FastAPI, подключите в нём <code>CORSMiddleware</code>.</p>
+      <p><strong>Попробуйте:</strong> в первом примере выведите только невыполненные задачи. Подсказка: <code>tasks.filter((task) =&gt; !task.done)</code>.</p>
+      <details>
+        <summary>Частая ошибка: в консоли Promise вместо данных</summary>
+        <p>Забыли <code>await</code>: <code>const data = response.json()</code> кладёт в переменную обещание, а не данные. Напишите <code>await response.json()</code>, а функцию пометьте <code>async</code>.</p>
+      </details>
+      <details>
+        <summary>Частая ошибка: blocked by CORS policy</summary>
+        <p>Сервер не разрешил читать свой ответ со страниц другого сайта. Это правило браузера: тот же адрес в <code>requests</code> из Python откроется. Если сервер ваш — разрешите адрес своего сайта в настройках CORS. Если чужой — обращайтесь к нему со своего сервера на Python.</p>
+      </details>
+      <p><strong>Коротко:</strong></p>
+      <ul>
+      <li><code>await fetch(url)</code> — HTTP-запрос из браузера, <code>await response.json()</code> — данные из ответа;</li>
+      <li><code>await</code> работает внутри функций <code>async</code>;</li>
+      <li>404 — не исключение: проверяйте <code>response.ok</code>;</li>
+      <li>сервер должен разрешить запросы с других сайтов (CORS).</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="js" data-open>
+  <div class="code-head"><span>Пример 1. Загрузить список задач</span></div>
+  <pre><code>const url = "https://pywebguide.github.io/assets/data/tasks.json";
+
+async function loadTasks() {
+  const response = await fetch(url);
+  console.log("Код ответа:", response.status);
+  const tasks = await response.json();
+  for (const task of tasks) {
+    const mark = task.done ? "[x]" : "[ ]";
+    console.log(mark, task.title);
+  }
+}
+
+loadTasks();</code></pre>
+</div>
+<div class="step-result">
+  <p class="step-result-title">Что появится в консоли</p>
+  <pre class="step-output" data-check="js">Код ответа: 200
+[x] Купить хлеб
+[ ] Выучить JavaScript
+[ ] Позвонить другу</pre>
+</div>
+<div class="code-block" data-run="js" data-open>
+  <div class="code-head"><span>Пример 2. Ответ 404 и try/catch</span></div>
+  <pre><code>async function load(url) {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) {
+      throw new Error("сервер ответил " + response.status);
+    }
+    const tasks = await response.json();
+    console.log("Загружено задач:", tasks.length);
+  } catch (error) {
+    console.log("Не получилось:", error.message);
+  }
+}
+
+async function main() {
+  await load("https://pywebguide.github.io/assets/data/tasks.json");
+  await load("https://pywebguide.github.io/assets/data/no-such-file.json");
+}
+
+main();</code></pre>
+</div>
+<div class="step-result">
+  <p class="step-result-title">Что появится в консоли</p>
+  <pre class="step-output" data-check="js">Загружено задач: 3
+Не получилось: сервер ответил 404</pre>
+</div>
+      <p class="note">Файл <a href="assets/data/tasks.json">tasks.json</a> лежит на этом сайте и устроен так же, как ответ <code>GET /tasks</code> из урока <a href="fastapi.html">«API на FastAPI»</a>: <code>id</code>, <code>title</code> и <code>done</code>.</p>
+      <label class="step-check"><input type="checkbox" data-step="j5"> Урок пройден</label>
+    </div>
+  </li>
+  <li class="project-step lesson" id="js-6">
+    <div class="lesson-text">
+      <h2>Урок 6. Мини-проект: список дел в браузере</h2>
+      <p><strong>Что получится.</strong> Страница загружает задачи с сервера через <code>fetch</code>, показывает их списком с галочками и считает, сколько осталось. Новая задача добавляется через форму, кнопка убирает выполненные. Страница при этом ни разу не перезагружается.</p>
+      <p><strong>Как устроено.</strong> Данные хранятся в массиве <code>tasks</code>. Функция <code>render</code> каждый раз заново рисует список по этому массиву. Обработчики событий меняют только массив и вызывают <code>render</code>. Получается простое правило: поменяли данные — перерисовали страницу. Та же идея лежит в основе библиотек React и Vue.</p>
+      <p><strong>По частям:</strong></p>
+      <ul>
+      <li><code>render()</code> очищает список (<code>list.textContent = ""</code>) и для каждой задачи создаёт <code>&lt;li&gt;</code> с галочкой — уроки 3 и 4;</li>
+      <li>событие <code>change</code> у галочки записывает отметку в задачу;</li>
+      <li>форма добавляет объект <code>{ title, done: false }</code> в массив — урок 4;</li>
+      <li>кнопка оставляет в массиве только невыполненные задачи через <code>filter</code> — урок 2;</li>
+      <li><code>start()</code> загружает начальный список через <code>fetch</code> — урок 5. Если сеть недоступна, список просто начнётся пустым.</li>
+      </ul>
+      <p><strong>Попробуйте:</strong> добавьте кнопку «Отметить все», которая ставит <code>done = true</code> всем задачам. Решение ниже.</p>
+      <details>
+        <summary>Решение: кнопка «Отметить все»</summary>
+        <p>В HTML добавьте кнопку <code>&lt;button id="all"&gt;Отметить все&lt;/button&gt;</code>, а в скрипт — обработчик:</p>
+        <pre><code>document.querySelector("#all").addEventListener("click", () =&gt; {
+  for (const task of tasks) {
+    task.done = true;
+  }
+  render();
+});</code></pre>
+      </details>
+      <details>
+        <summary>Почему задачи пропадают после перезагрузки</summary>
+        <p>Массив <code>tasks</code> живёт только в открытой вкладке. Чтобы задачи сохранялись, их отправляют на сервер: <code>fetch</code> с методом <code>POST</code> в ваше API, как в уроке <a href="fastapi.html">«API на FastAPI»</a>, а сервер записывает их в базу данных.</p>
+      </details>
+      <p><strong>Коротко:</strong></p>
+      <ul>
+      <li>данные — в массиве, страница рисуется из данных функцией <code>render</code>;</li>
+      <li>события меняют данные и вызывают <code>render</code>;</li>
+      <li>начальные данные приходят с сервера через <code>fetch</code>.</li>
+      </ul>
+    </div>
+    <div class="lesson-code">
+<div class="code-block" data-run="page" data-open>
+  <div class="code-head"><span>Мини-проект. Список дел</span></div>
+  <pre><code>&lt;h1&gt;Мои дела&lt;/h1&gt;
+&lt;form id="form"&gt;
+  &lt;input id="title" placeholder="Новая задача" required&gt;
+  &lt;button&gt;Добавить&lt;/button&gt;
+&lt;/form&gt;
+&lt;ul id="list"&gt;&lt;/ul&gt;
+&lt;p id="left"&gt;&lt;/p&gt;
+&lt;button id="clear"&gt;Убрать выполненные&lt;/button&gt;
+
+&lt;script&gt;
+  const list = document.querySelector("#list");
+  let tasks = [];
+
+  function render() {
+    list.textContent = "";
+    for (const task of tasks) {
+      const li = document.createElement("li");
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.checked = task.done;
+      box.addEventListener("change", () =&gt; {
+        task.done = box.checked;
+        render();
+      });
+      li.append(box, " " + task.title);
+      list.append(li);
+    }
+    const left = tasks.filter((task) =&gt; !task.done).length;
+    document.querySelector("#left").textContent = "Осталось: " + left;
+  }
+
+  document.querySelector("#form").addEventListener("submit", (event) =&gt; {
+    event.preventDefault();
+    const input = document.querySelector("#title");
+    const title = input.value.trim();
+    if (title === "") {
+      return;
+    }
+    tasks.push({ title: title, done: false });
+    input.value = "";
+    render();
+  });
+
+  document.querySelector("#clear").addEventListener("click", () =&gt; {
+    tasks = tasks.filter((task) =&gt; !task.done);
+    render();
+  });
+
+  async function start() {
+    try {
+      const response = await fetch("https://pywebguide.github.io/assets/data/tasks.json");
+      tasks = await response.json();
+    } catch (error) {
+      console.log("Список не загрузился:", error.message);
+    }
+    render();
+    console.log("Задач в списке:", tasks.length);
+  }
+
+  start();
+&lt;/script&gt;</code></pre>
+</div>
+<div class="step-result">
+  <p class="step-result-title">Что появится в консоли</p>
+  <pre class="step-output" data-check="js">Задач в списке: 3</pre>
+</div>
+      <label class="step-check"><input type="checkbox" data-step="j6"> Урок пройден</label>
+    </div>
+  </li>
+</ol>
+</div>
+</section>
+<section class="section" id="sources" aria-labelledby="sources-title">
+<div class="container">
+<div class="section-head">
+<h2 id="sources-title">Источники</h2>
+</div>
+<ul class="list">
+<li><a href="https://developer.mozilla.org/ru/docs/Web/JavaScript/Guide" rel="noopener">Руководство по JavaScript на MDN</a> — справочник по языку от создателей Firefox.</li>
+<li><a href="https://learn.javascript.ru/" rel="noopener">Современный учебник JavaScript</a> — подробный бесплатный учебник на русском.</li>
+<li><a href="https://developer.mozilla.org/ru/docs/Web/API/Fetch_API/Using_Fetch" rel="noopener">Использование Fetch на MDN</a> — запросы, ответы и ошибки.</li>
+<li><a href="https://fastapi.tiangolo.com/tutorial/cors/" rel="noopener">CORS в FastAPI</a> — как разрешить запросы к своему API со страниц другого сайта (на английском).</li>
+</ul>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel">
+  <div>
+    <h2 id="next-title">Что дальше</h2>
+    <p class="lead cta-lead">Теперь страница умеет загружать данные и отвечать на клики. Следующий шаг — своё API на Python, к которому такая страница будет обращаться.</p>
+  </div>
+  <div class="cta-actions">
+    <a class="btn btn-primary" href="fastapi.html">API на FastAPI</a>
+    <a class="btn btn-secondary" href="api.html">Что такое REST API</a>
+  </div>
+</div>
+</div>
+</section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-03">03.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note">Снимок: <a href="https://www.rawpixel.com/image/13959871/image-paper-cartoon-art" rel="noopener">гравюра со змеями, rawpixel, CC0</a>.</p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+</body>
+</html>

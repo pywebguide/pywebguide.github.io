@@ -726,6 +726,112 @@
     track("run-html");
   }
 
+  /* JavaScript-пример. data-run="js": код выполняется на пустой странице, виден только вывод console.log.
+     data-run="page": код — целая страница со скриптом, её видно в окне, а вывод консоли — под окном.
+     Код работает в изолированном окне без доступа к сайту (sandbox без allow-same-origin): ни к странице,
+     ни к localStorage сайта он не дотянется. Консоль окна пересылается сюда через postMessage */
+  const JS_HARNESS = "(function () {" +
+    "var token = TOKEN;" +
+    "function send(kind, text) { parent.postMessage({ pywebConsole: kind, token: token, text: text }, '*'); }" +
+    "function show(value, depth) {" +
+    "  if (typeof value === 'string') return depth ? \"'\" + value + \"'\" : value;" +
+    "  if (value instanceof Error) return value.name + ': ' + value.message;" +
+    "  if (typeof value === 'function') return 'ƒ ' + (value.name || '') + '()';" +
+    "  if (value === null || typeof value !== 'object') return String(value);" +
+    "  if (typeof Element !== 'undefined' && value instanceof Element) return value.outerHTML.length > 300 ? value.outerHTML.slice(0, 300) + '…' : value.outerHTML;" +
+    "  if (depth > 2) return Array.isArray(value) ? '[…]' : '{…}';" +
+    "  if (Array.isArray(value)) return '[' + value.map(function (item) { return show(item, depth + 1); }).join(', ') + ']';" +
+    "  return '{' + Object.keys(value).map(function (key) { return key + ': ' + show(value[key], depth + 1); }).join(', ') + '}';" +
+    "}" +
+    "['log', 'info', 'warn', 'error', 'debug'].forEach(function (name) {" +
+    "  var original = console[name];" +
+    "  console[name] = function () {" +
+    "    var parts = Array.prototype.map.call(arguments, function (value) { return show(value, 0); });" +
+    "    send(name === 'error' ? 'error' : 'log', parts.join(' '));" +
+    "    if (original) original.apply(console, arguments);" +
+    "  };" +
+    "});" +
+    "addEventListener('error', function (event) {" +
+    "  send('uncaught', 'Uncaught ' + (event.error ? show(event.error, 0) : event.message));" +
+    "});" +
+    "addEventListener('unhandledrejection', function (event) {" +
+    "  send('uncaught', 'Uncaught (in promise) ' + show(event.reason, 0));" +
+    "});" +
+    "addEventListener('load', function () { setTimeout(function () { send('done', ''); }, 0); });" +
+    "})();";
+  const jsRuns = [];
+  let jsToken = 0;
+
+  window.addEventListener("message", function (event) {
+    const data = event.data;
+    if (!data || typeof data.pywebConsole !== "string") return;
+    jsRuns.forEach(function (item) {
+      if (item.frame.contentWindow === event.source && item.token === data.token) item.handle(data);
+    });
+  });
+
+  function runJs(box, code, mode) {
+    let item = jsRuns.find(function (one) { return one.box === box; });
+    if (!item) {
+      const frame = el("iframe", {
+        class: "run-preview",
+        sandbox: "allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox",
+        title: t("Результат: так страница выглядит в браузере")
+      });
+      box.insertBefore(frame, box.firstChild);
+      item = { box: box, frame: frame, token: 0, handle: null };
+      jsRuns.push(item);
+    }
+    const status = box.querySelector(".run-status");
+    const text = box.querySelector(".run-text");
+    const isPage = mode === "page";
+    let lines = 0;
+    let done = false;
+
+    function label() {
+      if (lines) status.textContent = t("Консоль:");
+      else if (done) status.textContent = t(isPage ? "В консоль ничего не выведено." : "Готово. В консоль ничего не выведено.");
+      else status.textContent = t("Выполняется…");
+      status.hidden = isPage && !lines && !done;
+    }
+
+    item.token = ++jsToken;
+    item.handle = function (data) {
+      if (data.pywebConsole === "done") {
+        done = true;
+      } else {
+        lines += 1;
+        text.textContent += (text.textContent ? "\n" : "") + data.text;
+        if (data.pywebConsole !== "log") {
+          box.classList.remove("is-ok");
+          box.classList.add("is-error");
+        }
+      }
+      label();
+    };
+
+    box.hidden = false;
+    box.classList.remove("is-error");
+    box.classList.add("is-ok");
+    text.hidden = false;
+    text.textContent = "";
+    item.frame.hidden = !isPage;
+    label();
+
+    const harness = "<script>" + JS_HARNESS.replace("TOKEN", String(item.token)) + "<\/script>";
+    let page;
+    if (isPage) {
+      // Скрипт-перехватчик встаёт после <!doctype>, иначе браузер включит режим совместимости
+      const doctype = code.match(/^\s*<!doctype[^>]*>/i);
+      page = doctype ? doctype[0] + harness + '<base target="_blank">' + code.slice(doctype[0].length)
+                     : harness + '<base target="_blank">' + code;
+    } else {
+      page = harness + "<script>\n" + code.replace(/<\/(script)/gi, "<\\/$1") + "\n<\/script>";
+    }
+    item.frame.srcdoc = page;
+    track("run-js");
+  }
+
   /* Примеры на страницах: кнопки «Запустить» и «Изменить» */
   document.querySelectorAll(".code-block[data-run]").forEach(function (block) {
     const head = block.querySelector(".code-head");
@@ -800,6 +906,10 @@
     run.addEventListener("click", function () {
       if (isHtml) {
         showHtml(box, codeOf(block));
+        return;
+      }
+      if (block.dataset.run === "js" || block.dataset.run === "page") {
+        runJs(box, codeOf(block), block.dataset.run);
         return;
       }
       runInto(box, { code: codeOf(block) }, run).then(function (result) {
@@ -1285,6 +1395,7 @@
       // total = число отметок «пройдено» на странице: в «Python с нуля» 18 уроков и 5 мини-проектов
       "start": { name: t("Python с нуля"), total: 23, url: "start.html" },
       "html": { name: t("HTML и CSS"), total: 5, url: "html-css.html" },
+      "js": { name: t("JavaScript"), total: 6, url: "javascript.html" },
       "setup": { name: t("Подготовка компьютера"), total: 2, url: "setup.html" },
       "roadmap": { name: t("Дорожная карта"), total: 5, url: "index.html" },
       "project-flask": { name: t("Первый проект: Flask"), total: 6, url: "project.html#flask" },

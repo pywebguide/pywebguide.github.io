@@ -30,7 +30,7 @@ def main(paths):
         text = path.read_text(encoding="utf-8")
         HTMLParser().feed(text)
         for block in read(path):
-            if not block["run"] or block.get("lang") == "html":
+            if not block["run"] or block.get("lang") in ("html", "js", "page"):
                 continue
             ran += 1
             with tempfile.TemporaryDirectory() as folder:
