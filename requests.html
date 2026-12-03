@@ -1,0 +1,722 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Запросы к API на Python: библиотека requests — PyWeb Guide</title>
+  <meta name="description" content="GET и POST из Python с requests 2.34: JSON, параметры, тайм-ауты и ошибки сети, запросы к своему API на FastAPI и тесты с monkeypatch без интернета.">
+  <link rel="canonical" href="https://pywebguide.github.io/requests.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/requests.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/requests.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/requests.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/requests.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Запросы к API на Python: библиотека requests">
+  <meta property="og:description" content="GET и POST из Python с requests 2.34: JSON, параметры, тайм-ауты и ошибки сети, запросы к своему API на FastAPI и тесты с monkeypatch без интернета.">
+  <meta property="og:url" content="https://pywebguide.github.io/requests.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/requests.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Чужие API и requests — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/requests.png">
+  <meta name="twitter:image:alt" content="Чужие API и requests — PyWeb Guide">
+  <meta name="theme-color" content="#ffd249">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/requests.html#resource",
+     "name": "Чужие API: библиотека requests",
+     "description": "GET и POST из Python с requests 2.34: JSON, параметры, тайм-ауты и ошибки сети, запросы к своему API на FastAPI и тесты с monkeypatch без интернета.",
+     "url": "https://pywebguide.github.io/requests.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Пошаговое руководство",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-03",
+     "image": "https://pywebguide.github.io/assets/og/ru/requests.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/requests.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Чужие API",
+       "item": "https://pywebguide.github.io/requests.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/requests.html#faq",
+     "url": "https://pywebguide.github.io/requests.html",
+     "inLanguage": "ru",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "ModuleNotFoundError: No module named 'requests'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "requests не установлен в окружение, из которого запущена программа. Включите виртуальное окружение проекта (в начале строки терминала появится (.venv)) и выполните pip install requests."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "requests.exceptions.JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Сервер прислал не JSON, чаще всего HTML-страницу ошибки: адрес с опечаткой, и сайт ответил 404. Проверяйте ответ через raise_for_status() до вызова json(), как в шаге 3."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "ConnectionError: … Max retries exceeded with url: /tasks",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "По этому адресу никто не отвечает. В шагах 5–6 это значит, что API не запущен: во втором терминале должна работать команда fastapi dev main.py. Проверьте и адрес: http://127.0.0.1:8000, без s в http."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Программа зависла и ничего не печатает",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Запрос ждёт ответа от сервера, который молчит. Без timeout ожидание не кончится никогда. Остановите программу (Ctrl+C) и добавьте timeout=10 в каждый запрос."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Код 401 или 403",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "API требует ключ, а его нет или он неверный. Как передать ключ — в заголовке или параметром, — написано в документации API. Сам ключ храните в переменной окружения, а не в коде."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html" aria-current="page">Чужие API</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="requests.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/requests.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/requests.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Хлебные крошки">
+          <a href="index.html">Главная</a>
+          <span aria-hidden="true">/</span>
+          <span>Чужие API</span>
+        </nav>
+        <h1>Чужие API: библиотека requests</h1>
+        <p class="lead">
+          Программа на Python сама обращается к другим сайтам: забирает данные в формате JSON, отправляет новые записи в API и не падает, когда сеть подводит.
+          В конце — скрипт, который переносит задачи из одного API в другое, и тесты без интернета. Около 40 минут.
+        </p>
+        <p class="note">Пригодятся словари и списки, <a href="start-4.html">ошибки и try/except</a>, а для шагов 5–6 — проект <a href="fastapi.html">«API на FastAPI»</a>.</p>
+
+        <nav class="page-toc" aria-label="Содержание страницы">
+          <a href="#prep">Что понадобится</a>
+          <a href="#steps">7 шагов</a>
+          <a href="#how">Как это работает</a>
+          <a href="#errors">Частые ошибки</a>
+          <a href="#sources">Источники</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="prep" aria-labelledby="prep-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="prep-title">Что понадобится</h2>
+            <p>Проект начинается с пустой папки. Шаги 1–4 и 7 работают сами по себе, шагам 5–6 нужно запущенное API из проекта FastAPI.</p>
+            <p class="download-row"><a class="btn btn-secondary" href="examples/api-client.zip" download>Скачать готовый код (zip, 3 КБ)</a> <a href="https://github.com/pywebguide/pywebguide.github.io/tree/main/examples/api-client" rel="noopener">Посмотреть на GitHub</a></p>
+          </div>
+
+          <div class="panel reveal">
+            <ul class="check-list">
+              <li>Python 3.12 или новее: команда <code>python --version</code>.</li>
+              <li>Интернет: программа обращается к файлу с задачами на этом сайте.</li>
+              <li>Папка <code>fastapi-todo</code> из проекта <a href="fastapi.html">«API на FastAPI»</a> — для шагов 5–6.</li>
+            </ul>
+          </div>
+
+          <p class="notice" role="note">
+            <strong>Ключ API — это пароль.</strong> Многие сервисы выдают ключ, без которого API не отвечает. Не пишите его в коде и не выкладывайте на GitHub:
+            храните в переменной окружения и читайте через <code>os.environ</code>, как токен в проекте <a href="telegram-bot.html">«Telegram-бот»</a>.
+          </p>
+        </div>
+      </section>
+
+      <section class="section project-track" id="steps" aria-labelledby="steps-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="steps-title">Клиент для API</h2>
+            <p>Сначала читаем данные, потом учимся переживать ошибки, затем пишем в своё API и проверяем всё тестами.</p>
+          </div>
+
+          <div class="progress-box reveal" data-progress="requests">
+            <p class="progress-label" role="status" aria-live="polite"><span data-progress-count>0</span> из 7 шагов пройдено</p>
+            <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+            <button class="btn btn-secondary progress-reset" type="button" data-progress-reset hidden>Сбросить прогресс</button>
+          </div>
+
+          <ol class="project-steps" data-progress-list="requests">
+            <li class="project-step reveal">
+              <h3>Шаг 1. Создайте проект и установите requests</h3>
+              <p>
+                <strong>requests</strong> — самая популярная библиотека Python для HTTP-запросов. Она делает то же, что браузер, когда открывает страницу: отправляет запрос и получает ответ.
+                Новая папка и своё виртуальное окружение, как в первом проекте:
+              </p>
+              <div class="os-tabs" data-os-tabs>
+                <div class="os-tablist" role="tablist" aria-label="Система компьютера" hidden>
+                  <button type="button" role="tab" data-os="win">Windows</button>
+                  <button type="button" role="tab" data-os="unix">macOS и Linux</button>
+                </div>
+                <div role="tabpanel" data-os-panel="win">
+                  <p class="os-caption">Windows (PowerShell или командная строка)</p>
+                  <div class="code-block">
+                    <div class="code-head">
+                      <span>Терминал</span>
+                      <button class="copy-btn" type="button">Копировать</button>
+                    </div>
+                    <pre><code>mkdir api-client
+cd api-client
+python -m venv .venv
+.venv\Scripts\activate
+pip install requests pytest</code></pre>
+                  </div>
+                </div>
+                <div role="tabpanel" data-os-panel="unix">
+                  <p class="os-caption">macOS и Linux (Терминал)</p>
+                  <div class="code-block">
+                    <div class="code-head">
+                      <span>Терминал</span>
+                      <button class="copy-btn" type="button">Копировать</button>
+                    </div>
+                    <pre><code>mkdir api-client
+cd api-client
+python3 -m venv .venv
+source .venv/bin/activate
+pip install requests pytest</code></pre>
+                  </div>
+                </div>
+              </div>
+              <p><code>pytest</code> понадобится в последнем шаге. Проверьте установку командой <code>pip show requests</code>.</p>
+              <div class="step-result">
+                <p class="step-result-title">Ожидаемый результат</p>
+                <p>Первые строки <code>pip show requests</code>:</p>
+                <pre class="step-output">Name: requests
+Version: 2.34.2
+Summary: Python HTTP for Humans.</pre>
+                <p class="step-result-note">Номер версии может быть новее — это нормально, код проекта проверен на requests 2.34.2.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="1"> Шаг пройден</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Шаг 2. Первый запрос: GET и JSON</h3>
+              <p>На этом сайте лежит файл <a href="assets/data/tasks.json">tasks.json</a> со списком задач — так же устроен ответ <code>GET /tasks</code> в проекте FastAPI. Заберём его программой. Создайте файл <code>tasks.py</code>:</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>tasks.py</span>
+                  <button class="copy-btn" type="button">Копировать</button>
+                </div>
+                <pre><code>import requests
+
+URL = "https://pywebguide.github.io/assets/data/tasks.json"
+
+response = requests.get(URL, timeout=10)
+print("Код ответа:", response.status_code)
+tasks = response.json()
+print("Задач:", len(tasks))
+for task in tasks:
+    mark = "x" if task["done"] else " "
+    print(f"[{mark}] {task['title']}")</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>requests.get(URL)</code> отправляет GET-запрос и ждёт ответа. В ответе есть код (<code>status_code</code>), заголовки (<code>headers</code>) и тело.</li>
+                <li><code>timeout=10</code> — ждать ответа не дольше 10 секунд. Без него программа может зависнуть навсегда, если сервер молчит. Ставьте тайм-аут в каждом запросе.</li>
+                <li><code>response.json()</code> превращает тело ответа из JSON в списки и словари Python — как <code>json.loads</code> из <a href="start-5.html#lesson-json">урока 14</a>.</li>
+              </ul>
+              <p>Запустите: <code>python tasks.py</code>.</p>
+              <div class="step-result">
+                <p class="step-result-title">Ожидаемый результат</p>
+                <pre class="step-output" data-check="run" data-file="tasks.py">Код ответа: 200
+Задач: 3
+[x] Купить хлеб
+[ ] Выучить JavaScript
+[ ] Позвонить другу</pre>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="2"> Шаг пройден</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Шаг 3. Ошибки: код ответа, нет сети, тайм-аут</h3>
+              <p>
+                С сетью бывает всякое: файла нет (код 404), сервер сломался (500), пропал интернет. Запрос, который не удался, не должен ронять программу.
+                Перепишите <code>tasks.py</code>: запрос переедет в функцию <code>get_json</code>, она вернёт данные или <code>None</code>.
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>tasks.py</span>
+                  <button class="copy-btn" type="button">Копировать</button>
+                </div>
+                <pre><code>import requests
+
+URL = "https://pywebguide.github.io/assets/data/tasks.json"
+
+
+def get_json(url):
+    try:
+        response = requests.get(url, timeout=10)
+        response.raise_for_status()
+    except requests.HTTPError as error:
+        print("Сервер ответил ошибкой:", error.response.status_code)
+        return None
+    except requests.ConnectionError:
+        print("Нет связи с сервером")
+        return None
+    except requests.Timeout:
+        print("Сервер не ответил за 10 секунд")
+        return None
+    return response.json()
+
+
+if __name__ == "__main__":
+    tasks = get_json(URL)
+    if tasks is not None:
+        print("Задач:", len(tasks))
+    get_json("https://pywebguide.github.io/assets/data/no-such-file.json")
+    get_json("https://no-such-host.invalid/tasks.json")</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>raise_for_status()</code> бросает исключение <code>HTTPError</code>, если код ответа 400 и больше. Сам по себе ответ 404 исключением не считается: без этой строки программа пошла бы читать JSON из страницы ошибки.</li>
+                <li><code>ConnectionError</code> — до сервера не достучаться: нет интернета или такого адреса не существует. Домен <code>.invalid</code> зарезервирован специально для примеров, его не бывает.</li>
+                <li><code>Timeout</code> — сервер не ответил за отведённое время.</li>
+                <li><code>if __name__ == "__main__":</code> — код под этой строкой выполняется, только когда файл запускают командой <code>python tasks.py</code>. Если файл импортируют, например в тестах, запросы не отправятся.</li>
+              </ul>
+              <div class="step-result">
+                <p class="step-result-title">Ожидаемый результат</p>
+                <pre class="step-output" data-check="run" data-file="tasks.py">Задач: 3
+Сервер ответил ошибкой: 404
+Нет связи с сервером</pre>
+                <p class="step-result-note">Все исключения requests происходят от <code>requests.RequestException</code>. Если не важно, что именно случилось, хватит одного <code>except requests.RequestException</code>.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="3"> Шаг пройден</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Шаг 4. Параметры запроса</h3>
+              <p>
+                Настоящие API принимают параметры в адресе после знака <code>?</code>: город для прогноза погоды, номер страницы, строку поиска. Склеивать адрес вручную не нужно —
+                передайте словарь в <code>params</code>. Создайте <code>params.py</code>:
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>params.py</span>
+                  <button class="copy-btn" type="button">Копировать</button>
+                </div>
+                <pre><code>import requests
+
+response = requests.get(
+    "https://pywebguide.github.io/assets/data/tasks.json",
+    params={"city": "Алматы", "page": 2},
+    timeout=10,
+)
+print(response.status_code)
+print(response.url)</code></pre>
+              </div>
+              <p><code>response.url</code> — адрес, который на самом деле ушёл на сервер. Наш файл параметры просто не читает, а API по ним выбирает данные.</p>
+              <div class="step-result">
+                <p class="step-result-title">Ожидаемый результат</p>
+                <pre class="step-output" data-check="run" data-file="params.py">200
+https://pywebguide.github.io/assets/data/tasks.json?city=%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D1%8B&amp;page=2</pre>
+                <p class="step-result-note">Буквы, которых не может быть в адресе, requests записал кодами вида <code>%D0%90</code>, а пары соединил знаком <code>&amp;</code>. Вручную здесь легко ошибиться.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="4"> Шаг пройден</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Шаг 5. Запросы к своему API: POST и JSON</h3>
+              <p>Теперь не только читаем, но и пишем. Откройте второй терминал, перейдите в папку <code>fastapi-todo</code> из проекта FastAPI и запустите API:</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>Терминал</span>
+                  <button class="copy-btn" type="button">Копировать</button>
+                </div>
+                <pre><code>fastapi dev main.py</code></pre>
+              </div>
+              <p>Пусть он работает. В первом терминале, в папке <code>api-client</code>, создайте <code>client.py</code>:</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>client.py</span>
+                  <button class="copy-btn" type="button">Копировать</button>
+                </div>
+                <pre><code>import requests
+
+API = "http://127.0.0.1:8000"
+
+response = requests.post(f"{API}/tasks", json={"title": "Купить хлеб"}, timeout=10)
+print(response.status_code, response.json())
+
+response = requests.post(f"{API}/tasks", json={"title": "   "}, timeout=10)
+print(response.status_code, response.json()["detail"][0]["msg"])
+
+response = requests.get(f"{API}/tasks", timeout=10)
+print(response.status_code, response.json())</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>requests.post(url, json=...)</code> отправляет словарь в теле запроса в формате JSON и сам ставит заголовок <code>Content-Type: application/json</code>. Это то же, что кнопка «Try it out» в <code>/docs</code>.</li>
+                <li>Код <code>201</code> — задача создана. Код <code>422</code> — API не принял данные: пустое название не прошло проверку Pydantic, а текст ошибки лежит в поле <code>detail</code>.</li>
+              </ul>
+              <div class="step-result">
+                <p class="step-result-title">Ожидаемый результат</p>
+                <p>Если API только что запущен и задач в нём ещё нет:</p>
+                <pre class="step-output" data-check="run" data-file="client.py" data-server="on">201 {'id': 1, 'title': 'Купить хлеб', 'done': False}
+422 String should have at least 1 character
+200 [{'id': 1, 'title': 'Купить хлеб', 'done': False}]</pre>
+                <p class="step-result-note">API хранит задачи в памяти: после перезапуска <code>fastapi dev</code> список снова пуст, а номера начинаются с 1.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="5"> Шаг пройден</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Шаг 6. Мини-проект: перенос задач между API</h3>
+              <p>Соберём всё вместе: скрипт забирает задачи с сайта и добавляет невыполненные в ваше API. Функция <code>get_json</code> из шага 3 пригодится снова. Создайте <code>sync.py</code>:</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>sync.py</span>
+                  <button class="copy-btn" type="button">Копировать</button>
+                </div>
+                <pre><code>import requests
+
+from tasks import get_json
+
+SOURCE = "https://pywebguide.github.io/assets/data/tasks.json"
+API = "http://127.0.0.1:8000"
+
+
+def main():
+    source = get_json(SOURCE)
+    before = get_json(f"{API}/tasks")
+    if source is None or before is None:
+        return
+    added = 0
+    for task in source:
+        if task["done"]:
+            continue
+        response = requests.post(f"{API}/tasks", json={"title": task["title"]}, timeout=10)
+        if response.status_code == 201:
+            added += 1
+            print("Добавлена:", response.json()["title"])
+        else:
+            print("Не добавлена:", task["title"], response.status_code)
+    after = get_json(f"{API}/tasks")
+    print(f"Перенесено задач: {added}. В API было {len(before)}, стало {len(after)}")
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>from tasks import get_json</code> берёт функцию из файла <code>tasks.py</code>. Благодаря <code>if __name__ == "__main__":</code> при импорте его запросы не выполняются.</li>
+                <li>Сначала скрипт проверяет, что доступны оба API, и только потом что-то меняет. Если одно недоступно, он ничего не добавит.</li>
+              </ul>
+              <div class="step-result">
+                <p class="step-result-title">Ожидаемый результат</p>
+                <p>API работает с шага 5, в нём одна задача:</p>
+                <pre class="step-output" data-check="run" data-file="sync.py" data-server="on">Добавлена: Выучить JavaScript
+Добавлена: Позвонить другу
+Перенесено задач: 2. В API было 1, стало 3</pre>
+                <p>Если остановить API (<kbd>Ctrl</kbd>+<kbd>C</kbd> во втором терминале) и запустить скрипт снова:</p>
+                <pre class="step-output" data-check="run" data-file="sync.py" data-server="off">Нет связи с сервером</pre>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="6"> Шаг пройден</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Шаг 7. Тесты без интернета</h3>
+              <p>
+                Тест, который ходит в интернет, медленный и ненадёжный: упадёт сеть — упадёт и тест. Поэтому в тестах настоящий <code>requests.get</code> подменяют своей функцией,
+                которая сразу возвращает нужный ответ. Встроенная в pytest фикстура <code>monkeypatch</code> делает такую подмену на время одного теста. Создайте <code>test_tasks.py</code>:
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>test_tasks.py</span>
+                  <button class="copy-btn" type="button">Копировать</button>
+                </div>
+                <pre><code>import requests
+
+import tasks
+
+
+class FakeResponse:
+    def __init__(self, status_code, data=None):
+        self.status_code = status_code
+        self.data = data
+
+    def raise_for_status(self):
+        if self.status_code &gt;= 400:
+            raise requests.HTTPError(response=self)
+
+    def json(self):
+        return self.data
+
+
+def test_returns_data(monkeypatch):
+    monkeypatch.setattr(requests, "get", lambda url, timeout: FakeResponse(200, [{"id": 1}]))
+    assert tasks.get_json("https://example.com/tasks.json") == [{"id": 1}]
+
+
+def test_http_error(monkeypatch, capsys):
+    monkeypatch.setattr(requests, "get", lambda url, timeout: FakeResponse(404))
+    assert tasks.get_json("https://example.com/nope.json") is None
+    assert "404" in capsys.readouterr().out
+
+
+def test_no_connection(monkeypatch, capsys):
+    def broken(url, timeout):
+        raise requests.ConnectionError()
+
+    monkeypatch.setattr(requests, "get", broken)
+    assert tasks.get_json("https://example.com/tasks.json") is None
+    assert "Нет связи" in capsys.readouterr().out</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>FakeResponse</code> — поддельный ответ: у него есть только то, чем пользуется <code>get_json</code>, — <code>status_code</code>, <code>raise_for_status()</code> и <code>json()</code>.</li>
+                <li><code>monkeypatch.setattr(requests, "get", ...)</code> подменяет функцию до конца теста, потом pytest вернёт настоящую.</li>
+                <li>Фикстура <code>capsys</code> перехватывает то, что напечатал <code>print</code>: так тест проверяет сообщение об ошибке.</li>
+              </ul>
+              <p>Запустите тесты командой <code>pytest -q</code>. Интернет и API для них не нужны.</p>
+              <div class="step-result">
+                <p class="step-result-title">Ожидаемый результат</p>
+                <pre class="step-output" data-check="pytest">...                                                                      [100%]
+3 passed in 0.04s</pre>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="7"> Шаг пройден</label>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section" id="how" aria-labelledby="how-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="how-title">Как это работает</h2>
+          </div>
+          <div class="panel reveal">
+            <ul class="list">
+              <li><strong>Python — такой же клиент, как браузер.</strong> Запрос из <code>requests</code> устроен так же, как запрос браузера: метод, адрес, заголовки и тело, а в ответ — код и данные. Подробнее о методах и кодах — в разделе <a href="api.html">«REST API»</a>.</li>
+              <li><strong>CORS здесь не действует.</strong> Это правило браузера, оно защищает пользователя сайта. Программа на Python может обратиться к любому адресу, поэтому сайты часто забирают данные чужих API на своём сервере, а не в браузере.</li>
+              <li><strong>Открытые API.</strong> Погоду, курсы валют, расписания отдают через API многие сервисы. У каждого есть документация: адреса, параметры, формат ответа и ограничения. Часто нужен ключ, а число запросов ограничено: при превышении сервер отвечает кодом <code>429 Too Many Requests</code>.</li>
+              <li><strong>Сессия для многих запросов.</strong> Если запросов к одному серверу много, создайте <code>session = requests.Session()</code> и вызывайте <code>session.get(...)</code>: соединение будет использоваться повторно, а общие заголовки, например с ключом, задаются один раз.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Частые ошибки</h2>
+          </div>
+          <div class="panel reveal">
+            <details>
+              <summary>ModuleNotFoundError: No module named 'requests'</summary>
+              <p>requests не установлен в окружение, из которого запущена программа. Включите виртуальное окружение проекта (в начале строки терминала появится <code>(.venv)</code>) и выполните <code>pip install requests</code>.</p>
+            </details>
+            <details>
+              <summary>requests.exceptions.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</summary>
+              <p>Сервер прислал не JSON, чаще всего HTML-страницу ошибки: адрес с опечаткой, и сайт ответил 404. Проверяйте ответ через <code>raise_for_status()</code> до вызова <code>json()</code>, как в шаге 3.</p>
+            </details>
+            <details>
+              <summary>ConnectionError: … Max retries exceeded with url: /tasks</summary>
+              <p>По этому адресу никто не отвечает. В шагах 5–6 это значит, что API не запущен: во втором терминале должна работать команда <code>fastapi dev main.py</code>. Проверьте и адрес: <code>http://127.0.0.1:8000</code>, без <code>s</code> в <code>http</code>.</p>
+            </details>
+            <details>
+              <summary>Программа зависла и ничего не печатает</summary>
+              <p>Запрос ждёт ответа от сервера, который молчит. Без <code>timeout</code> ожидание не кончится никогда. Остановите программу (<kbd>Ctrl</kbd>+<kbd>C</kbd>) и добавьте <code>timeout=10</code> в каждый запрос.</p>
+            </details>
+            <details>
+              <summary>Код 401 или 403</summary>
+              <p>API требует ключ, а его нет или он неверный. Как передать ключ — в заголовке или параметром, — написано в документации API. Сам ключ храните в переменной окружения, а не в коде.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Источники</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://requests.readthedocs.io/en/latest/user/quickstart/" rel="noopener">Quickstart requests</a> — запросы, параметры, JSON и ошибки (на английском).</li>
+            <li><a href="https://docs.pytest.org/en/stable/how-to/monkeypatch.html" rel="noopener">monkeypatch в документации pytest</a> — подмена функций в тестах (на английском).</li>
+            <li><a href="https://open-meteo.com/en/docs" rel="noopener">Open-Meteo</a> — открытое API прогноза погоды без ключа: хорошее первое чужое API для своих опытов (на английском).</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel">
+            <div>
+              <h2 id="next-title">Что дальше</h2>
+              <p class="lead cta-lead">Вы умеете и отдавать данные через API, и забирать их из чужих. Осталось выложить свой проект в интернет.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary" href="deploy.html">Публикация</a>
+              <a class="btn btn-secondary" href="telegram-bot.html">Telegram-бот</a>
+            </div>
+          </div>
+        </div>
+      </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-03">03.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note">Снимок: <a href="https://commons.wikimedia.org/wiki/File:Photograph_of_Women_Working_at_a_Bell_System_Telephone_Switchboard_(3660047829).jpg" rel="noopener">коммутатор Bell System, Национальный архив США</a>.</p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+</body>
+</html>

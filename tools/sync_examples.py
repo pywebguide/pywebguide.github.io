@@ -16,6 +16,7 @@
 Что шаги страницы проходятся по порядку, проверяет tools/check_django_next.py.
 Код раздела «Первое API на FastAPI» (fastapi.html) — examples/fastapi-todo, его проверяет tools/check_fastapi.py.
 Код проекта «Telegram-бот» (telegram-bot.html) — examples/telegram-bot, его проверяет tools/check_bot.py.
+Код проекта «Чужие API» (requests.html) — examples/api-client, его проверяет tools/check_requests.py.
 
     python tools/sync_examples.py           # обновить examples/, снимки, архивы и ссылки на странице
     python tools/sync_examples.py --check   # только проверить совпадение (для CI)
@@ -88,7 +89,10 @@ FASTAPI_FILES = ["main.py", "test_main.py"]
 # Проект «Telegram-бот»: logic.py, bot.py и test_bot.py в examples/telegram-bot
 BOT_PAGE = ROOT / LANG / "telegram-bot.html"
 BOT_FILES = ["logic.py", "bot.py", "test_bot.py"]
-ARCHIVES = [*PROJECTS, "django-next", "fastapi-todo", "telegram-bot"]
+# Проект «Чужие API»: клиент на requests в examples/api-client
+REQ_PAGE = ROOT / LANG / "requests.html"
+REQ_FILES = ["tasks.py", "params.py", "client.py", "sync.py", "test_tasks.py"]
+ARCHIVES = [*PROJECTS, "django-next", "fastapi-todo", "telegram-bot", "api-client"]
 
 
 def expected():
@@ -114,6 +118,11 @@ def expected():
     found = blocks(page[start:page.index("</ol>", start)])
     for rel in BOT_FILES:
         files[f"telegram-bot/{rel}"] = found[rel]
+    page = REQ_PAGE.read_text(encoding="utf-8")
+    start = page.index('data-progress-list="requests"')
+    found = blocks(page[start:page.index("</ol>", start)])
+    for rel in REQ_FILES:
+        files[f"api-client/{rel}"] = found[rel]
     return files
 
 

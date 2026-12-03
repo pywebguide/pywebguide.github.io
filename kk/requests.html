@@ -1,0 +1,712 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из requests.html. Правьте tools/i18n/kk.json, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python-дан API-ге сұраулар: requests — PyWeb Guide</title>
+  <meta name="description" content="requests 2.34 арқылы Python-нан GET және POST: JSON, параметрлер, тайм-ауттар мен желі қателері, FastAPI-дағы өз API-іңізге сұраулар және интернетсіз тесттер.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/requests.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/requests.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/requests.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/requests.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/requests.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python-дан API-ге сұраулар: requests">
+  <meta property="og:description" content="requests 2.34 арқылы Python-нан GET және POST: JSON, параметрлер, тайм-ауттар мен желі қателері, FastAPI-дағы өз API-іңізге сұраулар және интернетсіз тесттер.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/requests.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/requests.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Сыртқы API және requests — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/requests.png">
+  <meta name="twitter:image:alt" content="Сыртқы API және requests — PyWeb Guide">
+  <meta name="theme-color" content="#ffd249">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/requests.html#resource",
+     "name": "Сыртқы API: requests кітапханасы",
+     "description": "requests 2.34 арқылы Python-нан GET және POST: JSON, параметрлер, тайм-ауттар мен желі қателері, FastAPI-дағы өз API-іңізге сұраулар және интернетсіз тесттер.",
+     "url": "https://pywebguide.github.io/kk/requests.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Қадамдық нұсқаулық",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-03",
+     "image": "https://pywebguide.github.io/assets/og/kk/requests.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/requests.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Сыртқы API",
+       "item": "https://pywebguide.github.io/kk/requests.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/kk/requests.html#faq",
+     "url": "https://pywebguide.github.io/kk/requests.html",
+     "inLanguage": "kk",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "ModuleNotFoundError: No module named 'requests'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "requests бағдарлама іске қосылған ортаға орнатылмаған. Жобаның виртуалды ортасын қосыңыз (терминал жолының басында (.venv) пайда болады) және pip install requests орындаңыз."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "requests.exceptions.JSONDecodeError: Expecting value: line 1 column 1 (char 0)",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Сервер JSON емес, көбіне қате туралы HTML-бет жіберді: мекенжайда қате бар, ал сайт 404 деп жауап берді. Жауапты json() шақырудан бұрын 3-қадамдағыдай raise_for_status() арқылы тексеріңіз."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "ConnectionError: … Max retries exceeded with url: /tasks",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Бұл мекенжайда ешкім жауап бермейді. 5–6-қадамдарда бұл API іске қосылмағанын білдіреді: екінші терминалда fastapi dev main.py командасы жұмыс істеп тұруы керек. Мекенжайды да тексеріңіз: http://127.0.0.1:8000, http ішінде s әрпі жоқ."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Бағдарлама қатып қалды және ештеңе шығармайды",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Сұрау үндемей тұрған серверден жауап күтіп тұр. timeout болмаса, күту ешқашан бітпейді. Бағдарламаны тоқтатып (Ctrl+C), әр сұрауға timeout=10 қосыңыз."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "401 немесе 403 коды",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "API кілт талап етеді, ал ол жоқ немесе қате. Кілтті қалай беру керегі — тақырыпта ма, параметрмен бе — API құжаттамасында жазылған. Кілттің өзін кодта емес, орта айнымалысында сақтаңыз."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html" aria-current="page">Сыртқы API</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../requests.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="requests.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/requests.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Навигациялық тізбек">
+          <a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <span>Сыртқы API</span>
+        </nav>
+        <h1>Сыртқы API: requests кітапханасы</h1>
+        <p class="lead">
+          Python-дағы бағдарлама басқа сайттарға өзі жүгінеді: JSON пішіміндегі деректерді алады, API-ге жаңа жазбалар жібереді және желі ақау бергенде құламайды. Соңында — тапсырмаларды бір API-ден екіншісіне көшіретін скрипт және интернетсіз тесттер. Шамамен 40 минут.
+        </p>
+        <p class="note">Сөздіктер мен тізімдер, <a href="start-4.html">қателер және try/except</a>, ал 5–6-қадамдар үшін <a href="fastapi.html">«FastAPI-дағы API»</a> жобасы пайдалы болады.</p>
+
+        <nav class="page-toc" aria-label="Бет мазмұны">
+          <a href="#prep">Не қажет болады</a> <a href="#steps">7 қадам</a> <a href="#how">Бұл қалай жұмыс істейді</a> <a href="#errors">Жиі қателер</a> <a href="#sources">Дереккөздер</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="prep" aria-labelledby="prep-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="prep-title">Не қажет болады</h2>
+            <p>Жоба бос қалтадан басталады. 1–4 және 7-қадамдар өз бетінше жұмыс істейді, 5–6-қадамдарға FastAPI жобасындағы іске қосылған API керек.</p>
+            <p class="download-row"><a class="btn btn-secondary" href="../examples/kk/api-client.zip" download>Дайын кодты жүктеу (zip, 3 КБ)</a> <a href="https://github.com/pywebguide/pywebguide.github.io/tree/main/examples/api-client" rel="noopener">GitHub-та қарау</a></p>
+          </div>
+
+          <div class="panel reveal">
+            <ul class="check-list">
+              <li>Python 3.12 немесе жаңарағы: <code>python --version</code> командасы.</li>
+              <li>Интернет: бағдарлама осы сайттағы тапсырмалар файлына жүгінеді.</li>
+              <li><a href="fastapi.html">«FastAPI-дағы API»</a> жобасындағы <code>fastapi-todo</code> қалтасы — 5–6-қадамдар үшін.</li>
+            </ul>
+          </div>
+
+          <p class="notice" role="note">
+            <strong>API кілті — бұл құпиясөз.</strong> Көп сервистер кілт береді, онсыз API жауап бермейді. Оны кодқа жазбаңыз және GitHub-қа салмаңыз: орта айнымалысында сақтап, <a href="telegram-bot.html">«Telegram-бот»</a> жобасындағы токен сияқты <code>os.environ</code> арқылы оқыңыз.
+          </p>
+        </div>
+      </section>
+
+      <section class="section project-track" id="steps" aria-labelledby="steps-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="steps-title">API-ге арналған клиент</h2>
+            <p>Алдымен деректерді оқимыз, содан кейін қателерден аман шығуды үйренеміз, сосын өз API-імізге жазып, бәрін тесттермен тексереміз.</p>
+          </div>
+
+          <div class="progress-box reveal" data-progress="requests">
+            <p class="progress-label" role="status" aria-live="polite">7 қадамның <span data-progress-count>0</span> қадамы өтілді</p>
+            <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+            <button class="btn btn-secondary progress-reset" type="button" data-progress-reset hidden>Прогресті тастау</button>
+          </div>
+
+          <ol class="project-steps" data-progress-list="requests">
+            <li class="project-step reveal">
+              <h3>1-қадам. Жоба жасап, requests орнатыңыз</h3>
+              <p>
+                <strong>requests</strong> — HTTP-сұрауларға арналған ең танымал Python кітапханасы. Ол браузер бетті ашқанда не істесе, соны істейді: сұрау жіберіп, жауап алады. Алғашқы жобадағыдай жаңа қалта және өз виртуалды ортасы:
+              </p>
+              <div class="os-tabs" data-os-tabs>
+                <div class="os-tablist" role="tablist" aria-label="Компьютер жүйесі" hidden>
+                  <button type="button" role="tab" data-os="win">Windows</button>
+                  <button type="button" role="tab" data-os="unix">macOS және Linux</button>
+                </div>
+                <div role="tabpanel" data-os-panel="win">
+                  <p class="os-caption">Windows (PowerShell немесе пәрмен жолы)</p>
+                  <div class="code-block">
+                    <div class="code-head">
+                      <span>Терминал</span>
+                      <button class="copy-btn" type="button">Көшіру</button>
+                    </div>
+                    <pre><code>mkdir api-client
+cd api-client
+python -m venv .venv
+.venv\Scripts\activate
+pip install requests pytest</code></pre>
+                  </div>
+                </div>
+                <div role="tabpanel" data-os-panel="unix">
+                  <p class="os-caption">macOS және Linux (Терминал)</p>
+                  <div class="code-block">
+                    <div class="code-head">
+                      <span>Терминал</span>
+                      <button class="copy-btn" type="button">Көшіру</button>
+                    </div>
+                    <pre><code>mkdir api-client
+cd api-client
+python3 -m venv .venv
+source .venv/bin/activate
+pip install requests pytest</code></pre>
+                  </div>
+                </div>
+              </div>
+              <p><code>pytest</code> соңғы қадамда керек болады. Орнатуды <code>pip show requests</code> командасымен тексеріңіз.</p>
+              <div class="step-result">
+                <p class="step-result-title">Күтілетін нәтиже</p>
+                <p><code>pip show requests</code> командасының алғашқы жолдары:</p>
+                <pre class="step-output">Name: requests
+Version: 2.34.2
+Summary: Python HTTP for Humans.</pre>
+                <p class="step-result-note">Нұсқа нөмірі жаңарақ болуы мүмкін — бұл қалыпты, жоба коды requests 2.34.2-де тексерілген.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="1"> Қадам өтілді</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>2-қадам. Алғашқы сұрау: GET және JSON</h3>
+              <p>Бұл сайтта тапсырмалар тізімі бар <a href="../assets/data/tasks.kk.json">tasks.kk.json</a> файлы жатыр — FastAPI жобасындағы <code>GET /tasks</code> жауабы да осылай құрылған. Оны бағдарламамен алайық. <code>tasks.py</code> файлын жасаңыз:</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>tasks.py</span>
+                  <button class="copy-btn" type="button">Көшіру</button>
+                </div>
+                <pre><code>import requests
+
+URL = "https://pywebguide.github.io/assets/data/tasks.kk.json"
+
+response = requests.get(URL, timeout=10)
+print("Жауап коды:", response.status_code)
+tasks = response.json()
+print("Тапсырмалар:", len(tasks))
+for task in tasks:
+    mark = "x" if task["done"] else " "
+    print(f"[{mark}] {task['title']}")</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>requests.get(URL)</code> GET-сұрау жіберіп, жауапты күтеді. Жауапта код (<code>status_code</code>), тақырыптар (<code>headers</code>) және дене бар.</li>
+                <li><code>timeout=10</code> — жауапты 10 секундтан артық күтпеу. Онсыз сервер үндемесе, бағдарлама мәңгі қатып қалуы мүмкін. Әр сұрауға тайм-аут қойыңыз.</li>
+                <li><code>response.json()</code> жауап денесін JSON-нан Python тізімдері мен сөздіктеріне айналдырады — <a href="start-5.html#lesson-json">14-сабақтағы</a> <code>json.loads</code> сияқты.</li>
+              </ul>
+              <p>Іске қосыңыз: <code>python tasks.py</code>.</p>
+              <div class="step-result">
+                <p class="step-result-title">Күтілетін нәтиже</p>
+                <pre class="step-output" data-check="run" data-file="tasks.py">Жауап коды: 200
+Тапсырмалар: 3
+[x] Нан сатып алу
+[ ] JavaScript үйрену
+[ ] Досқа қоңырау шалу</pre>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="2"> Қадам өтілді</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>3-қадам. Қателер: жауап коды, желі жоқ, тайм-аут</h3>
+              <p>
+                Желіде не болмайды дейсіз: файл жоқ (404 коды), сервер бұзылды (500), интернет жоғалды. Сәтсіз сұрау бағдарламаны құлатпауы керек. <code>tasks.py</code> файлын қайта жазыңыз: сұрау <code>get_json</code> функциясына көшеді, ол деректерді немесе <code>None</code> қайтарады.
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>tasks.py</span>
+                  <button class="copy-btn" type="button">Көшіру</button>
+                </div>
+                <pre><code>import requests
+
+URL = "https://pywebguide.github.io/assets/data/tasks.kk.json"
+
+
+def get_json(url):
+    try:
+        response = requests.get(url, timeout=10)
+        response.raise_for_status()
+    except requests.HTTPError as error:
+        print("Сервер қатемен жауап берді:", error.response.status_code)
+        return None
+    except requests.ConnectionError:
+        print("Сервермен байланыс жоқ")
+        return None
+    except requests.Timeout:
+        print("Сервер 10 секунд ішінде жауап бермеді")
+        return None
+    return response.json()
+
+
+if __name__ == "__main__":
+    tasks = get_json(URL)
+    if tasks is not None:
+        print("Тапсырмалар:", len(tasks))
+    get_json("https://pywebguide.github.io/assets/data/no-such-file.json")
+    get_json("https://no-such-host.invalid/tasks.json")</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>raise_for_status()</code> жауап коды 400 және одан жоғары болса, <code>HTTPError</code> ерекше жағдайын тудырады. 404 жауабының өзі ерекше жағдай саналмайды: бұл жолсыз бағдарлама қате бетінен JSON оқуға кірісер еді.</li>
+                <li><code>ConnectionError</code> — серверге жету мүмкін емес: интернет жоқ немесе мұндай мекенжай жоқ. <code>.invalid</code> домені мысалдар үшін арнайы сақталған, ол ешқашан болмайды.</li>
+                <li><code>Timeout</code> — сервер берілген уақытта жауап бермеді.</li>
+                <li><code>if __name__ == "__main__":</code> — осы жолдың астындағы код файлды <code>python tasks.py</code> командасымен іске қосқанда ғана орындалады. Файлды импорттаса, мысалы тесттерде, сұраулар жіберілмейді.</li>
+              </ul>
+              <div class="step-result">
+                <p class="step-result-title">Күтілетін нәтиже</p>
+                <pre class="step-output" data-check="run" data-file="tasks.py">Тапсырмалар: 3
+Сервер қатемен жауап берді: 404
+Сервермен байланыс жоқ</pre>
+                <p class="step-result-note">requests-тің барлық ерекше жағдайлары <code>requests.RequestException</code>-нан тарайды. Нақты не болғаны маңызды болмаса, бір <code>except requests.RequestException</code> жеткілікті.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="3"> Қадам өтілді</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>4-қадам. Сұрау параметрлері</h3>
+              <p>
+                Нағыз API-лер параметрлерді мекенжайда <code>?</code> белгісінен кейін қабылдайды: ауа райы болжамы үшін қала, бет нөмірі, іздеу жолы. Мекенжайды қолмен жалғаудың қажеті жоқ — сөздікті <code>params</code> ішінде беріңіз. <code>params.py</code> жасаңыз:
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>params.py</span>
+                  <button class="copy-btn" type="button">Көшіру</button>
+                </div>
+                <pre><code>import requests
+
+response = requests.get(
+    "https://pywebguide.github.io/assets/data/tasks.kk.json",
+    params={"city": "Алматы", "page": 2},
+    timeout=10,
+)
+print(response.status_code)
+print(response.url)</code></pre>
+              </div>
+              <p><code>response.url</code> — серверге шын мәнінде кеткен мекенжай. Біздің файл параметрлерді жай ғана оқымайды, ал API солар бойынша деректерді таңдайды.</p>
+              <div class="step-result">
+                <p class="step-result-title">Күтілетін нәтиже</p>
+                <pre class="step-output" data-check="run" data-file="params.py">200
+https://pywebguide.github.io/assets/data/tasks.kk.json?city=%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D1%8B&amp;page=2</pre>
+                <p class="step-result-note">Мекенжайда болуы мүмкін емес әріптерді requests <code>%D0%90</code> түріндегі кодтармен жазды, ал жұптарды <code>&amp;</code> белгісімен жалғады. Мұны қолмен жасағанда қателесу оңай.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="4"> Қадам өтілді</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>5-қадам. Өз API-іңізге сұраулар: POST және JSON</h3>
+              <p>Енді тек оқымаймыз, жазамыз да. Екінші терминалды ашып, FastAPI жобасындағы <code>fastapi-todo</code> қалтасына өтіңіз және API-ді іске қосыңыз:</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>Терминал</span>
+                  <button class="copy-btn" type="button">Көшіру</button>
+                </div>
+                <pre><code>fastapi dev main.py</code></pre>
+              </div>
+              <p>Ол жұмыс істей берсін. Бірінші терминалда, <code>api-client</code> қалтасында <code>client.py</code> жасаңыз:</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>client.py</span>
+                  <button class="copy-btn" type="button">Көшіру</button>
+                </div>
+                <pre><code>import requests
+
+API = "http://127.0.0.1:8000"
+
+response = requests.post(f"{API}/tasks", json={"title": "Нан сатып алу"}, timeout=10)
+print(response.status_code, response.json())
+
+response = requests.post(f"{API}/tasks", json={"title": "   "}, timeout=10)
+print(response.status_code, response.json()["detail"][0]["msg"])
+
+response = requests.get(f"{API}/tasks", timeout=10)
+print(response.status_code, response.json())</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>requests.post(url, json=...)</code> сөздікті сұрау денесінде JSON пішімінде жібереді және <code>Content-Type: application/json</code> тақырыбын өзі қояды. Бұл <code>/docs</code> ішіндегі «Try it out» батырмасымен бірдей.</li>
+                <li><code>201</code> коды — тапсырма жасалды. <code>422</code> коды — API деректерді қабылдамады: бос атау Pydantic тексеруінен өтпеді, ал қате мәтіні <code>detail</code> өрісінде жатыр.</li>
+              </ul>
+              <div class="step-result">
+                <p class="step-result-title">Күтілетін нәтиже</p>
+                <p>API жаңа ғана іске қосылса және онда әлі тапсырма болмаса:</p>
+                <pre class="step-output" data-check="run" data-file="client.py" data-server="on">201 {'id': 1, 'title': 'Нан сатып алу', 'done': False}
+422 String should have at least 1 character
+200 [{'id': 1, 'title': 'Нан сатып алу', 'done': False}]</pre>
+                <p class="step-result-note">API тапсырмаларды жадта сақтайды: <code>fastapi dev</code> қайта іске қосылғаннан кейін тізім қайтадан бос, ал нөмірлер 1-ден басталады.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="5"> Қадам өтілді</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>6-қадам. Шағын жоба: тапсырмаларды API арасында көшіру</h3>
+              <p>Бәрін біріктірейік: скрипт тапсырмаларды сайттан алып, орындалмағандарын сіздің API-іңізге қосады. 3-қадамдағы <code>get_json</code> функциясы тағы керек болады. <code>sync.py</code> жасаңыз:</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>sync.py</span>
+                  <button class="copy-btn" type="button">Көшіру</button>
+                </div>
+                <pre><code>import requests
+
+from tasks import get_json
+
+SOURCE = "https://pywebguide.github.io/assets/data/tasks.kk.json"
+API = "http://127.0.0.1:8000"
+
+
+def main():
+    source = get_json(SOURCE)
+    before = get_json(f"{API}/tasks")
+    if source is None or before is None:
+        return
+    added = 0
+    for task in source:
+        if task["done"]:
+            continue
+        response = requests.post(f"{API}/tasks", json={"title": task["title"]}, timeout=10)
+        if response.status_code == 201:
+            added += 1
+            print("Қосылды:", response.json()["title"])
+        else:
+            print("Қосылмады:", task["title"], response.status_code)
+    after = get_json(f"{API}/tasks")
+    print(f"Көшірілген тапсырмалар: {added}. API-де {len(before)} еді, енді {len(after)}")
+
+
+if __name__ == "__main__":
+    main()</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>from tasks import get_json</code> функцияны <code>tasks.py</code> файлынан алады. <code>if __name__ == "__main__":</code> арқасында импорттағанда оның сұраулары орындалмайды.</li>
+                <li>Скрипт алдымен екі API-дің де қолжетімді екенін тексереді, содан кейін ғана бір нәрсені өзгертеді. Біреуі қолжетімсіз болса, ештеңе қоспайды.</li>
+              </ul>
+              <div class="step-result">
+                <p class="step-result-title">Күтілетін нәтиже</p>
+                <p>API 5-қадамнан бері жұмыс істеп тұр, онда бір тапсырма бар:</p>
+                <pre class="step-output" data-check="run" data-file="sync.py" data-server="on">Қосылды: JavaScript үйрену
+Қосылды: Досқа қоңырау шалу
+Көшірілген тапсырмалар: 2. API-де 1 еді, енді 3</pre>
+                <p>API-ді тоқтатып (екінші терминалда <kbd>Ctrl</kbd>+<kbd>C</kbd>), скриптті қайта іске қоссаңыз:</p>
+                <pre class="step-output" data-check="run" data-file="sync.py" data-server="off">Сервермен байланыс жоқ</pre>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="6"> Қадам өтілді</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>7-қадам. Интернетсіз тесттер</h3>
+              <p>
+                Интернетке баратын тест баяу әрі сенімсіз: желі құласа, тест те құлайды. Сондықтан тесттерде нағыз <code>requests.get</code> қажетті жауапты бірден қайтаратын өз функцияңызбен алмастырылады. pytest-тегі кірістірілген <code>monkeypatch</code> фикстурасы мұндай алмастыруды бір тест уақытына жасайды. <code>test_tasks.py</code> жасаңыз:
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>test_tasks.py</span>
+                  <button class="copy-btn" type="button">Көшіру</button>
+                </div>
+                <pre><code>import requests
+
+import tasks
+
+
+class FakeResponse:
+    def __init__(self, status_code, data=None):
+        self.status_code = status_code
+        self.data = data
+
+    def raise_for_status(self):
+        if self.status_code &gt;= 400:
+            raise requests.HTTPError(response=self)
+
+    def json(self):
+        return self.data
+
+
+def test_returns_data(monkeypatch):
+    monkeypatch.setattr(requests, "get", lambda url, timeout: FakeResponse(200, [{"id": 1}]))
+    assert tasks.get_json("https://example.com/tasks.json") == [{"id": 1}]
+
+
+def test_http_error(monkeypatch, capsys):
+    monkeypatch.setattr(requests, "get", lambda url, timeout: FakeResponse(404))
+    assert tasks.get_json("https://example.com/nope.json") is None
+    assert "404" in capsys.readouterr().out
+
+
+def test_no_connection(monkeypatch, capsys):
+    def broken(url, timeout):
+        raise requests.ConnectionError()
+
+    monkeypatch.setattr(requests, "get", broken)
+    assert tasks.get_json("https://example.com/tasks.json") is None
+    assert "байланыс жоқ" in capsys.readouterr().out</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>FakeResponse</code> — жалған жауап: онда <code>get_json</code> қолданатын нәрселер ғана бар — <code>status_code</code>, <code>raise_for_status()</code> және <code>json()</code>.</li>
+                <li><code>monkeypatch.setattr(requests, "get", ...)</code> функцияны тест соңына дейін алмастырады, содан кейін pytest нағызын қайтарады.</li>
+                <li><code>capsys</code> фикстурасы <code>print</code> шығарғанды ұстап алады: тест қате туралы хабарламаны осылай тексереді.</li>
+              </ul>
+              <p>Тесттерді <code>pytest -q</code> командасымен іске қосыңыз. Оларға интернет те, API де керек емес.</p>
+              <div class="step-result">
+                <p class="step-result-title">Күтілетін нәтиже</p>
+                <pre class="step-output" data-check="pytest">...                                                                      [100%]
+3 passed in 0.04s</pre>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="7"> Қадам өтілді</label>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section" id="how" aria-labelledby="how-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="how-title">Бұл қалай жұмыс істейді</h2>
+          </div>
+          <div class="panel reveal">
+            <ul class="list">
+              <li><strong>Python — браузер сияқты клиент.</strong> <code>requests</code>-тен жіберілген сұрау браузер сұрауы сияқты құрылған: әдіс, мекенжай, тақырыптар және дене, ал жауапта — код пен деректер. Әдістер мен кодтар туралы толығырақ — <a href="api.html">«REST API»</a> бөлімінде.</li>
+              <li><strong>Мұнда CORS әрекет етпейді.</strong> Бұл браузердің ережесі, ол сайт пайдаланушысын қорғайды. Python-дағы бағдарлама кез келген мекенжайға жүгіне алады, сондықтан сайттар бөтен API-лердің деректерін көбіне браузерде емес, өз серверінде алады.</li>
+              <li><strong>Ашық API-лер.</strong> Ауа райын, валюта бағамдарын, кестелерді көп сервистер API арқылы береді. Әрқайсысының құжаттамасы бар: мекенжайлар, параметрлер, жауап пішімі және шектеулер. Көбіне кілт керек, ал сұраулар саны шектеулі: асып кетсеңіз, сервер <code>429 Too Many Requests</code> кодымен жауап береді.</li>
+              <li><strong>Көп сұрауға арналған сессия.</strong> Бір серверге сұраулар көп болса, <code>session = requests.Session()</code> жасап, <code>session.get(...)</code> шақырыңыз: байланыс қайта пайдаланылады, ал ортақ тақырыптар, мысалы кілті бар тақырып, бір рет беріледі.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Жиі қателер</h2>
+          </div>
+          <div class="panel reveal">
+            <details>
+              <summary>ModuleNotFoundError: No module named 'requests'</summary>
+              <p>requests бағдарлама іске қосылған ортаға орнатылмаған. Жобаның виртуалды ортасын қосыңыз (терминал жолының басында <code>(.venv)</code> пайда болады) және <code>pip install requests</code> орындаңыз.</p>
+            </details>
+            <details>
+              <summary>requests.exceptions.JSONDecodeError: Expecting value: line 1 column 1 (char 0)</summary>
+              <p>Сервер JSON емес, көбіне қате туралы HTML-бет жіберді: мекенжайда қате бар, ал сайт 404 деп жауап берді. Жауапты <code>json()</code> шақырудан бұрын 3-қадамдағыдай <code>raise_for_status()</code> арқылы тексеріңіз.</p>
+            </details>
+            <details>
+              <summary>ConnectionError: … Max retries exceeded with url: /tasks</summary>
+              <p>Бұл мекенжайда ешкім жауап бермейді. 5–6-қадамдарда бұл API іске қосылмағанын білдіреді: екінші терминалда <code>fastapi dev main.py</code> командасы жұмыс істеп тұруы керек. Мекенжайды да тексеріңіз: <code>http://127.0.0.1:8000</code>, <code>http</code> ішінде <code>s</code> әрпі жоқ.</p>
+            </details>
+            <details>
+              <summary>Бағдарлама қатып қалды және ештеңе шығармайды</summary>
+              <p>Сұрау үндемей тұрған серверден жауап күтіп тұр. <code>timeout</code> болмаса, күту ешқашан бітпейді. Бағдарламаны тоқтатып (<kbd>Ctrl</kbd>+<kbd>C</kbd>), әр сұрауға <code>timeout=10</code> қосыңыз.</p>
+            </details>
+            <details>
+              <summary>401 немесе 403 коды</summary>
+              <p>API кілт талап етеді, ал ол жоқ немесе қате. Кілтті қалай беру керегі — тақырыпта ма, параметрмен бе — API құжаттамасында жазылған. Кілттің өзін кодта емес, орта айнымалысында сақтаңыз.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Дереккөздер</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://requests.readthedocs.io/en/latest/user/quickstart/" rel="noopener">Quickstart requests</a> — сұраулар, параметрлер, JSON және қателер (ағылшын тілінде).</li>
+            <li><a href="https://docs.pytest.org/en/stable/how-to/monkeypatch.html" rel="noopener">pytest құжаттамасындағы monkeypatch</a> — тесттерде функцияларды алмастыру (ағылшын тілінде).</li>
+            <li><a href="https://open-meteo.com/en/docs" rel="noopener">Open-Meteo</a> — кілтсіз ашық ауа райы болжамы API-і: өз тәжірибелеріңізге алғашқы сыртқы API ретінде жақсы (ағылшын тілінде).</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel">
+            <div>
+              <h2 id="next-title">Әрі қарай не бар</h2>
+              <p class="lead cta-lead">Сіз API арқылы деректерді беруді де, бөтен API-лерден алуды да білесіз. Жобаңызды интернетке шығару ғана қалды.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary" href="deploy.html">Жариялау</a> <a class="btn btn-secondary" href="telegram-bot.html">Telegram-бот</a>
+            </div>
+          </div>
+        </div>
+      </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Сыртқы API</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-03">03.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note">Сурет: <a href="https://commons.wikimedia.org/wiki/File:Photograph_of_Women_Working_at_a_Bell_System_Telephone_Switchboard_(3660047829).jpg" rel="noopener">Bell System коммутаторы, АҚШ Ұлттық архиві</a>.</p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

@@ -71,6 +71,14 @@ jobs:
           (cd examples/telegram-bot && python -m pytest -q)
           (cd examples/en/telegram-bot && python -m pytest -q)
           (cd examples/kk/telegram-bot && python -m pytest -q)
+      - name: «Чужие API» — шаги страницы дают тот же вывод, итоговый код проходит тесты
+        run: |
+          python tools/check_requests.py
+          python tools/check_requests.py en
+          python tools/check_requests.py kk
+          (cd examples/api-client && python -m pytest -q)
+          (cd examples/en/api-client && python -m pytest -q)
+          (cd examples/kk/api-client && python -m pytest -q)
       - uses: actions/setup-node@v4
         with:
           node-version: "22"

@@ -1403,7 +1403,8 @@
       "project-blog": { name: t("Второй проект: API блога"), total: 7, url: "project2.html" },
       "django-next": { name: t("Django дальше: связи и классы"), total: 9, url: "django-next.html" },
       "fastapi": { name: t("Первое API на FastAPI"), total: 6, url: "fastapi.html" },
-      "bot": { name: t("Telegram-бот: список дел"), total: 7, url: "telegram-bot.html" }
+      "bot": { name: t("Telegram-бот: список дел"), total: 7, url: "telegram-bot.html" },
+      "requests": { name: t("Чужие API: клиент на requests"), total: 7, url: "requests.html" }
     };
     const body = dash.querySelector("[data-dash-rows]");
     const message = document.querySelector("[data-dash-message]");

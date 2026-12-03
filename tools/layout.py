@@ -66,6 +66,7 @@ NAMES = {
     "django-next.html": ("Django дальше", "Django: келесі қадам", "Django next steps"),
     "fastapi.html": ("API на FastAPI", "FastAPI-дағы API", "API with FastAPI"),
     "telegram-bot.html": ("Telegram-бот", "Telegram-бот", "Telegram bot"),
+    "requests.html": ("Чужие API", "Сыртқы API", "External APIs"),
     "project2.html": ("Второй проект", "Екінші жоба", "Second project"),
     "deploy.html": ("Публикация", "Жариялау", "Deployment"),
     "practice.html": ("Задачи", "Есептер", "Exercises"),
@@ -94,7 +95,7 @@ TOP = [
 GROUPS = [
     (("Начать", "Бастау", "Start"), ["start.html", "html-css.html", "javascript.html", "glossary.html", "playground.html"], False),
     (("Понять", "Түсіну", "Understand"), ["about.html", "frameworks.html", "databases.html", "templates.html", "auth.html", "api.html", "testing.html", "git.html"], True),
-    (("Сделать", "Жасау", "Build"), ["setup.html", "project.html", "django-next.html", "fastapi.html", "telegram-bot.html", "project2.html", "deploy.html"], True),
+    (("Сделать", "Жасау", "Build"), ["setup.html", "project.html", "django-next.html", "fastapi.html", "telegram-bot.html", "requests.html", "project2.html", "deploy.html"], True),
     (("Практика", "Практика", "Practice"), ["practice.html", "cheatsheet.html", "exam.html"], True),
     (("Сайт", "Сайт", "Site"), ["course.html", "progress.html", "contacts.html"], True),
 ]
