@@ -1,5 +1,10 @@
 # PyWeb Guide
 
+[![Site](https://img.shields.io/badge/site-pywebguide.github.io-ffd249)](https://pywebguide.github.io/en/)
+[![Checks](https://github.com/pywebguide/pywebguide.github.io/actions/workflows/checks.yml/badge.svg)](https://github.com/pywebguide/pywebguide.github.io/actions/workflows/checks.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![Languages](https://img.shields.io/badge/languages-EN%20%C2%B7%20RU%20%C2%B7%20KK-lightgrey)](https://pywebguide.github.io/)
+
 **A free, interactive course that takes complete beginners from their first line of Python to their own website with Flask or Django. Python runs right in the browser. There is nothing to install and no sign-up.**
 
 **[pywebguide.github.io](https://pywebguide.github.io/en/)** · in English, Russian and Kazakh: [ENG](https://pywebguide.github.io/en/) · [РУС](https://pywebguide.github.io/) · [ҚАЗ](https://pywebguide.github.io/kk/)
