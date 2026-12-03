@@ -215,6 +215,7 @@ class ServiceWorker(unittest.TestCase):
         files = set(build_sw.site_files())
         self.assertIn("index.html", files)
         self.assertNotIn("README.txt", files)
+        self.assertNotIn("CLAUDE.md", files)
         self.assertNotIn("sw.js", files)
         self.assertFalse(any(name.startswith(("tools/", "docs/", "examples/")) or "__pycache__" in name for name in files))
 

@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SKIP_DIRS = {".git", ".github", "tools", "docs", "examples", "pagefind", "node_modules", "__pycache__"}
 # Не публикуются (см. .github/workflows/pages.yml): их правка не должна менять версию кэша
-SKIP_FILES = {"sw.js", "README.txt", "README.md", "LICENSE", ".gitignore"}
+SKIP_FILES = {"sw.js", "README.txt", "README.md", "LICENSE", "CLAUDE.md", ".gitignore"}
 
 # Предзагрузка: всё, без чего не работают уже открытые страницы. Картинки и шрифты кэшируются при первом показе
 CORE = ["styles.css", "script.js", "features.js", "assets/i18n.js", "assets/checker.py",
