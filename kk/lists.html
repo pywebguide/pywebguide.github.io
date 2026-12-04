@@ -1,0 +1,610 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из lists.html. Правьте tools/i18n/kk.json, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python тізімдері, сөздіктері, жиындары — PyWeb Guide</title>
+  <meta name="description" content="Python коллекциялары толығырақ: тізім әдістері, sort пен sorted, көшірмелер мен сілтемелер, кортеждер, сөздіктің get пен items, жиындар.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/lists.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/lists.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/lists.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/lists.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/lists.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python тізімдері, сөздіктері, жиындары">
+  <meta property="og:description" content="Python коллекциялары толығырақ: тізім әдістері, sort пен sorted, көшірмелер мен сілтемелер, кортеждер, сөздіктің get пен items, жиындар.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/lists.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/lists.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Тізімдер мен сөздіктер — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/lists.png">
+  <meta name="twitter:image:alt" content="Тізімдер мен сөздіктер — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/lists.html#resource",
+     "name": "Тізімдер, кортеждер, сөздіктер және жиындар",
+     "description": "Python коллекциялары толығырақ: тізім әдістері, sort пен sorted, көшірмелер мен сілтемелер, кортеждер, сөздіктің get пен items, жиындар.",
+     "url": "https://pywebguide.github.io/kk/lists.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Сабақ",
+     "timeRequired": "PT25M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/kk/lists.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/lists.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Тізімдер мен сөздіктер",
+       "item": "https://pywebguide.github.io/kk/lists.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/kk/lists.html#faq",
+     "url": "https://pywebguide.github.io/kk/lists.html",
+     "inLanguage": "kk",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "Көшірмені өзгерттім, ал түпнұсқа да өзгерді",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "b = a көшірмейді. a.copy() қолданыңыз, ал ішкі тізімдер мен сөздіктер үшін — copy.deepcopy(a)."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "sort() кейін айнымалыда None",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "sort() тізімді орнында өзгертеді және None қайтарады. Не prices.sort() деп бөлек жолға, не prices = sorted(prices) деп жазыңыз."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "KeyError: 'шырын'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Сөздікте мұндай кілт жоқ. if \"шырын\" in stock арқылы тексеріңіз немесе stock.get(\"шырын\", 0) қолданыңыз."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "RuntimeError: dictionary changed size during iteration",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Сөздікті аралап жатқанда кілттер жойылады немесе қосылады. Көшірмесін аралаңыз: for name in list(stock)."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "TypeError: unhashable type: 'list'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Тізімді сөздіктің кілті немесе жиынның элементі етпек болған. Оны кортежге айналдырыңыз: tuple(items). Python 3.14-те мәтін толығырақ: cannot use 'list' as a dict key (unhashable type: 'list')."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "ValueError: list.remove(x): x not in list",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "remove мәнді таппады. Жоймас бұрын if x in items арқылы тексеріңіз."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="pink" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="idioms.html">Python тәсілдері</a></li>
+              <li><a href="strings.html">Жолдар тереңірек</a></li>
+              <li><a href="lists.html" aria-current="page">Тізімдер мен сөздіктер</a></li>
+              <li><a href="functions.html">Функциялар тереңірек</a></li>
+              <li><a href="generators.html">Генераторлар</a></li>
+              <li><a href="oop.html">Кластар тереңірек</a></li>
+              <li><a href="exceptions.html">Ерекше жағдайлар</a></li>
+              <li><a href="modules.html">Модульдер мен пакеттер</a></li>
+              <li><a href="venv.html">venv және pip</a></li>
+              <li><a href="types.html">Түр аннотациялары</a></li>
+              <li><a href="async.html">Асинхрондылық</a></li>
+              <li><a href="regex.html">Тұрақты өрнектер</a></li>
+              <li><a href="files.html">Файлдар мен қалталар</a></li>
+              <li><a href="json.html">JSON тереңірек</a></li>
+              <li><a href="dates.html">Күн мен уақыт</a></li>
+              <li><a href="csv.html">CSV және кестелер</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Қате іздеу</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Сыртқы API</a></li>
+              <li><a href="parser.html">Сайт парсері</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../lists.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="lists.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/lists.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Навигациялық тізбек">
+          <a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <span>Тізімдер мен сөздіктер</span>
+        </nav>
+        <h1>Тізімдер, кортеждер, сөздіктер және жиындар</h1>
+        <p class="lead">
+          Python-ның төрт кірістірілген жинағы: әрқайсысы не істей алады, <code>sort</code> пен <code>sorted</code> айырмасы неде, неге <code>b = a</code> — көшірме емес, циклде сөздіктен қалай қауіпсіз жоюға болады және жиынды қашан алу керек. Шамамен 25 минут.
+        </p>
+        <p class="note">Алдымен <a href="start-2.html#lesson-4">«Тізімдер»</a> және <a href="start-3.html#lesson-6">«Сөздіктер»</a> сабақтарынан өтіңіз. Әр мысал беттің өзінде батырмамен іске қосылады — нәтиже Python 3.11–3.14-те бірдей. Тізім генераторлары, <code>Counter</code> және <code>defaultdict</code> — <a href="idioms.html">«Python тәсілдері»</a> бетінде.</p>
+
+        <nav class="page-toc" aria-label="Бет мазмұны">
+          <a href="#list">Тізім</a> <a href="#copy">Көшірмелер мен сілтемелер</a> <a href="#tuple">Кортеж</a> <a href="#dict">Сөздік</a> <a href="#set">Жиын</a> <a href="#choose">Нені таңдау керек</a> <a href="#errors">Жиі қателер</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="list" aria-labelledby="list-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="list-title">Тізім: қосу, алып тастау, сұрыптау</h2>
+            <p>Тізім мәндерді ретімен сақтайды және орнында өзгереді: төмендегі әдістер тізімнің өзін өзгертеді.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Сатып алу себеті</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>cart = ["шай", "нан"]
+
+cart.append("ірімшік")          # соңына
+cart.insert(0, "су")            # 0-орынға
+cart.extend(["алма", "шырын"])  # бірнешеуін бірден
+print(cart)
+
+last = cart.pop()   # соңғысын алып тастап, қайтару
+cart.remove("нан")  # мәні бойынша алып тастау
+print(last, cart)
+
+print("шай" in cart, cart.index("шай"), len(cart))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>append</code> соңына бір элемент қосады, <code>extend</code> — басқа тізімнің барлық элементтерін, <code>insert</code> — керекті орынға.</li>
+            <li><code>pop()</code> соңғы элементті алып тастап, қайтарады, <code>pop(0)</code> — біріншісін. <code>remove</code> мәні бойынша бірінші сәйкестікті алып тастайды; ол болмаса — <code>ValueError</code>.</li>
+            <li><code>in</code> мәннің бар-жоғын, <code>index</code> — оның қай орында тұрғанын айтады.</li>
+          </ul>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>sort және sorted</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>prices = [990, 450, 1200]
+
+print(sorted(prices))  # жаңа сұрыпталған тізім
+print(prices)          # бастапқысы өзгерген жоқ
+
+result = prices.sort()  # sort тізімнің өзін өзгертеді
+print(result)           # және None қайтарады
+print(prices)
+
+prices.sort(reverse=True)
+print(prices)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>sorted(тізім)</code> жаңа тізім қайтарады, бастапқысына тимейді. Кез келген жинақпен жұмыс істейді, тіпті жолмен және сөздікпен де.</li>
+            <li><code>тізім.sort()</code> тізімнің өзін сұрыптайды және <code>None</code> қайтарады. Жиі қате — <code>prices = prices.sort()</code>: <code>prices</code> ішінде <code>None</code> болып қалады.</li>
+            <li>Кілт бойынша сұрыптау, мысалы тауар бағасы бойынша, — <code>sorted(items, key=…)</code>, <a href="idioms.html#sorted">«Python тәсілдері»</a> бетін қараңыз.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="copy" aria-labelledby="copy-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="copy-title">Көшірмелер мен сілтемелер</h2>
+            <p>Python-дағы айнымалы — объектіні көрсететін ат. <code>b = a</code> тізімді көшірмейді, оған екінші ат береді.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Бір ат па, көшірме ме</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>a = ["шай", "нан"]
+b = a  # көшірме емес: сол тізімнің екінші аты
+b.append("ірімшік")
+print(a)
+
+c = a.copy()  # нағыз көшірме
+c.append("шырын")
+print(a, c)
+
+grid = [[0] * 3] * 3  # бір қатарға үш сілтеме
+grid[0][0] = 1
+print(grid)
+
+grid = [[0] * 3 for _ in range(3)]  # үш түрлі қатар
+grid[0][0] = 1
+print(grid)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>b = a</code> кейін <code>b</code> арқылы жасалған өзгерістер <code>a</code>-да да көрінеді: бұл бір ғана тізім.</li>
+            <li>Көшірмені <code>a.copy()</code>, <code>list(a)</code> немесе <code>a[:]</code> кесіндісі арқылы жасайды. Тізімдер тізіміне терең көшірме керек: <code>copy.deepcopy(a)</code>.</li>
+            <li><code>[[0] * 3] * 3</code> бір қатарға сілтемені үш рет қайталайды — бірден «бүкіл баған» өзгереді. Кестені тізім генераторымен жасайды: әр қатар — жаңа.</li>
+            <li>Сөздіктер мен жиындар да осылай әрекет етеді. Сандар, жолдар және кортеждер өзгермейді, сондықтан оларда бұл мәселе жоқ.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="tuple" aria-labelledby="tuple-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="tuple-title">Кортеж: өзгермейтін тізім</h2>
+            <p>Кортежді жай жақшаға жазады. Оны өзгертуге болмайды, есесіне оны ашу ыңғайлы және оны сөздіктің кілті ретінде қолдануға болады.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Координаттар және екі нәтиже</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>point = (43.24, 76.95)  # кортеж: Алматының координаттары
+lat, lon = point        # ашу
+print(lat, lon)
+
+
+def min_max(numbers):
+    return min(numbers), max(numbers)  # екі мән қайтару — бұл кортеж
+
+
+low, high = min_max([7, 2, 9])
+print(low, high)
+
+try:
+    point[0] = 0
+except TypeError as error:
+    print("Қате:", error)
+
+delivery = {("Алматы", "Астана"): 2500}  # кортеж сөздіктің кілті бола алады
+print(delivery[("Алматы", "Астана")])</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Кортеж бірге бір нәрсені білдіретін деректерге сай келеді: координаттар, үш саннан тұратын күн, дерекқордан алынған жол.</li>
+            <li><code>return min(numbers), max(numbers)</code> екі мәннен тұратын кортеж қайтарады, ал <code>low, high = …</code> оны айнымалыларға таратады.</li>
+            <li>Сөздіктің кілті тек өзгермейтін мән бола алады: жол, сан, кортеж. Тізім кілт бола алмайды. Мұнда қалалар жұбы бойынша жеткізу бағасы сақталады.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="dict" aria-labelledby="dict-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="dict-title">Сөздік: get, update, pop, items</h2>
+            <p>Сөздік «кілт — мән» жұптарын сақтайды және мәнді кілт бойынша бірден, бәрін аралап шықпай табады.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Дүкен қоймасы</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>stock = {"шай": 12, "кофе": 0}
+
+print(stock.get("шырын"))     # KeyError орнына None
+print(stock.get("шырын", 0))  # әдепкі мән
+
+stock["шырын"] = 5  # қосу немесе ауыстыру
+stock.update({"шай": 10, "су": 20})
+removed = stock.pop("кофе")
+print(removed, stock)
+
+for name, count in stock.items():
+    print(f"{name}: {count}")
+
+expensive = {name: count for name, count in stock.items() if count &gt;= 10}
+print(expensive)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>stock["шырын"]</code> жоқ кілт үшін <code>KeyError</code> береді, ал <code>stock.get("шырын", 0)</code> әдепкі мәнді қайтарады.</li>
+            <li><code>update</code> бірнеше жұпты бірден қосады және ауыстырады, <code>pop</code> кілтті жойып, оның мәнін қайтарады.</li>
+            <li><code>items()</code> цикл үшін кілт — мән жұптарын береді. Сөздіктер кілттердің қосылу ретін есте сақтайды.</li>
+            <li>Сөздікті фигуралық жақшадағы өрнекпен жинауға болады — тізім генераторы сияқты, тек <code>кілт: мән</code> жұбымен.</li>
+          </ul>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Циклде жою</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>stock = {"шай": 12, "кофе": 0, "шырын": 0}
+
+try:
+    for name in stock:
+        if stock[name] == 0:
+            del stock[name]
+except RuntimeError as error:
+    print("Қате:", error)
+
+stock = {"шай": 12, "кофе": 0, "шырын": 0}
+for name in list(stock):  # кілттердің көшірмесін аралаймыз
+    if stock[name] == 0:
+        del stock[name]
+print(stock)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Сөздікті аралап жатқанда кілттерді тікелей жоюға болмайды: Python циклді <code>RuntimeError</code> қатесімен тоқтатады.</li>
+            <li>Кілттердің көшірмесін аралаңыз — <code>list(stock)</code> — немесе жаңа сөздікті өрнекпен жинаңыз: <code>{k: v for k, v in stock.items() if v}</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="set" aria-labelledby="set-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="set-title">Жиын: қайталаусыз</h2>
+            <p>Жиын тек бірегей мәндерді сақтайды және «мұндай бар ма?» деген сұраққа өте жылдам жауап береді.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Тегтер және қиылысулар</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>tags = ["python", "flask", "python", "django", "flask"]
+unique = set(tags)
+print(len(tags), len(unique))
+print(sorted(unique))  # жиында рет жоқ — шығару үшін сұрыптаймыз
+
+backend = {"python", "django", "flask", "sql"}
+frontend = {"html", "css", "javascript", "sql"}
+
+print(sorted(backend &amp; frontend))  # екеуінде де бар
+print(sorted(backend | frontend))  # ең болмаса біреуінде
+print(sorted(backend - frontend))  # тек біріншісінде
+
+seen = set()
+seen.add("python")
+print("python" in seen, "go" in seen)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>set(тізім)</code> қайталауларды алып тастайды. Жиында рет жоқ, сондықтан шығару үшін оны <code>sorted</code> арқылы сұрыптайды.</li>
+            <li><code>&amp;</code> — қиылысу (екеуінде де бар), <code>|</code> — бірігу, <code>-</code> — айырма (тек біріншісінде бар).</li>
+            <li>Бос жиын — <code>set()</code>. <code>{}</code> жазбасы бос сөздік жасайды.</li>
+          </ul>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>in: тізім бе, жиын ба</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import timeit
+
+numbers_list = list(range(100_000))
+numbers_set = set(numbers_list)
+
+in_list = timeit.timeit(lambda: 99_999 in numbers_list, number=200)
+in_set = timeit.timeit(lambda: 99_999 in numbers_set, number=200)
+print("тізім жылдамырақ" if in_list &lt; in_set else "жиын жылдамырақ")
+print("тізім 100 еседен артық баяу:", in_list &gt; in_set * 100)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Тізімнен мәнді табу үшін Python элементтерді бір-бірлеп қарап шығады. Жиын мен сөздік оны элемент қанша болса да бірден табады.</li>
+            <li>Егер циклде үлкен тізім бойынша <code>in</code> тексеруін көп рет жасасаңыз, циклге дейін одан бір рет жиын жасаңыз. Нақты уақыт компьютерге байланысты, сондықтан бағдарлама тек салыстыруды шығарады.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="choose" aria-labelledby="choose-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="choose-title">Нені таңдау керек</h2>
+          </div>
+          <div class="table-wrap reveal" tabindex="0" role="region" aria-label="Кесте: қай жинақты таңдау керек">
+            <table>
+              <caption>Қай жинақты таңдау керек</caption>
+              <thead><tr><th scope="col">Жинақ</th><th scope="col">Қашан алу керек</th><th scope="col">Мысал</th></tr></thead>
+              <tbody>
+                <tr><td>тізім <code>[]</code></td><td>рет маңызды, қайталаулар болады, құрамы өзгереді</td><td>себеттегі тауарлар, чаттағы хабарламалар</td></tr>
+                <tr><td>кортеж <code>()</code></td><td>бірге бір нәрсені білдіретін және өзгермейтін бірнеше мән</td><td>координаттар, кестедегі жол</td></tr>
+                <tr><td>сөздік <code>{кілт: мән}</code></td><td>мәнді атауы бойынша табу керек</td><td>қоймадағы қалдықтар, пайдаланушы деректері, JSON</td></tr>
+                <tr><td>жиын <code>set()</code></td><td>тек бірегей мәндер, жиі <code>in</code> тексерулері</td><td>тегтер, бұрын қаралған беттер</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Жиі қателер</h2>
+          </div>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>Көшірмені өзгерттім, ал түпнұсқа да өзгерді</summary>
+              <p><code>b = a</code> көшірмейді. <code>a.copy()</code> қолданыңыз, ал ішкі тізімдер мен сөздіктер үшін — <code>copy.deepcopy(a)</code>.</p>
+            </details>
+            <details>
+              <summary>sort() кейін айнымалыда None</summary>
+              <p><code>sort()</code> тізімді орнында өзгертеді және <code>None</code> қайтарады. Не <code>prices.sort()</code> деп бөлек жолға, не <code>prices = sorted(prices)</code> деп жазыңыз.</p>
+            </details>
+            <details>
+              <summary>KeyError: 'шырын'</summary>
+              <p>Сөздікте мұндай кілт жоқ. <code>if "шырын" in stock</code> арқылы тексеріңіз немесе <code>stock.get("шырын", 0)</code> қолданыңыз.</p>
+            </details>
+            <details>
+              <summary>RuntimeError: dictionary changed size during iteration</summary>
+              <p>Сөздікті аралап жатқанда кілттер жойылады немесе қосылады. Көшірмесін аралаңыз: <code>for name in list(stock)</code>.</p>
+            </details>
+            <details>
+              <summary>TypeError: unhashable type: 'list'</summary>
+              <p>Тізімді сөздіктің кілті немесе жиынның элементі етпек болған. Оны кортежге айналдырыңыз: <code>tuple(items)</code>. Python 3.14-те мәтін толығырақ: <code>cannot use 'list' as a dict key (unhashable type: 'list')</code>.</p>
+            </details>
+            <details>
+              <summary>ValueError: list.remove(x): x not in list</summary>
+              <p><code>remove</code> мәнді таппады. Жоймас бұрын <code>if x in items</code> арқылы тексеріңіз.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Дереккөздер</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/tutorial/datastructures.html" rel="noopener">Data Structures</a> — Python оқулығы: тізімдер, кортеждер, жиындар, сөздіктер (ағылшынша).</li>
+            <li><a href="https://docs.python.org/3/library/copy.html" rel="noopener">copy — Shallow and deep copy operations</a> — қарапайым және терең көшірме (ағылшынша).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Әрі қарай: функциялар тереңірек</h2>
+              <p class="lead cta-lead">Тізімдер мен сөздіктерді жиі функцияларға береді. Онда өз қақпаны бар: әдепкі мән ретіндегі тізім бір рет жасалады және шақырулар арасында деректерді жинай береді.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="functions.html">«Функциялар тереңірек» ашу</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="idioms.html">Python тәсілдері</a></li><li><a href="strings.html">Жолдар тереңірек</a></li><li><a href="lists.html">Тізімдер мен сөздіктер</a></li><li><a href="functions.html">Функциялар тереңірек</a></li><li><a href="generators.html">Генераторлар</a></li><li><a href="oop.html">Кластар тереңірек</a></li><li><a href="exceptions.html">Ерекше жағдайлар</a></li><li><a href="modules.html">Модульдер мен пакеттер</a></li><li><a href="venv.html">venv және pip</a></li><li><a href="types.html">Түр аннотациялары</a></li><li><a href="async.html">Асинхрондылық</a></li><li><a href="regex.html">Тұрақты өрнектер</a></li><li><a href="files.html">Файлдар мен қалталар</a></li><li><a href="json.html">JSON тереңірек</a></li><li><a href="dates.html">Күн мен уақыт</a></li><li><a href="csv.html">CSV және кестелер</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Қате іздеу</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Сыртқы API</a></li><li><a href="parser.html">Сайт парсері</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-04">04.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

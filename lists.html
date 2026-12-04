@@ -1,0 +1,615 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Списки, словари и множества в Python — PyWeb Guide</title>
+  <meta name="description" content="Коллекции Python подробно: методы списков, sort и sorted, копии и ссылки, кортежи, get и items у словаря, множества и что когда выбирать.">
+  <link rel="canonical" href="https://pywebguide.github.io/lists.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/lists.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/lists.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/lists.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/lists.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Списки, словари и множества в Python">
+  <meta property="og:description" content="Коллекции Python подробно: методы списков, sort и sorted, копии и ссылки, кортежи, get и items у словаря, множества и что когда выбирать.">
+  <meta property="og:url" content="https://pywebguide.github.io/lists.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/lists.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Списки и словари — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/lists.png">
+  <meta name="twitter:image:alt" content="Списки и словари — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/lists.html#resource",
+     "name": "Списки, кортежи, словари и множества",
+     "description": "Коллекции Python подробно: методы списков, sort и sorted, копии и ссылки, кортежи, get и items у словаря, множества и что когда выбирать.",
+     "url": "https://pywebguide.github.io/lists.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT25M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/ru/lists.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/lists.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Списки и словари",
+       "item": "https://pywebguide.github.io/lists.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/lists.html#faq",
+     "url": "https://pywebguide.github.io/lists.html",
+     "inLanguage": "ru",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "Изменил копию, а поменялся и оригинал",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "b = a не копирует. Используйте a.copy(), а для вложенных списков и словарей — copy.deepcopy(a)."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "В переменной None после sort()",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "sort() меняет список на месте и возвращает None. Пишите либо prices.sort() отдельной строкой, либо prices = sorted(prices)."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "KeyError: 'сок'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Такого ключа в словаре нет. Проверьте if \"сок\" in stock или используйте stock.get(\"сок\", 0)."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "RuntimeError: dictionary changed size during iteration",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ключи удаляют или добавляют во время обхода словаря. Обходите копию: for name in list(stock)."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "TypeError: unhashable type: 'list'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Список пытаются сделать ключом словаря или элементом множества. Превратите его в кортеж: tuple(items). В Python 3.14 текст подробнее: cannot use 'list' as a dict key (unhashable type: 'list')."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "ValueError: list.remove(x): x not in list",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "remove не нашёл значение. Проверьте if x in items перед удалением."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="pink" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="strings.html">Строки подробнее</a></li>
+              <li><a href="lists.html" aria-current="page">Списки и словари</a></li>
+              <li><a href="functions.html">Функции подробнее</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html">Классы подробнее</a></li>
+              <li><a href="exceptions.html">Исключения</a></li>
+              <li><a href="modules.html">Модули и пакеты</a></li>
+              <li><a href="venv.html">venv и pip</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="json.html">JSON подробнее</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="lists.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/lists.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/lists.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Хлебные крошки">
+          <a href="index.html">Главная</a>
+          <span aria-hidden="true">/</span>
+          <span>Списки и словари</span>
+        </nav>
+        <h1>Списки, кортежи, словари и множества</h1>
+        <p class="lead">
+          Четыре встроенные коллекции Python: что умеет каждая, чем <code>sort</code> отличается от <code>sorted</code>, почему <code>b = a</code> — не копия, как безопасно удалять из словаря в цикле и когда брать множество. Около 25 минут.
+        </p>
+        <p class="note">Сначала пройдите уроки <a href="start-2.html#lesson-4">«Списки»</a> и <a href="start-3.html#lesson-6">«Словари»</a>. Каждый пример запускается кнопкой прямо на странице — вывод одинаковый в Python 3.11–3.14. Генераторы списков, <code>Counter</code> и <code>defaultdict</code> — на странице <a href="idioms.html">«Приёмы Python»</a>.</p>
+
+        <nav class="page-toc" aria-label="Содержание страницы">
+          <a href="#list">Список</a>
+          <a href="#copy">Копии и ссылки</a>
+          <a href="#tuple">Кортеж</a>
+          <a href="#dict">Словарь</a>
+          <a href="#set">Множество</a>
+          <a href="#choose">Что выбрать</a>
+          <a href="#errors">Частые ошибки</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="list" aria-labelledby="list-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="list-title">Список: добавить, убрать, отсортировать</h2>
+            <p>Список хранит значения по порядку и меняется на месте: методы ниже изменяют сам список.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Корзина покупок</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>cart = ["чай", "хлеб"]
+
+cart.append("сыр")            # в конец
+cart.insert(0, "вода")        # на позицию 0
+cart.extend(["яблоки", "сок"])  # несколько сразу
+print(cart)
+
+last = cart.pop()             # убрать и вернуть последний
+cart.remove("хлеб")           # убрать по значению
+print(last, cart)
+
+print("чай" in cart, cart.index("чай"), len(cart))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>append</code> добавляет один элемент в конец, <code>extend</code> — все элементы другого списка, <code>insert</code> — на нужную позицию.</li>
+            <li><code>pop()</code> убирает и возвращает последний элемент, <code>pop(0)</code> — первый. <code>remove</code> убирает первое совпадение по значению; если его нет — <code>ValueError</code>.</li>
+            <li><code>in</code> отвечает, есть ли значение, <code>index</code> — на каком оно месте.</li>
+          </ul>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>sort и sorted</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>prices = [990, 450, 1200]
+
+print(sorted(prices))   # новый отсортированный список
+print(prices)           # исходный не изменился
+
+result = prices.sort()  # sort меняет сам список
+print(result)           # и возвращает None
+print(prices)
+
+prices.sort(reverse=True)
+print(prices)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>sorted(список)</code> возвращает новый список, исходный не трогает. Работает с любой коллекцией, даже со строкой и словарём.</li>
+            <li><code>список.sort()</code> сортирует сам список и возвращает <code>None</code>. Частая ошибка — <code>prices = prices.sort()</code>: в <code>prices</code> окажется <code>None</code>.</li>
+            <li>Сортировка по ключу, например по цене товара, — <code>sorted(items, key=…)</code>, см. <a href="idioms.html#sorted">«Приёмы Python»</a>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="copy" aria-labelledby="copy-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="copy-title">Копии и ссылки</h2>
+            <p>Переменная в Python — это имя, которое указывает на объект. <code>b = a</code> не копирует список, а даёт ему второе имя.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Одно имя или копия</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>a = ["чай", "хлеб"]
+b = a              # не копия: второе имя для того же списка
+b.append("сыр")
+print(a)
+
+c = a.copy()       # настоящая копия
+c.append("сок")
+print(a, c)
+
+grid = [[0] * 3] * 3      # три ссылки на один и тот же ряд
+grid[0][0] = 1
+print(grid)
+
+grid = [[0] * 3 for _ in range(3)]   # три разных ряда
+grid[0][0] = 1
+print(grid)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>После <code>b = a</code> изменения через <code>b</code> видны и в <code>a</code>: это один и тот же список.</li>
+            <li>Копию делают через <code>a.copy()</code>, <code>list(a)</code> или срез <code>a[:]</code>. Для списка списков нужна глубокая копия: <code>copy.deepcopy(a)</code>.</li>
+            <li><code>[[0] * 3] * 3</code> повторяет ссылку на один ряд три раза — меняется сразу «весь столбец». Таблицу создают генератором списка: каждый ряд — новый.</li>
+            <li>Так же ведут себя словари и множества. Числа, строки и кортежи неизменяемы, поэтому с ними этой проблемы нет.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="tuple" aria-labelledby="tuple-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="tuple-title">Кортеж: неизменяемый список</h2>
+            <p>Кортеж пишут в круглых скобках. Его нельзя изменить, зато его удобно распаковывать и можно использовать как ключ словаря.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Координаты и два результата</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>point = (43.24, 76.95)          # кортеж: координаты Алматы
+lat, lon = point                # распаковка
+print(lat, lon)
+
+
+def min_max(numbers):
+    return min(numbers), max(numbers)   # вернуть два значения — это кортеж
+
+
+low, high = min_max([7, 2, 9])
+print(low, high)
+
+try:
+    point[0] = 0
+except TypeError as error:
+    print("Ошибка:", error)
+
+delivery = {("Алматы", "Астана"): 2500}   # кортеж может быть ключом словаря
+print(delivery[("Алматы", "Астана")])</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Кортеж подходит для данных, которые вместе означают одно: координаты, дата из трёх чисел, строка из базы данных.</li>
+            <li><code>return min(numbers), max(numbers)</code> возвращает кортеж из двух значений, а <code>low, high = …</code> раскладывает его по переменным.</li>
+            <li>Ключом словаря может быть только неизменяемое значение: строка, число, кортеж. Список ключом быть не может. Здесь по паре городов хранится цена доставки.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="dict" aria-labelledby="dict-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="dict-title">Словарь: get, update, pop, items</h2>
+            <p>Словарь хранит пары «ключ — значение» и находит значение по ключу сразу, без перебора.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Склад магазина</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>stock = {"чай": 12, "кофе": 0}
+
+print(stock.get("сок"))          # None вместо KeyError
+print(stock.get("сок", 0))       # значение по умолчанию
+
+stock["сок"] = 5                 # добавить или заменить
+stock.update({"чай": 10, "вода": 20})
+removed = stock.pop("кофе")
+print(removed, stock)
+
+for name, count in stock.items():
+    print(f"{name}: {count}")
+
+expensive = {name: count for name, count in stock.items() if count &gt;= 10}
+print(expensive)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>stock["сок"]</code> для несуществующего ключа даёт <code>KeyError</code>, а <code>stock.get("сок", 0)</code> вернёт значение по умолчанию.</li>
+            <li><code>update</code> добавляет и заменяет сразу несколько пар, <code>pop</code> удаляет ключ и возвращает его значение.</li>
+            <li><code>items()</code> отдаёт пары ключ — значение для цикла. Словари помнят порядок, в котором добавлялись ключи.</li>
+            <li>Словарь можно собрать выражением в фигурных скобках — как генератор списка, только с парой <code>ключ: значение</code>.</li>
+          </ul>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Удалить в цикле</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>stock = {"чай": 12, "кофе": 0, "сок": 0}
+
+try:
+    for name in stock:
+        if stock[name] == 0:
+            del stock[name]
+except RuntimeError as error:
+    print("Ошибка:", error)
+
+stock = {"чай": 12, "кофе": 0, "сок": 0}
+for name in list(stock):        # обходим копию ключей
+    if stock[name] == 0:
+        del stock[name]
+print(stock)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Удалять ключи прямо во время обхода словаря нельзя: Python останавливает цикл с <code>RuntimeError</code>.</li>
+            <li>Обходите копию ключей — <code>list(stock)</code> — или соберите новый словарь выражением: <code>{k: v for k, v in stock.items() if v}</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="set" aria-labelledby="set-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="set-title">Множество: без повторов</h2>
+            <p>Множество хранит только уникальные значения и очень быстро отвечает на вопрос «есть ли такое?».</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Теги и пересечения</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>tags = ["python", "flask", "python", "django", "flask"]
+unique = set(tags)
+print(len(tags), len(unique))
+print(sorted(unique))            # у множества нет порядка — сортируем для вывода
+
+backend = {"python", "django", "flask", "sql"}
+frontend = {"html", "css", "javascript", "sql"}
+
+print(sorted(backend &amp; frontend))   # есть в обоих
+print(sorted(backend | frontend))   # хотя бы в одном
+print(sorted(backend - frontend))   # только в первом
+
+seen = set()
+seen.add("python")
+print("python" in seen, "go" in seen)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>set(список)</code> убирает повторы. У множества нет порядка, поэтому для вывода его сортируют через <code>sorted</code>.</li>
+            <li><code>&amp;</code> — пересечение (есть в обоих), <code>|</code> — объединение, <code>-</code> — разность (есть только в первом).</li>
+            <li>Пустое множество — <code>set()</code>. Запись <code>{}</code> создаёт пустой словарь.</li>
+          </ul>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>in: список или множество</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import timeit
+
+numbers_list = list(range(100_000))
+numbers_set = set(numbers_list)
+
+in_list = timeit.timeit(lambda: 99_999 in numbers_list, number=200)
+in_set = timeit.timeit(lambda: 99_999 in numbers_set, number=200)
+print("список быстрее" if in_list &lt; in_set else "множество быстрее")
+print("список медленнее больше чем в 100 раз:", in_list &gt; in_set * 100)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Чтобы найти значение в списке, Python просматривает элементы по одному. Множество и словарь находят его сразу, сколько бы элементов ни было.</li>
+            <li>Если в цикле много раз проверяете <code>in</code> по большому списку, сделайте из него множество один раз до цикла. Точные времена зависят от компьютера, поэтому программа печатает только сравнение.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="choose" aria-labelledby="choose-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="choose-title">Что выбрать</h2>
+          </div>
+          <div class="table-wrap reveal" tabindex="0" role="region" aria-label="Таблица: какую коллекцию выбрать">
+            <table>
+              <caption>Какую коллекцию выбрать</caption>
+              <thead><tr><th scope="col">Коллекция</th><th scope="col">Когда брать</th><th scope="col">Пример</th></tr></thead>
+              <tbody>
+                <tr><td>список <code>[]</code></td><td>важен порядок, бывают повторы, состав меняется</td><td>товары в корзине, сообщения в чате</td></tr>
+                <tr><td>кортеж <code>()</code></td><td>несколько значений, которые вместе означают одно и не меняются</td><td>координаты, строка из таблицы</td></tr>
+                <tr><td>словарь <code>{ключ: значение}</code></td><td>нужно найти значение по названию</td><td>остатки на складе, данные пользователя, JSON</td></tr>
+                <tr><td>множество <code>set()</code></td><td>только уникальные значения, частые проверки <code>in</code></td><td>теги, уже просмотренные страницы</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Частые ошибки</h2>
+          </div>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>Изменил копию, а поменялся и оригинал</summary>
+              <p><code>b = a</code> не копирует. Используйте <code>a.copy()</code>, а для вложенных списков и словарей — <code>copy.deepcopy(a)</code>.</p>
+            </details>
+            <details>
+              <summary>В переменной None после sort()</summary>
+              <p><code>sort()</code> меняет список на месте и возвращает <code>None</code>. Пишите либо <code>prices.sort()</code> отдельной строкой, либо <code>prices = sorted(prices)</code>.</p>
+            </details>
+            <details>
+              <summary>KeyError: 'сок'</summary>
+              <p>Такого ключа в словаре нет. Проверьте <code>if "сок" in stock</code> или используйте <code>stock.get("сок", 0)</code>.</p>
+            </details>
+            <details>
+              <summary>RuntimeError: dictionary changed size during iteration</summary>
+              <p>Ключи удаляют или добавляют во время обхода словаря. Обходите копию: <code>for name in list(stock)</code>.</p>
+            </details>
+            <details>
+              <summary>TypeError: unhashable type: 'list'</summary>
+              <p>Список пытаются сделать ключом словаря или элементом множества. Превратите его в кортеж: <code>tuple(items)</code>. В Python 3.14 текст подробнее: <code>cannot use 'list' as a dict key (unhashable type: 'list')</code>.</p>
+            </details>
+            <details>
+              <summary>ValueError: list.remove(x): x not in list</summary>
+              <p><code>remove</code> не нашёл значение. Проверьте <code>if x in items</code> перед удалением.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Источники</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/tutorial/datastructures.html" rel="noopener">Data Structures</a> — учебник Python: списки, кортежи, множества, словари (на английском).</li>
+            <li><a href="https://docs.python.org/3/library/copy.html" rel="noopener">copy — Shallow and deep copy operations</a> — обычная и глубокая копия (на английском).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Дальше: функции подробнее</h2>
+              <p class="lead cta-lead">Списки и словари часто передают в функции. Там своя ловушка: список как значение по умолчанию создаётся один раз и копит данные между вызовами.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="functions.html">Открыть «Функции подробнее»</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="strings.html">Строки подробнее</a></li><li><a href="lists.html">Списки и словари</a></li><li><a href="functions.html">Функции подробнее</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="modules.html">Модули и пакеты</a></li><li><a href="venv.html">venv и pip</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="json.html">JSON подробнее</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-04">04.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+</body>
+</html>
