@@ -38,9 +38,9 @@ SECTIONS = [
     {
         "id": "basics",
         "title": {"ru": "Основы Python", "kk": "Python негіздері", "en": "Python basics"},
-        "lead": {"ru": "Функции, строки и словари: на них держится любой обработчик запросов.",
-                 "kk": "Функциялар, жолдар және сөздіктер: кез келген сұрау өңдегіші осыларға сүйенеді.",
-                 "en": "Functions, strings and dictionaries: every request handler is built on them."},
+        "lead": {"ru": "Функции, строки и словари: на них держится любой обработчик запросов. Про коллекции подробно — <a href=\"lists.html\">«Списки и словари»</a>.",
+                 "kk": "Функциялар, жолдар және сөздіктер: кез келген сұрау өңдегіші осыларға сүйенеді. Жинақтар туралы толығырақ — <a href=\"lists.html\">«Тізімдер мен сөздіктер»</a>.",
+                 "en": "Functions, strings and dictionaries: every request handler is built on them. Collections in depth — <a href=\"lists.html\">“Lists and dicts”</a>."},
         "tasks": ["greet", "words", "strong", "slug", "total", "evens", "truncate", "longest", "unique", "initials"],
     },
     {
