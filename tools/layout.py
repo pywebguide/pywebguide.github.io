@@ -60,6 +60,7 @@ NAMES = {
     "auth.html": ("Авторизация", "Авторизация", "Authentication"),
     "api.html": ("REST API", "REST API", "REST API"),
     "types.html": ("Аннотации типов", "Түр аннотациялары", "Type hints"),
+    "async.html": ("Асинхронность", "Асинхрондылық", "Async"),
     "debugging.html": ("Отладка", "Қате іздеу", "Debugging"),
     "testing.html": ("Тесты", "Тесттер", "Testing"),
     "git.html": ("Git", "Git", "Git"),
@@ -97,7 +98,7 @@ TOP = [
 # Группы меню «Ещё» (третий элемент True) и колонки подвала
 GROUPS = [
     (("Начать", "Бастау", "Start"), ["start.html", "html-css.html", "javascript.html", "glossary.html", "playground.html"], False),
-    (("Понять", "Түсіну", "Understand"), ["about.html", "types.html", "frameworks.html", "databases.html", "templates.html", "auth.html", "api.html", "debugging.html", "testing.html", "git.html"], True),
+    (("Понять", "Түсіну", "Understand"), ["about.html", "types.html", "async.html", "frameworks.html", "databases.html", "templates.html", "auth.html", "api.html", "debugging.html", "testing.html", "git.html"], True),
     (("Сделать", "Жасау", "Build"), ["setup.html", "project.html", "django-next.html", "fastapi.html", "telegram-bot.html", "requests.html", "parser.html", "project2.html", "deploy.html"], True),
     (("Практика", "Практика", "Practice"), ["practice.html", "cheatsheet.html", "exam.html"], True),
     (("Сайт", "Сайт", "Site"), ["course.html", "progress.html", "contacts.html"], True),

@@ -25,7 +25,7 @@
 2. `python tools/layout.py` — повторять, пока не напишет «Обновлено файлов: 0». Даты «Обновлено»
    берутся из истории git: в неполном клоне сначала `git fetch --unshallow`.
 3. `python tools/build_og.py`, `python tools/build_search.py`, `python tools/build_sw.py`.
-4. Проверки как в CI (`.github/workflows/checks.yml`): `test_tools`, `check_site`, `check_seo`,
+4. Проверки как в CI (`.github/workflows/checks.yml`): `test_tools`, `check_errors`, `check_async`, `check_site`, `check_seo`,
    `layout --check`, `translate check`, `check_examples`, `check_tasks`, `build_practice --check`,
    `check_django`, `sync_examples [en|kk] --check`, `check_steps`, `check_django_next [en|kk]`,
    `check_fastapi [en|kk]`, `build_og --check`, `build_sw --check`. Зависимости — `tools/requirements.txt`.

@@ -1,0 +1,646 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из async.html. Правьте tools/i18n/kk.json, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python асинхрондылығы: async, await, asyncio — PyWeb Guide</title>
+  <meta name="description" content="Жаңадан бастаушыларға Python-дағы async және await: корутиналар, asyncio.gather, тапсырмалар мен TaskGroup, тайм-ауттар, Semaphore және жиі қателер.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/async.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/async.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/async.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/async.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/async.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python асинхрондылығы: async, await, asyncio">
+  <meta property="og:description" content="Жаңадан бастаушыларға Python-дағы async және await: корутиналар, asyncio.gather, тапсырмалар мен TaskGroup, тайм-ауттар, Semaphore және жиі қателер.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/async.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/async.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Асинхрондылық — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/async.png">
+  <meta name="twitter:image:alt" content="Асинхрондылық — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/async.html#resource",
+     "name": "Асинхрондылық: async және await",
+     "description": "Жаңадан бастаушыларға Python-дағы async және await: корутиналар, asyncio.gather, тапсырмалар мен TaskGroup, тайм-ауттар, Semaphore және жиі қателер.",
+     "url": "https://pywebguide.github.io/kk/async.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Сабақ",
+     "timeRequired": "PT25M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/kk/async.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/async.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Асинхрондылық",
+       "item": "https://pywebguide.github.io/kk/async.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/kk/async.html#faq",
+     "url": "https://pywebguide.github.io/kk/async.html",
+     "inLanguage": "kk",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "SyntaxError: 'await' outside async function",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "await қарапайым функцияда немесе файлдың жоғарғы деңгейінде жазылған. Кодты async def main(): ішіне көшіріп, оны asyncio.run(main()) арқылы іске қосыңыз."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "asyncio.run() cannot be called from a running event loop",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "asyncio.run() оқиғалар циклі жұмыс істеп тұрған жерде шақырылды: басқа корутинаның ішінде немесе Jupyter Notebook-та. Корутина ішінде await main() деп жазыңыз. Jupyter-де де ұяшыққа бірден await main() деп жазуға болады."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Бүкіл кодты async-қа қайта жазу керек пе?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Жоқ. Асинхрондылық бағдарлама көп күтетін жерде керек: боттар, веб-серверлер, API-ға жүздеген сұрау. Файлды бір рет оқып, есептейтін скрипт үшін қарапайым код қарапайымырақ және баяу емес."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="pink" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="types.html">Түр аннотациялары</a></li>
+              <li><a href="async.html" aria-current="page">Асинхрондылық</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Қате іздеу</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Сыртқы API</a></li>
+              <li><a href="parser.html">Сайт парсері</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../async.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="async.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/async.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Навигациялық тізбек">
+          <a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <span>Асинхрондылық</span>
+        </nav>
+        <h1>Асинхрондылық: async және await</h1>
+        <p class="lead">
+          Бот хабарламаларды күтеді, сервер дерекқорды күтеді, бағдарлама бөгде API-дан жауап күтеді. Асинхронды код күтіп тұрғанда бос отырмайды, басқа тапсырмалармен айналысады. Python-да бұл үшін <code>async</code> және <code>await</code> сөздері мен <code>asyncio</code> модулі бар. Шамамен 25 минут.
+        </p>
+        <p class="note"><a href="start-3.html#lesson-5">«Функциялар»</a> және <a href="start-4.html#lesson-errors">«Қателер»</a> сабақтары көмектеседі. Мысалдар осы беттің өзінде іске қосылады. <code>TaskGroup</code> және <code>asyncio.timeout</code> Python 3.11 нұсқасында пайда болды, төмендегі нәтиже — Python 3.13-тен.</p>
+
+        <nav class="page-toc" aria-label="Бет мазмұны">
+          <a href="#why">Не үшін</a> <a href="#coroutine">async және await</a> <a href="#gather">gather</a> <a href="#tasks">Тапсырмалар</a> <a href="#timeout">Тайм-аут</a> <a href="#limit">Шектеу</a> <a href="#errors">Жиі қателер</a> <a href="#where">Қайда кездеседі</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="why" aria-labelledby="why-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="why-title">Бұл не үшін керек</h2>
+            <p>Бағдарлама үш нәрсені кезекпен жүктейді. Әр «жүктеу» — жауапты бір секунд күту (мұнда оны <code>time.sleep</code> бейнелейді). Күтіп тұрғанда бағдарлама ештеңе істемейді.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Қарапайым код: бәрі кезекпен</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import time
+
+
+def download(name, seconds):
+    print("Басталды:", name)
+    time.sleep(seconds)  # желіден жауап күткендей тоқтап тұрамыз
+    print("Дайын:", name)
+
+
+start = time.perf_counter()
+download("валюта бағамы", 1)
+download("ауа райы", 1)
+download("жаңалықтар", 1)
+print(f"Барлығы: {time.perf_counter() - start:.1f} с")</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Нәтиже: «Басталды» мен «Дайын» жұптары кезекпен, соңында <code>Барлығы: 3.0 с</code>.</li>
+            <li>Осы уақыттың барлығында дерлік бағдарлама <strong>күтеді</strong>: компьютер бос, ал жауап әлі келген жоқ. Мұндай тапсырмаларды енгізу-шығару тапсырмалары деп атайды: желі, диск, дерекқор.</li>
+            <li>Асинхронды код үш күтуді бірден бастайды және шамамен 1 секунд жұмсайды. Қалай екені — келесі бөлімдерде.</li>
+          </ul>
+          <p class="note stack-gap">Асинхрондылық есептеулерді жылдамдатпайды. Егер бағдарлама ұзақ есептесе (күтпесе), <code>async</code> көмектеспейді: процессор онсыз да бос емес.</p>
+        </div>
+      </section>
+      <section class="section" id="coroutine" aria-labelledby="coroutine-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="coroutine-title">async def және await</h2>
+            <p><code>async def</code> корутинаны жариялайды — күту кезінде тоқтап тұра алатын функцияны. <code>await</code> «нәтижені күт, ал әзірге басқалар жұмыс істесін» дегенді білдіреді. <code>asyncio.run()</code> басты корутинаны іске қосады.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Алғашқы корутина</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import asyncio
+
+
+async def greet(name):
+    await asyncio.sleep(1)  # үзіліс: күтіп тұрғанда бағдарлама басқа істі істей алады
+    return f"Сәлем, {name}!"
+
+
+async def main():
+    text = await greet("Әли")
+    print(text)
+
+
+asyncio.run(main())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Бір секундтан кейін бағдарлама <code>Сәлем, Әли!</code> деп шығарады.</li>
+            <li><code>await</code> сөзін тек <code>async def</code> ішінде жазуға болады. Сондықтан барлық жұмыс <code>main()</code> корутинасына жиналған, ал оны сырттан <code>asyncio.run(main())</code> іске қосады.</li>
+            <li><code>asyncio.sleep(1)</code> — асинхронды үзіліс: <code>time.sleep</code>-тен айырмашылығы, ол бағдарламаның қалған бөлігін тоқтатпайды.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="gather" aria-labelledby="gather-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="gather-title">gather: бірнеше күту бірден</h2>
+            <p><code>asyncio.gather()</code> бірнеше корутинаны бір уақытта іске қосады және бәрі аяқталғанша күтеді. Бұл үш жүктеуі бар сол мысал.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Үш жүктеу бір секундта</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import asyncio
+import time
+
+
+async def download(name, seconds):
+    print("Басталды:", name)
+    await asyncio.sleep(seconds)  # басқаларға кедергі жасамай, жауап күтеміз
+    print("Дайын:", name)
+    return f"{name}: ok"
+
+
+async def main():
+    start = time.perf_counter()
+    results = await asyncio.gather(
+        download("валюта бағамы", 1),
+        download("ауа райы", 1),
+        download("жаңалықтар", 1),
+    )
+    print(results)
+    print(f"Барлығы: {time.perf_counter() - start:.1f} с")
+
+
+asyncio.run(main())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Алдымен үш «Басталды» жолы, содан кейін үш «Дайын» жолы: үш күту де бір уақытта жүреді.</li>
+            <li><code>gather</code> нәтижелер тізімін корутиналар берілген ретпен қайтарады: <code>['валюта бағамы: ok', 'ауа райы: ok', 'жаңалықтар: ok']</code>.</li>
+            <li>Қорытынды — үш секундтың орнына <code>Барлығы: 1.0 с</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="tasks" aria-labelledby="tasks-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="tasks-title">Тапсырмалар: create_task және TaskGroup</h2>
+            <p><code>asyncio.create_task()</code> корутинаны «фонда» іске қосады: ол <code>main</code> ең жақын <code>await</code>-қа жеткенде жұмыс істей бастайды.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Фондағы тапсырма</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import asyncio
+
+
+async def tick():
+    for number in range(3):
+        print("тик", number)
+        await asyncio.sleep(0.3)
+
+
+async def main():
+    task = asyncio.create_task(tick())  # тапсырма жоспарланды
+    print("Тапсырма құрылды, main жұмысын жалғастырады")
+    await asyncio.sleep(0.5)
+    print("main 0.5 с күтті")
+    await task  # тапсырманың аяқталуын күтеміз
+    print("Тапсырма аяқталды")
+
+
+asyncio.run(main())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Бірінші болып <code>Тапсырма құрылды, main жұмысын жалғастырады</code> жолы шығады: тапсырма құру <code>main</code>-ді тоқтатпайды.</li>
+            <li><code>main</code> 0.5 с күтіп тұрғанда, тапсырма <code>тик 0</code> және <code>тик 1</code> шығарып үлгереді. Содан кейін <code>main 0.5 с күтті</code>, <code>тик 2</code> және <code>Тапсырма аяқталды</code>.</li>
+          </ul>
+          <p class="stack-gap"><code>asyncio.TaskGroup</code> тапсырмаларды топқа жинайды: <code>async with</code> блогы бәрі дайын болғанда ғана аяқталады. Бір тапсырма құласа, топ қалғандарын тоқтатады және қателер туралы <code>ExceptionGroup</code> арқылы хабарлайды.</p>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Тапсырмалар тобы және ондағы қате</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import asyncio
+
+
+async def check(site, seconds, works=True):
+    await asyncio.sleep(seconds)
+    if not works:
+        raise ConnectionError(f"{site} жауап бермейді")
+    return f"{site}: 200"
+
+
+async def main():
+    async with asyncio.TaskGroup() as group:
+        first = group.create_task(check("сайт 1", 0.2))
+        second = group.create_task(check("сайт 2", 0.4))
+    print(first.result(), "|", second.result())
+
+    try:
+        async with asyncio.TaskGroup() as group:
+            group.create_task(check("сайт 1", 0.5))
+            group.create_task(check("сайт 3", 0.1, works=False))
+    except ExceptionGroup as error:
+        for problem in error.exceptions:
+            print("Қате:", problem)
+
+
+asyncio.run(main())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Бірінші топ <code>сайт 1: 200 | сайт 2: 200</code> шығарады.</li>
+            <li>Екінші топта «сайт 3» 0.1 с өткенде құлайды. Топ «сайт 1» тапсырмасын күтпей тоқтатады, және <code>Қате: сайт 3 жауап бермейді</code> шығады.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="timeout" aria-labelledby="timeout-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="timeout-title">Тайм-аут: мәңгі күтпеу</h2>
+            <p>Сервер мүлдем жауап бермеуі мүмкін. <code>asyncio.timeout()</code> күту уақытын шектейді және <code>TimeoutError</code> лақтырады. Бір корутина үшін дәл солай <code>asyncio.wait_for()</code> істей алады.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Бір секундтан артық күтпейміз</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import asyncio
+
+
+async def slow_api():
+    await asyncio.sleep(3)
+    return "жауап"
+
+
+async def main():
+    try:
+        async with asyncio.timeout(1):
+            print(await slow_api())
+    except TimeoutError:
+        print("Сервер 1 секунд ішінде жауап бермеді")
+
+    try:
+        print(await asyncio.wait_for(slow_api(), timeout=0.5))
+    except TimeoutError:
+        print("wait_for да күтуді тоқтатты")
+
+
+asyncio.run(main())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Бір секундтан кейін: <code>Сервер 1 секунд ішінде жауап бермеді</code>. Тағы жарты секундтан кейін: <code>wait_for да күтуді тоқтатты</code>.</li>
+            <li>Бұл кезде <code>slow_api</code> корутинасы тоқтатылады: бағдарлама үш секунд күтпейді.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="limit" aria-labelledby="limit-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="limit-title">Бір уақытта N-нен артық емес</h2>
+            <p>Бірден жүз сұрау бөгде сайтты шамадан тыс жүктеп, ол бас тарта бастауы мүмкін. <code>asyncio.Semaphore(2)</code> <code>async with</code> блогына бір уақытта екі корутинадан артық жібермейді, қалғандары кезек күтеді.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Алты бет, бір мезетте екеуден</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import asyncio
+import time
+
+
+async def download(limit, page):
+    async with limit:  # бір уақытта екі жүктеуден артық емес
+        print("Бетті жүктеймін:", page)
+        await asyncio.sleep(0.5)
+    return page
+
+
+async def main():
+    limit = asyncio.Semaphore(2)
+    start = time.perf_counter()
+    pages = await asyncio.gather(*(download(limit, page) for page in range(1, 7)))
+    print(pages)
+    print(f"Барлығы: {time.perf_counter() - start:.1f} с")
+
+
+asyncio.run(main())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Беттер жұп-жұбымен жүктеледі: 1 және 2, жарты секундтан кейін 3 және 4, содан соң 5 және 6.</li>
+            <li>Қорытынды — <code>Барлығы: 1.5 с</code>: 0.5 секундтан үш «толқын». Шектеусіз алтауы 0.5 с алар еді, бір-бірлеп — 3 с.</li>
+          </ul>
+          <p class="note stack-gap">Сыпайы парсерлер осылай істейді: <a href="parser.html">«Сайт парсері»</a> бөлімін қараңыз.</p>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Жиі қателер</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>1-қате: await жоқ ұзақ жұмыс</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import asyncio
+import time
+
+
+def long_work(seconds):
+    # await жоқ қарапайым код: ауыр есептеу сияқты ұзақ цикл
+    end = time.perf_counter() + seconds
+    while time.perf_counter() &lt; end:
+        pass
+
+
+async def bad(name):
+    long_work(1)  # бүкіл бағдарламаны тоқтатады
+    return name
+
+
+async def good(name):
+    await asyncio.sleep(1)  # asyncio.sleep басқаларға кезек береді
+    return name
+
+
+async def measure(worker):
+    start = time.perf_counter()
+    await asyncio.gather(worker("а"), worker("ә"), worker("б"))
+    print(f"{worker.__name__}: {time.perf_counter() - start:.1f} с")
+
+
+async def main():
+    await measure(bad)
+    await measure(good)
+
+
+asyncio.run(main())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Нәтиже: <code>bad: 3.0 с</code> және <code>good: 1.0 с</code>.</li>
+            <li>Корутина басқаларға тек <code>await</code> кезінде ауысады. <code>async def</code> ішіндегі <code>await</code> жоқ код бүкіл бағдарламаны тоқтатады, және корутиналар қайтадан кезекпен жүреді. <code>time.sleep</code>, <code>requests.get</code> және <code>input</code> да осылай әрекет етеді: асинхронды кодта <code>await</code> арқылы күтіңіз — <code>asyncio.sleep</code>, aiohttp және httpx сияқты асинхронды кітапханалар.</li>
+          </ul>
+          <p class="note stack-gap">Неге мысалда <code>time.sleep</code> емес, цикл: браузердегі Python (Pyodide) басқаша құрылған, онда корутина ішіндегі <code>time.sleep</code> басқаларды кідіртпеуі мүмкін. Компьютердегі қарапайым Python-да <code>long_work(1)</code> орнына <code>time.sleep(1)</code> жазсаңыз, сол <code>bad: 3.0 с</code> шығады.</p>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>2-қате: await ұмытылды</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import asyncio
+
+
+async def greet(name):
+    await asyncio.sleep(1)
+    return f"Сәлем, {name}!"
+
+
+async def main():
+    text = greet("Әли")  # await ұмытып кеттік
+    print(text)
+
+
+asyncio.run(main())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Мәтіннің орнына <code>&lt;coroutine object greet at 0x…&gt;</code> шығады (сізде мекенжай басқа болады), ал астында <code>RuntimeWarning: coroutine 'greet' was never awaited</code> ескертуі.</li>
+            <li>Корутинаны <code>await</code>-сыз шақыру оны орындамайды, тек объект жасайды. Түзету: <code>text = await greet("Әли")</code>.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>SyntaxError: 'await' outside async function</summary>
+              <p><code>await</code> қарапайым функцияда немесе файлдың жоғарғы деңгейінде жазылған. Кодты <code>async def main():</code> ішіне көшіріп, оны <code>asyncio.run(main())</code> арқылы іске қосыңыз.</p>
+            </details>
+            <details>
+              <summary>asyncio.run() cannot be called from a running event loop</summary>
+              <p><code>asyncio.run()</code> оқиғалар циклі жұмыс істеп тұрған жерде шақырылды: басқа корутинаның ішінде немесе Jupyter Notebook-та. Корутина ішінде <code>await main()</code> деп жазыңыз. Jupyter-де де ұяшыққа бірден <code>await main()</code> деп жазуға болады.</p>
+            </details>
+            <details>
+              <summary>Бүкіл кодты async-қа қайта жазу керек пе?</summary>
+              <p>Жоқ. Асинхрондылық бағдарлама көп күтетін жерде керек: боттар, веб-серверлер, API-ға жүздеген сұрау. Файлды бір рет оқып, есептейтін скрипт үшін қарапайым код қарапайымырақ және баяу емес.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="where" aria-labelledby="where-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="where-title">async қайда кездеседі</h2>
+          </div>
+          <ul class="list">
+            <li><strong>aiogram-дағы Telegram-бот.</strong> Әр өңдеуші — <code>async def</code>: бір пайдаланушы жауап күтіп тұрғанда, бот басқаларға жауап береді. Мысал — <a href="telegram-bot.html">«Telegram-бот»</a> бөлімінде.</li>
+            <li><strong>FastAPI.</strong> Өңдеушіні <code>async def</code> арқылы жариялауға болады, сонда сервер дерекқорды немесе басқа API-ды күтіп тұрып, жаңа сұрауларды қабылдай алады. Қарапайым <code>def</code> те жұмыс істейді. <a href="fastapi.html">«FastAPI-дағы алғашқы API»</a> бөлімін қараңыз.</li>
+            <li><strong>API-ға сұраулар.</strong> <code>requests</code> кітапханасы синхронды. async үшін httpx (<code>httpx.AsyncClient</code>) және aiohttp бар. Бөгде API-лармен жұмысты неден бастау керегі — <a href="requests.html">«Сыртқы API»</a> бөлімінде.</li>
+            <li><strong>Django</strong> да асинхронды көріністерді қолдайды, бірақ ондағы жобалардың көбі қарапайым кодпен жазылады.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Дереккөздер</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/library/asyncio.html" rel="noopener">asyncio — Asynchronous I/O</a> — asyncio модулінің құжаттамасы (ағылшын тілінде).</li>
+            <li><a href="https://docs.python.org/3/library/asyncio-task.html" rel="noopener">Coroutines and Tasks</a> — корутиналар, тапсырмалар, gather, TaskGroup және тайм-ауттар (ағылшын тілінде).</li>
+            <li><a href="https://docs.python.org/3/library/asyncio-sync.html" rel="noopener">Synchronization Primitives</a> — Semaphore және басқалары (ағылшын тілінде).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Келесі: Telegram-бот</h2>
+              <p class="lead cta-lead">async және await іс жүзінде: көп пайдаланушыға бірден жауап беретін aiogram-дағы бот.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="telegram-bot.html">Бөлімді ашу</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="types.html">Түр аннотациялары</a></li><li><a href="async.html">Асинхрондылық</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Қате іздеу</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Сыртқы API</a></li><li><a href="parser.html">Сайт парсері</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-04">04.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

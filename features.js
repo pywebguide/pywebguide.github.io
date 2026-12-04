@@ -430,8 +430,18 @@
   }
 
   /* ---------- Python в браузере (Pyodide в отдельном потоке) ---------- */
+  // asyncio.run() в Pyodide работает, только если браузер умеет stack switching (JSPI), а умеют не все.
+  // Строку asyncio.run(...) на верхнем уровне (и под if __name__ == "__main__") меняем на await ...:
+  // Pyodide разрешает await вне функций, вывод тот же. Проверка: tools/check_async.py
+  function topAwait(code) {
+    return code
+      .replace(/^asyncio\.run\((.*)\)[ \t]*$/gm, "await $1")
+      .replace(/^(if __name__ == ["']__main__["']:[ \t]*\n[ \t]+)asyncio\.run\((.*)\)[ \t]*$/gm, "$1await $2");
+  }
+
   const WORKER_SOURCE = [
     'importScripts("' + PYODIDE + 'pyodide.js");',
+    topAwait.toString(),
     'let py = null; let hasFlask = false; let appNs = null; let appCode = null;',
     // «Попробовать в браузере»: приложение Flask живёт между запросами, каждый запрос идёт через test_client
     'const REQUEST = "__r = __client.open(__req[\\"path\\"], method=__req[\\"method\\"], data=__req.get(\\"form\\") or None)\\n" +',
@@ -482,7 +492,7 @@
     '      ns.set("__code", job.code); ns.set("__tests", job.tests); ns.set("__lang", job.lang || "ru");',
     '      await py.runPythonAsync("check(__code, __tests, __lang)", { globals: ns });',
     '    } else {',
-    '      await py.runPythonAsync(job.code, { globals: ns });',
+    '      await py.runPythonAsync(topAwait(job.code), { globals: ns });',
     '      if (job.tests) await py.runPythonAsync(job.tests, { globals: ns });',
     '    }',
     '    ns.destroy();',

@@ -1,0 +1,652 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Асинхронность в Python: async, await и asyncio — PyWeb Guide</title>
+  <meta name="description" content="async и await в Python для начинающих: корутины, asyncio.gather, задачи и TaskGroup, тайм-ауты, Semaphore и частые ошибки. Примеры запускаются в браузере.">
+  <link rel="canonical" href="https://pywebguide.github.io/async.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/async.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/async.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/async.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/async.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Асинхронность в Python: async, await и asyncio">
+  <meta property="og:description" content="async и await в Python для начинающих: корутины, asyncio.gather, задачи и TaskGroup, тайм-ауты, Semaphore и частые ошибки. Примеры запускаются в браузере.">
+  <meta property="og:url" content="https://pywebguide.github.io/async.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/async.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Асинхронность — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/async.png">
+  <meta name="twitter:image:alt" content="Асинхронность — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/async.html#resource",
+     "name": "Асинхронность: async и await",
+     "description": "async и await в Python для начинающих: корутины, asyncio.gather, задачи и TaskGroup, тайм-ауты, Semaphore и частые ошибки. Примеры запускаются в браузере.",
+     "url": "https://pywebguide.github.io/async.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT25M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/ru/async.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/async.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Асинхронность",
+       "item": "https://pywebguide.github.io/async.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/async.html#faq",
+     "url": "https://pywebguide.github.io/async.html",
+     "inLanguage": "ru",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "SyntaxError: 'await' outside async function",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "await написан в обычной функции или на верхнем уровне файла. Перенесите код в async def main(): и запустите её через asyncio.run(main())."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "asyncio.run() cannot be called from a running event loop",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "asyncio.run() вызвали там, где цикл событий уже работает: внутри другой корутины или в Jupyter Notebook. Внутри корутины пишите await main(). В Jupyter тоже можно сразу писать await main() в ячейке."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Нужно ли переписывать весь код на async?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Нет. Асинхронность нужна там, где программа много ждёт: боты, веб-серверы, сотни запросов к API. Для скрипта, который один раз читает файл и считает, обычный код проще и не медленнее."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="pink" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html" aria-current="page">Асинхронность</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="async.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/async.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/async.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Хлебные крошки">
+          <a href="index.html">Главная</a>
+          <span aria-hidden="true">/</span>
+          <span>Асинхронность</span>
+        </nav>
+        <h1>Асинхронность: async и await</h1>
+        <p class="lead">
+          Бот ждёт сообщений, сервер ждёт базу данных, программа ждёт ответа от чужого API. Асинхронный код не стоит без дела во время ожидания, а занимается другими задачами. В Python для этого есть слова <code>async</code> и <code>await</code> и модуль <code>asyncio</code>. Около 25 минут.
+        </p>
+        <p class="note">Пригодятся уроки <a href="start-3.html#lesson-5">«Функции»</a> и <a href="start-4.html#lesson-errors">«Ошибки»</a>. Примеры запускаются прямо на странице. <code>TaskGroup</code> и <code>asyncio.timeout</code> появились в Python 3.11, вывод ниже — с Python 3.13.</p>
+
+        <nav class="page-toc" aria-label="Содержание страницы">
+          <a href="#why">Зачем</a>
+          <a href="#coroutine">async и await</a>
+          <a href="#gather">gather</a>
+          <a href="#tasks">Задачи</a>
+          <a href="#timeout">Тайм-аут</a>
+          <a href="#limit">Ограничение</a>
+          <a href="#errors">Частые ошибки</a>
+          <a href="#where">Где встречается</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="why" aria-labelledby="why-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="why-title">Зачем это нужно</h2>
+            <p>Программа скачивает три вещи по очереди. Каждая «загрузка» — секунда ожидания ответа (здесь её изображает <code>time.sleep</code>). Пока идёт ожидание, программа ничего не делает.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Обычный код: всё по очереди</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import time
+
+
+def download(name, seconds):
+    print("Начали:", name)
+    time.sleep(seconds)  # ждём, как будто идёт ответ из сети
+    print("Готово:", name)
+
+
+start = time.perf_counter()
+download("курс валют", 1)
+download("погода", 1)
+download("новости", 1)
+print(f"Всего: {time.perf_counter() - start:.1f} с")</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Вывод: три пары «Начали» и «Готово» по очереди, в конце <code>Всего: 3.0 с</code>.</li>
+            <li>Почти всё это время программа <strong>ждёт</strong>: компьютер свободен, а ответ ещё не пришёл. Такие задачи называют задачами ввода-вывода: сеть, диск, база данных.</li>
+            <li>Асинхронный код запускает все три ожидания сразу и тратит около 1 секунды. Как именно — в следующих разделах.</li>
+          </ul>
+          <p class="note stack-gap">Асинхронность не ускоряет вычисления. Если программа долго считает (а не ждёт), <code>async</code> не поможет: процессор и так занят.</p>
+        </div>
+      </section>
+      <section class="section" id="coroutine" aria-labelledby="coroutine-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="coroutine-title">async def и await</h2>
+            <p><code>async def</code> объявляет корутину — функцию, которая умеет останавливаться на время ожидания. <code>await</code> означает «подожди результат, а пока пусть работают другие». <code>asyncio.run()</code> запускает главную корутину.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Первая корутина</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import asyncio
+
+
+async def greet(name):
+    await asyncio.sleep(1)  # пауза: пока ждём, программа может делать другое
+    return f"Привет, {name}!"
+
+
+async def main():
+    text = await greet("Аня")
+    print(text)
+
+
+asyncio.run(main())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Через секунду программа печатает <code>Привет, Аня!</code>.</li>
+            <li><code>await</code> можно писать только внутри <code>async def</code>. Поэтому вся работа собрана в корутине <code>main()</code>, а снаружи её запускает <code>asyncio.run(main())</code>.</li>
+            <li><code>asyncio.sleep(1)</code> — асинхронная пауза: в отличие от <code>time.sleep</code>, она не останавливает остальную программу.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="gather" aria-labelledby="gather-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="gather-title">gather: несколько ожиданий сразу</h2>
+            <p><code>asyncio.gather()</code> запускает несколько корутин одновременно и ждёт, пока закончатся все. Это тот же пример с тремя загрузками.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Три загрузки за одну секунду</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import asyncio
+import time
+
+
+async def download(name, seconds):
+    print("Начали:", name)
+    await asyncio.sleep(seconds)  # ждём ответа, не мешая другим
+    print("Готово:", name)
+    return f"{name}: ok"
+
+
+async def main():
+    start = time.perf_counter()
+    results = await asyncio.gather(
+        download("курс валют", 1),
+        download("погода", 1),
+        download("новости", 1),
+    )
+    print(results)
+    print(f"Всего: {time.perf_counter() - start:.1f} с")
+
+
+asyncio.run(main())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Сначала три строки «Начали», потом три строки «Готово»: все три ожидания идут одновременно.</li>
+            <li><code>gather</code> возвращает список результатов в том же порядке, в каком переданы корутины: <code>['курс валют: ok', 'погода: ok', 'новости: ok']</code>.</li>
+            <li>Итог — <code>Всего: 1.0 с</code> вместо трёх секунд.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="tasks" aria-labelledby="tasks-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="tasks-title">Задачи: create_task и TaskGroup</h2>
+            <p><code>asyncio.create_task()</code> запускает корутину «в фоне»: она начнёт работать, как только <code>main</code> дойдёт до ближайшего <code>await</code>.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Фоновая задача</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import asyncio
+
+
+async def tick():
+    for number in range(3):
+        print("тик", number)
+        await asyncio.sleep(0.3)
+
+
+async def main():
+    task = asyncio.create_task(tick())  # задача запланирована
+    print("Задача создана, main работает дальше")
+    await asyncio.sleep(0.5)
+    print("main подождал 0.5 с")
+    await task  # ждём, пока задача закончит
+    print("Задача закончилась")
+
+
+asyncio.run(main())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Первой печатается строка <code>Задача создана, main работает дальше</code>: создание задачи не останавливает <code>main</code>.</li>
+            <li>Пока <code>main</code> ждёт 0.5 с, задача успевает напечатать <code>тик 0</code> и <code>тик 1</code>. Потом <code>main подождал 0.5 с</code>, <code>тик 2</code> и <code>Задача закончилась</code>.</li>
+          </ul>
+          <p class="stack-gap"><code>asyncio.TaskGroup</code> собирает задачи в группу: блок <code>async with</code> заканчивается, только когда готовы все. Если одна задача упала, группа отменяет остальные и сообщает об ошибках через <code>ExceptionGroup</code>.</p>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Группа задач и ошибка в ней</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import asyncio
+
+
+async def check(site, seconds, works=True):
+    await asyncio.sleep(seconds)
+    if not works:
+        raise ConnectionError(f"{site} не отвечает")
+    return f"{site}: 200"
+
+
+async def main():
+    async with asyncio.TaskGroup() as group:
+        first = group.create_task(check("сайт 1", 0.2))
+        second = group.create_task(check("сайт 2", 0.4))
+    print(first.result(), "|", second.result())
+
+    try:
+        async with asyncio.TaskGroup() as group:
+            group.create_task(check("сайт 1", 0.5))
+            group.create_task(check("сайт 3", 0.1, works=False))
+    except ExceptionGroup as error:
+        for problem in error.exceptions:
+            print("Ошибка:", problem)
+
+
+asyncio.run(main())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Первая группа печатает <code>сайт 1: 200 | сайт 2: 200</code>.</li>
+            <li>Во второй группе «сайт 3» падает через 0.1 с. Группа отменяет задачу «сайт 1», не дожидаясь её, и печатается <code>Ошибка: сайт 3 не отвечает</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="timeout" aria-labelledby="timeout-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="timeout-title">Тайм-аут: не ждать вечно</h2>
+            <p>Сервер может не ответить совсем. <code>asyncio.timeout()</code> ограничивает время ожидания и выбрасывает <code>TimeoutError</code>. То же умеет <code>asyncio.wait_for()</code> для одной корутины.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Ждём не дольше секунды</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import asyncio
+
+
+async def slow_api():
+    await asyncio.sleep(3)
+    return "ответ"
+
+
+async def main():
+    try:
+        async with asyncio.timeout(1):
+            print(await slow_api())
+    except TimeoutError:
+        print("Сервер не ответил за 1 секунду")
+
+    try:
+        print(await asyncio.wait_for(slow_api(), timeout=0.5))
+    except TimeoutError:
+        print("wait_for тоже не дождался")
+
+
+asyncio.run(main())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Через секунду: <code>Сервер не ответил за 1 секунду</code>. Ещё через полсекунды: <code>wait_for тоже не дождался</code>.</li>
+            <li>Корутина <code>slow_api</code> при этом отменяется: три секунды программа не ждёт.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="limit" aria-labelledby="limit-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="limit-title">Не больше N одновременно</h2>
+            <p>Сто запросов сразу могут перегрузить чужой сайт, и он начнёт отказывать. <code>asyncio.Semaphore(2)</code> пропускает в блок <code>async with</code> не больше двух корутин одновременно, остальные ждут очереди.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Шесть страниц, по две за раз</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import asyncio
+import time
+
+
+async def download(limit, page):
+    async with limit:  # не больше двух загрузок одновременно
+        print("Загружаю страницу", page)
+        await asyncio.sleep(0.5)
+    return page
+
+
+async def main():
+    limit = asyncio.Semaphore(2)
+    start = time.perf_counter()
+    pages = await asyncio.gather(*(download(limit, page) for page in range(1, 7)))
+    print(pages)
+    print(f"Всего: {time.perf_counter() - start:.1f} с")
+
+
+asyncio.run(main())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Страницы загружаются парами: 1 и 2, через полсекунды 3 и 4, потом 5 и 6.</li>
+            <li>Итог — <code>Всего: 1.5 с</code>: три «волны» по 0.5 с. Без ограничения все шесть заняли бы 0.5 с, по одной — 3 с.</li>
+          </ul>
+          <p class="note stack-gap">Так поступают вежливые парсеры: см. раздел <a href="parser.html">«Парсер сайта»</a>.</p>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Частые ошибки</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Ошибка 1: долгая работа без await</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import asyncio
+import time
+
+
+def long_work(seconds):
+    # обычный код без await: долгий цикл, как тяжёлое вычисление
+    end = time.perf_counter() + seconds
+    while time.perf_counter() &lt; end:
+        pass
+
+
+async def bad(name):
+    long_work(1)  # останавливает всю программу
+    return name
+
+
+async def good(name):
+    await asyncio.sleep(1)  # asyncio.sleep отдаёт управление другим
+    return name
+
+
+async def measure(worker):
+    start = time.perf_counter()
+    await asyncio.gather(worker("а"), worker("б"), worker("в"))
+    print(f"{worker.__name__}: {time.perf_counter() - start:.1f} с")
+
+
+async def main():
+    await measure(bad)
+    await measure(good)
+
+
+asyncio.run(main())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Вывод: <code>bad: 3.0 с</code> и <code>good: 1.0 с</code>.</li>
+            <li>Корутина переключается на другие только на <code>await</code>. Код без <code>await</code> внутри <code>async def</code> останавливает всю программу, и корутины снова идут по очереди. Так же ведут себя <code>time.sleep</code>, <code>requests.get</code> и <code>input</code>: в асинхронном коде ждите через <code>await</code> — <code>asyncio.sleep</code>, асинхронные библиотеки вроде aiohttp и httpx.</li>
+          </ul>
+          <p class="note stack-gap">Почему в примере цикл, а не <code>time.sleep</code>: Python в браузере (Pyodide) устроен иначе, и там <code>time.sleep</code> внутри корутины может не задержать остальные. В обычном Python на компьютере <code>time.sleep(1)</code> вместо <code>long_work(1)</code> даёт те же <code>bad: 3.0 с</code>.</p>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Ошибка 2: забыли await</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import asyncio
+
+
+async def greet(name):
+    await asyncio.sleep(1)
+    return f"Привет, {name}!"
+
+
+async def main():
+    text = greet("Аня")  # забыли await
+    print(text)
+
+
+asyncio.run(main())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Вместо текста печатается <code>&lt;coroutine object greet at 0x…&gt;</code> (адрес у вас будет другим), а ниже предупреждение <code>RuntimeWarning: coroutine 'greet' was never awaited</code>.</li>
+            <li>Вызов корутины без <code>await</code> её не выполняет, а только создаёт объект. Исправление: <code>text = await greet("Аня")</code>.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>SyntaxError: 'await' outside async function</summary>
+              <p><code>await</code> написан в обычной функции или на верхнем уровне файла. Перенесите код в <code>async def main():</code> и запустите её через <code>asyncio.run(main())</code>.</p>
+            </details>
+            <details>
+              <summary>asyncio.run() cannot be called from a running event loop</summary>
+              <p><code>asyncio.run()</code> вызвали там, где цикл событий уже работает: внутри другой корутины или в Jupyter Notebook. Внутри корутины пишите <code>await main()</code>. В Jupyter тоже можно сразу писать <code>await main()</code> в ячейке.</p>
+            </details>
+            <details>
+              <summary>Нужно ли переписывать весь код на async?</summary>
+              <p>Нет. Асинхронность нужна там, где программа много ждёт: боты, веб-серверы, сотни запросов к API. Для скрипта, который один раз читает файл и считает, обычный код проще и не медленнее.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="where" aria-labelledby="where-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="where-title">Где встречается async</h2>
+          </div>
+          <ul class="list">
+            <li><strong>Telegram-бот на aiogram.</strong> Каждый обработчик — <code>async def</code>: пока один пользователь ждёт ответа, бот отвечает другим. Пример — в разделе <a href="telegram-bot.html">«Telegram-бот»</a>.</li>
+            <li><strong>FastAPI.</strong> Обработчик можно объявить через <code>async def</code>, тогда сервер, ожидая базу или другой API, успевает принимать новые запросы. Обычный <code>def</code> тоже работает. См. <a href="fastapi.html">«Первое API на FastAPI»</a>.</li>
+            <li><strong>Запросы к API.</strong> Библиотека <code>requests</code> синхронная. Для async есть httpx (<code>httpx.AsyncClient</code>) и aiohttp. С чего начать работу с чужими API — в разделе <a href="requests.html">«Чужие API»</a>.</li>
+            <li><strong>Django</strong> тоже умеет асинхронные представления, но большинство проектов на нём пишут обычным кодом.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Источники</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/library/asyncio.html" rel="noopener">asyncio — Asynchronous I/O</a> — документация модуля asyncio (на английском).</li>
+            <li><a href="https://docs.python.org/3/library/asyncio-task.html" rel="noopener">Coroutines and Tasks</a> — корутины, задачи, gather, TaskGroup и тайм-ауты (на английском).</li>
+            <li><a href="https://docs.python.org/3/library/asyncio-sync.html" rel="noopener">Synchronization Primitives</a> — Semaphore и другие (на английском).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Дальше: Telegram-бот</h2>
+              <p class="lead cta-lead">async и await в деле: бот на aiogram, который отвечает многим пользователям сразу.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="telegram-bot.html">Открыть раздел</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-04">04.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+</body>
+</html>
