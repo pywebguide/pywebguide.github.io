@@ -721,6 +721,88 @@
      "<code>exc_type is not None</code> болса, қате болған: <code>self.store.clear()</code>, содан кейін <code>self.store.update(self.snapshot)</code>. Жаңа сөздік жасамай, сол сөздікті өзгерту керек.",
      "<code>__exit__</code> <code>False</code> қайтарады — сонда қате әрі қарай кетеді. <code>True</code> оны басып қояр еді."
     ]
+   },
+   "brackets": {
+    "title": "Жақшалар орнында",
+    "text": "Код редакторы артық жақшаларды бөліп көрсетеді. <code>is_balanced(text)</code> функциясын жазыңыз: әр <code>( [ {</code> жақшасы өз жұбымен дұрыс ретте жабылса, <code>True</code>, әйтпесе <code>False</code> қайтарыңыз. Басқа таңбалардың маңызы жоқ.",
+    "hints": [
+     "Стек — бір шетінен <code>append</code> арқылы қосып, <code>pop</code> арқылы алатын тізім. Ашатын жақшаны стекке салыңыз.",
+     "Жабатын жақша соңғы ашылған жақшаға сәйкес келуі керек. Жұптарды сөздікте сақтаған ыңғайлы: <code>{\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}</code>.",
+     "Стек бос кезде жабатын жақша келсе — қате. Соңында да стек бос болуы керек."
+    ]
+   },
+   "tail": {
+    "title": "Логтың соңғы жолдары",
+    "text": "Лог өте үлкен болуы мүмкін, ал файлдан жолдар бір-бірден келеді. <code>tail(lines, n)</code> функциясын жазыңыз: соңғы <code>n</code> жолдың тізімін қайтарыңыз. <code>lines</code> тізім, итератор немесе генератор болуы мүмкін, сондықтан бүкіл логты жадқа жүктемеңіз.",
+    "hints": [
+     "<code>lines[-n:]</code> кесіндісі генераторда жұмыс істемейді: оны тек аралап шығуға болады.",
+     "<code>deque(lines, maxlen=n)</code> жолдарды аралап, тек соңғы <code>n</code> жолды сақтайды: ескілері өздігінен шығып қалады.",
+     "Тізім қайтарыңыз: <code>list(...)</code>."
+    ]
+   },
+   "versions": {
+    "title": "Нұсқаларды салыстыру",
+    "text": "<code>1.10.2</code> түріндегі нұсқалар үшін <code>compare_versions(a, b)</code> функциясын жазыңыз: <code>a</code> жаңарақ болса, <code>1</code>, ескірек болса, <code>-1</code>, ал нұсқалар тең болса, <code>0</code> қайтарыңыз. Жетіспейтін бөліктер нөл саналады: <code>2.0</code> мен <code>2.0.0</code> — бір нұсқа.",
+    "hints": [
+     "Жолдарды таңба бойынша салыстырады, ал <code>\"10\" &lt; \"9\"</code>. Бөліктерді сандарға айналдырыңыз: <code>[int(part) for part in a.split(\".\")]</code>.",
+     "Қысқарақ тізімге нөлдер қосыңыз: <code>x += [0] * (length - len(x))</code>.",
+     "Python сандар тізімдерін элемент бойынша салыстырады: <code>[1, 10] &gt; [1, 9]</code>. Екі салыстырудан жауап шығады: <code>(x &gt; y) - (x &lt; y)</code>."
+    ]
+   },
+   "compress": {
+    "title": "Қайталауларды қысу",
+    "text": "<code>compress(text)</code> функциясын жазыңыз: қатар тұрған бірдей таңбалардың әр тізбегін таңбаның өзімен және тізбектің ұзындығымен ауыстырыңыз. Таңба жалғыз болса, санды жазбаңыз. <code>aaabcc</code> жолынан <code>a3bc2</code> шығады.",
+    "hints": [
+     "<code>itertools.groupby(text)</code> жолды қатар тұрған бірдей таңбалар тізбектеріне бөліп, <code>(таңба, тізбек)</code> жұптарын береді.",
+     "Тізбектің ұзындығы — <code>len(list(group))</code>.",
+     "<code>groupby</code> қолданбай: жолды аралап, ағымдағы таңбаның қатарынан неше рет қайталанғанын санаңыз."
+    ]
+   },
+   "find_pair": {
+    "title": "Бюджетке екі тауар",
+    "text": "<code>find_pair(prices, budget)</code> функциясын жазыңыз: бағаларының қосындысы дәл <code>budget</code> болатын екі түрлі тауарды тауып, олардың индекстерінің <code>(i, j)</code> жұбын қайтарыңыз, мұнда <code>i &lt; j</code>. Ондай жұп болмаса, <code>None</code> қайтарыңыз. Тізімде сәйкес жұп біреуден көп емес.",
+    "hints": [
+     "Екі кірістірілген цикл жұмыс істейді, бірақ ұзын тізімде баяу. Сөздікпен бір рет өту жеткілікті.",
+     "<code>enumerate(prices)</code> бойынша жүріп, кездескен бағалар мен олардың индекстерін <code>seen</code> сөздігінде сақтаңыз.",
+     "<code>price</code> бағасының жұбы — <code>budget - price</code>. Ол <code>seen</code> ішінде бар болса, жауап табылды. Ағымдағы бағаны қоспас бұрын тексеріңіз."
+    ]
+   },
+   "comments": {
+    "title": "Пікірлер ағашы",
+    "text": "Пікірдің жауаптары бар, ал жауаптардың өз жауаптары бар. Әр пікір — <code>text</code> және <code>replies</code> (дәл осындай сөздіктер тізімі) кілттері бар сөздік. <code>count_comments(comments)</code> функциясын жазыңыз: тізімдегі барлық деңгейдегі пікірлердің бәрін санаңыз.",
+    "hints": [
+     "Жауаптар бүкіл тізім сияқты құрылған. Демек, функция оларды өзін-өзі шақыру арқылы санай алады: <code>count_comments(comment[\"replies\"])</code>.",
+     "Әр пікір <code>1</code> береді, оған оның жауаптарындағы пікірлер саны қосылады.",
+     "Рекурсия өздігінен тоқтайды: жауаптар тізімі бос болса, цикл бір қадам да жасамайды."
+    ]
+   },
+   "rate_limit": {
+    "title": "Сұрауларды шектеу",
+    "text": "API <code>window</code> секундта <code>limit</code> сұраудан артық рұқсат бермейді. <code>RateLimiter</code> класын толықтырыңыз: <code>allow(now)</code> әдісі сұрау уақытын секундпен алады да, соңғы <code>window</code> секундтағы (<code>now - t &lt; window</code> болатын) қабылданған сұраулар <code>limit</code>-тен аз болса, <code>True</code> қайтарып, бұл сұрауды есте сақтайды. Әйтпесе <code>False</code> қайтарады; қабылданбаған сұрау есте сақталмайды.",
+    "hints": [
+     "Қабылданған сұраулардың уақытын кезекте сақтаңыз: <code>collections</code> модуліндегі <code>self.times = deque()</code>.",
+     "<code>allow</code> басында ескірген белгілерді сол жақтан алып тастаңыз: <code>while self.times and now - self.times[0] &gt;= self.window: self.times.popleft()</code>.",
+     "Кезекте <code>limit</code>-тен аз белгі болса, <code>now</code> қосып, <code>True</code> қайтарыңыз."
+    ]
+   },
+   "shortest_path": {
+    "title": "Сілтемелер бойынша ең қысқа жол",
+    "text": "<code>links</code> сөздігі әр бет үшін ол сілтеме беретін беттердің тізімін сақтайды. <code>shortest_path(links, start, goal)</code> функциясын жазыңыз: <code>start</code> бетінен <code>goal</code> бетіне дейін ең аз өтумен баратын беттер тізімін қайтарыңыз. Жету мүмкін болмаса, <code>None</code> қайтарыңыз. Сілтемесі жоқ беттер сөздікте болмауы мүмкін.",
+    "hints": [
+     "Енінен аралау: алдымен бір өтудегі барлық беттер, содан кейін екі өтудегілер және т.б. Оны <code>deque([start])</code> кезегімен жасайды.",
+     "<code>previous</code> сөздігі бетке қайдан келгенін есте сақтайды: <code>previous = {start: None}</code>. Ол циклдерден де қорғайды: онда бар бетті екінші рет қоспаңыз.",
+     "Кезектен <code>goal</code> алынғанда, <code>previous</code> бойынша <code>None</code>-ға дейін кері жүріп, тізімді аударыңыз.",
+     "Беттің сілтемелері — <code>links.get(page, [])</code>: сонда сілтемесі жоқ беттер <code>KeyError</code> тудырмайды."
+    ]
+   },
+   "lru": {
+    "title": "LRU кэші",
+    "text": "Кэш <code>capacity</code> мәннен артық сақтамайды. <code>LRUCache</code> класын толықтырыңыз: <code>get(key)</code> мәнді немесе <code>None</code> қайтарады, <code>put(key, value)</code> мәнді сақтайды. Орын жетпегенде кэш ең ұзақ уақыт қолданылмаған кілтті шығарып тастайды. <code>get</code> те, <code>put</code> те кілтті қолдану болып саналады.",
+    "hints": [
+     "Сөздік кілттердің қосылу ретін есте сақтайды. Басында ең ескі кілт, ал соңында ең жаңасы тұрсын.",
+     "Кілтті жаңарту үшін оны өшіріп, қайта қосыңыз: <code>value = self.data.pop(key)</code>, содан кейін <code>self.data[key] = value</code>.",
+     "Ең ескі кілт — бірінші кілт: <code>next(iter(self.data))</code>."
+    ]
    }
   },
   "code": [
@@ -1567,6 +1649,90 @@
    [
     "\"Откат нужен при любой ошибке, не только ValueError\"",
     "\"Кері қайтару тек ValueError үшін емес, кез келген қатеде керек\""
+   ],
+   [
+    "\"Закрывается не та скобка: одного счётчика мало, нужен стек\"",
+    "\"Басқа жақша жабылып тұр: бір санауыш жетпейді, стек керек\""
+   ],
+   [
+    "\"В конце все скобки должны быть закрыты\"",
+    "\"Соңында барлық жақша жабылуы керек\""
+   ],
+   [
+    "\"Закрывающая скобка без открывающей\"",
+    "\"Ашылмаған жақша жабылып тұр\""
+   ],
+   [
+    "\"Строк может прийти меньше n\"",
+    "\"Жолдар n-нен аз келуі мүмкін\""
+   ],
+   [
+    "\"Строки приходят по одной, как из файла: срез [-n:] здесь не работает\"",
+    "\"Жолдар файлдағыдай бір-бірден келеді: мұнда [-n:] кесіндісі жұмыс істемейді\""
+   ],
+   [
+    "\"Части сравнивают как числа: 10 больше 9\"",
+    "\"Бөліктерді сан ретінде салыстырады: 10 саны 9-дан үлкен\""
+   ],
+   [
+    "\"Недостающие части считаются нулями\"",
+    "\"Жетіспейтін бөліктер нөл саналады\""
+   ],
+   [
+    "\"Одиночный символ — без числа\"",
+    "\"Жалғыз таңба — саны жазылмайды\""
+   ],
+   [
+    "\"Считаются только повторы подряд\"",
+    "\"Тек қатар тұрған қайталаулар саналады\""
+   ],
+   [
+    "\"Число может быть двузначным\"",
+    "\"Сан екі таңбалы болуы мүмкін\""
+   ],
+   [
+    "\"Одинаковые цены у разных товаров — подходят\"",
+    "\"Әртүрлі тауарлардың бірдей бағалары жарайды\""
+   ],
+   [
+    "\"Один товар нельзя взять дважды\"",
+    "\"Бір тауарды екі рет алуға болмайды\""
+   ],
+   [
+    "\"Вложенность бывает любой глубины: функция вызывает сама себя\"",
+    "\"Ұя салу кез келген тереңдікте болады: функция өзін-өзі шақырады\""
+   ],
+   [
+    "\"Не больше 3 запросов за 10 секунд\"",
+    "\"10 секундта 3 сұраудан аспауы керек\""
+   ],
+   [
+    "\"Запрос из момента 0 уже вне окна: now - t >= window\"",
+    "\"0 сәтіндегі сұрау енді терезеден тыс: now - t >= window\""
+   ],
+   [
+    "\"Отклонённый запрос не запоминается: в окне сейчас 1, 2 и 10\"",
+    "\"Қабылданбаған сұрау есте сақталмайды: терезеде қазір 1, 2 және 10\""
+   ],
+   [
+    "\"Окно сдвигается: старые отметки убирайте\"",
+    "\"Терезе жылжиды: ескі белгілерді алып тастаңыз\""
+   ],
+   [
+    "\"Нужен самый короткий путь: обход в ширину с очередью\"",
+    "\"Ең қысқа жол керек: кезекпен енінен аралау\""
+   ],
+   [
+    "\"Со страницы /blog/1 ссылок нет: links.get(page, [])\"",
+    "\"/blog/1 бетінде сілтеме жоқ: links.get(page, [])\""
+   ],
+   [
+    "\"Выбрасывается ключ, к которому дольше всех не обращались: b, а не a\"",
+    "\"Ең ұзақ қолданылмаған кілт шығарылады: a емес, b\""
+   ],
+   [
+    "\"put для существующего ключа тоже делает его свежим\"",
+    "\"Бар кілт үшін put те оны жаңартады\""
    ]
   ]
  },
@@ -2291,6 +2457,88 @@
      "In <code>__enter__</code> save a copy: <code>self.snapshot = dict(self.store)</code>.",
      "If <code>exc_type is not None</code>, there was an error: <code>self.store.clear()</code>, then <code>self.store.update(self.snapshot)</code>. Change the same dictionary, do not create a new one.",
      "<code>__exit__</code> returns <code>False</code> — then the error goes further. <code>True</code> would swallow it."
+    ]
+   },
+   "brackets": {
+    "title": "Brackets in place",
+    "text": "A code editor highlights stray brackets. Write <code>is_balanced(text)</code>: return <code>True</code> if every bracket <code>( [ {</code> is closed by its pair in the right order, otherwise <code>False</code>. Other characters do not matter.",
+    "hints": [
+     "A stack is a list where you <code>append</code> and <code>pop</code> at one end. Put an opening bracket on the stack.",
+     "A closing bracket must match the last opened one. Pairs are handy to keep in a dictionary: <code>{\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}</code>.",
+     "If the stack is empty and a closing bracket comes, that is an error. At the end the stack must be empty too."
+    ]
+   },
+   "tail": {
+    "title": "The last lines of a log",
+    "text": "A log can be huge, and lines from a file come one at a time. Write <code>tail(lines, n)</code>: return a list of the last <code>n</code> lines. <code>lines</code> may be a list, an iterator or a generator, so do not load the whole log into memory.",
+    "hints": [
+     "The slice <code>lines[-n:]</code> does not work on a generator: you can only loop over it.",
+     "<code>deque(lines, maxlen=n)</code> goes through the lines and keeps only the last <code>n</code>: old ones drop out by themselves.",
+     "Return a list: <code>list(...)</code>."
+    ]
+   },
+   "versions": {
+    "title": "Comparing versions",
+    "text": "Write <code>compare_versions(a, b)</code> for versions like <code>1.10.2</code>: return <code>1</code> if <code>a</code> is newer, <code>-1</code> if it is older, and <code>0</code> if the versions are equal. Missing parts count as zeros: <code>2.0</code> and <code>2.0.0</code> are the same version.",
+    "hints": [
+     "Strings are compared character by character, and <code>\"10\" &lt; \"9\"</code>. Turn the parts into numbers: <code>[int(part) for part in a.split(\".\")]</code>.",
+     "Add zeros to the shorter list: <code>x += [0] * (length - len(x))</code>.",
+     "Python compares lists of numbers item by item: <code>[1, 10] &gt; [1, 9]</code>. Two comparisons give the answer: <code>(x &gt; y) - (x &lt; y)</code>."
+    ]
+   },
+   "compress": {
+    "title": "Squeezing repeats",
+    "text": "Write <code>compress(text)</code>: replace every run of the same character in a row with the character and the run’s length. If the character is alone, do not write a number. <code>aaabcc</code> becomes <code>a3bc2</code>.",
+    "hints": [
+     "<code>itertools.groupby(text)</code> splits a string into runs of the same character and yields pairs <code>(character, run)</code>.",
+     "The length of a run is <code>len(list(group))</code>.",
+     "Without <code>groupby</code>: go through the string and count how many times in a row the current character repeats."
+    ]
+   },
+   "find_pair": {
+    "title": "Two items for a budget",
+    "text": "Write <code>find_pair(prices, budget)</code>: find two different items whose prices add up to exactly <code>budget</code> and return the pair of their indexes <code>(i, j)</code>, where <code>i &lt; j</code>. If there is no such pair, return <code>None</code>. The list has at most one suitable pair.",
+    "hints": [
+     "Two nested loops work, but they are slow for a long list. One pass with a dictionary is enough.",
+     "Go through <code>enumerate(prices)</code> and keep the prices already seen and their indexes in a dictionary <code>seen</code>.",
+     "For the price <code>price</code> the partner is <code>budget - price</code>. If it is already in <code>seen</code>, the answer is found. Check before adding the current price."
+    ]
+   },
+   "comments": {
+    "title": "A comment tree",
+    "text": "A comment has replies, and the replies have their own replies. Each comment is a dictionary with the keys <code>text</code> and <code>replies</code> (a list of the same kind of dictionaries). Write <code>count_comments(comments)</code>: count all comments in the list at every level.",
+    "hints": [
+     "The replies are built the same way as the whole list. So the function can count them by calling itself: <code>count_comments(comment[\"replies\"])</code>.",
+     "Each comment gives <code>1</code> plus the number of comments in its replies.",
+     "The recursion stops by itself: for an empty list of replies the loop does not take a single step."
+    ]
+   },
+   "rate_limit": {
+    "title": "Rate limiting",
+    "text": "An API allows no more than <code>limit</code> requests in <code>window</code> seconds. Finish the <code>RateLimiter</code> class: the method <code>allow(now)</code> gets the request time in seconds and returns <code>True</code> if fewer than <code>limit</code> accepted requests fall in the last <code>window</code> seconds (those with <code>now - t &lt; window</code>), and remembers this request. Otherwise it returns <code>False</code>; a rejected request is not remembered.",
+    "hints": [
+     "Keep the times of accepted requests in a queue: <code>self.times = deque()</code> from <code>collections</code>.",
+     "At the start of <code>allow</code> remove outdated marks on the left: <code>while self.times and now - self.times[0] &gt;= self.window: self.times.popleft()</code>.",
+     "If the queue has fewer than <code>limit</code> marks, add <code>now</code> and return <code>True</code>."
+    ]
+   },
+   "shortest_path": {
+    "title": "The shortest path through links",
+    "text": "The <code>links</code> dictionary keeps, for every page, a list of the pages it links to. Write <code>shortest_path(links, start, goal)</code>: return the list of pages from <code>start</code> to <code>goal</code> with the fewest clicks. If the goal cannot be reached, return <code>None</code>. Pages with no links may be missing from the dictionary.",
+    "hints": [
+     "Breadth-first search: first all pages one click away, then two clicks away, and so on. It is done with a queue <code>deque([start])</code>.",
+     "The <code>previous</code> dictionary remembers where you came to a page from: <code>previous = {start: None}</code>. It also protects against cycles: do not add a page that is already in it.",
+     "When you take <code>goal</code> out of the queue, walk back through <code>previous</code> to <code>None</code> and reverse the list.",
+     "A page’s links are <code>links.get(page, [])</code>: this way pages without links do not cause <code>KeyError</code>."
+    ]
+   },
+   "lru": {
+    "title": "An LRU cache",
+    "text": "A cache keeps no more than <code>capacity</code> values. Finish the <code>LRUCache</code> class: <code>get(key)</code> returns the value or <code>None</code>, <code>put(key, value)</code> stores a value. When there is no room, the cache drops the key that has gone unused the longest. Both <code>get</code> and <code>put</code> count as using a key.",
+    "hints": [
+     "A dictionary remembers the order keys were added in. Let the oldest key be at the start and the freshest at the end.",
+     "To refresh a key, remove it and add it again: <code>value = self.data.pop(key)</code>, then <code>self.data[key] = value</code>.",
+     "The oldest key is the first one: <code>next(iter(self.data))</code>."
     ]
    }
   },
@@ -3170,6 +3418,90 @@
    [
     "\"Откат нужен при любой ошибке, не только ValueError\"",
     "\"Roll back on any error, not just ValueError\""
+   ],
+   [
+    "\"Закрывается не та скобка: одного счётчика мало, нужен стек\"",
+    "\"The wrong bracket is closed: one counter is not enough, you need a stack\""
+   ],
+   [
+    "\"В конце все скобки должны быть закрыты\"",
+    "\"At the end all brackets must be closed\""
+   ],
+   [
+    "\"Закрывающая скобка без открывающей\"",
+    "\"A closing bracket without an opening one\""
+   ],
+   [
+    "\"Строк может прийти меньше n\"",
+    "\"There may be fewer lines than n\""
+   ],
+   [
+    "\"Строки приходят по одной, как из файла: срез [-n:] здесь не работает\"",
+    "\"Lines come one at a time, as from a file: the slice [-n:] does not work here\""
+   ],
+   [
+    "\"Части сравнивают как числа: 10 больше 9\"",
+    "\"Parts are compared as numbers: 10 is greater than 9\""
+   ],
+   [
+    "\"Недостающие части считаются нулями\"",
+    "\"Missing parts count as zeros\""
+   ],
+   [
+    "\"Одиночный символ — без числа\"",
+    "\"A single character has no number\""
+   ],
+   [
+    "\"Считаются только повторы подряд\"",
+    "\"Only repeats in a row count\""
+   ],
+   [
+    "\"Число может быть двузначным\"",
+    "\"The number may have two digits\""
+   ],
+   [
+    "\"Одинаковые цены у разных товаров — подходят\"",
+    "\"Equal prices of different items are fine\""
+   ],
+   [
+    "\"Один товар нельзя взять дважды\"",
+    "\"One item cannot be taken twice\""
+   ],
+   [
+    "\"Вложенность бывает любой глубины: функция вызывает сама себя\"",
+    "\"Nesting can be of any depth: the function calls itself\""
+   ],
+   [
+    "\"Не больше 3 запросов за 10 секунд\"",
+    "\"No more than 3 requests in 10 seconds\""
+   ],
+   [
+    "\"Запрос из момента 0 уже вне окна: now - t >= window\"",
+    "\"The request from moment 0 is already outside the window: now - t >= window\""
+   ],
+   [
+    "\"Отклонённый запрос не запоминается: в окне сейчас 1, 2 и 10\"",
+    "\"A rejected request is not stored: the window now holds 1, 2 and 10\""
+   ],
+   [
+    "\"Окно сдвигается: старые отметки убирайте\"",
+    "\"The window moves: remove old marks\""
+   ],
+   [
+    "\"Нужен самый короткий путь: обход в ширину с очередью\"",
+    "\"The shortest path is needed: breadth-first search with a queue\""
+   ],
+   [
+    "\"Со страницы /blog/1 ссылок нет: links.get(page, [])\"",
+    "\"The /blog/1 page has no links: links.get(page, [])\""
+   ],
+   [
+    "\"Выбрасывается ключ, к которому дольше всех не обращались: b, а не a\"",
+    "\"The key unused for the longest time is dropped: b, not a\""
+   ],
+   [
+    "\"put для существующего ключа тоже делает его свежим\"",
+    "\"put for an existing key also makes it fresh\""
    ]
   ]
  }

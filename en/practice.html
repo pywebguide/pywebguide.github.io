@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Python exercises with auto-checking: 85 tasks — PyWeb Guide</title>
-  <meta name="description" content="85 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
+  <title>Python exercises with auto-checking: 94 tasks — PyWeb Guide</title>
+  <meta name="description" content="94 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <link rel="canonical" href="https://pywebguide.github.io/en/practice.html">
   <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/practice.html">
@@ -16,8 +16,8 @@
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:locale:alternate" content="kk_KZ">
   <meta property="og:site_name" content="PyWeb Guide">
-  <meta property="og:title" content="Python exercises with auto-checking: 85 tasks">
-  <meta property="og:description" content="85 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
+  <meta property="og:title" content="Python exercises with auto-checking: 94 tasks">
+  <meta property="og:description" content="94 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <meta property="og:url" content="https://pywebguide.github.io/en/practice.html">
   <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/practice.png">
   <meta property="og:image:type" content="image/png">
@@ -59,7 +59,7 @@
      "@type": "LearningResource",
      "@id": "https://pywebguide.github.io/en/practice.html#resource",
      "name": "Exercises with automatic checking",
-     "description": "85 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.",
+     "description": "94 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.",
      "url": "https://pywebguide.github.io/en/practice.html",
      "inLanguage": "en",
      "educationalLevel": "Beginner",
@@ -191,7 +191,7 @@
 <p>The first check loads Python: about 5 MB, which takes a few seconds.</p>
 </div>
 <div class="progress-box reveal">
-<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="85">85</span> exercises solved</p>
+<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="94">94</span> exercises solved</p>
 <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-tasks-fill></div></div>
 </div>
 </div>
@@ -208,6 +208,7 @@
 <a href="#data">Working with data (9)</a>
 <a href="#regex">Regular expressions (9)</a>
 <a href="#exceptions">Errors and exceptions (9)</a>
+<a href="#algo">Algorithms and data structures (9)</a>
 </nav></div>
 <section class="section task-section" id="basics" aria-labelledby="basics-title">
 <div class="container">
@@ -2977,6 +2978,343 @@ case('raises(lambda: transfer(S, "Dana", "Ali", 500))', "ValueError", "__exit__ 
 case('S', {"Ali": 70, "Dana": 80}, "After an error the dictionary goes back to the copy from __enter__")
 case('raises(lambda: transfer(S, "Ali", "Erlan", 10))', "KeyError")
 case('S', {"Ali": 70, "Dana": 80}, "Roll back on any error, not just ValueError")</template>
+</article>
+</div>
+</section>
+<section class="section task-section" id="algo" aria-labelledby="algo-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="algo-title">Algorithms and data structures</h2>
+<p>A stack, a queue, a dictionary and recursion: caches, rate limits and walking a site’s links rest on them.</p>
+</div>
+<article class="task reveal" data-task="brackets" data-level="easy">
+<div class="task-head"><h3>86. Brackets in place</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>A code editor highlights stray brackets. Write <code>is_balanced(text)</code>: return <code>True</code> if every bracket <code>( [ {</code> is closed by its pair in the right order, otherwise <code>False</code>. Other characters do not matter.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 86. Brackets in place">def is_balanced(text):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> A stack is a list where you <code>append</code> and <code>pop</code> at one end. Put an opening bracket on the stack.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> A closing bracket must match the last opened one. Pairs are handy to keep in a dictionary: <code>{")": "(", "]": "[", "}": "{"}</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> If the stack is empty and a closing bracket comes, that is an error. At the end the stack must be empty too.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def is_balanced(text):
+    pairs = {")": "(", "]": "[", "}": "{"}
+    stack = []
+    for ch in text:
+        if ch in "([{":
+            stack.append(ch)
+        elif ch in pairs:
+            if not stack or stack.pop() != pairs[ch]:
+                return False
+    return not stack</code></pre></details>
+<template data-kind="tests">case('is_balanced("print(len([1, 2]))")', True)
+case('is_balanced("{[()]}")', True)
+case('is_balanced("([)]")', False, "The wrong bracket is closed: one counter is not enough, you need a stack")
+case('is_balanced("(()")', False, "At the end all brackets must be closed")
+case('is_balanced("())(")', False, "A closing bracket without an opening one")
+case('is_balanced("")', True)</template>
+</article>
+<article class="task reveal" data-task="tail" data-level="easy">
+<div class="task-head"><h3>87. The last lines of a log</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>A log can be huge, and lines from a file come one at a time. Write <code>tail(lines, n)</code>: return a list of the last <code>n</code> lines. <code>lines</code> may be a list, an iterator or a generator, so do not load the whole log into memory.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 87. The last lines of a log">from collections import deque
+
+def tail(lines, n):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> The slice <code>lines[-n:]</code> does not work on a generator: you can only loop over it.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>deque(lines, maxlen=n)</code> goes through the lines and keeps only the last <code>n</code>: old ones drop out by themselves.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Return a list: <code>list(...)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>from collections import deque
+
+def tail(lines, n):
+    return list(deque(lines, maxlen=n))</code></pre></details>
+<template data-kind="tests">case('tail(["a", "b", "c", "d"], 2)', ["c", "d"])
+case('tail(iter(["a", "b", "c"]), 5)', ["a", "b", "c"], "There may be fewer lines than n")
+case('tail((f"line {i}" for i in range(100000)), 3)', ["line 99997", "line 99998", "line 99999"], "Lines come one at a time, as from a file: the slice [-n:] does not work here")
+case('tail(["a"], 0)', [])</template>
+</article>
+<article class="task reveal" data-task="versions" data-level="easy">
+<div class="task-head"><h3>88. Comparing versions</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Write <code>compare_versions(a, b)</code> for versions like <code>1.10.2</code>: return <code>1</code> if <code>a</code> is newer, <code>-1</code> if it is older, and <code>0</code> if the versions are equal. Missing parts count as zeros: <code>2.0</code> and <code>2.0.0</code> are the same version.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 88. Comparing versions">def compare_versions(a, b):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Strings are compared character by character, and <code>"10" &lt; "9"</code>. Turn the parts into numbers: <code>[int(part) for part in a.split(".")]</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Add zeros to the shorter list: <code>x += [0] * (length - len(x))</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Python compares lists of numbers item by item: <code>[1, 10] &gt; [1, 9]</code>. Two comparisons give the answer: <code>(x &gt; y) - (x &lt; y)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def compare_versions(a, b):
+    x = [int(part) for part in a.split(".")]
+    y = [int(part) for part in b.split(".")]
+    length = max(len(x), len(y))
+    x += [0] * (length - len(x))
+    y += [0] * (length - len(y))
+    return (x &gt; y) - (x &lt; y)</code></pre></details>
+<template data-kind="tests">case('compare_versions("1.10.0", "1.9.3")', 1, "Parts are compared as numbers: 10 is greater than 9")
+case('compare_versions("5.2.8", "6.0")', -1)
+case('compare_versions("2.0", "2.0.0")', 0, "Missing parts count as zeros")
+case('compare_versions("3.13.1", "3.13.1")', 0)</template>
+</article>
+<article class="task reveal" data-task="compress" data-level="medium">
+<div class="task-head"><h3>89. Squeezing repeats</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Write <code>compress(text)</code>: replace every run of the same character in a row with the character and the run’s length. If the character is alone, do not write a number. <code>aaabcc</code> becomes <code>a3bc2</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 89. Squeezing repeats">def compress(text):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>itertools.groupby(text)</code> splits a string into runs of the same character and yields pairs <code>(character, run)</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> The length of a run is <code>len(list(group))</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Without <code>groupby</code>: go through the string and count how many times in a row the current character repeats.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>from itertools import groupby
+
+def compress(text):
+    parts = []
+    for ch, group in groupby(text):
+        count = len(list(group))
+        parts.append(ch + str(count) if count &gt; 1 else ch)
+    return "".join(parts)</code></pre></details>
+<template data-kind="tests">case('compress("aaabcc")', "a3bc2")
+case('compress("abc")', "abc", "A single character has no number")
+case('compress("aabaa")', "a2ba2", "Only repeats in a row count")
+case('compress("zzzzzzzzzzzz")', "z12", "The number may have two digits")
+case('compress("")', "")</template>
+</article>
+<article class="task reveal" data-task="find_pair" data-level="medium">
+<div class="task-head"><h3>90. Two items for a budget</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Write <code>find_pair(prices, budget)</code>: find two different items whose prices add up to exactly <code>budget</code> and return the pair of their indexes <code>(i, j)</code>, where <code>i &lt; j</code>. If there is no such pair, return <code>None</code>. The list has at most one suitable pair.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 90. Two items for a budget">def find_pair(prices, budget):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Two nested loops work, but they are slow for a long list. One pass with a dictionary is enough.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Go through <code>enumerate(prices)</code> and keep the prices already seen and their indexes in a dictionary <code>seen</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> For the price <code>price</code> the partner is <code>budget - price</code>. If it is already in <code>seen</code>, the answer is found. Check before adding the current price.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def find_pair(prices, budget):
+    seen = {}
+    for j, price in enumerate(prices):
+        if budget - price in seen:
+            return seen[budget - price], j
+        seen[price] = j
+    return None</code></pre></details>
+<template data-kind="tests">case('find_pair([500, 1200, 300, 800], 1100)', (2, 3))
+case('find_pair([400, 400], 800)', (0, 1), "Equal prices of different items are fine")
+case('find_pair([700], 1400)', None, "One item cannot be taken twice")
+case('find_pair([100, 200], 1000)', None)</template>
+</article>
+<article class="task reveal" data-task="comments" data-level="medium">
+<div class="task-head"><h3>91. A comment tree</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>A comment has replies, and the replies have their own replies. Each comment is a dictionary with the keys <code>text</code> and <code>replies</code> (a list of the same kind of dictionaries). Write <code>count_comments(comments)</code>: count all comments in the list at every level.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 91. A comment tree">def count_comments(comments):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> The replies are built the same way as the whole list. So the function can count them by calling itself: <code>count_comments(comment["replies"])</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Each comment gives <code>1</code> plus the number of comments in its replies.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> The recursion stops by itself: for an empty list of replies the loop does not take a single step.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def count_comments(comments):
+    total = 0
+    for comment in comments:
+        total += 1 + count_comments(comment["replies"])
+    return total</code></pre></details>
+<template data-kind="tests">T = [
+    {"text": "A", "replies": [
+        {"text": "A.1", "replies": []},
+        {"text": "A.2", "replies": [{"text": "A.2.1", "replies": []}]},
+    ]},
+    {"text": "B", "replies": []},
+]
+DEEP = []
+level = DEEP
+for i in range(50):
+    item = {"text": str(i), "replies": []}
+    level.append(item)
+    level = item["replies"]
+case('count_comments(T)', 5)
+case('count_comments([])', 0)
+case('count_comments(DEEP)', 50, "Nesting can be of any depth: the function calls itself")</template>
+</article>
+<article class="task reveal" data-task="rate_limit" data-level="medium">
+<div class="task-head"><h3>92. Rate limiting</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>An API allows no more than <code>limit</code> requests in <code>window</code> seconds. Finish the <code>RateLimiter</code> class: the method <code>allow(now)</code> gets the request time in seconds and returns <code>True</code> if fewer than <code>limit</code> accepted requests fall in the last <code>window</code> seconds (those with <code>now - t &lt; window</code>), and remembers this request. Otherwise it returns <code>False</code>; a rejected request is not remembered.</p>
+<textarea class="editor-area" rows="10" spellcheck="false" aria-label="Solution: 92. Rate limiting">class RateLimiter:
+    def __init__(self, limit, window):
+        self.limit = limit
+        self.window = window
+
+    def allow(self, now):
+        # your code
+        pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Keep the times of accepted requests in a queue: <code>self.times = deque()</code> from <code>collections</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> At the start of <code>allow</code> remove outdated marks on the left: <code>while self.times and now - self.times[0] &gt;= self.window: self.times.popleft()</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> If the queue has fewer than <code>limit</code> marks, add <code>now</code> and return <code>True</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>from collections import deque
+
+
+class RateLimiter:
+    def __init__(self, limit, window):
+        self.limit = limit
+        self.window = window
+        self.times = deque()
+
+    def allow(self, now):
+        while self.times and now - self.times[0] &gt;= self.window:
+            self.times.popleft()
+        if len(self.times) &lt; self.limit:
+            self.times.append(now)
+            return True
+        return False</code></pre></details>
+<template data-kind="tests">r = RateLimiter(3, 10)
+case('[r.allow(t) for t in (0, 1, 2, 3)]', [True, True, True, False], "No more than 3 requests in 10 seconds")
+case('r.allow(10)', True, "The request from moment 0 is already outside the window: now - t &gt;= window")
+case('r.allow(10.5)', False, "A rejected request is not stored: the window now holds 1, 2 and 10")
+case('r.allow(12)', True, "The window moves: remove old marks")</template>
+</article>
+<article class="task reveal" data-task="shortest_path" data-level="hard">
+<div class="task-head"><h3>93. The shortest path through links</h3><span class="level level-hard"><span class="visually-hidden">Level: </span>Hard</span></div>
+<p>The <code>links</code> dictionary keeps, for every page, a list of the pages it links to. Write <code>shortest_path(links, start, goal)</code>: return the list of pages from <code>start</code> to <code>goal</code> with the fewest clicks. If the goal cannot be reached, return <code>None</code>. Pages with no links may be missing from the dictionary.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 93. The shortest path through links">from collections import deque
+
+def shortest_path(links, start, goal):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 4</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Breadth-first search: first all pages one click away, then two clicks away, and so on. It is done with a queue <code>deque([start])</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> The <code>previous</code> dictionary remembers where you came to a page from: <code>previous = {start: None}</code>. It also protects against cycles: do not add a page that is already in it.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> When you take <code>goal</code> out of the queue, walk back through <code>previous</code> to <code>None</code> and reverse the list.</li>
+<li hidden tabindex="-1"><strong>Hint 4.</strong> A page’s links are <code>links.get(page, [])</code>: this way pages without links do not cause <code>KeyError</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>from collections import deque
+
+def shortest_path(links, start, goal):
+    previous = {start: None}
+    queue = deque([start])
+    while queue:
+        page = queue.popleft()
+        if page == goal:
+            path = []
+            while page is not None:
+                path.append(page)
+                page = previous[page]
+            return path[::-1]
+        for nxt in links.get(page, []):
+            if nxt not in previous:
+                previous[nxt] = page
+                queue.append(nxt)
+    return None</code></pre></details>
+<template data-kind="tests">SITE = {
+    "/": ["/blog", "/about"],
+    "/blog": ["/blog/1", "/blog/2"],
+    "/blog/2": ["/contacts"],
+    "/about": ["/contacts"],
+    "/contacts": ["/"],
+}
+case('shortest_path(SITE, "/", "/contacts")', ["/", "/about", "/contacts"], "The shortest path is needed: breadth-first search with a queue")
+case('shortest_path(SITE, "/blog/2", "/about")', ["/blog/2", "/contacts", "/", "/about"])
+case('shortest_path(SITE, "/", "/")', ["/"])
+case('shortest_path(SITE, "/blog/1", "/")', None, "The /blog/1 page has no links: links.get(page, [])")</template>
+</article>
+<article class="task reveal" data-task="lru" data-level="hard">
+<div class="task-head"><h3>94. An LRU cache</h3><span class="level level-hard"><span class="visually-hidden">Level: </span>Hard</span></div>
+<p>A cache keeps no more than <code>capacity</code> values. Finish the <code>LRUCache</code> class: <code>get(key)</code> returns the value or <code>None</code>, <code>put(key, value)</code> stores a value. When there is no room, the cache drops the key that has gone unused the longest. Both <code>get</code> and <code>put</code> count as using a key.</p>
+<textarea class="editor-area" rows="14" spellcheck="false" aria-label="Solution: 94. An LRU cache">class LRUCache:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.data = {}
+
+    def get(self, key):
+        # your code
+        pass
+
+    def put(self, key, value):
+        # your code
+        pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> A dictionary remembers the order keys were added in. Let the oldest key be at the start and the freshest at the end.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> To refresh a key, remove it and add it again: <code>value = self.data.pop(key)</code>, then <code>self.data[key] = value</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> The oldest key is the first one: <code>next(iter(self.data))</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>class LRUCache:
+    def __init__(self, capacity):
+        self.capacity = capacity
+        self.data = {}
+
+    def get(self, key):
+        if key not in self.data:
+            return None
+        value = self.data.pop(key)
+        self.data[key] = value
+        return value
+
+    def put(self, key, value):
+        self.data.pop(key, None)
+        self.data[key] = value
+        if len(self.data) &gt; self.capacity:
+            oldest = next(iter(self.data))
+            del self.data[oldest]</code></pre></details>
+<template data-kind="tests">c = LRUCache(2)
+c.put("a", 1)
+c.put("b", 2)
+case('c.get("a")', 1)
+case('(c.put("c", 3), c.get("b"))[1]', None, "The key unused for the longest time is dropped: b, not a")
+case('c.get("a")', 1)
+case('c.get("c")', 3)
+case('(c.put("a", 10), c.put("d", 4), c.get("c"))[2]', None, "put for an existing key also makes it fresh")
+case('c.get("a")', 10)</template>
 </article>
 </div>
 </section>

@@ -113,6 +113,14 @@ SECTIONS = [
                  "en": "A server must not crash because of one bad request: catch the errors you expect, describe your own with classes, always close resources."},
         "tasks": ["safe_div", "parse_age", "split_numbers", "not_found", "app_errors", "respond", "run_query", "config_error", "transaction"],
     },
+    {
+        "id": "algo",
+        "title": {"ru": "Алгоритмы и структуры данных", "kk": "Алгоритмдер мен деректер құрылымдары", "en": "Algorithms and data structures"},
+        "lead": {"ru": "Стек, очередь, словарь и рекурсия: на них держатся кэши, ограничение запросов и обход ссылок сайта.",
+                 "kk": "Стек, кезек, сөздік және рекурсия: кэштер, сұрауларды шектеу және сайт сілтемелерін аралау солардың үстінде тұр.",
+                 "en": "A stack, a queue, a dictionary and recursion: caches, rate limits and walking a site’s links rest on them."},
+        "tasks": ["brackets", "tail", "versions", "compress", "find_pair", "comments", "rate_limit", "shortest_path", "lru"],
+    },
 ]
 
 TASKS = {
@@ -1510,6 +1518,179 @@ TASKS = {
                  "case('S', {\"Ali\": 70, \"Dana\": 80}, \"После ошибки словарь возвращается к копии из __enter__\")\n"
                  "case('raises(lambda: transfer(S, \"Ali\", \"Erlan\", 10))', \"KeyError\")\n"
                  "case('S', {\"Ali\": 70, \"Dana\": 80}, \"Откат нужен при любой ошибке, не только ValueError\")",
+    },
+    "brackets": {
+        "level": "easy",
+        "title": {"ru": "Скобки на месте"},
+        "text": {"ru": "Редактор кода подсвечивает лишние скобки. Напишите <code>is_balanced(text)</code>: верните <code>True</code>, если каждая скобка <code>( [ {</code> закрыта своей парой в правильном порядке, иначе <code>False</code>. Остальные символы не важны."},
+        "starter": "def is_balanced(text):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Стек — список, где добавляют <code>append</code> и забирают <code>pop</code> с одного конца. Открывающую скобку кладите в стек.",
+            "Закрывающая скобка должна совпасть с последней открытой. Пары удобно хранить словарём: <code>{\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}</code>.",
+            "Если стек пуст, а пришла закрывающая, — ошибка. В конце стек тоже должен быть пуст.",
+        ]},
+        "solution": "def is_balanced(text):\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for ch in text:\n        if ch in \"([{\":\n            stack.append(ch)\n        elif ch in pairs:\n            if not stack or stack.pop() != pairs[ch]:\n                return False\n    return not stack",
+        "tests": "case('is_balanced(\"print(len([1, 2]))\")', True)\n"
+                 "case('is_balanced(\"{[()]}\")', True)\n"
+                 "case('is_balanced(\"([)]\")', False, \"Закрывается не та скобка: одного счётчика мало, нужен стек\")\n"
+                 "case('is_balanced(\"(()\")', False, \"В конце все скобки должны быть закрыты\")\n"
+                 "case('is_balanced(\"())(\")', False, \"Закрывающая скобка без открывающей\")\n"
+                 "case('is_balanced(\"\")', True)",
+    },
+    "tail": {
+        "level": "easy",
+        "title": {"ru": "Последние строки лога"},
+        "text": {"ru": "Лог бывает огромным, и строки из файла приходят по одной. Напишите <code>tail(lines, n)</code>: верните список последних <code>n</code> строк. <code>lines</code> может быть списком, итератором или генератором, поэтому весь лог в память не загружайте."},
+        "starter": "from collections import deque\n\ndef tail(lines, n):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Срез <code>lines[-n:]</code> у генератора не работает: его можно только перебирать.",
+            "<code>deque(lines, maxlen=n)</code> перебирает строки и хранит только последние <code>n</code>: старые выпадают сами.",
+            "Верните список: <code>list(...)</code>.",
+        ]},
+        "solution": "from collections import deque\n\ndef tail(lines, n):\n    return list(deque(lines, maxlen=n))",
+        "tests": "case('tail([\"a\", \"b\", \"c\", \"d\"], 2)', [\"c\", \"d\"])\n"
+                 "case('tail(iter([\"a\", \"b\", \"c\"]), 5)', [\"a\", \"b\", \"c\"], \"Строк может прийти меньше n\")\n"
+                 "case('tail((f\"line {i}\" for i in range(100000)), 3)', [\"line 99997\", \"line 99998\", \"line 99999\"], \"Строки приходят по одной, как из файла: срез [-n:] здесь не работает\")\n"
+                 "case('tail([\"a\"], 0)', [])",
+    },
+    "versions": {
+        "level": "easy",
+        "title": {"ru": "Сравнить версии"},
+        "text": {"ru": "Напишите <code>compare_versions(a, b)</code> для версий вида <code>1.10.2</code>: верните <code>1</code>, если <code>a</code> новее, <code>-1</code>, если старее, и <code>0</code>, если версии равны. Недостающие части считаются нулями: <code>2.0</code> и <code>2.0.0</code> — одна версия."},
+        "starter": "def compare_versions(a, b):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Строки сравнивают посимвольно, и <code>\"10\" &lt; \"9\"</code>. Превратите части в числа: <code>[int(part) for part in a.split(\".\")]</code>.",
+            "Допишите нули в более короткий список: <code>x += [0] * (length - len(x))</code>.",
+            "Списки чисел Python сравнивает поэлементно: <code>[1, 10] &gt; [1, 9]</code>. Из двух сравнений получается ответ: <code>(x &gt; y) - (x &lt; y)</code>.",
+        ]},
+        "solution": "def compare_versions(a, b):\n    x = [int(part) for part in a.split(\".\")]\n    y = [int(part) for part in b.split(\".\")]\n    length = max(len(x), len(y))\n    x += [0] * (length - len(x))\n    y += [0] * (length - len(y))\n    return (x > y) - (x < y)",
+        "tests": "case('compare_versions(\"1.10.0\", \"1.9.3\")', 1, \"Части сравнивают как числа: 10 больше 9\")\n"
+                 "case('compare_versions(\"5.2.8\", \"6.0\")', -1)\n"
+                 "case('compare_versions(\"2.0\", \"2.0.0\")', 0, \"Недостающие части считаются нулями\")\n"
+                 "case('compare_versions(\"3.13.1\", \"3.13.1\")', 0)",
+    },
+    "compress": {
+        "level": "medium",
+        "title": {"ru": "Сжать повторы"},
+        "text": {"ru": "Напишите <code>compress(text)</code>: замените каждую серию одинаковых символов подряд на символ и длину серии. Если символ один, число не пишите. Из <code>aaabcc</code> получается <code>a3bc2</code>."},
+        "starter": "def compress(text):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>itertools.groupby(text)</code> разбивает строку на серии одинаковых символов подряд и выдаёт пары <code>(символ, серия)</code>.",
+            "Длина серии — <code>len(list(group))</code>.",
+            "Без <code>groupby</code>: идите по строке и считайте, сколько раз подряд повторился текущий символ.",
+        ]},
+        "solution": "from itertools import groupby\n\ndef compress(text):\n    parts = []\n    for ch, group in groupby(text):\n        count = len(list(group))\n        parts.append(ch + str(count) if count > 1 else ch)\n    return \"\".join(parts)",
+        "tests": "case('compress(\"aaabcc\")', \"a3bc2\")\n"
+                 "case('compress(\"abc\")', \"abc\", \"Одиночный символ — без числа\")\n"
+                 "case('compress(\"aabaa\")', \"a2ba2\", \"Считаются только повторы подряд\")\n"
+                 "case('compress(\"zzzzzzzzzzzz\")', \"z12\", \"Число может быть двузначным\")\n"
+                 "case('compress(\"\")', \"\")",
+    },
+    "find_pair": {
+        "level": "medium",
+        "title": {"ru": "Два товара на бюджет"},
+        "text": {"ru": "Напишите <code>find_pair(prices, budget)</code>: найдите два разных товара, цены которых в сумме дают ровно <code>budget</code>, и верните пару их индексов <code>(i, j)</code>, где <code>i &lt; j</code>. Если такой пары нет, верните <code>None</code>. Подходящая пара в списке не больше одной."},
+        "starter": "def find_pair(prices, budget):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Два вложенных цикла работают, но для длинного списка медленно. Хватит одного прохода со словарём.",
+            "Идите по <code>enumerate(prices)</code> и храните в словаре <code>seen</code> уже встреченные цены и их индексы.",
+            "Для цены <code>price</code> пара — это <code>budget - price</code>. Если она уже есть в <code>seen</code>, ответ найден. Проверяйте до того, как добавить текущую цену.",
+        ]},
+        "solution": "def find_pair(prices, budget):\n    seen = {}\n    for j, price in enumerate(prices):\n        if budget - price in seen:\n            return seen[budget - price], j\n        seen[price] = j\n    return None",
+        "tests": "case('find_pair([500, 1200, 300, 800], 1100)', (2, 3))\n"
+                 "case('find_pair([400, 400], 800)', (0, 1), \"Одинаковые цены у разных товаров — подходят\")\n"
+                 "case('find_pair([700], 1400)', None, \"Один товар нельзя взять дважды\")\n"
+                 "case('find_pair([100, 200], 1000)', None)",
+    },
+    "comments": {
+        "level": "medium",
+        "title": {"ru": "Дерево комментариев"},
+        "text": {"ru": "У комментария есть ответы, у ответов — свои ответы. Каждый комментарий — словарь с ключами <code>text</code> и <code>replies</code> (список таких же словарей). Напишите <code>count_comments(comments)</code>: посчитайте все комментарии в списке на всех уровнях."},
+        "starter": "def count_comments(comments):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Ответы устроены так же, как весь список. Значит, функция может посчитать их, вызвав сама себя: <code>count_comments(comment[\"replies\"])</code>.",
+            "Каждый комментарий даёт <code>1</code> плюс число комментариев в его ответах.",
+            "Рекурсия останавливается сама: у пустого списка ответов цикл не делает ни шага.",
+        ]},
+        "solution": "def count_comments(comments):\n    total = 0\n    for comment in comments:\n        total += 1 + count_comments(comment[\"replies\"])\n    return total",
+        "tests": "T = [\n"
+                 "    {\"text\": \"A\", \"replies\": [\n"
+                 "        {\"text\": \"A.1\", \"replies\": []},\n"
+                 "        {\"text\": \"A.2\", \"replies\": [{\"text\": \"A.2.1\", \"replies\": []}]},\n"
+                 "    ]},\n"
+                 "    {\"text\": \"B\", \"replies\": []},\n"
+                 "]\n"
+                 "DEEP = []\n"
+                 "level = DEEP\n"
+                 "for i in range(50):\n"
+                 "    item = {\"text\": str(i), \"replies\": []}\n"
+                 "    level.append(item)\n"
+                 "    level = item[\"replies\"]\n"
+                 "case('count_comments(T)', 5)\n"
+                 "case('count_comments([])', 0)\n"
+                 "case('count_comments(DEEP)', 50, \"Вложенность бывает любой глубины: функция вызывает сама себя\")",
+    },
+    "rate_limit": {
+        "level": "medium",
+        "title": {"ru": "Ограничение запросов"},
+        "text": {"ru": "API разрешает не больше <code>limit</code> запросов за <code>window</code> секунд. Допишите класс <code>RateLimiter</code>: метод <code>allow(now)</code> получает время запроса в секундах и возвращает <code>True</code>, если среди принятых запросов за последние <code>window</code> секунд (у которых <code>now - t &lt; window</code>) меньше <code>limit</code>, — и запоминает этот запрос. Иначе возвращает <code>False</code>; отклонённый запрос не запоминается."},
+        "starter": "class RateLimiter:\n    def __init__(self, limit, window):\n        self.limit = limit\n        self.window = window\n\n    def allow(self, now):\n        # ваш код\n        pass",
+        "hints": {"ru": [
+            "Храните времена принятых запросов в очереди: <code>self.times = deque()</code> из <code>collections</code>.",
+            "В начале <code>allow</code> уберите слева устаревшие отметки: <code>while self.times and now - self.times[0] &gt;= self.window: self.times.popleft()</code>.",
+            "Если в очереди меньше <code>limit</code> отметок, добавьте <code>now</code> и верните <code>True</code>.",
+        ]},
+        "solution": "from collections import deque\n\n\nclass RateLimiter:\n    def __init__(self, limit, window):\n        self.limit = limit\n        self.window = window\n        self.times = deque()\n\n    def allow(self, now):\n        while self.times and now - self.times[0] >= self.window:\n            self.times.popleft()\n        if len(self.times) < self.limit:\n            self.times.append(now)\n            return True\n        return False",
+        "tests": "r = RateLimiter(3, 10)\n"
+                 "case('[r.allow(t) for t in (0, 1, 2, 3)]', [True, True, True, False], \"Не больше 3 запросов за 10 секунд\")\n"
+                 "case('r.allow(10)', True, \"Запрос из момента 0 уже вне окна: now - t >= window\")\n"
+                 "case('r.allow(10.5)', False, \"Отклонённый запрос не запоминается: в окне сейчас 1, 2 и 10\")\n"
+                 "case('r.allow(12)', True, \"Окно сдвигается: старые отметки убирайте\")",
+    },
+    "shortest_path": {
+        "level": "hard",
+        "title": {"ru": "Кратчайший путь по ссылкам"},
+        "text": {"ru": "Словарь <code>links</code> хранит для каждой страницы список страниц, на которые она ссылается. Напишите <code>shortest_path(links, start, goal)</code>: верните список страниц от <code>start</code> до <code>goal</code> с наименьшим числом переходов. Если дойти нельзя, верните <code>None</code>. Страницы, с которых ссылок нет, в словаре может не быть."},
+        "starter": "from collections import deque\n\ndef shortest_path(links, start, goal):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Обход в ширину: сначала все страницы в одном переходе, потом в двух и так далее. Его делают очередью <code>deque([start])</code>.",
+            "Словарь <code>previous</code> запоминает, откуда пришли на страницу: <code>previous = {start: None}</code>. Он же защищает от циклов: страницу, которая уже есть в нём, второй раз не добавляйте.",
+            "Когда достали из очереди <code>goal</code>, пройдите по <code>previous</code> назад до <code>None</code> и разверните список.",
+            "Ссылки страницы — <code>links.get(page, [])</code>: так страницы без ссылок не вызовут <code>KeyError</code>.",
+        ]},
+        "solution": "from collections import deque\n\ndef shortest_path(links, start, goal):\n    previous = {start: None}\n    queue = deque([start])\n    while queue:\n        page = queue.popleft()\n        if page == goal:\n            path = []\n            while page is not None:\n                path.append(page)\n                page = previous[page]\n            return path[::-1]\n        for nxt in links.get(page, []):\n            if nxt not in previous:\n                previous[nxt] = page\n                queue.append(nxt)\n    return None",
+        "tests": "SITE = {\n"
+                 "    \"/\": [\"/blog\", \"/about\"],\n"
+                 "    \"/blog\": [\"/blog/1\", \"/blog/2\"],\n"
+                 "    \"/blog/2\": [\"/contacts\"],\n"
+                 "    \"/about\": [\"/contacts\"],\n"
+                 "    \"/contacts\": [\"/\"],\n"
+                 "}\n"
+                 "case('shortest_path(SITE, \"/\", \"/contacts\")', [\"/\", \"/about\", \"/contacts\"], \"Нужен самый короткий путь: обход в ширину с очередью\")\n"
+                 "case('shortest_path(SITE, \"/blog/2\", \"/about\")', [\"/blog/2\", \"/contacts\", \"/\", \"/about\"])\n"
+                 "case('shortest_path(SITE, \"/\", \"/\")', [\"/\"])\n"
+                 "case('shortest_path(SITE, \"/blog/1\", \"/\")', None, \"Со страницы /blog/1 ссылок нет: links.get(page, [])\")",
+    },
+    "lru": {
+        "level": "hard",
+        "title": {"ru": "LRU-кэш"},
+        "text": {"ru": "Кэш хранит не больше <code>capacity</code> значений. Допишите класс <code>LRUCache</code>: <code>get(key)</code> возвращает значение или <code>None</code>, <code>put(key, value)</code> сохраняет значение. Когда места не хватает, кэш выбрасывает ключ, к которому дольше всех не обращались. Обращение — это и <code>get</code>, и <code>put</code>."},
+        "starter": "class LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.data = {}\n\n    def get(self, key):\n        # ваш код\n        pass\n\n    def put(self, key, value):\n        # ваш код\n        pass",
+        "hints": {"ru": [
+            "Словарь помнит порядок добавления ключей. Пусть в начале будет самый старый ключ, а в конце — самый свежий.",
+            "Чтобы освежить ключ, удалите его и добавьте снова: <code>value = self.data.pop(key)</code>, потом <code>self.data[key] = value</code>.",
+            "Самый старый ключ — первый: <code>next(iter(self.data))</code>.",
+        ]},
+        "solution": "class LRUCache:\n    def __init__(self, capacity):\n        self.capacity = capacity\n        self.data = {}\n\n    def get(self, key):\n        if key not in self.data:\n            return None\n        value = self.data.pop(key)\n        self.data[key] = value\n        return value\n\n    def put(self, key, value):\n        self.data.pop(key, None)\n        self.data[key] = value\n        if len(self.data) > self.capacity:\n            oldest = next(iter(self.data))\n            del self.data[oldest]",
+        "tests": "c = LRUCache(2)\n"
+                 "c.put(\"a\", 1)\n"
+                 "c.put(\"b\", 2)\n"
+                 "case('c.get(\"a\")', 1)\n"
+                 "case('(c.put(\"c\", 3), c.get(\"b\"))[1]', None, \"Выбрасывается ключ, к которому дольше всех не обращались: b, а не a\")\n"
+                 "case('c.get(\"a\")', 1)\n"
+                 "case('c.get(\"c\")', 3)\n"
+                 "case('(c.put(\"a\", 10), c.put(\"d\", 4), c.get(\"c\"))[2]', None, \"put для существующего ключа тоже делает его свежим\")\n"
+                 "case('c.get(\"a\")', 10)",
     },
 }
 
