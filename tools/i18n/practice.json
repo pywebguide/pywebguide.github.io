@@ -882,6 +882,81 @@
      "Қолтаңба <code>body</code> бөлігінен есептеледі, <code>hmac.compare_digest(sent.encode(), expected.encode())</code> арқылы салыстырыңыз: байттар кез келген таңбада қатесіз салыстырылады.",
      "<code>base64.urlsafe_b64decode</code> ұзындықтың 4-ке еселі болуын талап етеді. Кесілген <code>=</code> белгілерін қайтарыңыз: <code>body + \"=\" * (-len(body) % 4)</code>, ал нәтижені <code>json.loads</code> арқылы талдаңыз."
     ]
+   },
+   "countdown": {
+    "title": "Кері санау",
+    "text": "<code>countdown(n)</code> генераторын жазыңыз: ол <code>n</code>-нен 1-ге дейінгі сандарды бір-бірден береді. Генератор — ішінде <code>yield</code> бар функция.",
+    "hints": [
+     "<code>yield n</code> мәнді береді де, функцияны кідіртеді. Келесі сұрау жұмысты келесі жолдан жалғастырады.",
+     "Цикл: <code>while n &gt; 0:</code>, ішінде <code>yield n</code> және <code>n -= 1</code>."
+    ]
+   },
+   "clean_lines": {
+    "title": "Таза жолдар",
+    "text": "<code>clean_lines(lines)</code> генераторын жазыңыз: әр жолдың шеттеріндегі бос орындарды алып тастап, ол бос болмаса және <code>#</code> белгісінен басталмаса, оны беріңіз.",
+    "hints": [
+     "Кәдімгі <code>for line in lines:</code> циклі, тек тізімге қосудың орнына — <code>yield line</code>.",
+     "Бос жол жалған мән: <code>if line and not line.startswith(\"#\"):</code>."
+    ]
+   },
+   "first_match": {
+    "title": "Бірінші сәйкесі",
+    "text": "<code>first_match(items, predicate, default=None)</code> функциясын жазыңыз: <code>predicate(элемент)</code> ақиқат болатын бірінші элементті, ал ондай болмаса, <code>default</code> қайтарыңыз. Табылған элементтен кейінгілерін тексермеңіз.",
+    "hints": [
+     "<code>(item for item in items if predicate(item))</code> генератор өрнегі алдын ала ештеңе есептемейді: элементтер сұралғанда ғана тексеріледі.",
+     "<code>next(генератор, default)</code> бірінші элементті алады, ал олар болмаса, қатенің орнына <code>default</code> қайтарады."
+    ]
+   },
+   "running_total": {
+    "title": "Жинақталған қорытынды",
+    "text": "<code>running_total(values)</code> генераторын жазыңыз: басынан бастап ағымдағысын қоса алғандағы барлық сандардың қосындысын беріңіз. <code>5, 3, -2</code> сандарынан <code>5, 8, 6</code> шығады.",
+    "hints": [
+     "Қосындыны <code>total = 0</code> айнымалысында сақтап, әр санды қосыңыз да, <code>yield total</code> беріңіз.",
+     "<code>itertools</code> ішінде <code>accumulate</code> бар. Оны <code>yield from accumulate(values)</code> генераторға айналдырады."
+    ]
+   },
+   "batches": {
+    "title": "Ағыннан порциялар",
+    "text": "Жазбалар ағынмен келеді, олардың саны алдын ала белгісіз. <code>batches(items, size)</code> генераторын жазыңыз: <code>size</code> элементтен тұратын тізімдерді беріңіз, соңғысы қысқарақ болуы мүмкін. <code>items</code> — кез келген итерацияланатын объект, тіпті өте ұзын ағын: одан кезекті порцияға қанша керек болса, сонша оқыңыз.",
+    "hints": [
+     "Ағында <code>len()</code> мен кесінділер жұмыс істемейді. Одан итератор жасаңыз: <code>iterator = iter(items)</code>.",
+     "<code>list(islice(iterator, size))</code> келесі <code>size</code> элементті, ал ағын бітсе, азырақ алады.",
+     "Бос порция ағынның біткенін білдіреді: онда <code>return</code>, әйтпесе <code>yield batch</code>."
+    ]
+   },
+   "deltas": {
+    "title": "Алдыңғы күнмен айырма",
+    "text": "Сандар ағыны бар, мысалы, сайтқа күн сайын кірушілер. <code>deltas(values)</code> генераторын жазыңыз: әр сан мен алдыңғы санның айырмасын беріңіз. <code>values</code> итератор болуы мүмкін, сондықтан индекстерді қолданбаңыз.",
+    "hints": [
+     "<code>itertools.pairwise(values)</code> көрші жұптарды береді: <code>(a, b)</code>, <code>(b, c)</code>…",
+     "<code>pairwise</code> қолданбай: алдыңғы санды айнымалыда есте сақтаңыз. Бірінші санды <code>next(iterator, None)</code> алады."
+    ]
+   },
+   "all_items": {
+    "title": "API-дің барлық беті",
+    "text": "API тауарларды беттермен береді: <code>fetch(page)</code> <code>page</code> бетіндегі тауарлар тізімін (нөмірлеу 1-ден) немесе беттер біткенде бос тізім қайтарады. <code>all_items(fetch)</code> генераторын жазыңыз: тауарларды бір-бірден беріп, келесі бетті ағымдағы беттің тауарлары біткенде ғана сұраңыз.",
+    "hints": [
+     "Бет нөмірі бар <code>while True:</code> циклі. Бос жауап — шығу белгісі: <code>return</code>.",
+     "<code>yield from items</code> тізімнің барлық элементін бір-бірден береді.",
+     "Генератор жалқау: одан үш тауар сұраса, ол үшінші бетке жетпейді."
+    ]
+   },
+   "merge_streams": {
+    "title": "Екі ағынды біріктіру",
+    "text": "Екі оқиға ағыны өсу ретімен сұрыпталған. <code>merge(a, b)</code> генераторын жазыңыз: екі ағынның элементтерін өсу ретімен беріңіз. Ағындар өте ұзын болуы мүмкін, сондықтан оларды бір-бір элементтен оқып, тізімдерге жинамаңыз. Тең элементтердің екеуін де беріңіз.",
+    "hints": [
+     "Әр ағыннан бір ағымдағы элементті ұстаңыз: <code>x = next(a, END)</code>, мұнда <code>END = object()</code> — соңның белгісі.",
+     "Екеуі де бітпегенше кішісін беріп, сол ағыннан келесісін алыңыз.",
+     "Бір ағын біткенде, екіншісінің қалғанын <code>yield from</code> береді. Стандартты кітапханадағы дайын шешім — <code>heapq.merge(a, b)</code>."
+    ]
+   },
+   "walk": {
+    "title": "Қалталардағы барлық файл",
+    "text": "Қалталар сөздік түрінде сақталады: кілт — атау, мән — файл үшін <code>None</code> немесе қалта үшін дәл осындай сөздік. <code>walk(tree, prefix=\"\")</code> генераторын жазыңыз: барлық файлдардың <code>/</code> арқылы жазылған жолдарын кілттер ретімен беріңіз.",
+    "hints": [
+     "Файл үшін <code>prefix + name</code> беріңіз. Қалта бүкіл ағаш сияқты құрылған, сондықтан генератор өзін-өзі шақыра алады.",
+     "<code>yield from walk(child, prefix + name + \"/\")</code> ішкі генератор берген барлық мәнді сыртқа береді."
+    ]
    }
   },
   "code": [
@@ -1940,6 +2015,70 @@
    [
     "\"Строка без подписи — None, а не ошибка\"",
     "\"Қолтаңбасыз жол — қате емес, None\""
+   ],
+   [
+    "\"В функции нужен yield — тогда она возвращает генератор\"",
+    "\"Функцияда yield болуы керек — сонда ол генератор қайтарады\""
+   ],
+   [
+    "\"next() берёт у генератора следующее значение\"",
+    "\"next() генератордан келесі мәнді алады\""
+   ],
+   [
+    "\"Пробелы по краям убирает strip()\"",
+    "\"Шеттердегі бос орындарды strip() алып тастайды\""
+   ],
+   [
+    "\"Выдавайте строки через yield\"",
+    "\"Жолдарды yield арқылы беріңіз\""
+   ],
+   [
+    "\"После найденного элемента остальные не проверяйте\"",
+    "\"Табылған элементтен кейінгілерін тексермеңіз\""
+   ],
+   [
+    "\"Если ничего не нашлось — default\"",
+    "\"Ештеңе табылмаса — default\""
+   ],
+   [
+    "\"Выдавайте суммы через yield\"",
+    "\"Қосындыларды yield арқылы беріңіз\""
+   ],
+   [
+    "\"У итератора нет срезов: iter() и islice()\"",
+    "\"Итераторда кесінді жоқ: iter() және islice()\""
+   ],
+   [
+    "\"Не читайте весь поток сразу: берите по size элементов через islice\"",
+    "\"Бүкіл ағынды бірден оқымаңыз: islice арқылы size элементтен алыңыз\""
+   ],
+   [
+    "\"Из одного числа разницы не получить\"",
+    "\"Бір саннан айырма шықпайды\""
+   ],
+   [
+    "\"values может быть генератором: обращение по индексу не сработает\"",
+    "\"values генератор болуы мүмкін: индекс бойынша қатынау жұмыс істемейді\""
+   ],
+   [
+    "\"Для трёх товаров хватит двух страниц: не запрашивайте лишние\"",
+    "\"Үш тауарға екі бет жеткілікті: артығын сұрамаңыз\""
+   ],
+   [
+    "\"Равные элементы выдавайте оба\"",
+    "\"Тең элементтердің екеуін де беріңіз\""
+   ],
+   [
+    "\"Не читайте потоки целиком: берите по одному элементу через next()\"",
+    "\"Ағындарды толық оқымаңыз: next() арқылы бір-бір элементтен алыңыз\""
+   ],
+   [
+    "\"Пустая папка путей не даёт\"",
+    "\"Бос қалта жол бермейді\""
+   ],
+   [
+    "\"yield from выдаёт наружу значения вложенного генератора\"",
+    "\"yield from ішкі генератордың мәндерін сыртқа береді\""
    ]
   ]
  },
@@ -2825,6 +2964,81 @@
      "Check the signature first, and only then parse the data: a forgery does not even need to be read. <code>body, _, sent = token.rpartition(\".\")</code>.",
      "The signature is computed from <code>body</code>; compare with <code>hmac.compare_digest(sent.encode(), expected.encode())</code>: bytes compare without errors whatever the characters.",
      "<code>base64.urlsafe_b64decode</code> needs a length that is a multiple of 4. Put back the cut-off <code>=</code>: <code>body + \"=\" * (-len(body) % 4)</code>, and parse the result with <code>json.loads</code>."
+    ]
+   },
+   "countdown": {
+    "title": "A countdown",
+    "text": "Write a generator <code>countdown(n)</code>: it hands out the numbers from <code>n</code> down to 1, one at a time. A generator is a function that contains <code>yield</code>.",
+    "hints": [
+     "<code>yield n</code> gives a value and pauses the function. The next request continues from the following line.",
+     "A loop: <code>while n &gt; 0:</code>, with <code>yield n</code> and <code>n -= 1</code> inside."
+    ]
+   },
+   "clean_lines": {
+    "title": "Clean lines",
+    "text": "Write a generator <code>clean_lines(lines)</code>: strip the spaces at the edges of each line and hand it out if it is not empty and does not start with <code>#</code>.",
+    "hints": [
+     "An ordinary loop <code>for line in lines:</code>, only instead of adding to a list — <code>yield line</code>.",
+     "An empty string is falsy: <code>if line and not line.startswith(\"#\"):</code>."
+    ]
+   },
+   "first_match": {
+    "title": "The first one that fits",
+    "text": "Write <code>first_match(items, predicate, default=None)</code>: return the first item for which <code>predicate(item)</code> is true, or <code>default</code> if there is none. Do not check the items after the one you found.",
+    "hints": [
+     "The generator expression <code>(item for item in items if predicate(item))</code> computes nothing in advance: items are checked only when asked for.",
+     "<code>next(generator, default)</code> takes the first item, and if there are none, returns <code>default</code> instead of an error."
+    ]
+   },
+   "running_total": {
+    "title": "A running total",
+    "text": "Write a generator <code>running_total(values)</code>: hand out the sum of all numbers from the start up to and including the current one. <code>5, 3, -2</code> gives <code>5, 8, 6</code>.",
+    "hints": [
+     "Keep the sum in a variable <code>total = 0</code>, add each number and hand out <code>yield total</code>.",
+     "<code>itertools</code> has <code>accumulate</code>. <code>yield from accumulate(values)</code> turns it into a generator."
+    ]
+   },
+   "batches": {
+    "title": "Batches from a stream",
+    "text": "Records come as a stream, and how many there are is unknown in advance. Write a generator <code>batches(items, size)</code>: hand out lists of <code>size</code> items; the last one may be shorter. <code>items</code> is any iterable, even a very long stream: read from it exactly as much as the next batch needs.",
+    "hints": [
+     "<code>len()</code> and slices do not work on a stream. Turn it into an iterator: <code>iterator = iter(items)</code>.",
+     "<code>list(islice(iterator, size))</code> takes the next <code>size</code> items, or fewer if the stream has ended.",
+     "An empty batch means the stream has ended: then <code>return</code>, otherwise <code>yield batch</code>."
+    ]
+   },
+   "deltas": {
+    "title": "The difference from the day before",
+    "text": "There is a stream of numbers, for example site visitors per day. Write a generator <code>deltas(values)</code>: hand out the difference between each number and the previous one. <code>values</code> may be an iterator, so do not use indexes.",
+    "hints": [
+     "<code>itertools.pairwise(values)</code> hands out neighbouring pairs: <code>(a, b)</code>, <code>(b, c)</code>…",
+     "Without <code>pairwise</code>: remember the previous number in a variable. <code>next(iterator, None)</code> takes the first number."
+    ]
+   },
+   "all_items": {
+    "title": "All pages of an API",
+    "text": "An API returns items page by page: <code>fetch(page)</code> returns the list of items on page <code>page</code> (numbered from 1), or an empty list when the pages have run out. Write a generator <code>all_items(fetch)</code>: hand out the items one at a time, and request the next page only when the items of the current one have run out.",
+    "hints": [
+     "A <code>while True:</code> loop with a page number. An empty response is the signal to leave: <code>return</code>.",
+     "<code>yield from items</code> hands out all items of a list one by one.",
+     "A generator is lazy: if it is asked for three items, it will not get to the third page."
+    ]
+   },
+   "merge_streams": {
+    "title": "Merging two streams",
+    "text": "Two streams of events are already sorted in ascending order. Write a generator <code>merge(a, b)</code>: hand out the items of both streams in ascending order. The streams may be very long, so read them one item at a time and do not collect them into lists. Hand out both of any equal items.",
+    "hints": [
+     "Keep one current item from each stream: <code>x = next(a, END)</code>, where <code>END = object()</code> marks the end.",
+     "While neither has ended, hand out the smaller one and take the next item from the same stream.",
+     "When one stream ends, <code>yield from</code> hands out the rest of the other. The ready-made solution in the standard library is <code>heapq.merge(a, b)</code>."
+    ]
+   },
+   "walk": {
+    "title": "All files in the folders",
+    "text": "Folders are stored as a dictionary: the key is a name, the value is <code>None</code> for a file or the same kind of dictionary for a folder. Write a generator <code>walk(tree, prefix=\"\")</code>: hand out the paths to all files joined with <code>/</code>, in key order.",
+    "hints": [
+     "For a file hand out <code>prefix + name</code>. A folder is built the same way as the whole tree, so the generator can call itself.",
+     "<code>yield from walk(child, prefix + name + \"/\")</code> passes outwards everything the nested generator hands out."
     ]
    }
   },
@@ -3916,6 +4130,70 @@
    [
     "\"Строка без подписи — None, а не ошибка\"",
     "\"A string without a signature gives None, not an error\""
+   ],
+   [
+    "\"В функции нужен yield — тогда она возвращает генератор\"",
+    "\"The function needs yield — then it returns a generator\""
+   ],
+   [
+    "\"next() берёт у генератора следующее значение\"",
+    "\"next() takes the next value from a generator\""
+   ],
+   [
+    "\"Пробелы по краям убирает strip()\"",
+    "\"strip() removes the spaces at the edges\""
+   ],
+   [
+    "\"Выдавайте строки через yield\"",
+    "\"Hand out the lines with yield\""
+   ],
+   [
+    "\"После найденного элемента остальные не проверяйте\"",
+    "\"Do not check the items after the one you found\""
+   ],
+   [
+    "\"Если ничего не нашлось — default\"",
+    "\"If nothing is found — default\""
+   ],
+   [
+    "\"Выдавайте суммы через yield\"",
+    "\"Hand out the sums with yield\""
+   ],
+   [
+    "\"У итератора нет срезов: iter() и islice()\"",
+    "\"An iterator has no slices: iter() and islice()\""
+   ],
+   [
+    "\"Не читайте весь поток сразу: берите по size элементов через islice\"",
+    "\"Do not read the whole stream at once: take size items at a time with islice\""
+   ],
+   [
+    "\"Из одного числа разницы не получить\"",
+    "\"One number gives no difference\""
+   ],
+   [
+    "\"values может быть генератором: обращение по индексу не сработает\"",
+    "\"values may be a generator: indexing will not work\""
+   ],
+   [
+    "\"Для трёх товаров хватит двух страниц: не запрашивайте лишние\"",
+    "\"Two pages are enough for three items: do not request extra ones\""
+   ],
+   [
+    "\"Равные элементы выдавайте оба\"",
+    "\"Hand out both equal items\""
+   ],
+   [
+    "\"Не читайте потоки целиком: берите по одному элементу через next()\"",
+    "\"Do not read the streams whole: take one item at a time with next()\""
+   ],
+   [
+    "\"Пустая папка путей не даёт\"",
+    "\"An empty folder gives no paths\""
+   ],
+   [
+    "\"yield from выдаёт наружу значения вложенного генератора\"",
+    "\"yield from passes the nested generator’s values outwards\""
    ]
   ]
  }

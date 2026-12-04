@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Python exercises with auto-checking: 103 tasks — PyWeb Guide</title>
-  <meta name="description" content="103 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
+  <title>Python exercises with auto-checking: 112 tasks — PyWeb Guide</title>
+  <meta name="description" content="112 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <link rel="canonical" href="https://pywebguide.github.io/en/practice.html">
   <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/practice.html">
@@ -16,8 +16,8 @@
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:locale:alternate" content="kk_KZ">
   <meta property="og:site_name" content="PyWeb Guide">
-  <meta property="og:title" content="Python exercises with auto-checking: 103 tasks">
-  <meta property="og:description" content="103 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
+  <meta property="og:title" content="Python exercises with auto-checking: 112 tasks">
+  <meta property="og:description" content="112 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <meta property="og:url" content="https://pywebguide.github.io/en/practice.html">
   <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/practice.png">
   <meta property="og:image:type" content="image/png">
@@ -59,7 +59,7 @@
      "@type": "LearningResource",
      "@id": "https://pywebguide.github.io/en/practice.html#resource",
      "name": "Exercises with automatic checking",
-     "description": "103 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.",
+     "description": "112 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.",
      "url": "https://pywebguide.github.io/en/practice.html",
      "inLanguage": "en",
      "educationalLevel": "Beginner",
@@ -191,7 +191,7 @@
 <p>The first check loads Python: about 5 MB, which takes a few seconds.</p>
 </div>
 <div class="progress-box reveal">
-<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="103">103</span> exercises solved</p>
+<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="112">112</span> exercises solved</p>
 <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-tasks-fill></div></div>
 </div>
 </div>
@@ -210,6 +210,7 @@
 <a href="#exceptions">Errors and exceptions (9)</a>
 <a href="#algo">Algorithms and data structures (9)</a>
 <a href="#security">Security (9)</a>
+<a href="#generators">Generators and iterators (9)</a>
 </nav></div>
 <section class="section task-section" id="basics" aria-labelledby="basics-title">
 <div class="container">
@@ -3642,6 +3643,287 @@ case('verify_token(T, "k3y", 1000)', None, "Expired: now &gt;= exp")
 case('verify_token(T, "other", 999)', None, "With another key the signature does not match")
 case('verify_token(FAKE, "k3y", 999)', None, "The data was swapped, but the signature is from the old data")
 case('verify_token("garbage", "k3y", 999)', None, "A string without a signature gives None, not an error")</template>
+</article>
+</div>
+</section>
+<section class="section task-section" id="generators" aria-labelledby="generators-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="generators-title">Generators and iterators</h2>
+<p>yield hands out data one piece at a time: this is how big files, paged APIs and long streams are read without loading everything into memory.</p>
+</div>
+<article class="task reveal" data-task="countdown" data-level="easy">
+<div class="task-head"><h3>104. A countdown</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Write a generator <code>countdown(n)</code>: it hands out the numbers from <code>n</code> down to 1, one at a time. A generator is a function that contains <code>yield</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 104. A countdown">def countdown(n):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>yield n</code> gives a value and pauses the function. The next request continues from the following line.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> A loop: <code>while n &gt; 0:</code>, with <code>yield n</code> and <code>n -= 1</code> inside.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def countdown(n):
+    while n &gt; 0:
+        yield n
+        n -= 1</code></pre></details>
+<template data-kind="tests">case('list(countdown(3))', [3, 2, 1])
+case('list(countdown(0))', [])
+case('type(countdown(3)).__name__', "generator", "The function needs yield — then it returns a generator")
+case('next(countdown(5))', 5, "next() takes the next value from a generator")</template>
+</article>
+<article class="task reveal" data-task="clean_lines" data-level="easy">
+<div class="task-head"><h3>105. Clean lines</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Write a generator <code>clean_lines(lines)</code>: strip the spaces at the edges of each line and hand it out if it is not empty and does not start with <code>#</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 105. Clean lines">def clean_lines(lines):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> An ordinary loop <code>for line in lines:</code>, only instead of adding to a list — <code>yield line</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> An empty string is falsy: <code>if line and not line.startswith("#"):</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def clean_lines(lines):
+    for line in lines:
+        line = line.strip()
+        if line and not line.startswith("#"):
+            yield line</code></pre></details>
+<template data-kind="tests">case('list(clean_lines(["  a = 1 ", "", "# comment", "b = 2"]))', ["a = 1", "b = 2"])
+case('next(clean_lines(iter(["#x", "  ", " ok "])))', "ok", "strip() removes the spaces at the edges")
+case('type(clean_lines([])).__name__', "generator", "Hand out the lines with yield")</template>
+</article>
+<article class="task reveal" data-task="first_match" data-level="easy">
+<div class="task-head"><h3>106. The first one that fits</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Write <code>first_match(items, predicate, default=None)</code>: return the first item for which <code>predicate(item)</code> is true, or <code>default</code> if there is none. Do not check the items after the one you found.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 106. The first one that fits">def first_match(items, predicate, default=None):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> The generator expression <code>(item for item in items if predicate(item))</code> computes nothing in advance: items are checked only when asked for.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>next(generator, default)</code> takes the first item, and if there are none, returns <code>default</code> instead of an error.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def first_match(items, predicate, default=None):
+    return next((item for item in items if predicate(item)), default)</code></pre></details>
+<template data-kind="tests">SEEN = []
+def big(x):
+    SEEN.append(x)
+    return x &gt; 10
+case('first_match([3, 15, 8, 20], big)', 15)
+case('SEEN', [3, 15], "Do not check the items after the one you found")
+case('first_match([1, 2], big, -1)', -1, "If nothing is found — default")
+case('first_match([], big)', None)</template>
+</article>
+<article class="task reveal" data-task="running_total" data-level="easy">
+<div class="task-head"><h3>107. A running total</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Write a generator <code>running_total(values)</code>: hand out the sum of all numbers from the start up to and including the current one. <code>5, 3, -2</code> gives <code>5, 8, 6</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 107. A running total">def running_total(values):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Keep the sum in a variable <code>total = 0</code>, add each number and hand out <code>yield total</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>itertools</code> has <code>accumulate</code>. <code>yield from accumulate(values)</code> turns it into a generator.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def running_total(values):
+    total = 0
+    for value in values:
+        total += value
+        yield total</code></pre></details>
+<template data-kind="tests">case('list(running_total([5, 3, -2, 10]))', [5, 8, 6, 16])
+case('list(running_total([]))', [])
+case('list(running_total(x for x in [1, 1, 1]))', [1, 2, 3])
+case('type(running_total([])).__name__', "generator", "Hand out the sums with yield")</template>
+</article>
+<article class="task reveal" data-task="batches" data-level="medium">
+<div class="task-head"><h3>108. Batches from a stream</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Records come as a stream, and how many there are is unknown in advance. Write a generator <code>batches(items, size)</code>: hand out lists of <code>size</code> items; the last one may be shorter. <code>items</code> is any iterable, even a very long stream: read from it exactly as much as the next batch needs.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 108. Batches from a stream">from itertools import islice
+
+def batches(items, size):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>len()</code> and slices do not work on a stream. Turn it into an iterator: <code>iterator = iter(items)</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>list(islice(iterator, size))</code> takes the next <code>size</code> items, or fewer if the stream has ended.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> An empty batch means the stream has ended: then <code>return</code>, otherwise <code>yield batch</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>from itertools import islice
+
+def batches(items, size):
+    iterator = iter(items)
+    while True:
+        batch = list(islice(iterator, size))
+        if not batch:
+            return
+        yield batch</code></pre></details>
+<template data-kind="tests">from itertools import islice
+def stream():
+    for i in range(1, 100):
+        if i &gt; 7:
+            raise RuntimeError("read too far")
+        yield i
+case('list(batches([1, 2, 3, 4, 5], 2))', [[1, 2], [3, 4], [5]])
+case('list(batches([], 3))', [])
+case('list(batches(iter("abcde"), 2))', [["a", "b"], ["c", "d"], ["e"]], "An iterator has no slices: iter() and islice()")
+case('list(islice(batches(stream(), 3), 2))', [[1, 2, 3], [4, 5, 6]], "Do not read the whole stream at once: take size items at a time with islice")</template>
+</article>
+<article class="task reveal" data-task="deltas" data-level="medium">
+<div class="task-head"><h3>109. The difference from the day before</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>There is a stream of numbers, for example site visitors per day. Write a generator <code>deltas(values)</code>: hand out the difference between each number and the previous one. <code>values</code> may be an iterator, so do not use indexes.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 109. The difference from the day before">def deltas(values):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>itertools.pairwise(values)</code> hands out neighbouring pairs: <code>(a, b)</code>, <code>(b, c)</code>…</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Without <code>pairwise</code>: remember the previous number in a variable. <code>next(iterator, None)</code> takes the first number.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>from itertools import pairwise
+
+def deltas(values):
+    for prev, cur in pairwise(values):
+        yield cur - prev</code></pre></details>
+<template data-kind="tests">case('list(deltas([10, 15, 12, 20]))', [5, -3, 8])
+case('list(deltas(iter([7])))', [], "One number gives no difference")
+case('list(deltas(x * x for x in range(5)))', [1, 3, 5, 7], "values may be a generator: indexing will not work")
+case('type(deltas([])).__name__', "generator")</template>
+</article>
+<article class="task reveal" data-task="all_items" data-level="medium">
+<div class="task-head"><h3>110. All pages of an API</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>An API returns items page by page: <code>fetch(page)</code> returns the list of items on page <code>page</code> (numbered from 1), or an empty list when the pages have run out. Write a generator <code>all_items(fetch)</code>: hand out the items one at a time, and request the next page only when the items of the current one have run out.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 110. All pages of an API">def all_items(fetch):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> A <code>while True:</code> loop with a page number. An empty response is the signal to leave: <code>return</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>yield from items</code> hands out all items of a list one by one.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> A generator is lazy: if it is asked for three items, it will not get to the third page.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def all_items(fetch):
+    page = 1
+    while True:
+        items = fetch(page)
+        if not items:
+            return
+        yield from items
+        page += 1</code></pre></details>
+<template data-kind="tests">from itertools import islice
+CALLS = []
+def fetch(page):
+    CALLS.append(page)
+    data = {1: ["a", "b"], 2: ["c", "d"], 3: ["e"]}
+    return data.get(page, [])
+case('list(all_items(fetch))', ["a", "b", "c", "d", "e"])
+case('(CALLS.clear(), list(islice(all_items(fetch), 3)), CALLS)[2]', [1, 2], "Two pages are enough for three items: do not request extra ones")
+case('type(all_items(fetch)).__name__', "generator")</template>
+</article>
+<article class="task reveal" data-task="merge_streams" data-level="hard">
+<div class="task-head"><h3>111. Merging two streams</h3><span class="level level-hard"><span class="visually-hidden">Level: </span>Hard</span></div>
+<p>Two streams of events are already sorted in ascending order. Write a generator <code>merge(a, b)</code>: hand out the items of both streams in ascending order. The streams may be very long, so read them one item at a time and do not collect them into lists. Hand out both of any equal items.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 111. Merging two streams">def merge(a, b):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Keep one current item from each stream: <code>x = next(a, END)</code>, where <code>END = object()</code> marks the end.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> While neither has ended, hand out the smaller one and take the next item from the same stream.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> When one stream ends, <code>yield from</code> hands out the rest of the other. The ready-made solution in the standard library is <code>heapq.merge(a, b)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>END = object()
+
+def merge(a, b):
+    a, b = iter(a), iter(b)
+    x, y = next(a, END), next(b, END)
+    while x is not END and y is not END:
+        if x &lt;= y:
+            yield x
+            x = next(a, END)
+        else:
+            yield y
+            y = next(b, END)
+    if x is not END:
+        yield x
+        yield from a
+    if y is not END:
+        yield y
+        yield from b</code></pre></details>
+<template data-kind="tests">from itertools import islice
+def stream(start):
+    for i in range(start, 100, 2):
+        if i &gt; 12:
+            raise RuntimeError("read too far")
+        yield i
+case('list(merge([1, 4, 9], [2, 3, 10, 11]))', [1, 2, 3, 4, 9, 10, 11])
+case('list(merge([], [5, 6]))', [5, 6])
+case('list(merge([1, 2], [1, 2]))', [1, 1, 2, 2], "Hand out both equal items")
+case('list(islice(merge(stream(0), stream(1)), 6))', [0, 1, 2, 3, 4, 5], "Do not read the streams whole: take one item at a time with next()")
+case('type(merge([], [])).__name__', "generator")</template>
+</article>
+<article class="task reveal" data-task="walk" data-level="hard">
+<div class="task-head"><h3>112. All files in the folders</h3><span class="level level-hard"><span class="visually-hidden">Level: </span>Hard</span></div>
+<p>Folders are stored as a dictionary: the key is a name, the value is <code>None</code> for a file or the same kind of dictionary for a folder. Write a generator <code>walk(tree, prefix="")</code>: hand out the paths to all files joined with <code>/</code>, in key order.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 112. All files in the folders">def walk(tree, prefix=""):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> For a file hand out <code>prefix + name</code>. A folder is built the same way as the whole tree, so the generator can call itself.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>yield from walk(child, prefix + name + "/")</code> passes outwards everything the nested generator hands out.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def walk(tree, prefix=""):
+    for name, child in tree.items():
+        if child is None:
+            yield prefix + name
+        else:
+            yield from walk(child, prefix + name + "/")</code></pre></details>
+<template data-kind="tests">TREE = {
+    "src": {"app.py": None, "static": {"site.css": None, "logo.png": None}},
+    "README.md": None,
+    "empty": {},
+}
+case('list(walk(TREE))', ["src/app.py", "src/static/site.css", "src/static/logo.png", "README.md"], "An empty folder gives no paths")
+case('list(walk({}))', [])
+case('next(walk(TREE))', "src/app.py", "yield from passes the nested generator’s values outwards")
+case('type(walk(TREE)).__name__', "generator")</template>
 </article>
 </div>
 </section>

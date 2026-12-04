@@ -15,7 +15,7 @@
 
 - **Python from scratch:** 18 short lessons. Every example has a Run button, and the code runs on the page.
 - **HTML, CSS and a JavaScript minimum:** tags and forms, then the DOM, events and `fetch` explained through Python, with a to-do list that runs on the page.
-- **152 exercises with automatic checking:** hints, a solution and an explanation when the code fails, in plain words.
+- **161 exercises with automatic checking:** hints, a solution and an explanation when the code fails, in plain words.
 - **How a website works:** requests and responses, routes, templates and forms, databases and SQL, sign-in and sessions, REST APIs, testing, Git.
 - **Django or Flask:** a mini quiz suggests which one to start with. FastAPI is covered too.
 - **First project, a to-do list** with Flask or Django, step by step. Every step shows the terminal output and has its code as a `.zip`. The Flask version can be tried right on the page: the app runs in the browser, and every click goes through Flask's test client.
@@ -62,6 +62,6 @@ The course was made by a student of North Kazakhstan University.
 
 ---
 
-**РУС.** Бесплатный интерактивный курс: от первой строки на Python до своего сайта на Flask или Django. Python работает прямо в браузере, ничего не нужно устанавливать, регистрация не нужна. Есть 18 уроков, 152 задач с автопроверкой и первый проект по шагам. → [pywebguide.github.io](https://pywebguide.github.io/)
+**РУС.** Бесплатный интерактивный курс: от первой строки на Python до своего сайта на Flask или Django. Python работает прямо в браузере, ничего не нужно устанавливать, регистрация не нужна. Есть 18 уроков, 161 задач с автопроверкой и первый проект по шагам. → [pywebguide.github.io](https://pywebguide.github.io/)
 
-**ҚАЗ.** Тегін интерактивті курс: Python-дағы алғашқы жолдан Flask немесе Django-дағы өз сайтыңызға дейін. Python тікелей браузерде жұмыс істейді, ештеңе орнатудың және тіркелудің қажеті жоқ. 18 сабақ, автоматты тексерілетін 152 тапсырма және қадамдық алғашқы жоба бар. → [pywebguide.github.io/kk](https://pywebguide.github.io/kk/)
+**ҚАЗ.** Тегін интерактивті курс: Python-дағы алғашқы жолдан Flask немесе Django-дағы өз сайтыңызға дейін. Python тікелей браузерде жұмыс істейді, ештеңе орнатудың және тіркелудің қажеті жоқ. 18 сабақ, автоматты тексерілетін 161 тапсырма және қадамдық алғашқы жоба бар. → [pywebguide.github.io/kk](https://pywebguide.github.io/kk/)

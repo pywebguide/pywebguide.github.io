@@ -129,6 +129,14 @@ SECTIONS = [
                  "en": "Hashes, signatures, tokens and path checks: small functions that stop people from forging a session or stealing files from the server."},
         "tasks": ["checksum", "new_token", "csrf", "redact", "safe_filename", "safe_join", "signed", "login_guard", "verify_token"],
     },
+    {
+        "id": "generators",
+        "title": {"ru": "Генераторы и итераторы", "kk": "Генераторлар мен итераторлар", "en": "Generators and iterators"},
+        "lead": {"ru": "yield выдаёт данные по одному: так читают большие файлы, постраничные API и длинные потоки, не загружая всё в память.",
+                 "kk": "yield деректерді бір-бірден береді: үлкен файлдарды, бет-беттік API-ді және ұзын ағындарды бәрін жадқа жүктемей осылай оқиды.",
+                 "en": "yield hands out data one piece at a time: this is how big files, paged APIs and long streams are read without loading everything into memory."},
+        "tasks": ["countdown", "clean_lines", "first_match", "running_total", "batches", "deltas", "all_items", "merge_streams", "walk"],
+    },
 ]
 
 TASKS = {
@@ -1859,6 +1867,170 @@ TASKS = {
                  "case('verify_token(T, \"other\", 999)', None, \"С чужим ключом подпись не сходится\")\n"
                  "case('verify_token(FAKE, \"k3y\", 999)', None, \"Данные подменили, а подпись осталась от старых\")\n"
                  "case('verify_token(\"garbage\", \"k3y\", 999)', None, \"Строка без подписи — None, а не ошибка\")",
+    },
+    "countdown": {
+        "level": "easy",
+        "title": {"ru": "Обратный отсчёт"},
+        "text": {"ru": "Напишите генератор <code>countdown(n)</code>: он выдаёт числа от <code>n</code> до 1 по одному. Генератор — это функция, в которой есть <code>yield</code>."},
+        "starter": "def countdown(n):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>yield n</code> отдаёт значение и ставит функцию на паузу. Следующий запрос продолжит работу со следующей строки.",
+            "Цикл: <code>while n &gt; 0:</code>, внутри <code>yield n</code> и <code>n -= 1</code>.",
+        ]},
+        "solution": "def countdown(n):\n    while n > 0:\n        yield n\n        n -= 1",
+        "tests": "case('list(countdown(3))', [3, 2, 1])\n"
+                 "case('list(countdown(0))', [])\n"
+                 "case('type(countdown(3)).__name__', \"generator\", \"В функции нужен yield — тогда она возвращает генератор\")\n"
+                 "case('next(countdown(5))', 5, \"next() берёт у генератора следующее значение\")",
+    },
+    "clean_lines": {
+        "level": "easy",
+        "title": {"ru": "Чистые строки"},
+        "text": {"ru": "Напишите генератор <code>clean_lines(lines)</code>: у каждой строки уберите пробелы по краям и выдайте её, если она не пустая и не начинается с <code>#</code>."},
+        "starter": "def clean_lines(lines):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Обычный цикл <code>for line in lines:</code>, только вместо добавления в список — <code>yield line</code>.",
+            "Пустая строка ложна: <code>if line and not line.startswith(\"#\"):</code>.",
+        ]},
+        "solution": "def clean_lines(lines):\n    for line in lines:\n        line = line.strip()\n        if line and not line.startswith(\"#\"):\n            yield line",
+        "tests": "case('list(clean_lines([\"  a = 1 \", \"\", \"# comment\", \"b = 2\"]))', [\"a = 1\", \"b = 2\"])\n"
+                 "case('next(clean_lines(iter([\"#x\", \"  \", \" ok \"])))', \"ok\", \"Пробелы по краям убирает strip()\")\n"
+                 "case('type(clean_lines([])).__name__', \"generator\", \"Выдавайте строки через yield\")",
+    },
+    "first_match": {
+        "level": "easy",
+        "title": {"ru": "Первый подходящий"},
+        "text": {"ru": "Напишите <code>first_match(items, predicate, default=None)</code>: верните первый элемент, для которого <code>predicate(элемент)</code> истинно, или <code>default</code>, если такого нет. Элементы после найденного не проверяйте."},
+        "starter": "def first_match(items, predicate, default=None):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Выражение-генератор <code>(item for item in items if predicate(item))</code> ничего не считает заранее: элементы проверяются, только когда их просят.",
+            "<code>next(генератор, default)</code> берёт первый элемент, а если их нет — возвращает <code>default</code> вместо ошибки.",
+        ]},
+        "solution": "def first_match(items, predicate, default=None):\n    return next((item for item in items if predicate(item)), default)",
+        "tests": "SEEN = []\n"
+                 "def big(x):\n"
+                 "    SEEN.append(x)\n"
+                 "    return x > 10\n"
+                 "case('first_match([3, 15, 8, 20], big)', 15)\n"
+                 "case('SEEN', [3, 15], \"После найденного элемента остальные не проверяйте\")\n"
+                 "case('first_match([1, 2], big, -1)', -1, \"Если ничего не нашлось — default\")\n"
+                 "case('first_match([], big)', None)",
+    },
+    "running_total": {
+        "level": "easy",
+        "title": {"ru": "Нарастающий итог"},
+        "text": {"ru": "Напишите генератор <code>running_total(values)</code>: выдавайте сумму всех чисел от начала до текущего включительно. Из <code>5, 3, -2</code> получается <code>5, 8, 6</code>."},
+        "starter": "def running_total(values):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Храните сумму в переменной <code>total = 0</code>, прибавляйте каждое число и выдавайте <code>yield total</code>.",
+            "В <code>itertools</code> есть <code>accumulate</code>. Генератором его делает <code>yield from accumulate(values)</code>.",
+        ]},
+        "solution": "def running_total(values):\n    total = 0\n    for value in values:\n        total += value\n        yield total",
+        "tests": "case('list(running_total([5, 3, -2, 10]))', [5, 8, 6, 16])\n"
+                 "case('list(running_total([]))', [])\n"
+                 "case('list(running_total(x for x in [1, 1, 1]))', [1, 2, 3])\n"
+                 "case('type(running_total([])).__name__', \"generator\", \"Выдавайте суммы через yield\")",
+    },
+    "batches": {
+        "level": "medium",
+        "title": {"ru": "Порции из потока"},
+        "text": {"ru": "Записи приходят потоком, и сколько их, заранее неизвестно. Напишите генератор <code>batches(items, size)</code>: выдавайте списки по <code>size</code> элементов, последний может быть короче. <code>items</code> — любой итерируемый объект, даже очень длинный поток: читайте из него ровно столько, сколько нужно для очередной порции."},
+        "starter": "from itertools import islice\n\ndef batches(items, size):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>len()</code> и срезы у потока не работают. Сделайте из него итератор: <code>iterator = iter(items)</code>.",
+            "<code>list(islice(iterator, size))</code> забирает следующие <code>size</code> элементов или меньше, если поток кончился.",
+            "Пустая порция значит, что поток кончился: тогда <code>return</code>, иначе <code>yield batch</code>.",
+        ]},
+        "solution": "from itertools import islice\n\ndef batches(items, size):\n    iterator = iter(items)\n    while True:\n        batch = list(islice(iterator, size))\n        if not batch:\n            return\n        yield batch",
+        "tests": "from itertools import islice\n"
+                 "def stream():\n"
+                 "    for i in range(1, 100):\n"
+                 "        if i > 7:\n"
+                 "            raise RuntimeError(\"read too far\")\n"
+                 "        yield i\n"
+                 "case('list(batches([1, 2, 3, 4, 5], 2))', [[1, 2], [3, 4], [5]])\n"
+                 "case('list(batches([], 3))', [])\n"
+                 "case('list(batches(iter(\"abcde\"), 2))', [[\"a\", \"b\"], [\"c\", \"d\"], [\"e\"]], \"У итератора нет срезов: iter() и islice()\")\n"
+                 "case('list(islice(batches(stream(), 3), 2))', [[1, 2, 3], [4, 5, 6]], \"Не читайте весь поток сразу: берите по size элементов через islice\")",
+    },
+    "deltas": {
+        "level": "medium",
+        "title": {"ru": "Разница с прошлым днём"},
+        "text": {"ru": "Есть поток чисел, например посетители сайта по дням. Напишите генератор <code>deltas(values)</code>: выдавайте разницу между каждым числом и предыдущим. <code>values</code> может быть итератором, поэтому индексы не используйте."},
+        "starter": "def deltas(values):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>itertools.pairwise(values)</code> выдаёт соседние пары: <code>(a, b)</code>, <code>(b, c)</code>…",
+            "Без <code>pairwise</code>: запоминайте предыдущее число в переменной. Первое число берёт <code>next(iterator, None)</code>.",
+        ]},
+        "solution": "from itertools import pairwise\n\ndef deltas(values):\n    for prev, cur in pairwise(values):\n        yield cur - prev",
+        "tests": "case('list(deltas([10, 15, 12, 20]))', [5, -3, 8])\n"
+                 "case('list(deltas(iter([7])))', [], \"Из одного числа разницы не получить\")\n"
+                 "case('list(deltas(x * x for x in range(5)))', [1, 3, 5, 7], \"values может быть генератором: обращение по индексу не сработает\")\n"
+                 "case('type(deltas([])).__name__', \"generator\")",
+    },
+    "all_items": {
+        "level": "medium",
+        "title": {"ru": "Все страницы API"},
+        "text": {"ru": "API отдаёт товары по страницам: <code>fetch(page)</code> возвращает список товаров страницы <code>page</code> (нумерация с 1) или пустой список, когда страницы кончились. Напишите генератор <code>all_items(fetch)</code>: выдавайте товары по одному, а следующую страницу запрашивайте, только когда товары текущей закончились."},
+        "starter": "def all_items(fetch):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Цикл <code>while True:</code> с номером страницы. Пустой ответ — сигнал выйти: <code>return</code>.",
+            "<code>yield from items</code> выдаёт все элементы списка по одному.",
+            "Генератор ленивый: если у него просят три товара, он не дойдёт до третьей страницы.",
+        ]},
+        "solution": "def all_items(fetch):\n    page = 1\n    while True:\n        items = fetch(page)\n        if not items:\n            return\n        yield from items\n        page += 1",
+        "tests": "from itertools import islice\n"
+                 "CALLS = []\n"
+                 "def fetch(page):\n"
+                 "    CALLS.append(page)\n"
+                 "    data = {1: [\"a\", \"b\"], 2: [\"c\", \"d\"], 3: [\"e\"]}\n"
+                 "    return data.get(page, [])\n"
+                 "case('list(all_items(fetch))', [\"a\", \"b\", \"c\", \"d\", \"e\"])\n"
+                 "case('(CALLS.clear(), list(islice(all_items(fetch), 3)), CALLS)[2]', [1, 2], \"Для трёх товаров хватит двух страниц: не запрашивайте лишние\")\n"
+                 "case('type(all_items(fetch)).__name__', \"generator\")",
+    },
+    "merge_streams": {
+        "level": "hard",
+        "title": {"ru": "Слияние двух потоков"},
+        "text": {"ru": "Два потока событий уже отсортированы по возрастанию. Напишите генератор <code>merge(a, b)</code>: выдавайте элементы обоих потоков по возрастанию. Потоки могут быть очень длинными, поэтому читайте их по одному элементу и не собирайте в списки. Равные элементы выдавайте оба."},
+        "starter": "def merge(a, b):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Держите по одному текущему элементу из каждого потока: <code>x = next(a, END)</code>, где <code>END = object()</code> — метка конца.",
+            "Пока оба не кончились, выдавайте меньший и берите следующий из того же потока.",
+            "Когда один поток кончился, остаток другого отдаёт <code>yield from</code>. Готовое решение в стандартной библиотеке — <code>heapq.merge(a, b)</code>.",
+        ]},
+        "solution": "END = object()\n\ndef merge(a, b):\n    a, b = iter(a), iter(b)\n    x, y = next(a, END), next(b, END)\n    while x is not END and y is not END:\n        if x <= y:\n            yield x\n            x = next(a, END)\n        else:\n            yield y\n            y = next(b, END)\n    if x is not END:\n        yield x\n        yield from a\n    if y is not END:\n        yield y\n        yield from b",
+        "tests": "from itertools import islice\n"
+                 "def stream(start):\n"
+                 "    for i in range(start, 100, 2):\n"
+                 "        if i > 12:\n"
+                 "            raise RuntimeError(\"read too far\")\n"
+                 "        yield i\n"
+                 "case('list(merge([1, 4, 9], [2, 3, 10, 11]))', [1, 2, 3, 4, 9, 10, 11])\n"
+                 "case('list(merge([], [5, 6]))', [5, 6])\n"
+                 "case('list(merge([1, 2], [1, 2]))', [1, 1, 2, 2], \"Равные элементы выдавайте оба\")\n"
+                 "case('list(islice(merge(stream(0), stream(1)), 6))', [0, 1, 2, 3, 4, 5], \"Не читайте потоки целиком: берите по одному элементу через next()\")\n"
+                 "case('type(merge([], [])).__name__', \"generator\")",
+    },
+    "walk": {
+        "level": "hard",
+        "title": {"ru": "Все файлы в папках"},
+        "text": {"ru": "Папки хранятся словарём: ключ — имя, значение — <code>None</code> для файла или такой же словарь для папки. Напишите генератор <code>walk(tree, prefix=\"\")</code>: выдавайте пути ко всем файлам через <code>/</code> в порядке ключей."},
+        "starter": "def walk(tree, prefix=\"\"):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Для файла выдайте <code>prefix + name</code>. Папка устроена так же, как всё дерево, поэтому генератор может вызвать сам себя.",
+            "<code>yield from walk(child, prefix + name + \"/\")</code> выдаёт наружу всё, что выдаёт вложенный генератор.",
+        ]},
+        "solution": "def walk(tree, prefix=\"\"):\n    for name, child in tree.items():\n        if child is None:\n            yield prefix + name\n        else:\n            yield from walk(child, prefix + name + \"/\")",
+        "tests": "TREE = {\n"
+                 "    \"src\": {\"app.py\": None, \"static\": {\"site.css\": None, \"logo.png\": None}},\n"
+                 "    \"README.md\": None,\n"
+                 "    \"empty\": {},\n"
+                 "}\n"
+                 "case('list(walk(TREE))', [\"src/app.py\", \"src/static/site.css\", \"src/static/logo.png\", \"README.md\"], \"Пустая папка путей не даёт\")\n"
+                 "case('list(walk({}))', [])\n"
+                 "case('next(walk(TREE))', \"src/app.py\", \"yield from выдаёт наружу значения вложенного генератора\")\n"
+                 "case('type(walk(TREE)).__name__', \"generator\")",
     },
 }
 
