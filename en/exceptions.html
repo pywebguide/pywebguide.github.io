@@ -1,0 +1,542 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из exceptions.html. Правьте tools/i18n/en.json, а не этот файл. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python exceptions: raise, finally and with — PyWeb Guide</title>
+  <meta name="description" content="Python exceptions after the basics: else and finally, raise, your own error classes with HTTP codes, with context managers, raise from and why not to catch all.">
+  <link rel="canonical" href="https://pywebguide.github.io/en/exceptions.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/exceptions.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/exceptions.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/exceptions.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/exceptions.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python exceptions: raise, finally and with">
+  <meta property="og:description" content="Python exceptions after the basics: else and finally, raise, your own error classes with HTTP codes, with context managers, raise from and why not to catch all.">
+  <meta property="og:url" content="https://pywebguide.github.io/en/exceptions.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/exceptions.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Exceptions — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/en/exceptions.png">
+  <meta name="twitter:image:alt" content="Exceptions — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/en/exceptions.html#resource",
+     "name": "Exceptions: raise, your own errors and with",
+     "description": "Python exceptions after the basics: else and finally, raise, your own error classes with HTTP codes, with context managers, raise from and why not to catch all.",
+     "url": "https://pywebguide.github.io/en/exceptions.html",
+     "inLanguage": "en",
+     "educationalLevel": "Beginner",
+     "learningResourceType": "Lesson",
+     "timeRequired": "PT25M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/en/exceptions.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/en/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "E. Zhanguzhin",
+      "url": "https://pywebguide.github.io/en/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/en/exceptions.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Home",
+       "item": "https://pywebguide.github.io/en/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Exceptions",
+       "item": "https://pywebguide.github.io/en/exceptions.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/en/exceptions.html#faq",
+     "url": "https://pywebguide.github.io/en/exceptions.html",
+     "inLanguage": "en",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "A bare except: no error type",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "except: catches absolutely everything, even KeyboardInterrupt — pressing Ctrl+C, so the program becomes hard to stop. Name the type: except ValueError:."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "except: pass",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The error is caught and forgotten: the program goes on with wrong data. At least print it or write it to a log — as on the Debugging page."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "A huge try around the whole function",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The more code inside try, the higher the chance of catching the wrong error. Wrap one or two lines that can really fail."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "raise without arguments outside except",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A bare raise re-raises the current error and works only inside except. Outside it you get RuntimeError: No active exception to reraise."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="pink" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">From scratch</a></li>
+          <li><a class="nav-link" href="course.html">Full course</a></li>
+          <li><a class="nav-link" href="project.html">First project</a></li>
+          <li><a class="nav-link" href="playground.html">Sandbox</a></li>
+          <li><a class="nav-link" href="glossary.html">Glossary</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">More <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Understand</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">About Python</a></li>
+              <li><a href="idioms.html">Python idioms</a></li>
+              <li><a href="generators.html">Generators</a></li>
+              <li><a href="oop.html">Classes in depth</a></li>
+              <li><a href="exceptions.html" aria-current="page">Exceptions</a></li>
+              <li><a href="types.html">Type hints</a></li>
+              <li><a href="async.html">Async</a></li>
+              <li><a href="regex.html">Regular expressions</a></li>
+              <li><a href="files.html">Files and folders</a></li>
+              <li><a href="dates.html">Dates and times</a></li>
+              <li><a href="csv.html">CSV and tables</a></li>
+              <li><a href="frameworks.html">Frameworks</a></li>
+              <li><a href="databases.html">Databases</a></li>
+              <li><a href="templates.html">Templates and forms</a></li>
+              <li><a href="auth.html">Authentication</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Debugging</a></li>
+              <li><a href="testing.html">Testing</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Build</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Setting up your computer</a></li>
+              <li><a href="django-next.html">Django next steps</a></li>
+              <li><a href="fastapi.html">API with FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram bot</a></li>
+              <li><a href="requests.html">External APIs</a></li>
+              <li><a href="parser.html">Web scraper</a></li>
+              <li><a href="project2.html">Second project</a></li>
+              <li><a href="deploy.html">Deployment</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Practice</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Exercises</a></li>
+              <li><a href="cheatsheet.html">Cheat sheet</a></li>
+              <li><a href="exam.html">Final test</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Site</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">My progress</a></li>
+              <li><a href="contacts.html">Contact</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Site language">
+            <a href="../exceptions.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="../kk/exceptions.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="exceptions.html" hreflang="en" lang="en" aria-current="true">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Light theme">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a> <span aria-hidden="true">/</span> <span>Exceptions</span>
+        </nav>
+        <h1>Exceptions: raise, your own errors and with</h1>
+        <p class="lead">
+          You already know how to catch an error with <code>try</code> and <code>except</code>. Here is the next step: <code>else</code> and <code>finally</code>, how to report an error yourself with <code>raise</code>, your own error classes for a website, <code>with</code> for resources that must always be closed, and why “catch everything” is a bad idea. About 25 minutes.
+        </p>
+        <p class="note">First go through the lesson <a href="start-4.html#lesson-errors">“Errors: how to read and catch them”</a>.</p>
+
+        <nav class="page-toc" aria-label="On this page">
+          <a href="#finally">else and finally</a> <a href="#raise">raise</a> <a href="#custom">Your own errors</a> <a href="#with">with</a> <a href="#from">raise from</a> <a href="#errors">Common mistakes</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="finally" aria-labelledby="finally-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="finally-title">The full try: else and finally</h2>
+            <p>Besides <code>try</code> and <code>except</code> there are two more blocks. <code>else</code> runs only if there was no error. <code>finally</code> always runs: after success and after an error.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Average from a string</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>def average(text):
+    try:
+        numbers = [int(part) for part in text.split(",")]
+        result = sum(numbers) / len(numbers)
+    except ValueError as error:          # not a number
+        print("Bad data:", error)
+    else:                                # there were no errors
+        print("Average:", result)
+    finally:                             # always runs
+        print("Done:", repr(text))
+
+
+average("4,5,3")
+average("4,five,3")</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>For <code>"4,5,3"</code> the <code>else</code> and <code>finally</code> blocks ran, for <code>"4,five,3"</code> — <code>except</code> and <code>finally</code>.</li>
+            <li><code>as error</code> gives you the error object itself: its text can be printed or written to a log.</li>
+            <li>Keep only the code that can fail inside <code>try</code>. Put the rest in <code>else</code>: this way you won’t catch someone else’s error by accident.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="raise" aria-labelledby="raise-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="raise-title">Reporting an error: raise</h2>
+            <p>A function that got bad data should not quietly return whatever. It raises an error with <code>raise</code>, and the caller decides what to do.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Checking the age</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>def set_age(age):
+    if not isinstance(age, int):
+        raise TypeError(f"age must be a number, not {type(age).__name__}")
+    if not 0 &lt;= age &lt;= 120:
+        raise ValueError(f"age out of range: {age}")
+    return age
+
+
+for value in [17, -3, "17"]:
+    try:
+        print("OK:", set_age(value))
+    except (TypeError, ValueError) as error:    # two errors in one except
+        print(type(error).__name__, "—", error)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>TypeError</code> means the value has the wrong type, <code>ValueError</code> means the type is right but the value is bad. This is the convention across the whole standard library.</li>
+            <li>Several error types are caught by one <code>except</code> with a tuple: <code>except (TypeError, ValueError)</code>.</li>
+            <li>Write the error text so that it is clear what to fix: which value came in and which was expected.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="custom" aria-labelledby="custom-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="custom-title">Your own error classes</h2>
+            <p>For your own errors you create a class that inherits from <code>Exception</code>. With a common base class you can catch the whole group of errors with one <code>except</code>. Errors in frameworks are built this way: <code>Http404</code> in Django, <code>HTTPException</code> in FastAPI.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Website errors and response codes</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>class AppError(Exception):
+    status = 500
+
+
+class NotFound(AppError):
+    status = 404
+
+
+class Forbidden(AppError):
+    status = 403
+
+
+USERS = {1: "Ayan", 2: "Dana"}
+
+
+def get_user(user_id, current_id):
+    if user_id not in USERS:
+        raise NotFound(f"user {user_id} not found")
+    if user_id != current_id:
+        raise Forbidden("you can only view your own profile")
+    return USERS[user_id]
+
+
+for user_id in [1, 2, 7]:
+    try:
+        print(200, get_user(user_id, current_id=1))
+    except AppError as error:            # catches both NotFound and Forbidden
+        print(error.status, error)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>NotFound</code> and <code>Forbidden</code> inherit from <code>AppError</code>, so <code>except AppError</code> catches both.</li>
+            <li>The class attribute <code>status</code> stores the response code: <code>404</code> is not found, <code>403</code> is no access. More about the codes is on the <a href="api.html">REST API</a> page.</li>
+            <li>The class body can be empty — <code>pass</code> is enough. The main thing about your own error is its name.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="with" aria-labelledby="with-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="with-title">with: close a resource no matter what</h2>
+            <p>A file, a database connection or a lock must be closed even if an error happened inside. <code>with</code> does it for you. The easiest way to write your own manager for <code>with</code> is <code>@contextmanager</code>: the code before <code>yield</code> runs on entry, the code after it runs on exit.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>A transaction with a rollback</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>from contextlib import contextmanager
+
+
+@contextmanager
+def transaction(name):
+    print(f"[{name}] begin")
+    try:
+        yield
+        print(f"[{name}] saved")
+    except ValueError as error:
+        print(f"[{name}] rollback: {error}")
+    finally:
+        print(f"[{name}] connection closed")
+
+
+with transaction("order 1"):
+    print("  writing off the goods")
+
+with transaction("order 2"):
+    print("  writing off the goods")
+    raise ValueError("out of stock")
+
+print("The program keeps running")</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>The first order went through: “begin” → work → “saved” → “closed”.</li>
+            <li>In the second order an error happened inside <code>with</code>: the manager rolled back and still closed the connection.</li>
+            <li>The manager caught the <code>ValueError</code>, so the program went on. If it had not caught it, the error would have gone outside — but <code>finally</code> would still have run.</li>
+            <li><code>yield</code> here is the same as on the <a href="generators.html">Generators</a> page.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="from" aria-labelledby="from-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="from-title">An error from an error: raise from</h2>
+            <p>A low-level error (<code>KeyError</code>, <code>ValueError</code>) often tells the caller nothing. It is turned into a clear error of your own, and the original is kept as the cause with <code>from</code>.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>A port from the settings</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>class ConfigError(Exception):
+    pass
+
+
+def read_port(settings):
+    try:
+        return int(settings["port"])
+    except KeyError as error:
+        raise ConfigError("there is no port in the settings") from error
+    except ValueError as error:
+        raise ConfigError(f"port must be a number: {settings['port']!r}") from error
+
+
+for settings in [{"port": "8000"}, {}, {"port": "eight"}]:
+    try:
+        print("port =", read_port(settings))
+    except ConfigError as error:
+        print("ConfigError:", error, "| cause:", type(error.__cause__).__name__)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>The outside code catches a single <code>ConfigError</code> and does not care what exactly broke inside.</li>
+            <li>The original error is stored in <code>__cause__</code>, and in the traceback Python shows both with the phrase <code>The above exception was the direct cause of the following exception</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Common mistakes</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>“Catch everything” and hide a typo</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>def total(prices):
+    try:
+        return sum(prices) + delivary    # typo: delivery
+    except Exception:                    # “catch everything” — the typo too
+        return 0
+
+
+print(total([1200, 2500]))               # 0: the error is hidden
+
+
+def total_fixed(prices):
+    try:
+        return sum(prices)
+    except TypeError:                    # catch only what we expect
+        return 0
+
+
+print(total_fixed([1200, 2500]))
+print(total_fixed([1200, "2500"]))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>There is a typo in <code>total</code>: <code>delivary</code>. This is a <code>NameError</code>, but <code>except Exception</code> caught it too, and the function quietly returned <code>0</code>. You can spend a week looking for such a bug.</li>
+            <li><code>total_fixed</code> catches only <code>TypeError</code> — the error we expect from a string in the list. A typo would show itself right away here.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>A bare except: no error type</summary>
+              <p><code>except:</code> catches absolutely everything, even <code>KeyboardInterrupt</code> — pressing Ctrl+C, so the program becomes hard to stop. Name the type: <code>except ValueError:</code>.</p>
+            </details>
+            <details>
+              <summary>except: pass</summary>
+              <p>The error is caught and forgotten: the program goes on with wrong data. At least print it or write it to a log — as on the <a href="debugging.html">Debugging</a> page.</p>
+            </details>
+            <details>
+              <summary>A huge try around the whole function</summary>
+              <p>The more code inside <code>try</code>, the higher the chance of catching the wrong error. Wrap one or two lines that can really fail.</p>
+            </details>
+            <details>
+              <summary>raise without arguments outside except</summary>
+              <p>A bare <code>raise</code> re-raises the current error and works only inside <code>except</code>. Outside it you get <code>RuntimeError: No active exception to reraise</code>.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Sources</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/tutorial/errors.html" rel="noopener">Errors and Exceptions</a> — the Python tutorial.</li>
+            <li><a href="https://docs.python.org/3/library/exceptions.html" rel="noopener">Built-in Exceptions</a> — all built-in errors and their hierarchy.</li>
+            <li><a href="https://docs.python.org/3/library/contextlib.html" rel="noopener">contextlib</a> — <code>contextmanager</code> and other helpers for <code>with</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Next: exception tasks</h2>
+              <p class="lead cta-lead">Nine auto-checked tasks: safe division, your own website errors, a response with a status code and a transaction with a rollback.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="practice.html#exceptions">Solve the tasks</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Start</strong><ul><li><a href="start.html">Python from scratch</a></li><li><a href="html-css.html">HTML and CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="playground.html">Sandbox</a></li></ul></div>
+        <div><strong>Understand</strong><ul><li><a href="about.html">About Python</a></li><li><a href="idioms.html">Python idioms</a></li><li><a href="generators.html">Generators</a></li><li><a href="oop.html">Classes in depth</a></li><li><a href="exceptions.html">Exceptions</a></li><li><a href="types.html">Type hints</a></li><li><a href="async.html">Async</a></li><li><a href="regex.html">Regular expressions</a></li><li><a href="files.html">Files and folders</a></li><li><a href="dates.html">Dates and times</a></li><li><a href="csv.html">CSV and tables</a></li><li><a href="frameworks.html">Frameworks</a></li><li><a href="databases.html">Databases</a></li><li><a href="templates.html">Templates and forms</a></li><li><a href="auth.html">Authentication</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Debugging</a></li><li><a href="testing.html">Testing</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Build</strong><ul><li><a href="setup.html">Setting up your computer</a></li><li><a href="project.html">First project</a></li><li><a href="django-next.html">Django next steps</a></li><li><a href="fastapi.html">API with FastAPI</a></li><li><a href="telegram-bot.html">Telegram bot</a></li><li><a href="requests.html">External APIs</a></li><li><a href="parser.html">Web scraper</a></li><li><a href="project2.html">Second project</a></li><li><a href="deploy.html">Deployment</a></li></ul></div>
+        <div><strong>Practice</strong><ul><li><a href="practice.html">Exercises</a></li><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="exam.html">Final test</a></li></ul></div>
+        <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, a learning project about Python in web development</p>
+      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-04">04.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
+      <p class="note footer-note">This is a learning site. Messages from the form are sent through the public Issues section on GitHub. No GitHub account? <a href="contacts.html#no-github">Write directly</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Back to top">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

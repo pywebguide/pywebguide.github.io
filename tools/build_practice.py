@@ -108,9 +108,9 @@ SECTIONS = [
     {
         "id": "exceptions",
         "title": {"ru": "Ошибки и исключения", "kk": "Қателер мен ерекше жағдайлар", "en": "Errors and exceptions"},
-        "lead": {"ru": "Сервер не должен падать из-за одного плохого запроса: ловим нужные ошибки, свои описываем классами, ресурсы закрываем всегда.",
-                 "kk": "Сервер бір нашар сұрау үшін құламауы керек: қажетті қателерді ұстаймыз, өз қателерімізді кластармен сипаттаймыз, ресурстарды әрқашан жабамыз.",
-                 "en": "A server must not crash because of one bad request: catch the errors you expect, describe your own with classes, always close resources."},
+        "lead": {"ru": "Сервер не должен падать из-за одного плохого запроса: ловим нужные ошибки, свои описываем классами, ресурсы закрываем всегда. Теория — в уроке <a href=\"exceptions.html\">«Исключения»</a>.",
+                 "kk": "Сервер бір нашар сұрау үшін құламауы керек: қажетті қателерді ұстаймыз, өз қателерімізді кластармен сипаттаймыз, ресурстарды әрқашан жабамыз. Теориясы — <a href=\"exceptions.html\">«Ерекше жағдайлар»</a> сабағында.",
+                 "en": "A server must not crash because of one bad request: catch the errors you expect, describe your own with classes, always close resources. Theory — in the lesson <a href=\"exceptions.html\">“Exceptions”</a>."},
         "tasks": ["safe_div", "parse_age", "split_numbers", "not_found", "app_errors", "respond", "run_query", "config_error", "transaction"],
     },
     {

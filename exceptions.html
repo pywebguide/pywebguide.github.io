@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Исключения в Python: raise, finally и with — PyWeb Guide</title>
+  <meta name="description" content="Исключения в Python после основ: else и finally, raise, свои классы ошибок с кодами HTTP, контекстные менеджеры with, raise from и почему не стоит ловить всё.">
+  <link rel="canonical" href="https://pywebguide.github.io/exceptions.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/exceptions.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/exceptions.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/exceptions.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/exceptions.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Исключения в Python: raise, finally и with">
+  <meta property="og:description" content="Исключения в Python после основ: else и finally, raise, свои классы ошибок с кодами HTTP, контекстные менеджеры with, raise from и почему не стоит ловить всё.">
+  <meta property="og:url" content="https://pywebguide.github.io/exceptions.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/exceptions.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Исключения — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/exceptions.png">
+  <meta name="twitter:image:alt" content="Исключения — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/exceptions.html#resource",
+     "name": "Исключения: raise, свои ошибки и with",
+     "description": "Исключения в Python после основ: else и finally, raise, свои классы ошибок с кодами HTTP, контекстные менеджеры with, raise from и почему не стоит ловить всё.",
+     "url": "https://pywebguide.github.io/exceptions.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT25M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/ru/exceptions.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/exceptions.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Исключения",
+       "item": "https://pywebguide.github.io/exceptions.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/exceptions.html#faq",
+     "url": "https://pywebguide.github.io/exceptions.html",
+     "inLanguage": "ru",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "Голый except: без типа ошибки",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "except: ловит вообще всё, даже KeyboardInterrupt — нажатие Ctrl+C, и программу становится трудно остановить. Указывайте тип: except ValueError:."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "except: pass",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Ошибка поймана и забыта: программа работает дальше с неверными данными. Хотя бы напечатайте или запишите её в журнал — как на странице «Отладка»."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Огромный try на всю функцию",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Чем больше кода внутри try, тем больше шанс поймать не ту ошибку. Оборачивайте одну-две строки, которые действительно могут упасть."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "raise без аргументов вне except",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Голый raise повторно поднимает текущую ошибку и работает только внутри except. Вне его будет RuntimeError: No active exception to reraise."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="pink" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html">Классы подробнее</a></li>
+              <li><a href="exceptions.html" aria-current="page">Исключения</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="exceptions.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/exceptions.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/exceptions.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Хлебные крошки">
+          <a href="index.html">Главная</a>
+          <span aria-hidden="true">/</span>
+          <span>Исключения</span>
+        </nav>
+        <h1>Исключения: raise, свои ошибки и with</h1>
+        <p class="lead">
+          Ловить ошибку через <code>try</code> и <code>except</code> вы уже умеете. Здесь — следующий шаг: <code>else</code> и <code>finally</code>, как самому сообщить об ошибке через <code>raise</code>, свои классы ошибок для сайта, <code>with</code> для ресурсов, которые нужно закрыть всегда, и почему «ловить всё» — плохая идея. Около 25 минут.
+        </p>
+        <p class="note">Сначала пройдите урок <a href="start-4.html#lesson-errors">«Ошибки: как их читать и ловить»</a>.</p>
+
+        <nav class="page-toc" aria-label="Содержание страницы">
+          <a href="#finally">else и finally</a>
+          <a href="#raise">raise</a>
+          <a href="#custom">Свои ошибки</a>
+          <a href="#with">with</a>
+          <a href="#from">raise from</a>
+          <a href="#errors">Частые ошибки</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="finally" aria-labelledby="finally-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="finally-title">Полный try: else и finally</h2>
+            <p>Кроме <code>try</code> и <code>except</code> есть ещё два блока. <code>else</code> выполняется, только если ошибки не было. <code>finally</code> выполняется всегда: и после успеха, и после ошибки.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Среднее из строки</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>def average(text):
+    try:
+        numbers = [int(part) for part in text.split(",")]
+        result = sum(numbers) / len(numbers)
+    except ValueError as error:          # не число
+        print("Плохие данные:", error)
+    else:                                # ошибок не было
+        print("Среднее:", result)
+    finally:                             # выполняется всегда
+        print("Готово:", repr(text))
+
+
+average("4,5,3")
+average("4,пять,3")</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Для <code>"4,5,3"</code> сработали <code>else</code> и <code>finally</code>, для <code>"4,пять,3"</code> — <code>except</code> и <code>finally</code>.</li>
+            <li><code>as error</code> даёт сам объект ошибки: его текст можно напечатать или записать в журнал.</li>
+            <li>В <code>try</code> держите только код, который может упасть. Остальное — в <code>else</code>: так не поймаете чужую ошибку по случайности.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="raise" aria-labelledby="raise-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="raise-title">Сообщить об ошибке: raise</h2>
+            <p>Функция, которая получила плохие данные, не должна молча возвращать что попало. Она поднимает ошибку через <code>raise</code>, а решает, что делать, тот, кто её вызвал.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Проверка возраста</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>def set_age(age):
+    if not isinstance(age, int):
+        raise TypeError(f"возраст должен быть числом, а не {type(age).__name__}")
+    if not 0 &lt;= age &lt;= 120:
+        raise ValueError(f"возраст вне диапазона: {age}")
+    return age
+
+
+for value in [17, -3, "17"]:
+    try:
+        print("OK:", set_age(value))
+    except (TypeError, ValueError) as error:    # две ошибки в одном except
+        print(type(error).__name__, "—", error)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>TypeError</code> — значение не того типа, <code>ValueError</code> — тип верный, а значение плохое. Так принято во всей стандартной библиотеке.</li>
+            <li>Несколько типов ошибок ловят одним <code>except</code> через кортеж: <code>except (TypeError, ValueError)</code>.</li>
+            <li>Текст ошибки пишите так, чтобы по нему было понятно, что исправить: какое значение пришло и какое ожидалось.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="custom" aria-labelledby="custom-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="custom-title">Свои классы ошибок</h2>
+            <p>Для своих ошибок создают класс-наследник <code>Exception</code>. Если сделать общий базовый класс, можно ловить всю группу ошибок одним <code>except</code>. Так устроены ошибки во фреймворках: <code>Http404</code> в Django, <code>HTTPException</code> во FastAPI.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Ошибки сайта и коды ответа</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>class AppError(Exception):
+    status = 500
+
+
+class NotFound(AppError):
+    status = 404
+
+
+class Forbidden(AppError):
+    status = 403
+
+
+USERS = {1: "Аян", 2: "Дана"}
+
+
+def get_user(user_id, current_id):
+    if user_id not in USERS:
+        raise NotFound(f"пользователь {user_id} не найден")
+    if user_id != current_id:
+        raise Forbidden("можно смотреть только свой профиль")
+    return USERS[user_id]
+
+
+for user_id in [1, 2, 7]:
+    try:
+        print(200, get_user(user_id, current_id=1))
+    except AppError as error:            # ловит и NotFound, и Forbidden
+        print(error.status, error)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>NotFound</code> и <code>Forbidden</code> наследуют <code>AppError</code>, поэтому <code>except AppError</code> ловит обе.</li>
+            <li>Атрибут класса <code>status</code> хранит код ответа: <code>404</code> — не найдено, <code>403</code> — нет доступа. Подробнее о кодах — на странице <a href="api.html">«REST API»</a>.</li>
+            <li>Тело класса может быть пустым — достаточно <code>pass</code>. Главное в своей ошибке — её имя.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="with" aria-labelledby="with-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="with-title">with: закрыть ресурс в любом случае</h2>
+            <p>Файл, соединение с базой, блокировку нужно закрыть, даже если внутри случилась ошибка. <code>with</code> делает это сам. Свой менеджер для <code>with</code> проще всего написать через <code>@contextmanager</code>: код до <code>yield</code> выполняется на входе, после — на выходе.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Транзакция с откатом</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>from contextlib import contextmanager
+
+
+@contextmanager
+def transaction(name):
+    print(f"[{name}] начало")
+    try:
+        yield
+        print(f"[{name}] сохранено")
+    except ValueError as error:
+        print(f"[{name}] откат: {error}")
+    finally:
+        print(f"[{name}] соединение закрыто")
+
+
+with transaction("заказ 1"):
+    print("  списываем товар")
+
+with transaction("заказ 2"):
+    print("  списываем товар")
+    raise ValueError("нет на складе")
+
+print("Программа работает дальше")</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Первый заказ прошёл: «начало» → работа → «сохранено» → «закрыто».</li>
+            <li>Во втором заказе внутри <code>with</code> случилась ошибка: менеджер сделал откат и всё равно закрыл соединение.</li>
+            <li>Менеджер поймал <code>ValueError</code>, поэтому программа пошла дальше. Если бы он её не поймал, ошибка вышла бы наружу — но <code>finally</code> всё равно сработал бы.</li>
+            <li><code>yield</code> здесь — тот же, что на странице <a href="generators.html">«Генераторы»</a>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="from" aria-labelledby="from-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="from-title">Ошибка из ошибки: raise from</h2>
+            <p>Низкоуровневая ошибка (<code>KeyError</code>, <code>ValueError</code>) часто ничего не говорит тому, кто вызвал функцию. Её превращают в понятную свою ошибку, а исходную сохраняют как причину через <code>from</code>.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Порт из настроек</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>class ConfigError(Exception):
+    pass
+
+
+def read_port(settings):
+    try:
+        return int(settings["port"])
+    except KeyError as error:
+        raise ConfigError("в настройках нет port") from error
+    except ValueError as error:
+        raise ConfigError(f"port должен быть числом: {settings['port']!r}") from error
+
+
+for settings in [{"port": "8000"}, {}, {"port": "восемь"}]:
+    try:
+        print("port =", read_port(settings))
+    except ConfigError as error:
+        print("ConfigError:", error, "| причина:", type(error.__cause__).__name__)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Снаружи ловят одну <code>ConfigError</code> и не думают, что именно сломалось внутри.</li>
+            <li>Исходная ошибка лежит в <code>__cause__</code>, а в трейсбэке Python покажет обе с фразой <code>The above exception was the direct cause of the following exception</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Частые ошибки</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>«Ловим всё» и прячем опечатку</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>def total(prices):
+    try:
+        return sum(prices) + delivary    # опечатка: delivery
+    except Exception:                    # «ловим всё» — и опечатку тоже
+        return 0
+
+
+print(total([1200, 2500]))               # 0 — ошибка спрятана
+
+
+def total_fixed(prices):
+    try:
+        return sum(prices)
+    except TypeError:                    # ловим только то, что ожидаем
+        return 0
+
+
+print(total_fixed([1200, 2500]))
+print(total_fixed([1200, "2500"]))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>В <code>total</code> опечатка: <code>delivary</code>. Это <code>NameError</code>, но <code>except Exception</code> поймал и его, и функция тихо вернула <code>0</code>. Такую ошибку можно искать неделю.</li>
+            <li>В <code>total_fixed</code> ловится только <code>TypeError</code> — та ошибка, которую мы ожидаем от строки в списке. Опечатка здесь сразу показала бы себя.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>Голый except: без типа ошибки</summary>
+              <p><code>except:</code> ловит вообще всё, даже <code>KeyboardInterrupt</code> — нажатие Ctrl+C, и программу становится трудно остановить. Указывайте тип: <code>except ValueError:</code>.</p>
+            </details>
+            <details>
+              <summary>except: pass</summary>
+              <p>Ошибка поймана и забыта: программа работает дальше с неверными данными. Хотя бы напечатайте или запишите её в журнал — как на странице <a href="debugging.html">«Отладка»</a>.</p>
+            </details>
+            <details>
+              <summary>Огромный try на всю функцию</summary>
+              <p>Чем больше кода внутри <code>try</code>, тем больше шанс поймать не ту ошибку. Оборачивайте одну-две строки, которые действительно могут упасть.</p>
+            </details>
+            <details>
+              <summary>raise без аргументов вне except</summary>
+              <p>Голый <code>raise</code> повторно поднимает текущую ошибку и работает только внутри <code>except</code>. Вне его будет <code>RuntimeError: No active exception to reraise</code>.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Источники</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/tutorial/errors.html" rel="noopener">Errors and Exceptions</a> — учебник Python (на английском).</li>
+            <li><a href="https://docs.python.org/3/library/exceptions.html" rel="noopener">Built-in Exceptions</a> — все встроенные ошибки и их иерархия (на английском).</li>
+            <li><a href="https://docs.python.org/3/library/contextlib.html" rel="noopener">contextlib</a> — <code>contextmanager</code> и другие помощники для <code>with</code> (на английском).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Дальше: задачи на исключения</h2>
+              <p class="lead cta-lead">Девять задач с автопроверкой: безопасное деление, свои ошибки сайта, ответ с кодом статуса и транзакция с откатом.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="practice.html#exceptions">Решать задачи</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-04">04.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+</body>
+</html>

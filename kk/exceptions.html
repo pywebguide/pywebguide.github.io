@@ -1,0 +1,543 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из exceptions.html. Правьте tools/i18n/kk.json, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python ерекше жағдайлары: raise, finally, with — PyWeb Guide</title>
+  <meta name="description" content="Негіздерден кейінгі Python ерекше жағдайлары: else және finally, raise, HTTP кодтары бар өз қате кластары, with менеджерлері, raise from, бәрін ұстаудың зияны.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/exceptions.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/exceptions.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/exceptions.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/exceptions.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/exceptions.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python ерекше жағдайлары: raise, finally, with">
+  <meta property="og:description" content="Негіздерден кейінгі Python ерекше жағдайлары: else және finally, raise, HTTP кодтары бар өз қате кластары, with менеджерлері, raise from, бәрін ұстаудың зияны.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/exceptions.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/exceptions.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Ерекше жағдайлар — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/exceptions.png">
+  <meta name="twitter:image:alt" content="Ерекше жағдайлар — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/exceptions.html#resource",
+     "name": "Ерекше жағдайлар: raise, өз қателеріңіз және with",
+     "description": "Негіздерден кейінгі Python ерекше жағдайлары: else және finally, raise, HTTP кодтары бар өз қате кластары, with менеджерлері, raise from, бәрін ұстаудың зияны.",
+     "url": "https://pywebguide.github.io/kk/exceptions.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Сабақ",
+     "timeRequired": "PT25M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/kk/exceptions.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/exceptions.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Ерекше жағдайлар",
+       "item": "https://pywebguide.github.io/kk/exceptions.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/kk/exceptions.html#faq",
+     "url": "https://pywebguide.github.io/kk/exceptions.html",
+     "inLanguage": "kk",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "Жалаңаш except: қате түрінсіз",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "except: мүлдем бәрін ұстайды, тіпті KeyboardInterrupt-ты — Ctrl+C басуды, сондықтан бағдарламаны тоқтату қиынға соғады. Түрін көрсетіңіз: except ValueError:."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "except: pass",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Қате ұсталып, ұмытылды: бағдарлама қате деректермен әрі қарай жұмыс істейді. Ең болмаса оны басып шығарыңыз немесе журналға жазыңыз — «Қате іздеу» бетіндегідей."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Бүкіл функцияға арналған үлкен try",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "try ішінде код неғұрлым көп болса, басқа қатені ұстап алу мүмкіндігі соғұрлым жоғары. Шынымен құлауы мүмкін бір-екі жолды ғана орап алыңыз."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "except-тен тыс аргументсіз raise",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Жалаңаш raise ағымдағы қатені қайта көтереді және тек except ішінде жұмыс істейді. Одан тыс RuntimeError: No active exception to reraise шығады."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="pink" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="idioms.html">Python тәсілдері</a></li>
+              <li><a href="generators.html">Генераторлар</a></li>
+              <li><a href="oop.html">Кластар тереңірек</a></li>
+              <li><a href="exceptions.html" aria-current="page">Ерекше жағдайлар</a></li>
+              <li><a href="types.html">Түр аннотациялары</a></li>
+              <li><a href="async.html">Асинхрондылық</a></li>
+              <li><a href="regex.html">Тұрақты өрнектер</a></li>
+              <li><a href="files.html">Файлдар мен қалталар</a></li>
+              <li><a href="dates.html">Күн мен уақыт</a></li>
+              <li><a href="csv.html">CSV және кестелер</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Қате іздеу</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Сыртқы API</a></li>
+              <li><a href="parser.html">Сайт парсері</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../exceptions.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="exceptions.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/exceptions.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Навигациялық тізбек">
+          <a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <span>Ерекше жағдайлар</span>
+        </nav>
+        <h1>Ерекше жағдайлар: raise, өз қателеріңіз және with</h1>
+        <p class="lead">
+          Қатені <code>try</code> және <code>except</code> арқылы ұстауды білесіз. Мұнда — келесі қадам: <code>else</code> және <code>finally</code>, <code>raise</code> арқылы қате туралы өзіңіз қалай хабарлау, сайтқа арналған өз қате кластарыңыз, әрқашан жабылуы тиіс ресурстарға арналған <code>with</code> және «бәрін ұстау» неге жаман екені. Шамамен 25 минут.
+        </p>
+        <p class="note">Алдымен <a href="start-4.html#lesson-errors">«Қателер: оларды қалай оқу және ұстау керек»</a> сабағынан өтіңіз.</p>
+
+        <nav class="page-toc" aria-label="Бет мазмұны">
+          <a href="#finally">else және finally</a> <a href="#raise">raise</a> <a href="#custom">Өз қателеріңіз</a> <a href="#with">with</a> <a href="#from">raise from</a> <a href="#errors">Жиі қателер</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="finally" aria-labelledby="finally-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="finally-title">Толық try: else және finally</h2>
+            <p><code>try</code> мен <code>except</code>-тен басқа тағы екі блок бар. <code>else</code> қате болмаған жағдайда ғана орындалады. <code>finally</code> әрқашан орындалады: сәтті болғанда да, қатеден кейін де.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Жолдан орташа мән</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>def average(text):
+    try:
+        numbers = [int(part) for part in text.split(",")]
+        result = sum(numbers) / len(numbers)
+    except ValueError as error:          # сан емес
+        print("Жарамсыз деректер:", error)
+    else:                                # қате болған жоқ
+        print("Орташа:", result)
+    finally:                             # әрқашан орындалады
+        print("Дайын:", repr(text))
+
+
+average("4,5,3")
+average("4,бес,3")</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>"4,5,3"</code> үшін <code>else</code> және <code>finally</code>, ал <code>"4,бес,3"</code> үшін <code>except</code> және <code>finally</code> орындалды.</li>
+            <li><code>as error</code> қатенің өзін береді: оның мәтінін басып шығаруға немесе журналға жазуға болады.</li>
+            <li><code>try</code> ішінде тек құлауы мүмкін кодты ұстаңыз. Қалғанын <code>else</code>-ке қойыңыз: сонда бөтен қатені байқамай ұстап алмайсыз.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="raise" aria-labelledby="raise-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="raise-title">Қате туралы хабарлау: raise</h2>
+            <p>Жарамсыз деректер алған функция үндемей не болса соны қайтармауы керек. Ол <code>raise</code> арқылы қате көтереді, ал не істеу керегін оны шақырған код шешеді.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Жасты тексеру</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>def set_age(age):
+    if not isinstance(age, int):
+        raise TypeError(f"жас {type(age).__name__} емес, сан болуы керек")
+    if not 0 &lt;= age &lt;= 120:
+        raise ValueError(f"жас ауқымнан тыс: {age}")
+    return age
+
+
+for value in [17, -3, "17"]:
+    try:
+        print("OK:", set_age(value))
+    except (TypeError, ValueError) as error:    # бір except ішінде екі қате
+        print(type(error).__name__, "—", error)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>TypeError</code> — мәннің түрі дұрыс емес, <code>ValueError</code> — түрі дұрыс, бірақ мәні жарамсыз. Бүкіл стандартты кітапханада осылай қабылданған.</li>
+            <li>Бірнеше қате түрін бір <code>except</code> кортеж арқылы ұстайды: <code>except (TypeError, ValueError)</code>.</li>
+            <li>Қате мәтінін не түзету керегі түсінікті болатындай жазыңыз: қандай мән келді және қандай мән күтілді.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="custom" aria-labelledby="custom-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="custom-title">Өз қате кластарыңыз</h2>
+            <p>Өз қателеріңіз үшін <code>Exception</code>-нан мұра алатын класс жасайды. Ортақ базалық класс жасасаңыз, қателердің бүкіл тобын бір <code>except</code> арқылы ұстауға болады. Фреймворктердегі қателер осылай құрылған: Django-дағы <code>Http404</code>, FastAPI-дағы <code>HTTPException</code>.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Сайт қателері және жауап кодтары</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>class AppError(Exception):
+    status = 500
+
+
+class NotFound(AppError):
+    status = 404
+
+
+class Forbidden(AppError):
+    status = 403
+
+
+USERS = {1: "Аян", 2: "Дана"}
+
+
+def get_user(user_id, current_id):
+    if user_id not in USERS:
+        raise NotFound(f"{user_id} пайдаланушысы табылмады")
+    if user_id != current_id:
+        raise Forbidden("тек өз профиліңізді қарауға болады")
+    return USERS[user_id]
+
+
+for user_id in [1, 2, 7]:
+    try:
+        print(200, get_user(user_id, current_id=1))
+    except AppError as error:            # NotFound-ты да, Forbidden-ді де ұстайды
+        print(error.status, error)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>NotFound</code> мен <code>Forbidden</code> <code>AppError</code>-дан мұра алады, сондықтан <code>except AppError</code> екеуін де ұстайды.</li>
+            <li><code>status</code> класс атрибуты жауап кодын сақтайды: <code>404</code> — табылмады, <code>403</code> — қол жеткізу жоқ. Кодтар туралы толығырақ — <a href="api.html">«REST API»</a> бетінде.</li>
+            <li>Класс денесі бос болуы мүмкін — <code>pass</code> жеткілікті. Өз қатеңіздегі ең бастысы — оның аты.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="with" aria-labelledby="with-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="with-title">with: ресурсты кез келген жағдайда жабу</h2>
+            <p>Файлды, дерекқормен байланысты, құлыпты ішінде қате болса да жабу керек. <code>with</code> мұны өзі істейді. <code>with</code> үшін өз менеджеріңізді <code>@contextmanager</code> арқылы жазған оңай: <code>yield</code>-ке дейінгі код кіргенде, кейінгісі шыққанда орындалады.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Кері қайтаруы бар транзакция</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from contextlib import contextmanager
+
+
+@contextmanager
+def transaction(name):
+    print(f"[{name}] басталды")
+    try:
+        yield
+        print(f"[{name}] сақталды")
+    except ValueError as error:
+        print(f"[{name}] кері қайтару: {error}")
+    finally:
+        print(f"[{name}] байланыс жабылды")
+
+
+with transaction("тапсырыс 1"):
+    print("  тауарды есептен шығарамыз")
+
+with transaction("тапсырыс 2"):
+    print("  тауарды есептен шығарамыз")
+    raise ValueError("қоймада жоқ")
+
+print("Бағдарлама әрі қарай жұмыс істейді")</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Бірінші тапсырыс өтті: «басталды» → жұмыс → «сақталды» → «жабылды».</li>
+            <li>Екінші тапсырыста <code>with</code> ішінде қате болды: менеджер кері қайтарды және бәрібір байланысты жапты.</li>
+            <li>Менеджер <code>ValueError</code>-ды ұстады, сондықтан бағдарлама әрі қарай жүрді. Егер ұстамағанда, қате сыртқа шығар еді — бірақ <code>finally</code> бәрібір орындалар еді.</li>
+            <li><code>yield</code> мұнда <a href="generators.html">«Генераторлар»</a> бетіндегімен бірдей.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="from" aria-labelledby="from-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="from-title">Қатеден туған қате: raise from</h2>
+            <p>Төменгі деңгейлі қате (<code>KeyError</code>, <code>ValueError</code>) функцияны шақырған кодқа көбіне ештеңе айтпайды. Оны түсінікті өз қатеңізге айналдырады, ал бастапқысын <code>from</code> арқылы себеп ретінде сақтайды.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Баптаулардағы порт</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>class ConfigError(Exception):
+    pass
+
+
+def read_port(settings):
+    try:
+        return int(settings["port"])
+    except KeyError as error:
+        raise ConfigError("баптауларда port жоқ") from error
+    except ValueError as error:
+        raise ConfigError(f"port сан болуы керек: {settings['port']!r}") from error
+
+
+for settings in [{"port": "8000"}, {}, {"port": "сегіз"}]:
+    try:
+        print("port =", read_port(settings))
+    except ConfigError as error:
+        print("ConfigError:", error, "| себебі:", type(error.__cause__).__name__)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Сыртта бір ғана <code>ConfigError</code>-ды ұстайды және ішінде нақты не сынғанын ойламайды.</li>
+            <li>Бастапқы қате <code>__cause__</code> ішінде жатыр, ал трейсбэкте Python екеуін де <code>The above exception was the direct cause of the following exception</code> деген сөйлеммен көрсетеді.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Жиі қателер</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>«Бәрін ұстаймыз» да, қате жазуды жасырамыз</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>def total(prices):
+    try:
+        return sum(prices) + delivary    # қате жазылған: delivery
+    except Exception:                    # «бәрін ұстаймыз» — қате жазуды да
+        return 0
+
+
+print(total([1200, 2500]))               # 0 — қате жасырылды
+
+
+def total_fixed(prices):
+    try:
+        return sum(prices)
+    except TypeError:                    # тек күткенімізді ұстаймыз
+        return 0
+
+
+print(total_fixed([1200, 2500]))
+print(total_fixed([1200, "2500"]))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>total</code> ішінде қате жазылған: <code>delivary</code>. Бұл <code>NameError</code>, бірақ <code>except Exception</code> оны да ұстады, ал функция үнсіз <code>0</code> қайтарды. Мұндай қатені бір апта іздеуге болады.</li>
+            <li><code>total_fixed</code> тек <code>TypeError</code>-ды ұстайды — тізімдегі жолдан күтетін қатемізді. Мұнда қате жазу бірден көрінер еді.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>Жалаңаш except: қате түрінсіз</summary>
+              <p><code>except:</code> мүлдем бәрін ұстайды, тіпті <code>KeyboardInterrupt</code>-ты — Ctrl+C басуды, сондықтан бағдарламаны тоқтату қиынға соғады. Түрін көрсетіңіз: <code>except ValueError:</code>.</p>
+            </details>
+            <details>
+              <summary>except: pass</summary>
+              <p>Қате ұсталып, ұмытылды: бағдарлама қате деректермен әрі қарай жұмыс істейді. Ең болмаса оны басып шығарыңыз немесе журналға жазыңыз — <a href="debugging.html">«Қате іздеу»</a> бетіндегідей.</p>
+            </details>
+            <details>
+              <summary>Бүкіл функцияға арналған үлкен try</summary>
+              <p><code>try</code> ішінде код неғұрлым көп болса, басқа қатені ұстап алу мүмкіндігі соғұрлым жоғары. Шынымен құлауы мүмкін бір-екі жолды ғана орап алыңыз.</p>
+            </details>
+            <details>
+              <summary>except-тен тыс аргументсіз raise</summary>
+              <p>Жалаңаш <code>raise</code> ағымдағы қатені қайта көтереді және тек <code>except</code> ішінде жұмыс істейді. Одан тыс <code>RuntimeError: No active exception to reraise</code> шығады.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Дереккөздер</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/tutorial/errors.html" rel="noopener">Errors and Exceptions</a> — Python оқулығы (ағылшынша).</li>
+            <li><a href="https://docs.python.org/3/library/exceptions.html" rel="noopener">Built-in Exceptions</a> — барлық кірістірілген қателер және олардың иерархиясы (ағылшынша).</li>
+            <li><a href="https://docs.python.org/3/library/contextlib.html" rel="noopener">contextlib</a> — <code>contextmanager</code> және <code>with</code> үшін басқа көмекшілер (ағылшынша).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Әрі қарай: ерекше жағдайларға есептер</h2>
+              <p class="lead cta-lead">Автотексерісі бар тоғыз есеп: қауіпсіз бөлу, сайттың өз қателері, статус коды бар жауап және кері қайтаруы бар транзакция.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="practice.html#exceptions">Есептерді шешу</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="idioms.html">Python тәсілдері</a></li><li><a href="generators.html">Генераторлар</a></li><li><a href="oop.html">Кластар тереңірек</a></li><li><a href="exceptions.html">Ерекше жағдайлар</a></li><li><a href="types.html">Түр аннотациялары</a></li><li><a href="async.html">Асинхрондылық</a></li><li><a href="regex.html">Тұрақты өрнектер</a></li><li><a href="files.html">Файлдар мен қалталар</a></li><li><a href="dates.html">Күн мен уақыт</a></li><li><a href="csv.html">CSV және кестелер</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Қате іздеу</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Сыртқы API</a></li><li><a href="parser.html">Сайт парсері</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-04">04.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>
