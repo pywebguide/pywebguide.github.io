@@ -64,7 +64,7 @@
      "learningResourceType": "Шпаргалка",
      "timeRequired": "PT15M",
      "isAccessibleForFree": true,
-     "dateModified": "2026-11-11",
+     "dateModified": "2026-12-04",
      "image": "https://pywebguide.github.io/assets/og/ru/cheatsheet.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -322,6 +322,36 @@ SELECT t.title, u.name FROM tasks t JOIN users u ON u.id = t.user_id;</code></pr
 </div>
 </div>
 </section>
+<section class="section" id="debug" aria-labelledby="debug-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="debug-title">Отладка</h2>
+<p>Подробнее в разделе <a href="debugging.html">«Как найти ошибку»</a>. Traceback читайте снизу вверх.</p>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>debug.py</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import logging
+
+logging.basicConfig(level=logging.DEBUG, format="%(levelname)s %(name)s: %(message)s")
+logger = logging.getLogger(__name__)
+value = "3 500"
+
+print(repr(value), type(value))  # что на самом деле в переменной
+print(f"{value=}")               # имя и значение
+logger.debug("пришло %r", value) # видно только при уровне DEBUG
+
+try:
+    price = int(value)
+except ValueError:
+    logger.exception("не число: %r", value)  # запишет и Traceback
+
+breakpoint()  # отладчик: p x, n, s, c, ll, q</code></pre>
+</div>
+</div>
+</section>
 <section class="section" id="git" aria-labelledby="git-title">
 <div class="container">
 <div class="section-head reveal">
@@ -362,7 +392,7 @@ git revert abc1234</code></pre>
         <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
-      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-11-11">11.11.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-04">04.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
       <p class="note footer-note">Снимок: <a href="https://commons.wikimedia.org/wiki/File:Enrico_Fermi_at_the_blackboard.jpg" rel="noopener">Энрико Ферми у доски, Смитсоновский институт</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
       <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
