@@ -1,0 +1,555 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из debugging.html. Правьте tools/i18n/kk.json, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python-да қате іздеу: Traceback, logging, pdb — PyWeb Guide</title>
+  <meta name="description" content="Python-да қатені қалай табу керек: Traceback-ті төменнен жоғары оқу, мәндерді repr арқылы тексеру, лог жазу, pdb жөндеуіші және сайттағы 500 қатесі.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/debugging.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/debugging.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/debugging.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/debugging.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/debugging.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python-да қате іздеу: Traceback, logging, pdb">
+  <meta property="og:description" content="Python-да қатені қалай табу керек: Traceback-ті төменнен жоғары оқу, мәндерді repr арқылы тексеру, лог жазу, pdb жөндеуіші және сайттағы 500 қатесі.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/debugging.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/debugging.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Қате іздеу — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/debugging.png">
+  <meta name="twitter:image:alt" content="Қате іздеу — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/debugging.html#resource",
+     "name": "Қатені қалай табуға болады",
+     "description": "Python-да қатені қалай табу керек: Traceback-ті төменнен жоғары оқу, мәндерді repr арқылы тексеру, лог жазу, pdb жөндеуіші және сайттағы 500 қатесі.",
+     "url": "https://pywebguide.github.io/kk/debugging.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Сабақ",
+     "timeRequired": "PT30M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/kk/debugging.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/debugging.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Қате іздеу",
+       "item": "https://pywebguide.github.io/kk/debugging.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="orange" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html" aria-current="page">Қате іздеу</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Сыртқы API</a></li>
+              <li><a href="parser.html">Сайт парсері</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../debugging.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="debugging.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/debugging.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Навигациялық тізбек">
+          <a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <span>Қате іздеу</span>
+        </nav>
+        <h1>Қатені қалай табуға болады</h1>
+        <p class="lead">
+          Бағдарлама құлады немесе дұрыс есептемейді. Кодты кездейсоқ өзгертудің орнына қатені ретімен іздейді: Traceback-ті оқиды, айнымалылардың мәндеріне қарайды, лог жазады және бағдарламаны жөндеуіште тоқтатады. Шамамен 30 минут.
+        </p>
+        <p class="note"><a href="start-4.html">«Қателер: оларды қалай оқу және ұстау керек»</a> сабағы көмектеседі: онда қателердің негізгі түрлері және <code>try</code>/<code>except</code> бар.</p>
+
+        <nav class="page-toc" aria-label="Бет мазмұны">
+          <a href="#traceback">Traceback</a> <a href="#print">print және repr</a> <a href="#logging">logging</a> <a href="#debugger">Жөндеуіш</a> <a href="#web">Сайттағы қателер</a> <a href="#bugs">Traceback-сіз қателер</a> <a href="#method">Іздеу реті</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="traceback" aria-labelledby="traceback-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="traceback-title">Traceback: төменнен жоғары оқимыз</h2>
+            <p>Бағдарлама құлағанда Python Traceback басып шығарады — орындалу қатеге дейін жеткен жол. Міне, бағаларды қосатын бағдарлама және ол іске қосқанда не жазатыны.</p>
+          </div>
+          <div class="code-grid">
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>shop.py</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>def parse_price(text):
+    return int(text)
+
+
+def total(prices):
+    result = 0
+    for text in prices:
+        result += parse_price(text)
+    return result
+
+
+print(total(["1200", "450", "1 500"]))</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>$ python shop.py
+Traceback (most recent call last):
+  File "/home/user/shop/shop.py", line 12, in &lt;module&gt;
+    print(total(["1200", "450", "1 500"]))
+          ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/shop/shop.py", line 8, in total
+    result += parse_price(text)
+              ~~~~~~~~~~~^^^^^^
+  File "/home/user/shop/shop.py", line 2, in parse_price
+    return int(text)
+ValueError: invalid literal for int() with base 10: '1 500'</code></pre>
+</div>
+          </div>
+          <ol class="list stack-gap">
+            <li><strong>Соңғы жол</strong> — не болды: <code>ValueError</code>, <code>'1 500'</code> жолын бүтін санға айналдыру мүмкін емес. Онда бос орын бар.</li>
+            <li><strong>Оның үстіндегі жол</strong> — қай жерде болды: <code>shop.py</code> файлы, 2-жол, <code>parse_price</code> функциясы.</li>
+            <li><strong>Одан жоғары</strong> — оны кім шақырды: <code>parse_price</code> функциясын 8-жолда <code>total</code> шақырды, ал <code>total</code> функциясын 12-жолда негізгі бағдарлама шақырды. <code>~</code> және <code>^</code> белгілері жолдың қай бөлігі орындалып жатқанын көрсетеді.</li>
+          </ol>
+          <p class="note stack-gap">Traceback-те кітапхана файлдары болса, мысалы <code>site-packages/flask/app.py</code>, өз файлыңыздағы ең төменгі жолды іздеңіз: қате кітапханада емес, әдетте сол жерде болады. Жоғарыдағы шығыс — Python 3.13; басқа нұсқаларда <code>~</code> және <code>^</code> белгілері аз болуы мүмкін, бірақ жолдардың реті сол.</p>
+        </div>
+      </section>
+
+      <section class="section" id="print" aria-labelledby="print-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="print-title">print, repr және f"{x=}"</h2>
+            <p>Болжамды тексерудің ең жылдам жолы — мәнді басып шығару. Бірақ <code>print</code> маңызды нәрсені жасырады: <code>"5"</code> жолын <code>5</code> санынан ажырату мүмкін емес, ал соңындағы жол ауысуы мүлде көрінбейді.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Неге 5 + 3 = 53</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code># Деректер формадан немесе файлдан осылай келеді: бұл жолдар
+first = "5"
+second = "3\n"
+
+print(first + second)
+print(repr(first), repr(second))
+print(f"{first=}, {type(first)=}")
+print(int(first) + int(second))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>repr(x)</code> мәнді кодта жазылатындай көрсетеді: жолдардың тырнақшаларымен және көрінбейтін жол ауысуының орнына <code>\n</code>.</li>
+            <li><code>f"{x=}"</code> атауын да, мәнін де басып шығарады: <code>first='5'</code>. Бірнеше айнымалыны бірден басып шығарғанда ыңғайлы.</li>
+            <li><code>type(x)</code> бұл жол ма, сан ба әлде <code>None</code> ма — соны айтады.</li>
+          </ul>
+          <p class="note stack-gap">Қате табылғанда жөндеуге арналған <code>print</code> жолдарын алып тастаңыз. Хабарлар әрі қарай да керек болса, оларды логқа көшіріңіз.</p>
+        </div>
+      </section>
+
+      <section class="section" id="logging" aria-labelledby="logging-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="logging-title">logging: қосуға және өшіруге болатын хабарлар</h2>
+            <p><code>logging</code> модулі — маңыздылық деңгейлері бар <code>print</code>. Қатені іздеп жүргенде егжей-тегжей керек, ал серверде ескертулер мен қателер жеткілікті: деңгей бір жолда өзгереді, кодқа тиудің қажеті жоқ.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>print орнына лог</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import logging
+
+# force=True логты бұрын бапталған болса да, қайта баптайды
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s", force=True)
+logger = logging.getLogger("shop")
+
+
+def parse_price(text):
+    logger.debug("талдаймын %r", text)
+    try:
+        return int(text)
+    except ValueError:
+        logger.warning("сан емес: %r, 0 деп есептеймін", text)
+        return 0
+
+
+prices = ["1200", "450", "1 500"]
+logger.info("себетте %d тауар", len(prices))
+print(sum(parse_price(text) for text in prices))</code></pre>
+</div>
+          <p class="note stack-gap">Байқап көріңіз: <code>logging.INFO</code> орнына <code>logging.DEBUG</code> жазыңыз — «талдаймын» хабарлары пайда болады. <code>logging.WARNING</code> болса, тек ескерту қалады.</p>
+          <div class="table-wrap reveal stack-gap" tabindex="0" role="region" aria-label="Лог деңгейлері">
+<table>
+<caption>Лог деңгейлері, егжей-тегжейліден маңыздыға дейін</caption>
+<thead><tr><th scope="col">Деңгей</th><th scope="col">Қашан жазу керек</th></tr></thead>
+<tbody>
+<tr><td><code>logger.debug</code></td><td>Қатені іздеуге арналған егжей-тегжей: қандай деректер келді, қай тармақ орындалды</td></tr>
+<tr><td><code>logger.info</code></td><td>Қалыпты оқиғалар: сервер іске қосылды, тапсырыс жасалды</td></tr>
+<tr><td><code>logger.warning</code></td><td>Оғаш жағдай, бірақ бағдарлама шешті: бос өріс әдепкі мәнмен ауыстырылды</td></tr>
+<tr><td><code>logger.error</code></td><td>Әрекет орындалмады: хат жіберілмеді</td></tr>
+<tr><td><code>logger.exception</code></td><td><code>error</code> сияқты, бірақ <code>except</code> ішінде шақырылады және хабарға Traceback қосады</td></tr>
+</tbody>
+</table>
+          </div>
+          <div class="code-block reveal stack-gap">
+  <div class="code-head">
+    <span>app.log файлына лог</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import logging
+
+logging.basicConfig(
+    filename="app.log",
+    encoding="utf-8",
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)</code></pre>
+          </div>
+          <p class="note stack-gap"><code>basicConfig</code> болмаса, тек <code>WARNING</code> және одан жоғары деңгейдегі хабарлар басып шығарылады. Хабардағы мәндерді бөлек аргументтер етіп беріңіз — <code>logger.info("себетте %d тауар", count)</code>: жол хабар логқа шынымен түскенде ғана құрастырылады.</p>
+        </div>
+      </section>
+
+      <section class="section" id="debugger" aria-labelledby="debugger-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="debugger-title">Жөндеуіш: бағдарламаны тоқтатып, айналаға қарау</h2>
+            <p>Кірістірілген <code>breakpoint()</code> функциясы бағдарламаны осы жолда тоқтатады және pdb жөндеуішін ашады. Кез келген айнымалыны қарауға және кодты бір жолдан орындауға болады. Браузерде жөндеуіш жұмыс істемейді: өз компьютеріңізде іске қосыңыз.</p>
+          </div>
+          <div class="code-grid">
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>cart.py</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>def total(prices, discount):
+    result = sum(prices)
+    breakpoint()
+    return result - result * discount / 100
+
+
+print(total([1200, 450], "10"))</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>$ python cart.py
+&gt; /home/user/shop/cart.py(3)total()
+-&gt; breakpoint()
+(Pdb) p result
+1650
+(Pdb) p discount
+'10'
+(Pdb) p type(discount)
+&lt;class 'str'&gt;
+(Pdb) ll
+  1  	def total(prices, discount):
+  2  	    result = sum(prices)
+  3  -&gt;	    breakpoint()
+  4  	    return result - result * discount / 100</code></pre>
+</div>
+          </div>
+          <p class="note stack-gap">Жеңілдік <code>'10'</code> жолы болып келді, ал 4-жолда бағдарлама <code>TypeError</code> қатесімен құлар еді. Жөндеуіш мұны құлағанға дейін көрсетті.</p>
+          <div class="table-wrap reveal stack-gap" tabindex="0" role="region" aria-label="pdb командалары">
+<table>
+<caption>pdb-ның негізгі командалары</caption>
+<thead><tr><th scope="col">Команда</th><th scope="col">Не істейді</th></tr></thead>
+<tbody>
+<tr><td><code>p өрнек</code></td><td>Мәнді көрсету: <code>p result</code>, <code>p len(prices)</code></td></tr>
+<tr><td><code>n</code></td><td>Ағымдағы жолды орындап, келесісінде тоқтау</td></tr>
+<tr><td><code>s</code></td><td>Ағымдағы жолда шақырылатын функцияның ішіне кіру</td></tr>
+<tr><td><code>c</code></td><td>Келесі тоқтауға немесе соңына дейін жалғастыру</td></tr>
+<tr><td><code>ll</code></td><td>Ағымдағы функцияның кодын көрсету, нұсқар — қай жерде тоқтағанымыз</td></tr>
+<tr><td><code>q</code></td><td>Жөндеуіштен шығып, бағдарламаны тоқтату</td></tr>
+</tbody>
+</table>
+          </div>
+          <p class="note stack-gap">VS Code-та дәл солай, бірақ командаларсыз: жол нөмірінің сол жағын басыңыз — қызыл тоқтау нүктесі пайда болады — және бағдарламаны <kbd>F5</kbd> пернесімен іске қосыңыз. Айнымалылардың мәндері сол жақтағы панельде көрінеді. Жарияламас бұрын кодтан <code>breakpoint()</code> алып тастауды ұмытпаңыз.</p>
+        </div>
+      </section>
+
+      <section class="section" id="web" aria-labelledby="web-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="web-title">Сайттағы қателер: 500 коды және сервер логы</h2>
+            <p>Бет өңдегішінде қате болғанда сайт толығымен құламайды: келуші 500 коды бар жауап алады, ал Traceback сервер логына кетеді. Оны браузерден емес, сол жерден іздеу керек.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Flask: 500 қатесі және логтағы жазба</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from flask import Flask
+
+app = Flask(__name__)
+
+
+@app.get("/split/&lt;int:people&gt;")
+def split(people):
+    return {"each": 9000 / people}
+
+
+client = app.test_client()
+print(client.get("/split/3").json)
+response = client.get("/split/0")
+print(response.status_code)</code></pre>
+</div>
+          <p class="note stack-gap">Мысалды іске қосыңыз: екінші сұрау 500 қайтарады, ал шығыста <code>ERROR in app: Exception on /split/0 [GET]</code> жазбасы және Traceback пайда болады. Оның жоғарғы жағында Flask-тың өз жолдары, төменгі жағында — бөлу амалы бар сіздің жолыңыз және <code>ZeroDivisionError</code>.</p>
+          <ul class="list stack-gap">
+            <li><strong>Өз компьютеріңізде</strong> Traceback сервер іске қосылған терминалға басып шығарылады. <code>--debug</code> жалаушасы бар Flask (<code>flask --app app run --debug</code>) оны тікелей бетте де көрсетеді, Django — <code>DEBUG = True</code> болғанда.</li>
+            <li><strong>Серверде</strong> жөндеу режимін өшіреді: қате беті келушілерге кодты және баптауларды көрсетеді. Себебін хостингтің қателер логынан іздеңіз, PythonAnywhere-де бұл Web қойындысындағы <strong>Error log</strong> (<a href="deploy.html">«Жариялау»</a> бөлімін қараңыз).</li>
+            <li><strong>Браузерде</strong> әзірлеуші құралдарын (<kbd>F12</kbd>) ашып, «Желі» қойындысына өтіңіз: онда қай сұрау 404 немесе 500 алғаны және сервер не жауап бергені көрінеді.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="bugs" aria-labelledby="bugs-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="bugs-title">Traceback-сіз қателер</h2>
+            <p>Ең жаманы — бағдарлама құламай, үнсіз басқа нәрсе істейтін қателер. Міне, жиі кездесетін жағдайлар және оларды қалай тексеруге болады.</p>
+          </div>
+          <div class="panel reveal">
+            <details>
+              <summary>8 орнына 53 шықты</summary>
+              <p>Сандар емес, жолдар қосылып жатыр: <code>input()</code>, форма немесе файлдан келетіннің бәрі — жол. <code>type(x)</code> тексеріп, <code>int()</code> немесе <code>float()</code> арқылы санға айналдырыңыз.</p>
+            </details>
+            <details>
+              <summary>Функция None қайтарады</summary>
+              <p>Функцияда <code>return</code> жоқ немесе ол <code>if</code>-тің басқа тармағында тұр. <code>return</code> жоқ функция әрқашан <code>None</code> қайтарады. Жиі кездесетін жағдай — функция ішінде <code>return</code> орнына <code>print</code>.</p>
+            </details>
+            <details>
+              <summary>Тізім шақырудан шақыруға өседі</summary>
+              <p><code>tags=[]</code> әдепкі мәні Python <code>def</code> жолын оқығанда бір рет жасалады да, кейін барлық шақыруға ортақ болады. <code>tags=None</code> деп жазыңыз, ал функция ішінде — <code>if tags is None: tags = []</code>. Төмендегі мысалды іске қосып, екінші жауапқа қараңыз.</p>
+            </details>
+            <details>
+              <summary>Кодты өзгерттіңіз, ал сайт ескісін көрсетеді</summary>
+              <p>Сервер қайта іске қосылмады (<code>--debug</code> болмаса, Flask файлдарды қадағаламайды), сіз басқа файлды түзетіп жатырсыз немесе браузер сақталған көшірмені көрсетеді. Серверді тоқтатып, қайта іске қосыңыз, бетті <kbd>Ctrl</kbd>+<kbd>F5</kbd> арқылы жаңартыңыз.</p>
+            </details>
+            <details>
+              <summary>pip install орындалса да, ModuleNotFoundError</summary>
+              <p>Пакет басқа ортаға орнатылған. Жобаның виртуалды ортасын қосыңыз — терминал жолының басында <code>(.venv)</code> пайда болады — және пакеттерді <code>python -m pip install …</code> командасымен орнатыңыз: сонда олар бағдарламаны іске қосатын дәл сол Python-ға түседі.</p>
+            </details>
+            <details>
+              <summary>Цикл соңғы элементті өткізіп жібереді</summary>
+              <p>Шекара қажеттіден бірге кем: <code>range(len(items))</code> орнына <code>range(len(items) - 1)</code>. Циклды бір және екі элементті тізімде тексеріңіз. Одан да жақсысы — элементтердің өзін аралаңыз: <code>for item in items</code>.</p>
+            </details>
+          </div>
+<div class="code-block reveal stack-gap" data-run="python">
+  <div class="code-head">
+    <span>Әдепкі тізім барлық шақыруға ортақ</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>def add_tag(tag, tags=[]):
+    tags.append(tag)
+    return tags
+
+
+print(add_tag("python"))
+print(add_tag("flask"))</code></pre>
+</div>
+          <p class="note stack-gap">Байқап көріңіз: функцияны <code>tags=None</code> арқылы түзетіңіз — екінші шақыру <code>['flask']</code> қайтаруы керек.</p>
+        </div>
+      </section>
+
+      <section class="section" id="method" aria-labelledby="method-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="method-title">Қатені іздеу реті</h2>
+            <p>Ол оқу есебі үшін де, сервердегі сайт үшін де жарайды.</p>
+          </div>
+          <ol class="list">
+            <li>Traceback-тің <strong>соңғы жолын оқыңыз</strong> және оның үстінен өз код жолыңызды табыңыз.</li>
+            <li><strong>Қатені қайталаңыз.</strong> Оған қандай деректер мен әрекеттер әкелетінін жазып алыңыз. Қайталау мүмкін болмаған қатені түзету де мүмкін емес.</li>
+            <li><strong>Мысалды кішірейтіңіз:</strong> тек функцияны және ол бұзылатын деректерді қалдырыңыз.</li>
+            <li><strong>Болжамды тексеріңіз</strong>: <code>print(repr(x))</code>, лог немесе жөндеуіш арқылы. Бір уақытта бір нәрсені ғана өзгертіңіз.</li>
+            <li><strong>Түзетіп, тест жазыңыз</strong> — қате қайтып келмеуі үшін осы жағдайға (<a href="testing.html">«Тесттер»</a> бөлімін қараңыз).</li>
+            <li><strong>Таппасаңыз — интернеттен іздеңіз</strong>: Traceback-тің соңғы жолын өз атауларыңыз бен жолдарыңызсыз: <code>ValueError: invalid literal for int() with base 10</code>.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Дереккөздер</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/tutorial/errors.html" rel="noopener">Errors and Exceptions</a> — Python оқулығындағы қателер мен ерекше жағдайлар (ағылшын тілінде).</li>
+            <li><a href="https://docs.python.org/3/howto/logging.html" rel="noopener">Logging HOWTO</a> — logging модулі бойынша нұсқаулық (ағылшын тілінде).</li>
+            <li><a href="https://docs.python.org/3/library/pdb.html" rel="noopener">pdb — The Python Debugger</a> — жөндеуіштің барлық командалары (ағылшын тілінде).</li>
+            <li><a href="https://flask.palletsprojects.com/en/stable/debugging/" rel="noopener">Debugging Application Errors</a> — Flask-тағы қателер мен жөндеу (ағылшын тілінде).</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Әрі қарай: тесттер</h2>
+              <p class="lead cta-lead">Қатені тауып, түзеттіңіз — енді ол қайтып келмеуі үшін тест жазыңыз.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="testing.html">Бөлімді ашу</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Қате іздеу</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Сыртқы API</a></li><li><a href="parser.html">Сайт парсері</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-04">04.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

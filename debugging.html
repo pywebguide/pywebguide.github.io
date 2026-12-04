@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Отладка в Python: Traceback, logging и pdb — PyWeb Guide</title>
+  <meta name="description" content="Как найти ошибку в Python: читать Traceback снизу вверх, проверять значения через repr, писать лог, работать в отладчике pdb и искать ошибку 500 на сайте.">
+  <link rel="canonical" href="https://pywebguide.github.io/debugging.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/debugging.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/debugging.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/debugging.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/debugging.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Отладка в Python: Traceback, logging и pdb">
+  <meta property="og:description" content="Как найти ошибку в Python: читать Traceback снизу вверх, проверять значения через repr, писать лог, работать в отладчике pdb и искать ошибку 500 на сайте.">
+  <meta property="og:url" content="https://pywebguide.github.io/debugging.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/debugging.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Отладка — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/debugging.png">
+  <meta name="twitter:image:alt" content="Отладка — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/debugging.html#resource",
+     "name": "Как найти ошибку",
+     "description": "Как найти ошибку в Python: читать Traceback снизу вверх, проверять значения через repr, писать лог, работать в отладчике pdb и искать ошибку 500 на сайте.",
+     "url": "https://pywebguide.github.io/debugging.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT30M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/ru/debugging.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/debugging.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Отладка",
+       "item": "https://pywebguide.github.io/debugging.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="orange" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html" aria-current="page">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="debugging.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/debugging.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/debugging.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Хлебные крошки">
+          <a href="index.html">Главная</a>
+          <span aria-hidden="true">/</span>
+          <span>Отладка</span>
+        </nav>
+        <h1>Как найти ошибку</h1>
+        <p class="lead">
+          Программа упала или считает не то. Вместо того чтобы менять код наугад, ошибку ищут по порядку: читают Traceback, смотрят на значения переменных, пишут лог и останавливают программу в отладчике. Около 30 минут.
+        </p>
+        <p class="note">Пригодится урок <a href="start-4.html">«Ошибки: как их читать и ловить»</a>: там основные типы ошибок и <code>try</code>/<code>except</code>.</p>
+
+        <nav class="page-toc" aria-label="Содержание страницы">
+          <a href="#traceback">Traceback</a>
+          <a href="#print">print и repr</a>
+          <a href="#logging">logging</a>
+          <a href="#debugger">Отладчик</a>
+          <a href="#web">Ошибки на сайте</a>
+          <a href="#bugs">Ошибки без Traceback</a>
+          <a href="#method">Порядок поиска</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="traceback" aria-labelledby="traceback-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="traceback-title">Traceback: читаем снизу вверх</h2>
+            <p>Когда программа падает, Python печатает Traceback — путь, по которому выполнение дошло до ошибки. Вот программа, которая складывает цены, и что она пишет при запуске.</p>
+          </div>
+          <div class="code-grid">
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>shop.py</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>def parse_price(text):
+    return int(text)
+
+
+def total(prices):
+    result = 0
+    for text in prices:
+        result += parse_price(text)
+    return result
+
+
+print(total(["1200", "450", "1 500"]))</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>$ python shop.py
+Traceback (most recent call last):
+  File "/home/user/shop/shop.py", line 12, in &lt;module&gt;
+    print(total(["1200", "450", "1 500"]))
+          ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/shop/shop.py", line 8, in total
+    result += parse_price(text)
+              ~~~~~~~~~~~^^^^^^
+  File "/home/user/shop/shop.py", line 2, in parse_price
+    return int(text)
+ValueError: invalid literal for int() with base 10: '1 500'</code></pre>
+</div>
+          </div>
+          <ol class="list stack-gap">
+            <li><strong>Последняя строка</strong> — что случилось: <code>ValueError</code>, строку <code>'1 500'</code> нельзя превратить в целое число. В ней пробел.</li>
+            <li><strong>Строка над ней</strong> — где случилось: файл <code>shop.py</code>, строка 2, функция <code>parse_price</code>.</li>
+            <li><strong>Выше</strong> — кто её вызвал: функцию <code>parse_price</code> вызвала <code>total</code> в строке 8, а <code>total</code> — главная программа в строке 12. Знаки <code>~</code> и <code>^</code> показывают, какая часть строки выполнялась.</li>
+          </ol>
+          <p class="note stack-gap">Если в Traceback есть файлы библиотек, например <code>site-packages/flask/app.py</code>, ищите самую нижнюю строку из своего файла: ошибка почти всегда там, а не в библиотеке. Вывод выше — Python 3.13; в других версиях знаков <code>~</code> и <code>^</code> может быть меньше, но порядок строк тот же.</p>
+        </div>
+      </section>
+
+      <section class="section" id="print" aria-labelledby="print-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="print-title">print, repr и f"{x=}"</h2>
+            <p>Самый быстрый способ проверить догадку — напечатать значение. Но <code>print</code> скрывает важное: строку <code>"5"</code> не отличить от числа <code>5</code>, а перенос строки в конце не видно вовсе.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Почему 5 + 3 = 53</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code># Так данные приходят из формы или файла: это строки
+first = "5"
+second = "3\n"
+
+print(first + second)
+print(repr(first), repr(second))
+print(f"{first=}, {type(first)=}")
+print(int(first) + int(second))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>repr(x)</code> показывает значение так, как его пишут в коде: кавычки у строк и <code>\n</code> вместо невидимого переноса.</li>
+            <li><code>f"{x=}"</code> печатает и имя, и значение: <code>first='5'</code>. Удобно, когда печатаете несколько переменных сразу.</li>
+            <li><code>type(x)</code> отвечает, строка это, число или <code>None</code>.</li>
+          </ul>
+          <p class="note stack-gap">Отладочные <code>print</code> уберите, когда ошибка найдена. Если сообщения нужны и дальше, перенесите их в лог.</p>
+        </div>
+      </section>
+
+      <section class="section" id="logging" aria-labelledby="logging-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="logging-title">logging: сообщения, которые можно включать и выключать</h2>
+            <p>Модуль <code>logging</code> — это <code>print</code> с уровнями важности. Подробности нужны, пока вы ищете ошибку, а на сервере достаточно предупреждений и ошибок: уровень меняется в одной строке, код трогать не надо.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Лог вместо print</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import logging
+
+# force=True настраивает лог заново, даже если это уже делали раньше
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s", force=True)
+logger = logging.getLogger("shop")
+
+
+def parse_price(text):
+    logger.debug("разбираю %r", text)
+    try:
+        return int(text)
+    except ValueError:
+        logger.warning("не число: %r, считаю 0", text)
+        return 0
+
+
+prices = ["1200", "450", "1 500"]
+logger.info("в корзине %d товара", len(prices))
+print(sum(parse_price(text) for text in prices))</code></pre>
+</div>
+          <p class="note stack-gap">Попробуйте: замените <code>logging.INFO</code> на <code>logging.DEBUG</code> — появятся сообщения «разбираю». С <code>logging.WARNING</code> останется только предупреждение.</p>
+          <div class="table-wrap reveal stack-gap" tabindex="0" role="region" aria-label="Уровни лога">
+<table>
+<caption>Уровни лога, от подробного к важному</caption>
+<thead><tr><th scope="col">Уровень</th><th scope="col">Когда писать</th></tr></thead>
+<tbody>
+<tr><td><code>logger.debug</code></td><td>Подробности для поиска ошибки: какие данные пришли, какая ветка сработала</td></tr>
+<tr><td><code>logger.info</code></td><td>Обычные события: сервер запущен, заказ создан</td></tr>
+<tr><td><code>logger.warning</code></td><td>Странное, но программа справилась: пустое поле заменили значением по умолчанию</td></tr>
+<tr><td><code>logger.error</code></td><td>Действие не выполнено: письмо не отправилось</td></tr>
+<tr><td><code>logger.exception</code></td><td>То же, что <code>error</code>, но вызывается внутри <code>except</code> и добавляет к сообщению Traceback</td></tr>
+</tbody>
+</table>
+          </div>
+          <div class="code-block reveal stack-gap">
+  <div class="code-head">
+    <span>Лог в файл app.log</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import logging
+
+logging.basicConfig(
+    filename="app.log",
+    encoding="utf-8",
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)</code></pre>
+          </div>
+          <p class="note stack-gap">Без <code>basicConfig</code> печатаются только сообщения уровня <code>WARNING</code> и выше. Текст сообщения передавайте отдельными аргументами — <code>logger.info("в корзине %d товара", count)</code>: строка соберётся, только если сообщение действительно попадёт в лог.</p>
+        </div>
+      </section>
+
+      <section class="section" id="debugger" aria-labelledby="debugger-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="debugger-title">Отладчик: остановить программу и осмотреться</h2>
+            <p>Встроенная функция <code>breakpoint()</code> останавливает программу на этой строке и открывает отладчик pdb. Можно посмотреть любую переменную и выполнять код по одной строке. В браузере отладчик не работает: запускайте на своём компьютере.</p>
+          </div>
+          <div class="code-grid">
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>cart.py</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>def total(prices, discount):
+    result = sum(prices)
+    breakpoint()
+    return result - result * discount / 100
+
+
+print(total([1200, 450], "10"))</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>$ python cart.py
+&gt; /home/user/shop/cart.py(3)total()
+-&gt; breakpoint()
+(Pdb) p result
+1650
+(Pdb) p discount
+'10'
+(Pdb) p type(discount)
+&lt;class 'str'&gt;
+(Pdb) ll
+  1  	def total(prices, discount):
+  2  	    result = sum(prices)
+  3  -&gt;	    breakpoint()
+  4  	    return result - result * discount / 100</code></pre>
+</div>
+          </div>
+          <p class="note stack-gap">Скидка пришла строкой <code>'10'</code>, и в строке 4 программа упала бы с <code>TypeError</code>. Отладчик показал это до падения.</p>
+          <div class="table-wrap reveal stack-gap" tabindex="0" role="region" aria-label="Команды pdb">
+<table>
+<caption>Главные команды pdb</caption>
+<thead><tr><th scope="col">Команда</th><th scope="col">Что делает</th></tr></thead>
+<tbody>
+<tr><td><code>p выражение</code></td><td>Показать значение: <code>p result</code>, <code>p len(prices)</code></td></tr>
+<tr><td><code>n</code></td><td>Выполнить текущую строку и остановиться на следующей</td></tr>
+<tr><td><code>s</code></td><td>Зайти внутрь функции, которая вызывается в текущей строке</td></tr>
+<tr><td><code>c</code></td><td>Продолжить до следующей остановки или до конца</td></tr>
+<tr><td><code>ll</code></td><td>Показать код текущей функции, стрелка — где остановились</td></tr>
+<tr><td><code>q</code></td><td>Выйти из отладчика и остановить программу</td></tr>
+</tbody>
+</table>
+          </div>
+          <p class="note stack-gap">В VS Code то же самое без команд: щёлкните слева от номера строки — появится красная точка остановки — и запустите программу клавишей <kbd>F5</kbd>. Значения переменных будут видны на панели слева. Не забудьте убрать <code>breakpoint()</code> из кода перед публикацией.</p>
+        </div>
+      </section>
+
+      <section class="section" id="web" aria-labelledby="web-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="web-title">Ошибки на сайте: код 500 и лог сервера</h2>
+            <p>Когда в обработчике страницы случается ошибка, сайт не падает целиком: посетитель получает ответ с кодом 500, а Traceback уходит в лог сервера. Искать его нужно там, а не в браузере.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Flask: ошибка 500 и запись в логе</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>from flask import Flask
+
+app = Flask(__name__)
+
+
+@app.get("/split/&lt;int:people&gt;")
+def split(people):
+    return {"each": 9000 / people}
+
+
+client = app.test_client()
+print(client.get("/split/3").json)
+response = client.get("/split/0")
+print(response.status_code)</code></pre>
+</div>
+          <p class="note stack-gap">Запустите пример: второй запрос вернёт 500, а в выводе появится запись <code>ERROR in app: Exception on /split/0 [GET]</code> и Traceback. Сверху в нём строки самого Flask, внизу — ваша строка с делением и <code>ZeroDivisionError</code>.</p>
+          <ul class="list stack-gap">
+            <li><strong>На своём компьютере</strong> Traceback печатается в терминал, где запущен сервер. Flask с флагом <code>--debug</code> (<code>flask --app app run --debug</code>) показывает его и прямо на странице, Django — при <code>DEBUG = True</code>.</li>
+            <li><strong>На сервере</strong> отладочный режим выключают: страница с ошибкой показывает посетителям код и настройки. Причину ищите в логе ошибок хостинга, на PythonAnywhere это <strong>Error log</strong> на вкладке Web (см. <a href="deploy.html">«Публикация»</a>).</li>
+            <li><strong>В браузере</strong> откройте инструменты разработчика (<kbd>F12</kbd>), вкладку «Сеть»: там видно, какой запрос получил 404 или 500 и что ответил сервер.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="bugs" aria-labelledby="bugs-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="bugs-title">Ошибки без Traceback</h2>
+            <p>Хуже всего ошибки, при которых программа не падает, а молча делает не то. Вот частые случаи и как их проверить.</p>
+          </div>
+          <div class="panel reveal">
+            <details>
+              <summary>Вместо 8 получилось 53</summary>
+              <p>Складываются строки, а не числа: всё, что приходит из <code>input()</code>, формы или файла, — строка. Проверьте <code>type(x)</code> и переведите в число через <code>int()</code> или <code>float()</code>.</p>
+            </details>
+            <details>
+              <summary>Функция возвращает None</summary>
+              <p>В функции нет <code>return</code> или он стоит не в той ветке <code>if</code>. Функция без <code>return</code> всегда возвращает <code>None</code>. Частый случай — <code>print</code> внутри функции вместо <code>return</code>.</p>
+            </details>
+            <details>
+              <summary>Список растёт от вызова к вызову</summary>
+              <p>Значение по умолчанию <code>tags=[]</code> создаётся один раз, когда Python читает <code>def</code>, и потом общее для всех вызовов. Пишите <code>tags=None</code>, а внутри функции — <code>if tags is None: tags = []</code>. Запустите пример ниже и посмотрите на второй ответ.</p>
+            </details>
+            <details>
+              <summary>Изменили код, а сайт показывает старое</summary>
+              <p>Сервер не перезапустился (без <code>--debug</code> Flask не следит за файлами), вы правите не тот файл или браузер показывает сохранённую копию. Остановите сервер и запустите снова, обновите страницу с <kbd>Ctrl</kbd>+<kbd>F5</kbd>.</p>
+            </details>
+            <details>
+              <summary>ModuleNotFoundError, хотя pip install был</summary>
+              <p>Пакет установлен в другое окружение. Включите виртуальное окружение проекта — в начале строки терминала появится <code>(.venv)</code> — и ставьте пакеты командой <code>python -m pip install …</code>: так они попадут именно в тот Python, которым вы запускаете программу.</p>
+            </details>
+            <details>
+              <summary>Цикл пропускает последний элемент</summary>
+              <p>Граница на единицу меньше нужной: <code>range(len(items) - 1)</code> вместо <code>range(len(items))</code>. Проверьте цикл на списке из одного и двух элементов. Ещё лучше — перебирайте сами элементы: <code>for item in items</code>.</p>
+            </details>
+          </div>
+<div class="code-block reveal stack-gap" data-run="python">
+  <div class="code-head">
+    <span>Список по умолчанию общий для всех вызовов</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>def add_tag(tag, tags=[]):
+    tags.append(tag)
+    return tags
+
+
+print(add_tag("python"))
+print(add_tag("flask"))</code></pre>
+</div>
+          <p class="note stack-gap">Попробуйте: исправьте функцию через <code>tags=None</code> — второй вызов должен вернуть <code>['flask']</code>.</p>
+        </div>
+      </section>
+
+      <section class="section" id="method" aria-labelledby="method-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="method-title">Порядок поиска ошибки</h2>
+            <p>Он работает и для учебной задачи, и для сайта на сервере.</p>
+          </div>
+          <ol class="list">
+            <li><strong>Прочитайте последнюю строку</strong> Traceback и найдите над ней свою строку кода.</li>
+            <li><strong>Повторите ошибку.</strong> Запишите, какие данные и действия к ней приводят. Ошибку, которую не удаётся повторить, не получится и исправить.</li>
+            <li><strong>Уменьшите пример:</strong> оставьте только функцию и данные, на которых она ломается.</li>
+            <li><strong>Проверьте догадку</strong> через <code>print(repr(x))</code>, лог или отладчик. Меняйте одну вещь за раз.</li>
+            <li><strong>Исправьте и напишите тест</strong> на этот случай, чтобы ошибка не вернулась (см. <a href="testing.html">«Тесты»</a>).</li>
+            <li><strong>Не нашли — ищите в интернете</strong> последнюю строку Traceback без своих имён и путей: <code>ValueError: invalid literal for int() with base 10</code>.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Источники</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/tutorial/errors.html" rel="noopener">Errors and Exceptions</a> — ошибки и исключения в учебнике Python (на английском).</li>
+            <li><a href="https://docs.python.org/3/howto/logging.html" rel="noopener">Logging HOWTO</a> — руководство по модулю logging (на английском).</li>
+            <li><a href="https://docs.python.org/3/library/pdb.html" rel="noopener">pdb — The Python Debugger</a> — все команды отладчика (на английском).</li>
+            <li><a href="https://flask.palletsprojects.com/en/stable/debugging/" rel="noopener">Debugging Application Errors</a> — ошибки и отладка во Flask (на английском).</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Дальше: тесты</h2>
+              <p class="lead cta-lead">Ошибку нашли и исправили — напишите тест, чтобы она не вернулась.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="testing.html">Открыть раздел</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-04">04.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+</body>
+</html>

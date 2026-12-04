@@ -1,0 +1,554 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из debugging.html. Правьте tools/i18n/en.json, а не этот файл. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Debugging Python: Traceback, logging and pdb — PyWeb Guide</title>
+  <meta name="description" content="How to find a bug in Python: read a Traceback from the bottom up, check values with repr, write logs, use the pdb debugger and track down a 500 error.">
+  <link rel="canonical" href="https://pywebguide.github.io/en/debugging.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/debugging.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/debugging.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/debugging.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/debugging.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Debugging Python: Traceback, logging and pdb">
+  <meta property="og:description" content="How to find a bug in Python: read a Traceback from the bottom up, check values with repr, write logs, use the pdb debugger and track down a 500 error.">
+  <meta property="og:url" content="https://pywebguide.github.io/en/debugging.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/debugging.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Debugging — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/en/debugging.png">
+  <meta name="twitter:image:alt" content="Debugging — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/en/debugging.html#resource",
+     "name": "How to find a bug",
+     "description": "How to find a bug in Python: read a Traceback from the bottom up, check values with repr, write logs, use the pdb debugger and track down a 500 error.",
+     "url": "https://pywebguide.github.io/en/debugging.html",
+     "inLanguage": "en",
+     "educationalLevel": "Beginner",
+     "learningResourceType": "Lesson",
+     "timeRequired": "PT30M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/en/debugging.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/en/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "E. Zhanguzhin",
+      "url": "https://pywebguide.github.io/en/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/en/debugging.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Home",
+       "item": "https://pywebguide.github.io/en/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Debugging",
+       "item": "https://pywebguide.github.io/en/debugging.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="orange" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">From scratch</a></li>
+          <li><a class="nav-link" href="course.html">Full course</a></li>
+          <li><a class="nav-link" href="project.html">First project</a></li>
+          <li><a class="nav-link" href="playground.html">Sandbox</a></li>
+          <li><a class="nav-link" href="glossary.html">Glossary</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">More <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Understand</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">About Python</a></li>
+              <li><a href="frameworks.html">Frameworks</a></li>
+              <li><a href="databases.html">Databases</a></li>
+              <li><a href="templates.html">Templates and forms</a></li>
+              <li><a href="auth.html">Authentication</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html" aria-current="page">Debugging</a></li>
+              <li><a href="testing.html">Testing</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Build</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Setting up your computer</a></li>
+              <li><a href="django-next.html">Django next steps</a></li>
+              <li><a href="fastapi.html">API with FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram bot</a></li>
+              <li><a href="requests.html">External APIs</a></li>
+              <li><a href="parser.html">Web scraper</a></li>
+              <li><a href="project2.html">Second project</a></li>
+              <li><a href="deploy.html">Deployment</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Practice</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Exercises</a></li>
+              <li><a href="cheatsheet.html">Cheat sheet</a></li>
+              <li><a href="exam.html">Final test</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Site</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">My progress</a></li>
+              <li><a href="contacts.html">Contact</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Site language">
+            <a href="../debugging.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="../kk/debugging.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="debugging.html" hreflang="en" lang="en" aria-current="true">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Light theme">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a> <span aria-hidden="true">/</span> <span>Debugging</span>
+        </nav>
+        <h1>How to find a bug</h1>
+        <p class="lead">
+          The program crashed or calculates the wrong thing. Instead of changing code at random, a bug is tracked down step by step: you read the Traceback, look at the values of variables, write a log and stop the program in a debugger. About 30 minutes.
+        </p>
+        <p class="note">The lesson <a href="start-4.html">“Errors: how to read and catch them”</a> will help: it covers the main error types and <code>try</code>/<code>except</code>.</p>
+
+        <nav class="page-toc" aria-label="On this page">
+          <a href="#traceback">Traceback</a> <a href="#print">print and repr</a> <a href="#logging">logging</a> <a href="#debugger">Debugger</a> <a href="#web">Errors on a site</a> <a href="#bugs">Bugs without a Traceback</a> <a href="#method">How to search</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="traceback" aria-labelledby="traceback-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="traceback-title">Traceback: read it from the bottom up</h2>
+            <p>When a program crashes, Python prints a Traceback — the path along which execution reached the error. Here is a program that adds up prices and what it prints when run.</p>
+          </div>
+          <div class="code-grid">
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>shop.py</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>def parse_price(text):
+    return int(text)
+
+
+def total(prices):
+    result = 0
+    for text in prices:
+        result += parse_price(text)
+    return result
+
+
+print(total(["1200", "450", "1 500"]))</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Terminal</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>$ python shop.py
+Traceback (most recent call last):
+  File "/home/user/shop/shop.py", line 12, in &lt;module&gt;
+    print(total(["1200", "450", "1 500"]))
+          ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/shop/shop.py", line 8, in total
+    result += parse_price(text)
+              ~~~~~~~~~~~^^^^^^
+  File "/home/user/shop/shop.py", line 2, in parse_price
+    return int(text)
+ValueError: invalid literal for int() with base 10: '1 500'</code></pre>
+</div>
+          </div>
+          <ol class="list stack-gap">
+            <li><strong>The last line</strong> is what happened: <code>ValueError</code>, the string <code>'1 500'</code> cannot be turned into an integer. It has a space in it.</li>
+            <li><strong>The line above it</strong> is where it happened: the file <code>shop.py</code>, line 2, the function <code>parse_price</code>.</li>
+            <li><strong>Further up</strong> is who called it: <code>parse_price</code> was called by <code>total</code> on line 8, and <code>total</code> by the main program on line 12. The <code>~</code> and <code>^</code> signs show which part of the line was running.</li>
+          </ol>
+          <p class="note stack-gap">If the Traceback contains library files, for example <code>site-packages/flask/app.py</code>, look for the lowest line from your own file: the bug is almost always there, not in the library. The output above is from Python 3.13; other versions may show fewer <code>~</code> and <code>^</code> signs, but the order of lines is the same.</p>
+        </div>
+      </section>
+
+      <section class="section" id="print" aria-labelledby="print-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="print-title">print, repr and f"{x=}"</h2>
+            <p>The quickest way to check a guess is to print a value. But <code>print</code> hides important things: the string <code>"5"</code> looks just like the number <code>5</code>, and a line break at the end is not visible at all.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Why 5 + 3 = 53</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code># This is how data arrives from a form or a file: as strings
+first = "5"
+second = "3\n"
+
+print(first + second)
+print(repr(first), repr(second))
+print(f"{first=}, {type(first)=}")
+print(int(first) + int(second))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>repr(x)</code> shows a value the way it is written in code: quotes around strings and <code>\n</code> instead of an invisible line break.</li>
+            <li><code>f"{x=}"</code> prints both the name and the value: <code>first='5'</code>. Handy when you print several variables at once.</li>
+            <li><code>type(x)</code> tells you whether it is a string, a number or <code>None</code>.</li>
+          </ul>
+          <p class="note stack-gap">Remove debugging <code>print</code> calls once the bug is found. If you still need the messages, move them to a log.</p>
+        </div>
+      </section>
+
+      <section class="section" id="logging" aria-labelledby="logging-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="logging-title">logging: messages you can switch on and off</h2>
+            <p>The <code>logging</code> module is <code>print</code> with levels of importance. Details are needed while you are looking for a bug, while on a server warnings and errors are enough: the level is changed in one line, without touching the code.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>A log instead of print</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>import logging
+
+# force=True sets up the log again, even if that was done before
+logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s", force=True)
+logger = logging.getLogger("shop")
+
+
+def parse_price(text):
+    logger.debug("parsing %r", text)
+    try:
+        return int(text)
+    except ValueError:
+        logger.warning("not a number: %r, counting 0", text)
+        return 0
+
+
+prices = ["1200", "450", "1 500"]
+logger.info("%d items in the cart", len(prices))
+print(sum(parse_price(text) for text in prices))</code></pre>
+</div>
+          <p class="note stack-gap">Try it: replace <code>logging.INFO</code> with <code>logging.DEBUG</code> — the “parsing” messages will appear. With <code>logging.WARNING</code> only the warning will remain.</p>
+          <div class="table-wrap reveal stack-gap" tabindex="0" role="region" aria-label="Log levels">
+<table>
+<caption>Log levels, from detailed to important</caption>
+<thead><tr><th scope="col">Level</th><th scope="col">When to use it</th></tr></thead>
+<tbody>
+<tr><td><code>logger.debug</code></td><td>Details for finding a bug: what data came in, which branch ran</td></tr>
+<tr><td><code>logger.info</code></td><td>Normal events: the server started, an order was created</td></tr>
+<tr><td><code>logger.warning</code></td><td>Something odd, but the program coped: an empty field was replaced with a default value</td></tr>
+<tr><td><code>logger.error</code></td><td>An action failed: an email was not sent</td></tr>
+<tr><td><code>logger.exception</code></td><td>The same as <code>error</code>, but it is called inside <code>except</code> and adds the Traceback to the message</td></tr>
+</tbody>
+</table>
+          </div>
+          <div class="code-block reveal stack-gap">
+  <div class="code-head">
+    <span>A log in the file app.log</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>import logging
+
+logging.basicConfig(
+    filename="app.log",
+    encoding="utf-8",
+    level=logging.INFO,
+    format="%(asctime)s %(levelname)s %(name)s: %(message)s",
+)</code></pre>
+          </div>
+          <p class="note stack-gap">Without <code>basicConfig</code> only messages of level <code>WARNING</code> and above are printed. Pass the message values as separate arguments — <code>logger.info("%d items in the cart", count)</code>: the string is built only if the message actually gets into the log.</p>
+        </div>
+      </section>
+
+      <section class="section" id="debugger" aria-labelledby="debugger-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="debugger-title">Debugger: stop the program and look around</h2>
+            <p>The built-in function <code>breakpoint()</code> stops the program on that line and opens the pdb debugger. You can look at any variable and run the code one line at a time. The debugger does not work in the browser: run it on your computer.</p>
+          </div>
+          <div class="code-grid">
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>cart.py</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>def total(prices, discount):
+    result = sum(prices)
+    breakpoint()
+    return result - result * discount / 100
+
+
+print(total([1200, 450], "10"))</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Terminal</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>$ python cart.py
+&gt; /home/user/shop/cart.py(3)total()
+-&gt; breakpoint()
+(Pdb) p result
+1650
+(Pdb) p discount
+'10'
+(Pdb) p type(discount)
+&lt;class 'str'&gt;
+(Pdb) ll
+  1  	def total(prices, discount):
+  2  	    result = sum(prices)
+  3  -&gt;	    breakpoint()
+  4  	    return result - result * discount / 100</code></pre>
+</div>
+          </div>
+          <p class="note stack-gap">The discount came in as the string <code>'10'</code>, and on line 4 the program would have crashed with a <code>TypeError</code>. The debugger showed this before the crash.</p>
+          <div class="table-wrap reveal stack-gap" tabindex="0" role="region" aria-label="pdb commands">
+<table>
+<caption>The main pdb commands</caption>
+<thead><tr><th scope="col">Command</th><th scope="col">What it does</th></tr></thead>
+<tbody>
+<tr><td><code>p expression</code></td><td>Show a value: <code>p result</code>, <code>p len(prices)</code></td></tr>
+<tr><td><code>n</code></td><td>Run the current line and stop at the next one</td></tr>
+<tr><td><code>s</code></td><td>Step into the function called on the current line</td></tr>
+<tr><td><code>c</code></td><td>Continue to the next stop or to the end</td></tr>
+<tr><td><code>ll</code></td><td>Show the code of the current function, the arrow marks where it stopped</td></tr>
+<tr><td><code>q</code></td><td>Leave the debugger and stop the program</td></tr>
+</tbody>
+</table>
+          </div>
+          <p class="note stack-gap">In VS Code it works the same without commands: click to the left of a line number — a red breakpoint dot appears — and start the program with <kbd>F5</kbd>. Variable values are shown in the panel on the left. Remember to remove <code>breakpoint()</code> from the code before publishing.</p>
+        </div>
+      </section>
+
+      <section class="section" id="web" aria-labelledby="web-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="web-title">Errors on a site: code 500 and the server log</h2>
+            <p>When an error happens in a page handler, the whole site does not crash: the visitor gets a response with code 500, and the Traceback goes to the server log. That is where to look for it, not in the browser.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Flask: a 500 error and a log entry</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>from flask import Flask
+
+app = Flask(__name__)
+
+
+@app.get("/split/&lt;int:people&gt;")
+def split(people):
+    return {"each": 9000 / people}
+
+
+client = app.test_client()
+print(client.get("/split/3").json)
+response = client.get("/split/0")
+print(response.status_code)</code></pre>
+</div>
+          <p class="note stack-gap">Run the example: the second request returns 500, and the output shows the entry <code>ERROR in app: Exception on /split/0 [GET]</code> and a Traceback. At the top are lines from Flask itself, at the bottom your line with the division and <code>ZeroDivisionError</code>.</p>
+          <ul class="list stack-gap">
+            <li><strong>On your computer</strong> the Traceback is printed to the terminal where the server runs. Flask with the <code>--debug</code> flag (<code>flask --app app run --debug</code>) also shows it right on the page, and Django does so with <code>DEBUG = True</code>.</li>
+            <li><strong>On a server</strong> debug mode is switched off: an error page shows visitors your code and settings. Look for the cause in the hosting's error log; on PythonAnywhere it is the <strong>Error log</strong> on the Web tab (see <a href="deploy.html">“Deployment”</a>).</li>
+            <li><strong>In the browser</strong> open the developer tools (<kbd>F12</kbd>), the “Network” tab: it shows which request got a 404 or 500 and what the server answered.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="bugs" aria-labelledby="bugs-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="bugs-title">Bugs without a Traceback</h2>
+            <p>The worst bugs are the ones where the program does not crash but quietly does the wrong thing. Here are common cases and how to check them.</p>
+          </div>
+          <div class="panel reveal">
+            <details>
+              <summary>Got 53 instead of 8</summary>
+              <p>Strings are being added, not numbers: everything that comes from <code>input()</code>, a form or a file is a string. Check <code>type(x)</code> and convert to a number with <code>int()</code> or <code>float()</code>.</p>
+            </details>
+            <details>
+              <summary>The function returns None</summary>
+              <p>The function has no <code>return</code>, or it is in the wrong <code>if</code> branch. A function without <code>return</code> always returns <code>None</code>. A common case is <code>print</code> inside the function instead of <code>return</code>.</p>
+            </details>
+            <details>
+              <summary>The list grows from call to call</summary>
+              <p>The default value <code>tags=[]</code> is created once, when Python reads the <code>def</code>, and is then shared by all calls. Write <code>tags=None</code>, and inside the function <code>if tags is None: tags = []</code>. Run the example below and look at the second answer.</p>
+            </details>
+            <details>
+              <summary>Changed the code, but the site shows the old version</summary>
+              <p>The server has not restarted (without <code>--debug</code> Flask does not watch the files), you are editing the wrong file, or the browser shows a saved copy. Stop the server and start it again, then reload the page with <kbd>Ctrl</kbd>+<kbd>F5</kbd>.</p>
+            </details>
+            <details>
+              <summary>ModuleNotFoundError, even though pip install was run</summary>
+              <p>The package is installed in another environment. Activate the project's virtual environment — <code>(.venv)</code> appears at the start of the terminal line — and install packages with <code>python -m pip install …</code>: that way they go into exactly the Python you run the program with.</p>
+            </details>
+            <details>
+              <summary>The loop skips the last item</summary>
+              <p>The bound is one less than needed: <code>range(len(items) - 1)</code> instead of <code>range(len(items))</code>. Check the loop on a list of one and two items. Better still, loop over the items themselves: <code>for item in items</code>.</p>
+            </details>
+          </div>
+<div class="code-block reveal stack-gap" data-run="python">
+  <div class="code-head">
+    <span>A default list is shared by all calls</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>def add_tag(tag, tags=[]):
+    tags.append(tag)
+    return tags
+
+
+print(add_tag("python"))
+print(add_tag("flask"))</code></pre>
+</div>
+          <p class="note stack-gap">Try it: fix the function with <code>tags=None</code> — the second call should return <code>['flask']</code>.</p>
+        </div>
+      </section>
+
+      <section class="section" id="method" aria-labelledby="method-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="method-title">How to search for a bug</h2>
+            <p>It works both for a practice exercise and for a site on a server.</p>
+          </div>
+          <ol class="list">
+            <li><strong>Read the last line</strong> of the Traceback and find your line of code above it.</li>
+            <li><strong>Reproduce the bug.</strong> Write down which data and actions lead to it. A bug you cannot reproduce cannot be fixed either.</li>
+            <li><strong>Shrink the example:</strong> keep only the function and the data it breaks on.</li>
+            <li><strong>Check your guess</strong> with <code>print(repr(x))</code>, a log or the debugger. Change one thing at a time.</li>
+            <li><strong>Fix it and write a test</strong> for this case so that the bug does not come back (see <a href="testing.html">“Testing”</a>).</li>
+            <li><strong>Still stuck? Search the internet</strong> for the last line of the Traceback without your own names and paths: <code>ValueError: invalid literal for int() with base 10</code>.</li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Sources</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/tutorial/errors.html" rel="noopener">Errors and Exceptions</a> — errors and exceptions in the Python tutorial.</li>
+            <li><a href="https://docs.python.org/3/howto/logging.html" rel="noopener">Logging HOWTO</a> — a guide to the logging module.</li>
+            <li><a href="https://docs.python.org/3/library/pdb.html" rel="noopener">pdb — The Python Debugger</a> — all the debugger commands.</li>
+            <li><a href="https://flask.palletsprojects.com/en/stable/debugging/" rel="noopener">Debugging Application Errors</a> — errors and debugging in Flask.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Next: testing</h2>
+              <p class="lead cta-lead">You found and fixed the bug — now write a test so that it does not come back.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="testing.html">Open the section</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Start</strong><ul><li><a href="start.html">Python from scratch</a></li><li><a href="html-css.html">HTML and CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="playground.html">Sandbox</a></li></ul></div>
+        <div><strong>Understand</strong><ul><li><a href="about.html">About Python</a></li><li><a href="frameworks.html">Frameworks</a></li><li><a href="databases.html">Databases</a></li><li><a href="templates.html">Templates and forms</a></li><li><a href="auth.html">Authentication</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Debugging</a></li><li><a href="testing.html">Testing</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Build</strong><ul><li><a href="setup.html">Setting up your computer</a></li><li><a href="project.html">First project</a></li><li><a href="django-next.html">Django next steps</a></li><li><a href="fastapi.html">API with FastAPI</a></li><li><a href="telegram-bot.html">Telegram bot</a></li><li><a href="requests.html">External APIs</a></li><li><a href="parser.html">Web scraper</a></li><li><a href="project2.html">Second project</a></li><li><a href="deploy.html">Deployment</a></li></ul></div>
+        <div><strong>Practice</strong><ul><li><a href="practice.html">Exercises</a></li><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="exam.html">Final test</a></li></ul></div>
+        <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, a learning project about Python in web development</p>
+      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-04">04.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
+      <p class="note footer-note">This is a learning site. Messages from the form are sent through the public Issues section on GitHub. No GitHub account? <a href="contacts.html#no-github">Write directly</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Back to top">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>
