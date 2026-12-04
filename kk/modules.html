@@ -1,0 +1,652 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из modules.html. Правьте tools/i18n/kk.json, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python модульдері мен пакеттері: import — PyWeb Guide</title>
+  <meta name="description" content="Python бағдарламасын файлдарға бөлу: өз модуліңіз, if __name__ == &quot;__main__&quot;, __init__.py бар пакет, python -m, файл атаулары және циклдік импорт.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/modules.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/modules.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/modules.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/modules.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/modules.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python модульдері мен пакеттері: import">
+  <meta property="og:description" content="Python бағдарламасын файлдарға бөлу: өз модуліңіз, if __name__ == &quot;__main__&quot;, __init__.py бар пакет, python -m, файл атаулары және циклдік импорт.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/modules.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/modules.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Модульдер мен пакеттер — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/modules.png">
+  <meta name="twitter:image:alt" content="Модульдер мен пакеттер — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/modules.html#resource",
+     "name": "Өз модульдеріңіз бен пакеттеріңіз",
+     "description": "Python бағдарламасын файлдарға бөлу: өз модуліңіз, if __name__ == \"__main__\", __init__.py бар пакет, python -m, файл атаулары және циклдік импорт.",
+     "url": "https://pywebguide.github.io/kk/modules.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Сабақ",
+     "timeRequired": "PT20M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/kk/modules.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/modules.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Модульдер мен пакеттер",
+       "item": "https://pywebguide.github.io/kk/modules.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/kk/modules.html#faq",
+     "url": "https://pywebguide.github.io/kk/modules.html",
+     "inLanguage": "kk",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "ImportError: attempted relative import with no known parent package",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Салыстырмалы импорты бар пакет модулін кәдімгі файл ретінде іске қосқан: python shop/cart.py. Python cart.py shop пакетінің бөлігі екенін білмейді. Пакет модульдерін әдетте тікелей іске қоспайды: пакетті импорттайтын басты файлды іске қосыңыз — python main.py."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "ModuleNotFoundError: No module named 'flask'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Кітапхана код іске қосылған ортаға орнатылмаған. Виртуалды ортаны белсендіріп, python -m pip install flask орындаңыз. Қай Python іске қосылғанын былай тексеруге болады: python -c \"import sys; print(sys.executable)\". Толығырақ — «Компьютерді дайындау» бөлімінде."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Модульді өзгерттім, ал бағдарлама ескіше жұмыс істейді",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Модуль бір іске қосуда бір рет жүктеледі. Интерактивті Python-да файлды түзеткеннен кейін оны қайта іске қосыңыз (немесе importlib.reload(prices) пайдаланыңыз), ал Django әзірлеу сервері және --debug жалауы бар Flask файлдар өзгергенде өздері қайта іске қосылады."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="pink" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="idioms.html">Python тәсілдері</a></li>
+              <li><a href="functions.html">Функциялар тереңірек</a></li>
+              <li><a href="generators.html">Генераторлар</a></li>
+              <li><a href="oop.html">Кластар тереңірек</a></li>
+              <li><a href="exceptions.html">Ерекше жағдайлар</a></li>
+              <li><a href="modules.html" aria-current="page">Модульдер мен пакеттер</a></li>
+              <li><a href="types.html">Түр аннотациялары</a></li>
+              <li><a href="async.html">Асинхрондылық</a></li>
+              <li><a href="regex.html">Тұрақты өрнектер</a></li>
+              <li><a href="files.html">Файлдар мен қалталар</a></li>
+              <li><a href="json.html">JSON тереңірек</a></li>
+              <li><a href="dates.html">Күн мен уақыт</a></li>
+              <li><a href="csv.html">CSV және кестелер</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Қате іздеу</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Сыртқы API</a></li>
+              <li><a href="parser.html">Сайт парсері</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../modules.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="modules.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/modules.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Навигациялық тізбек">
+          <a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <span>Модульдер мен пакеттер</span>
+        </nav>
+        <h1>Өз модульдеріңіз бен пакеттеріңіз</h1>
+        <p class="lead">
+          Сіз <code>random</code> сияқты дайын модульдерді қосып көрдіңіз. Мұнда — өз бағдарламаңызды файлдар мен қалталарға қалай бөлу керек: өз модуліңіз, <code>if __name__ == "__main__"</code>, <code>__init__.py</code> бар пакет, <code>python -m</code> арқылы іске қосу және бәрі сүрінетін үш қате. Шамамен 20 минут.
+        </p>
+        <p class="note">Алдымен <a href="start-4.html#lesson-modules">«Модульдер: дайын құралдар»</a> сабағынан өтіңіз. Бұл беттің мысалдары бірнеше файлдан тұрады, сондықтан оларды батырмамен емес, компьютердегі терминалда іске қосады: Python-ды қалай орнату керегі <a href="setup.html">«Компьютерді дайындау»</a> бөлімінде жазылған.</p>
+
+        <nav class="page-toc" aria-label="Бет мазмұны">
+          <a href="#module">Өз модуліңіз</a> <a href="#main">__name__</a> <a href="#package">Пакет</a> <a href="#run">python -m</a> <a href="#shadow">Файл аты</a> <a href="#circular">Циклдік импорт</a> <a href="#errors">Жиі қателер</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="module" aria-labelledby="module-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="module-title">Өз модуліңіз</h2>
+            <p>Модуль — жай ғана <code>.py</code> файлы. Екі файлды қатар қойсаңыз, біреуі екіншісінен функцияларды <code>import</code> арқылы ала алады.</p>
+          </div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>prices.py</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>"""Дүкенге арналған бағалар мен жеңілдіктер."""
+
+CURRENCY = "₸"
+
+
+def with_discount(price, percent):
+    return price - price * percent // 100
+
+
+def format_price(price):
+    return f"{price:,} {CURRENCY}".replace(",", " ")</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>main.py</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import prices                            # бүкіл модуль: prices.атау
+from prices import format_price          # бір атау: бірден format_price
+
+price = prices.with_discount(12000, 15)
+print(format_price(price))
+print(prices.CURRENCY)</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>$ python main.py
+10 200 ₸
+₸</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>import prices</code> бүкіл модульді қосады: атауларды нүкте арқылы жазады — <code>prices.with_discount</code>, <code>prices.CURRENCY</code>.</li>
+            <li><code>from prices import format_price</code> бір атауды алады, оны алдына ештеңе қоспай жазады.</li>
+            <li>Модуль аты — <code>.py</code>-сыз файл аты. Сондықтан файл атауларында бос орын мен сызықша болмайды: <code>my-prices.py</code> файлын <code>import</code> арқылы қосу мүмкін емес.</li>
+            <li>Бірінші іске қосудан кейін қасында <code>__pycache__</code> қалтасы пайда болады: келесі жолы тезірек іске қосылу үшін Python онда талданған кодты сақтайды. Оны Git-ке қоспайды — <a href="git.html">.gitignore</a> қараңыз.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="main" aria-labelledby="main-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="main-title">if __name__ == "__main__"</h2>
+            <p>Импорт кезінде Python модуль файлын түгел, жоғарыдан төмен орындайды. Кодтың бір бөлігі тек файлды тікелей іске қосқанда жұмыс істеуі үшін оны <code>__name__</code> тексерісінің астына жасырады.</p>
+          </div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>prices.py</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>CURRENCY = "₸"
+
+
+def with_discount(price, percent):
+    return price - price * percent // 100
+
+
+def format_price(price):
+    return f"{price:,} {CURRENCY}".replace(",", " ")
+
+
+print("prices.py: __name__ =", __name__)
+
+if __name__ == "__main__":               # тек python prices.py іске қосқанда
+    print(format_price(with_discount(1000, 10)))</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>$ python prices.py
+prices.py: __name__ = __main__
+900 ₸
+$ python main.py
+prices.py: __name__ = prices
+10 200 ₸
+₸</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>python prices.py</code> іске қосылғанда <code>__name__</code> айнымалысы <code>"__main__"</code>-ге тең, сондықтан төмендегі тексеріс орындалды: <code>900 ₸</code> басылды.</li>
+            <li><code>main.py</code>-ден импорттағанда <code>__name__</code> — модуль аты, <code>"prices"</code>. <code>if</code> астындағы блок өткізіліп кетті, ал одан тыс <code>print</code> орындалды — модульдерде мұндай жолдарды қалдырмайды.</li>
+            <li>Серверді жиі осылай іске қосады: <code>if __name__ == "__main__": app.run()</code>. Сонда файлды импорттаса, мысалы тесттерде, сервер іске қосылмайды.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="package" aria-labelledby="package-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="package-title">Пакет: модульдер қалтасы</h2>
+            <p>Модульдер көбейгенде оларды қалтаға — пакетке салады. <code>__init__.py</code> файлы пакет алғаш импортталғанда орындалады; сырттан қысқарақ жазу үшін онда негізгі атауларды жинауға болады.</p>
+          </div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>$ find . -name "*.py" | sort
+./main.py
+./shop/__init__.py
+./shop/cart.py
+./shop/prices.py
+./tests/test_cart.py</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>shop/__init__.py</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from .cart import Cart                   # from shop import Cart деп жазу үшін</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>shop/cart.py</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from .prices import format_price, with_discount   # нүкте — «осы пакеттің өзінен»
+
+
+class Cart:
+    def __init__(self):
+        self.items = []
+
+    def add(self, name, price):
+        self.items.append((name, price))
+
+    def total(self, percent=0):
+        return with_discount(sum(price for _, price in self.items), percent)
+
+    def receipt(self, percent=0):
+        lines = [f"{name}: {format_price(price)}" for name, price in self.items]
+        lines.append(f"Барлығы: {format_price(self.total(percent))}")
+        return "\n".join(lines)</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>main.py</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from shop import Cart
+
+cart = Cart()
+cart.add("Шай", 1200)
+cart.add("Кофе", 2500)
+print(cart.receipt(percent=10))</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>$ python main.py
+Шай: 1 200 ₸
+Кофе: 2 500 ₸
+Барлығы: 3 330 ₸</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>shop/prices.py</code> — бірінші бөлімдегі сол файл, тек қалтаға көшті.</li>
+            <li><code>from .prices import ...</code> ішіндегі нүкте — салыстырмалы импорт: «осы пакеттің <code>prices</code> модулі». Осылай пакет модульдері пакеттің өзі қалай аталатынына тәуелді болмайды.</li>
+            <li><code>__init__.py</code> ішіндегі жолдың арқасында <code>main.py</code>-де <code>from shop.cart import Cart</code> емес, <code>from shop import Cart</code> деп жазуға болады. Екеуі де жұмыс істейді.</li>
+            <li>Django жобасы осылай құрылған: <code>tasks/</code> — пакет, оның ішінде <code>models.py</code> мен <code>views.py</code>, ал <code>from tasks import views</code> — пакеттен модульді импорттау. <a href="project.html#django">Django-дағы бірінші жобаны</a> қараңыз.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="run" aria-labelledby="run-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="run-title">Іске қосу: python файл.py және python -m</h2>
+            <p>Python модульдерді <code>sys.path</code> қалталар тізімінен іздейді. Ондағы біріншісі — іске қосылған файлдың қалтасы. Бөлек қалтадағы тесттермен болатын жиі қате осыдан.</p>
+          </div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>tests/test_cart.py</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from shop import Cart
+
+cart = Cart()
+cart.add("Шай", 1200)
+assert cart.total() == 1200
+assert cart.total(percent=50) == 600
+print("Себет тесттері өтті")</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>$ python tests/test_cart.py
+Traceback (most recent call last):
+  File "/home/user/shop/tests/test_cart.py", line 1, in &lt;module&gt;
+    from shop import Cart
+ModuleNotFoundError: No module named 'shop'
+$ python -m tests.test_cart
+Себет тесттері өтті</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>python tests/test_cart.py</code> модульдерді <code>tests/</code> қалтасынан іздейді, ал онда <code>shop</code> пакеті жоқ.</li>
+            <li><code>python -m tests.test_cart</code> модульді аты бойынша, нүкте арқылы, <code>.py</code>-сыз іске қосады. <code>sys.path</code>-та бірінші болып ағымдағы қалта — <code>shop/</code> жатқан қалта тұрады.</li>
+            <li>Ортаға орнатылған құралдарды да осы командамен іске қосады: <code>python -m pip</code>, <code>python -m venv</code>, <code>python -m pytest</code>. pytest туралы — <a href="testing.html">«Тесттер»</a> бетінде.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="shadow" aria-labelledby="shadow-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="shadow-title">Файлдарды модульдердің атымен атамаңыз</h2>
+            <p>Өз қалтаңыз <code>sys.path</code>-та бірінші тұрады, сондықтан жобадағы <code>random.py</code> файлы нағыз <code>random</code> модулін жауып тастайды. <code>json.py</code>, <code>csv.py</code>, <code>email.py</code>, <code>flask.py</code> да солай.</p>
+          </div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>random.py</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import random
+
+print("Ойын сүйегі:", random.randint(1, 6))</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>$ python random.py
+Traceback (most recent call last):
+  File "/home/user/shop/random.py", line 1, in &lt;module&gt;
+    import random
+  File "/home/user/shop/random.py", line 3, in &lt;module&gt;
+    print("Ойын сүйегі:", random.randint(1, 6))
+                          ^^^^^^^^^^^^^^
+AttributeError: module 'random' has no attribute 'randint' (consider renaming '/home/user/shop/random.py' since it has the same name as the standard library module named 'random' and prevents importing that standard library module)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>import random</code> Python модулін емес, қалтадағы <code>random.py</code> файлының өзін тапты. Онда <code>randint</code> жоқ.</li>
+            <li>Python 3.13 тікелей кеңес береді: <code>consider renaming</code> — файлдың атын өзгертіңіз. Python 3.11 және 3.12-де мәтін басқаша: <code>AttributeError: partially initialized module 'random' has no attribute 'randint' (most likely due to a circular import)</code>.</li>
+            <li>Атын өзгерткен соң, <code>__pycache__</code> қалтасы қалса, оны жойыңыз және файлдарды мағынасына қарай атаңыз: <code>dice.py</code>, <code>shop_prices.py</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="circular" aria-labelledby="circular-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="circular-title">Циклдік импорт</h2>
+            <p><code>models.py</code> <code>utils.py</code>-ді импорттаса, ал <code>utils.py</code> — <code>models.py</code>-ді, біреуі екіншісі әлі аяқталмай тұрып орындала бастайды.</p>
+          </div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>models.py</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from utils import make_slug
+
+
+class Product:
+    def __init__(self, name):
+        self.name = name
+        self.slug = make_slug(name)</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>utils.py</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from models import Product               # utils-ке де Product керек болды
+
+
+def make_slug(text):
+    return text.lower().replace(" ", "-")
+
+
+def names(products):
+    return [product.name for product in products if isinstance(product, Product)]</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>main.py</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from models import Product
+
+tea = Product("Көк шай")
+print(tea.slug)</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>$ python main.py
+Traceback (most recent call last):
+  File "/home/user/shop/main.py", line 1, in &lt;module&gt;
+    from models import Product
+  File "/home/user/shop/models.py", line 1, in &lt;module&gt;
+    from utils import make_slug
+  File "/home/user/shop/utils.py", line 1, in &lt;module&gt;
+    from models import Product               # utils-ке де Product керек болды
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+ImportError: cannot import name 'Product' from 'models' (consider renaming '/home/user/shop/models.py' if it has the same name as a library you intended to import)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>main.py</code> <code>models</code>-ті жүктей бастады, <code>models</code> — <code>utils</code>-ті, ал <code>utils</code> қайтадан <code>models</code>-ті сұрады. Онда <code>Product</code> класы әлі жоқ: Python ол жолға жеткен жоқ.</li>
+            <li>Python 3.13-тегі <code>consider renaming</code> кеңесі мұнда адастырады: мәселе файл атында емес. Python 3.11 және 3.12-де хабар дәлірек: <code>cannot import name 'Product' from partially initialized module 'models' (most likely due to a circular import)</code>.</li>
+            <li>Былай емдейді: ортақ кодты жобадан ештеңе импорттамайтын модульге шығарады немесе төмендегідей артық тәуелділікті алып тастайды.</li>
+          </ul>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>utils.py — түзетілген</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>def make_slug(text):                     # utils models-тен ештеңе импорттамайды
+    return text.lower().replace(" ", "-")
+
+
+def names(products):
+    return [product.name for product in products]</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>$ python main.py
+көк-шай</code></pre>
+</div>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Жиі қателер</h2>
+          </div>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>ImportError: attempted relative import with no known parent package</summary>
+              <p>Салыстырмалы импорты бар пакет модулін кәдімгі файл ретінде іске қосқан: <code>python shop/cart.py</code>. Python <code>cart.py</code> <code>shop</code> пакетінің бөлігі екенін білмейді. Пакет модульдерін әдетте тікелей іске қоспайды: пакетті импорттайтын басты файлды іске қосыңыз — <code>python main.py</code>.</p>
+            </details>
+            <details>
+              <summary>ModuleNotFoundError: No module named 'flask'</summary>
+              <p>Кітапхана код іске қосылған ортаға орнатылмаған. Виртуалды ортаны белсендіріп, <code>python -m pip install flask</code> орындаңыз. Қай Python іске қосылғанын былай тексеруге болады: <code>python -c "import sys; print(sys.executable)"</code>. Толығырақ — <a href="setup.html">«Компьютерді дайындау»</a> бөлімінде.</p>
+            </details>
+            <details>
+              <summary>Модульді өзгерттім, ал бағдарлама ескіше жұмыс істейді</summary>
+              <p>Модуль бір іске қосуда бір рет жүктеледі. Интерактивті Python-да файлды түзеткеннен кейін оны қайта іске қосыңыз (немесе <code>importlib.reload(prices)</code> пайдаланыңыз), ал Django әзірлеу сервері және <code>--debug</code> жалауы бар Flask файлдар өзгергенде өздері қайта іске қосылады.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Дереккөздер</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/tutorial/modules.html" rel="noopener">Modules</a> — Python оқулығы: модульдер, пакеттер, <code>__name__</code> (ағылшынша).</li>
+            <li><a href="https://docs.python.org/3/library/__main__.html" rel="noopener">__main__ — Top-level code environment</a> — <code>__name__</code> қашан <code>"__main__"</code>-ге тең болады (ағылшынша).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Әрі қарай: тесттер</h2>
+              <p class="lead cta-lead">Осы беттегі себетті <code>print</code> арқылы емес, тесттермен тексеруге болады: pytest оларды <code>tests/</code> қалтасынан өзі тауып, не сынғанын көрсетеді.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="testing.html">Бөлімді ашу</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="idioms.html">Python тәсілдері</a></li><li><a href="functions.html">Функциялар тереңірек</a></li><li><a href="generators.html">Генераторлар</a></li><li><a href="oop.html">Кластар тереңірек</a></li><li><a href="exceptions.html">Ерекше жағдайлар</a></li><li><a href="modules.html">Модульдер мен пакеттер</a></li><li><a href="types.html">Түр аннотациялары</a></li><li><a href="async.html">Асинхрондылық</a></li><li><a href="regex.html">Тұрақты өрнектер</a></li><li><a href="files.html">Файлдар мен қалталар</a></li><li><a href="json.html">JSON тереңірек</a></li><li><a href="dates.html">Күн мен уақыт</a></li><li><a href="csv.html">CSV және кестелер</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Қате іздеу</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Сыртқы API</a></li><li><a href="parser.html">Сайт парсері</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-04">04.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

@@ -1,0 +1,657 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Модули и пакеты в Python: import и __name__ — PyWeb Guide</title>
+  <meta name="description" content="Как разложить программу на Python по файлам: свой модуль, if __name__ == &quot;__main__&quot;, пакет с __init__.py, python -m, имена файлов и циклический импорт.">
+  <link rel="canonical" href="https://pywebguide.github.io/modules.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/modules.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/modules.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/modules.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/modules.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Модули и пакеты в Python: import и __name__">
+  <meta property="og:description" content="Как разложить программу на Python по файлам: свой модуль, if __name__ == &quot;__main__&quot;, пакет с __init__.py, python -m, имена файлов и циклический импорт.">
+  <meta property="og:url" content="https://pywebguide.github.io/modules.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/modules.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Модули и пакеты — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/modules.png">
+  <meta name="twitter:image:alt" content="Модули и пакеты — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/modules.html#resource",
+     "name": "Свои модули и пакеты",
+     "description": "Как разложить программу на Python по файлам: свой модуль, if __name__ == \"__main__\", пакет с __init__.py, python -m, имена файлов и циклический импорт.",
+     "url": "https://pywebguide.github.io/modules.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT20M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/ru/modules.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/modules.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Модули и пакеты",
+       "item": "https://pywebguide.github.io/modules.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/modules.html#faq",
+     "url": "https://pywebguide.github.io/modules.html",
+     "inLanguage": "ru",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "ImportError: attempted relative import with no known parent package",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Модуль пакета с относительным импортом запустили как обычный файл: python shop/cart.py. Python не знает, что cart.py — часть пакета shop. Модули пакета обычно не запускают напрямую: запускайте главный файл, который импортирует пакет, — python main.py."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "ModuleNotFoundError: No module named 'flask'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Библиотека не установлена в то окружение, которым запущен код. Активируйте виртуальное окружение и выполните python -m pip install flask. Проверить, какой Python запущен, можно так: python -c \"import sys; print(sys.executable)\". Подробнее — в разделе «Подготовка компьютера»."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Изменил модуль, а программа работает по-старому",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Модуль загружается один раз за запуск. В интерактивном Python после правки файла перезапустите его (или используйте importlib.reload(prices)), а сервер разработки Django и Flask с флагом --debug сам перезапускается при изменении файлов."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="pink" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="functions.html">Функции подробнее</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html">Классы подробнее</a></li>
+              <li><a href="exceptions.html">Исключения</a></li>
+              <li><a href="modules.html" aria-current="page">Модули и пакеты</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="json.html">JSON подробнее</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="modules.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/modules.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/modules.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Хлебные крошки">
+          <a href="index.html">Главная</a>
+          <span aria-hidden="true">/</span>
+          <span>Модули и пакеты</span>
+        </nav>
+        <h1>Свои модули и пакеты</h1>
+        <p class="lead">
+          Готовые модули вроде <code>random</code> вы уже подключали. Здесь — как разложить свою программу по файлам и папкам: свой модуль, <code>if __name__ == "__main__"</code>, пакет с <code>__init__.py</code>, запуск через <code>python -m</code> и три ошибки, на которых спотыкаются все. Около 20 минут.
+        </p>
+        <p class="note">Сначала пройдите урок <a href="start-4.html#lesson-modules">«Модули: готовые инструменты»</a>. Примеры этой страницы — несколько файлов, поэтому их запускают в терминале на компьютере, а не кнопкой: как установить Python, написано в разделе <a href="setup.html">«Подготовка компьютера»</a>.</p>
+
+        <nav class="page-toc" aria-label="Содержание страницы">
+          <a href="#module">Свой модуль</a>
+          <a href="#main">__name__</a>
+          <a href="#package">Пакет</a>
+          <a href="#run">python -m</a>
+          <a href="#shadow">Имя файла</a>
+          <a href="#circular">Циклический импорт</a>
+          <a href="#errors">Частые ошибки</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="module" aria-labelledby="module-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="module-title">Свой модуль</h2>
+            <p>Модуль — это просто файл <code>.py</code>. Положите рядом два файла, и один сможет взять функции из другого через <code>import</code>.</p>
+          </div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>prices.py</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>"""Цены и скидки для магазина."""
+
+CURRENCY = "₸"
+
+
+def with_discount(price, percent):
+    return price - price * percent // 100
+
+
+def format_price(price):
+    return f"{price:,} {CURRENCY}".replace(",", " ")</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>main.py</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import prices                            # весь модуль: prices.имя
+from prices import format_price          # одно имя: сразу format_price
+
+price = prices.with_discount(12000, 15)
+print(format_price(price))
+print(prices.CURRENCY)</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>$ python main.py
+10 200 ₸
+₸</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>import prices</code> подключает весь модуль: имена пишут через точку — <code>prices.with_discount</code>, <code>prices.CURRENCY</code>.</li>
+            <li><code>from prices import format_price</code> берёт одно имя, и его пишут без приставки.</li>
+            <li>Имя модуля — имя файла без <code>.py</code>. Поэтому в именах файлов не бывает пробелов и дефисов: <code>my-prices.py</code> подключить через <code>import</code> не получится.</li>
+            <li>После первого запуска рядом появится папка <code>__pycache__</code>: Python хранит там уже разобранный код, чтобы в следующий раз запускаться быстрее. Её не добавляют в Git — см. <a href="git.html">.gitignore</a>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="main" aria-labelledby="main-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="main-title">if __name__ == "__main__"</h2>
+            <p>При импорте Python выполняет весь файл модуля сверху вниз. Чтобы часть кода работала только при прямом запуске файла, её прячут под проверку <code>__name__</code>.</p>
+          </div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>prices.py</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>CURRENCY = "₸"
+
+
+def with_discount(price, percent):
+    return price - price * percent // 100
+
+
+def format_price(price):
+    return f"{price:,} {CURRENCY}".replace(",", " ")
+
+
+print("prices.py: __name__ =", __name__)
+
+if __name__ == "__main__":               # только при запуске python prices.py
+    print(format_price(with_discount(1000, 10)))</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>$ python prices.py
+prices.py: __name__ = __main__
+900 ₸
+$ python main.py
+prices.py: __name__ = prices
+10 200 ₸
+₸</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>При запуске <code>python prices.py</code> переменная <code>__name__</code> равна <code>"__main__"</code>, и проверка внизу сработала: напечаталось <code>900 ₸</code>.</li>
+            <li>При импорте из <code>main.py</code> <code>__name__</code> — это имя модуля, <code>"prices"</code>. Блок под <code>if</code> пропущен, а вот <code>print</code> вне его выполнился — такие строки в модулях не оставляют.</li>
+            <li>Так часто запускают сервер: <code>if __name__ == "__main__": app.run()</code>. Тогда, если файл импортируют, например в тестах, сервер не стартует.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="package" aria-labelledby="package-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="package-title">Пакет: папка с модулями</h2>
+            <p>Когда модулей становится много, их складывают в папку — пакет. Файл <code>__init__.py</code> выполняется при первом импорте пакета; в нём можно собрать главные имена, чтобы снаружи писать короче.</p>
+          </div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>$ find . -name "*.py" | sort
+./main.py
+./shop/__init__.py
+./shop/cart.py
+./shop/prices.py
+./tests/test_cart.py</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>shop/__init__.py</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>from .cart import Cart                   # чтобы писать from shop import Cart</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>shop/cart.py</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>from .prices import format_price, with_discount   # точка — «из этого же пакета»
+
+
+class Cart:
+    def __init__(self):
+        self.items = []
+
+    def add(self, name, price):
+        self.items.append((name, price))
+
+    def total(self, percent=0):
+        return with_discount(sum(price for _, price in self.items), percent)
+
+    def receipt(self, percent=0):
+        lines = [f"{name}: {format_price(price)}" for name, price in self.items]
+        lines.append(f"Итого: {format_price(self.total(percent))}")
+        return "\n".join(lines)</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>main.py</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>from shop import Cart
+
+cart = Cart()
+cart.add("Чай", 1200)
+cart.add("Кофе", 2500)
+print(cart.receipt(percent=10))</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>$ python main.py
+Чай: 1 200 ₸
+Кофе: 2 500 ₸
+Итого: 3 330 ₸</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>shop/prices.py</code> — тот же файл, что в первом разделе, только переехал в папку.</li>
+            <li>Точка в <code>from .prices import ...</code> — относительный импорт: «модуль <code>prices</code> из того же пакета». Так модули пакета не зависят от того, как называется сам пакет.</li>
+            <li>Благодаря строке в <code>__init__.py</code> в <code>main.py</code> можно писать <code>from shop import Cart</code>, а не <code>from shop.cart import Cart</code>. Работают оба варианта.</li>
+            <li>Так устроен проект Django: <code>tasks/</code> — пакет, в нём <code>models.py</code> и <code>views.py</code>, а <code>from tasks import views</code> — импорт модуля из пакета. См. <a href="project.html#django">первый проект на Django</a>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="run" aria-labelledby="run-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="run-title">Запуск: python файл.py и python -m</h2>
+            <p>Модули Python ищет по списку папок <code>sys.path</code>. Первая в нём — папка запущенного файла. Отсюда частая ошибка с тестами в отдельной папке.</p>
+          </div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>tests/test_cart.py</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>from shop import Cart
+
+cart = Cart()
+cart.add("Чай", 1200)
+assert cart.total() == 1200
+assert cart.total(percent=50) == 600
+print("Тесты корзины прошли")</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>$ python tests/test_cart.py
+Traceback (most recent call last):
+  File "/home/user/shop/tests/test_cart.py", line 1, in &lt;module&gt;
+    from shop import Cart
+ModuleNotFoundError: No module named 'shop'
+$ python -m tests.test_cart
+Тесты корзины прошли</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>python tests/test_cart.py</code> ищет модули в папке <code>tests/</code>, а пакета <code>shop</code> там нет.</li>
+            <li><code>python -m tests.test_cart</code> запускает модуль по имени, через точку, без <code>.py</code>. Первой в <code>sys.path</code> становится текущая папка — та, где лежит <code>shop/</code>.</li>
+            <li>Той же командой запускают инструменты, установленные в окружение: <code>python -m pip</code>, <code>python -m venv</code>, <code>python -m pytest</code>. Про pytest — на странице <a href="testing.html">«Тесты»</a>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="shadow" aria-labelledby="shadow-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="shadow-title">Не называйте файлы как модули</h2>
+            <p>Своя папка стоит в <code>sys.path</code> первой, поэтому файл <code>random.py</code> в проекте закрывает настоящий модуль <code>random</code>. То же с <code>json.py</code>, <code>csv.py</code>, <code>email.py</code>, <code>flask.py</code>.</p>
+          </div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>random.py</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import random
+
+print("Бросок кубика:", random.randint(1, 6))</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>$ python random.py
+Traceback (most recent call last):
+  File "/home/user/shop/random.py", line 1, in &lt;module&gt;
+    import random
+  File "/home/user/shop/random.py", line 3, in &lt;module&gt;
+    print("Бросок кубика:", random.randint(1, 6))
+                            ^^^^^^^^^^^^^^
+AttributeError: module 'random' has no attribute 'randint' (consider renaming '/home/user/shop/random.py' since it has the same name as the standard library module named 'random' and prevents importing that standard library module)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>import random</code> нашёл в папке сам файл <code>random.py</code>, а не модуль Python. В нём нет <code>randint</code>.</li>
+            <li>Python 3.13 подсказывает прямо: <code>consider renaming</code> — переименуйте файл. В Python 3.11 и 3.12 текст другой: <code>AttributeError: partially initialized module 'random' has no attribute 'randint' (most likely due to a circular import)</code>.</li>
+            <li>После переименования удалите папку <code>__pycache__</code>, если она осталась, и называйте файлы по смыслу: <code>dice.py</code>, <code>shop_prices.py</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="circular" aria-labelledby="circular-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="circular-title">Циклический импорт</h2>
+            <p>Если <code>models.py</code> импортирует <code>utils.py</code>, а <code>utils.py</code> — <code>models.py</code>, один из них начнёт выполняться, пока второй ещё не дописан.</p>
+          </div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>models.py</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>from utils import make_slug
+
+
+class Product:
+    def __init__(self, name):
+        self.name = name
+        self.slug = make_slug(name)</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>utils.py</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>from models import Product               # utils тоже понадобился Product
+
+
+def make_slug(text):
+    return text.lower().replace(" ", "-")
+
+
+def names(products):
+    return [product.name for product in products if isinstance(product, Product)]</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>main.py</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>from models import Product
+
+tea = Product("Зелёный чай")
+print(tea.slug)</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>$ python main.py
+Traceback (most recent call last):
+  File "/home/user/shop/main.py", line 1, in &lt;module&gt;
+    from models import Product
+  File "/home/user/shop/models.py", line 1, in &lt;module&gt;
+    from utils import make_slug
+  File "/home/user/shop/utils.py", line 1, in &lt;module&gt;
+    from models import Product               # utils тоже понадобился Product
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^
+ImportError: cannot import name 'Product' from 'models' (consider renaming '/home/user/shop/models.py' if it has the same name as a library you intended to import)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>main.py</code> начал загружать <code>models</code>, <code>models</code> — <code>utils</code>, а <code>utils</code> снова попросил <code>models</code>. Класса <code>Product</code> там ещё нет: Python не дошёл до этой строки.</li>
+            <li>Подсказка <code>consider renaming</code> в Python 3.13 здесь сбивает с толку: дело не в имени файла. В Python 3.11 и 3.12 сообщение точнее: <code>cannot import name 'Product' from partially initialized module 'models' (most likely due to a circular import)</code>.</li>
+            <li>Лечится так: общее выносят в модуль, который ничего не импортирует из проекта, или убирают лишнюю зависимость, как ниже.</li>
+          </ul>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>utils.py — исправлено</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>def make_slug(text):                     # utils ничего не импортирует из models
+    return text.lower().replace(" ", "-")
+
+
+def names(products):
+    return [product.name for product in products]</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>$ python main.py
+зелёный-чай</code></pre>
+</div>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Частые ошибки</h2>
+          </div>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>ImportError: attempted relative import with no known parent package</summary>
+              <p>Модуль пакета с относительным импортом запустили как обычный файл: <code>python shop/cart.py</code>. Python не знает, что <code>cart.py</code> — часть пакета <code>shop</code>. Модули пакета обычно не запускают напрямую: запускайте главный файл, который импортирует пакет, — <code>python main.py</code>.</p>
+            </details>
+            <details>
+              <summary>ModuleNotFoundError: No module named 'flask'</summary>
+              <p>Библиотека не установлена в то окружение, которым запущен код. Активируйте виртуальное окружение и выполните <code>python -m pip install flask</code>. Проверить, какой Python запущен, можно так: <code>python -c "import sys; print(sys.executable)"</code>. Подробнее — в разделе <a href="setup.html">«Подготовка компьютера»</a>.</p>
+            </details>
+            <details>
+              <summary>Изменил модуль, а программа работает по-старому</summary>
+              <p>Модуль загружается один раз за запуск. В интерактивном Python после правки файла перезапустите его (или используйте <code>importlib.reload(prices)</code>), а сервер разработки Django и Flask с флагом <code>--debug</code> сам перезапускается при изменении файлов.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Источники</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/tutorial/modules.html" rel="noopener">Modules</a> — учебник Python: модули, пакеты, <code>__name__</code> (на английском).</li>
+            <li><a href="https://docs.python.org/3/library/__main__.html" rel="noopener">__main__ — Top-level code environment</a> — когда <code>__name__</code> равно <code>"__main__"</code> (на английском).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Дальше: тесты</h2>
+              <p class="lead cta-lead">Корзину из этой страницы можно проверять не через <code>print</code>, а тестами: pytest сам найдёт их в папке <code>tests/</code> и покажет, что сломалось.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="testing.html">Открыть «Тесты»</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="functions.html">Функции подробнее</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="modules.html">Модули и пакеты</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="json.html">JSON подробнее</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-04">04.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+</body>
+</html>
