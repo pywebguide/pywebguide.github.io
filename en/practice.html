@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Python exercises with auto-checking: 67 tasks — PyWeb Guide</title>
-  <meta name="description" content="67 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
+  <title>Python exercises with auto-checking: 76 tasks — PyWeb Guide</title>
+  <meta name="description" content="76 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <link rel="canonical" href="https://pywebguide.github.io/en/practice.html">
   <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/practice.html">
@@ -16,8 +16,8 @@
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:locale:alternate" content="kk_KZ">
   <meta property="og:site_name" content="PyWeb Guide">
-  <meta property="og:title" content="Python exercises with auto-checking: 67 tasks">
-  <meta property="og:description" content="67 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
+  <meta property="og:title" content="Python exercises with auto-checking: 76 tasks">
+  <meta property="og:description" content="76 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <meta property="og:url" content="https://pywebguide.github.io/en/practice.html">
   <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/practice.png">
   <meta property="og:image:type" content="image/png">
@@ -59,7 +59,7 @@
      "@type": "LearningResource",
      "@id": "https://pywebguide.github.io/en/practice.html#resource",
      "name": "Exercises with automatic checking",
-     "description": "67 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.",
+     "description": "76 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.",
      "url": "https://pywebguide.github.io/en/practice.html",
      "inLanguage": "en",
      "educationalLevel": "Beginner",
@@ -191,7 +191,7 @@
 <p>The first check loads Python: about 5 MB, which takes a few seconds.</p>
 </div>
 <div class="progress-box reveal">
-<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="67">67</span> exercises solved</p>
+<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="76">76</span> exercises solved</p>
 <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-tasks-fill></div></div>
 </div>
 </div>
@@ -206,6 +206,7 @@
 <a href="#net">Data from the web: APIs and HTML (9)</a>
 <a href="#classes">Classes and decorators (9)</a>
 <a href="#data">Working with data (9)</a>
+<a href="#regex">Regular expressions (9)</a>
 </nav></div>
 <section class="section task-section" id="basics" aria-labelledby="basics-title">
 <div class="container">
@@ -2321,6 +2322,292 @@ case('top_words("", 3)', [])</template>
 case('flatten([])', [])
 case('flatten([[], [[]], 7])', [7], "Empty lists add nothing")
 case('flatten(["ab", ["cd"]])', ["ab", "cd"], "Do not split strings into letters: check isinstance(item, list)")</template>
+</article>
+</div>
+</section>
+<section class="section task-section" id="regex" aria-labelledby="regex-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="regex-title">Regular expressions</h2>
+<p>Short patterns for finding and replacing text: phone numbers, dates, email addresses, log lines.</p>
+</div>
+<article class="task reveal" data-task="numbers" data-level="easy">
+<div class="task-head"><h3>68. All numbers in a text</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Write <code>numbers(text)</code>: find all whole numbers in the text and return them as a list of <code>int</code> in the order they appear.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 68. All numbers in a text">import re
+
+def numbers(text):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>\d</code> is any digit, <code>+</code> means “once or more”. The pattern <code>\d+</code> catches a whole number.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>re.findall(r"\d+", text)</code> returns a list of the strings it found. Turn each one into a number: <code>int(...)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import re
+
+def numbers(text):
+    return [int(number) for number in re.findall(r"\d+", text)]</code></pre></details>
+<template data-kind="tests">case('numbers("Order 15: 3 books at 4500 tenge")', [15, 3, 4500])
+case('numbers("Code 007")', [7], "Return numbers, not strings: int(\"007\") gives 7")
+case('numbers("no numbers here")', [])</template>
+</article>
+<article class="task reveal" data-task="hashtags" data-level="easy">
+<div class="task-head"><h3>69. Hashtags</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Write <code>hashtags(text)</code>: return the hashtags from the text without the <code>#</code> sign, in lowercase and without repeats, in the order they first appear. A hashtag is <code>#</code> followed right away by letters, digits or <code>_</code>.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 69. Hashtags">import re
+
+def hashtags(text):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>\w</code> is a letter, a digit or <code>_</code>. Parentheses in a pattern mark a group: <code>re.findall(r"#(\w+)", text)</code> returns only what is inside them.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Remove repeats yourself: go through the tags and add to the list only those that are not there yet.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import re
+
+def hashtags(text):
+    result = []
+    for tag in re.findall(r"#(\w+)", text):
+        tag = tag.lower()
+        if tag not in result:
+            result.append(tag)
+    return result</code></pre></details>
+<template data-kind="tests">case('hashtags("Learning #Python and #django, #python again")', ["python", "django"], "#Python and #python are the same tag")
+case('hashtags("#python3_tips!")', ["python3_tips"], "Digits and _ belong to the tag, but ! does not")
+case('hashtags("no tags, only the # sign and a space")', [], "At least one letter must follow #")</template>
+</article>
+<article class="task reveal" data-task="phone" data-level="easy">
+<div class="task-head"><h3>70. Checking a phone number</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>A form accepts a phone number strictly as <code>+7 701 123 45 67</code>: <code>+7</code>, a space, three digits, a space, three digits, a space, two, a space, two. Write <code>is_phone(value)</code>: return <code>True</code> if the whole string has this format, otherwise <code>False</code>.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 70. Checking a phone number">import re
+
+def is_phone(value):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>\d{3}</code> is exactly three digits. The <code>+</code> sign is special in a pattern, so a plus itself is written as <code>\+</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>re.fullmatch</code> checks the whole string, <code>re.match</code> only its beginning.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> <code>re.fullmatch</code> returns a match or <code>None</code>. To return <code>True</code> or <code>False</code>, compare the result with <code>None</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import re
+
+def is_phone(value):
+    return re.fullmatch(r"\+7 \d{3} \d{3} \d{2} \d{2}", value) is not None</code></pre></details>
+<template data-kind="tests">case('is_phone("+7 701 123 45 67")', True)
+case('is_phone("+7 701 123 45 678")', False, "An extra digit at the end: check the whole string, re.fullmatch")
+case('is_phone("8 701 123 45 67")', False, "The number starts with +7")
+case('is_phone("+7 701 1234567")', False, "The spaces must be in their places")
+case('is_phone("+7 7O1 123 45 67")', False, "Here the letter O stands instead of the digit 0")</template>
+</article>
+<article class="task reveal" data-task="snake" data-level="medium">
+<div class="task-head"><h3>71. From camelCase to snake_case</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>JSON from JavaScript often has keys like <code>userName</code>, while Python uses <code>user_name</code>. Write <code>to_snake(name)</code>: put <code>_</code> before every capital Latin letter except the first letter of the string, and make the whole string lowercase.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 71. From camelCase to snake_case">import re
+
+def to_snake(name):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>re.sub(pattern, replacement, string)</code> replaces every match. In the replacement <code>\1</code> is the text of the first group: <code>re.sub(r"([A-Z])", r"_\1", name)</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> This way <code>_</code> also appears before the first letter. The “not at the start of the string” check is <code>(?&lt;!^)</code>: <code>re.sub(r"(?&lt;!^)([A-Z])", r"_\1", name)</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> At the end — <code>.lower()</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import re
+
+def to_snake(name):
+    return re.sub(r"(?&lt;!^)([A-Z])", r"_\1", name).lower()</code></pre></details>
+<template data-kind="tests">case('to_snake("userName")', "user_name")
+case('to_snake("getUserById")', "get_user_by_id", "Replace all capital letters, not just the first one")
+case('to_snake("Total")', "total", "No _ goes before the first letter of the string")
+case('to_snake("already_snake")', "already_snake")</template>
+</article>
+<article class="task reveal" data-task="parse_date" data-level="medium">
+<div class="task-head"><h3>72. A date in a text</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Write <code>parse_date(text)</code>: find a date like <code>DD.MM.YYYY</code> in the text and return a tuple of numbers <code>(year, month, day)</code>. If there is no date, return <code>None</code>.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 72. A date in a text">import re
+
+def parse_date(text):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> A dot in a pattern means “any character”. A dot itself is written as <code>\.</code>: <code>(\d{2})\.(\d{2})\.(\d{4})</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>re.search</code> looks for a match anywhere in the string and returns it or <code>None</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> <code>match.groups()</code> gives the strings from the parentheses in order: day, month, year. Reorder them and turn them into numbers.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import re
+
+def parse_date(text):
+    match = re.search(r"(\d{2})\.(\d{2})\.(\d{4})", text)
+    if match is None:
+        return None
+    day, month, year = match.groups()
+    return int(year), int(month), int(day)</code></pre></details>
+<template data-kind="tests">case('parse_date("04.12.2026")', (2026, 12, 4))
+case('parse_date("Deadline: 31.01.2027, no later")', (2027, 1, 31), "The date is searched anywhere in the string: re.search")
+case('parse_date("04-12-2026")', None, "A dot without a backslash matches any character, even -")
+case('parse_date("4.12.2026")', None, "The day and the month are exactly two digits each")</template>
+</article>
+<article class="task reveal" data-task="norm_phone" data-level="medium">
+<div class="task-head"><h3>73. One format for phone numbers</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>People type a number in different ways: <code>8 (701) 123-45-67</code>, <code>+7 701 123 45 67</code>. Write <code>normalize_phone(value)</code>: keep only the digits. If there are exactly 11 of them and the first is <code>7</code> or <code>8</code>, return the number as <code>+77011234567</code>. Otherwise return <code>None</code>.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 73. One format for phone numbers">import re
+
+def normalize_phone(value):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>\D</code> is any character except a digit. <code>re.sub(r"\D", "", value)</code> removes everything extra.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Then come ordinary checks: <code>len(digits) == 11</code> and <code>digits[0] in "78"</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> <code>"+7" + digits[1:]</code> replaces the first digit.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import re
+
+def normalize_phone(value):
+    digits = re.sub(r"\D", "", value)
+    if len(digits) != 11 or digits[0] not in "78":
+        return None
+    return "+7" + digits[1:]</code></pre></details>
+<template data-kind="tests">case('normalize_phone("8 (701) 123-45-67")', "+77011234567")
+case('normalize_phone("+7 701 123 45 67")', "+77011234567")
+case('normalize_phone("tel.: 8-701-123-45-67")', "+77011234567", "Remove everything except digits")
+case('normalize_phone("701 123 45 67")', None, "Exactly 11 digits are needed")
+case('normalize_phone("+1 701 123 45 67")', None, "The number starts with 7 or 8")</template>
+</article>
+<article class="task reveal" data-task="mask_email" data-level="medium">
+<div class="task-head"><h3>74. Hiding email addresses</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Email addresses are hidden before a review is published. Write <code>mask_emails(text)</code>: in every address keep the first character of the name before <code>@</code> and replace the other characters of the name with asterisks <code>*</code> (as many as there were). Do not change the part after <code>@</code>. A name may have letters, digits and the signs <code>_ . + -</code>.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 74. Hiding email addresses">import re
+
+def mask_emails(text):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> A name pattern with two groups, the first character and the rest, followed by <code>@</code>: <code>r"([\w.+-])([\w.+-]*)@"</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> You can pass a function as the second argument of <code>re.sub</code>. It gets a match and returns the replacement string.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> In the function: <code>match.group(1) + "*" * len(match.group(2)) + "@"</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import re
+
+def mask_emails(text):
+    def hide(match):
+        return match.group(1) + "*" * len(match.group(2)) + "@"
+    return re.sub(r"([\w.+-])([\w.+-]*)@", hide, text)</code></pre></details>
+<template data-kind="tests">case('mask_emails("Write to ali@mail.kz")', "Write to a**@mail.kz")
+case('mask_emails("dana.k@site.com and ali@mail.kz")', "d*****@site.com and a**@mail.kz", "Replace every address in the text")
+case('mask_emails("x@y.kz")', "x@y.kz", "As many asterisks as hidden characters: zero here")
+case('mask_emails("no addresses here")', "no addresses here")</template>
+</article>
+<article class="task reveal" data-task="parse_log" data-level="medium">
+<div class="task-head"><h3>75. A server log line</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>A web server writes every request as a line: <code>192.168.0.5 - - [04/Dec/2026:10:15:32 +0500] "GET /about HTTP/1.1" 200 512</code>. Write <code>parse_log(line)</code>: return a dictionary with the keys <code>ip</code>, <code>method</code>, <code>path</code> and <code>status</code> (a number). If the line does not look like a log entry, return <code>None</code>.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 75. A server log line">import re
+
+def parse_log(line):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> A group can have a name: <code>(?P&lt;ip&gt;\S+)</code>. <code>\S</code> is any character except a space.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> The whole pattern: <code>r'(?P&lt;ip&gt;\S+) .*?"(?P&lt;method&gt;[A-Z]+) (?P&lt;path&gt;\S+) [^"]*" (?P&lt;status&gt;\d{3})'</code>. <code>.*?</code> skips the date, taking as little as possible.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> <code>match.groupdict()</code> returns a dictionary of the named groups. The status there is a string — turn it into an <code>int</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import re
+
+PATTERN = re.compile(r'(?P&lt;ip&gt;\S+) .*?"(?P&lt;method&gt;[A-Z]+) (?P&lt;path&gt;\S+) [^"]*" (?P&lt;status&gt;\d{3})')
+
+def parse_log(line):
+    match = PATTERN.match(line)
+    if match is None:
+        return None
+    data = match.groupdict()
+    data["status"] = int(data["status"])
+    return data</code></pre></details>
+<template data-kind="tests">A = '192.168.0.5 - - [04/Dec/2026:10:15:32 +0500] "GET /about HTTP/1.1" 200 512'
+B = '10.0.0.1 - - [04/Dec/2026:10:16:01 +0500] "POST /login?next=/ HTTP/1.1" 302 0'
+case('parse_log(A)', {"ip": "192.168.0.5", "method": "GET", "path": "/about", "status": 200})
+case('parse_log(B)', {"ip": "10.0.0.1", "method": "POST", "path": "/login?next=/", "status": 302}, "The path is everything up to the space, ?next=/ included")
+case('parse_log(A)["status"]', 200, "The status is a number: int(...)")
+case('parse_log("this is not a log line")', None)</template>
+</article>
+<article class="task reveal" data-task="tokens" data-level="hard">
+<div class="task-head"><h3>76. Splitting an expression into tokens</h3><span class="level level-hard"><span class="visually-hidden">Level: </span>Hard</span></div>
+<p>A calculator first cuts an expression into tokens. Write <code>tokenize(expr)</code>: return a list of strings — numbers (whole or with a dot, for example <code>2.5</code>), the signs <code>+ - * /</code> and parentheses. Skip spaces. If any other character appears, raise <code>ValueError</code>.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 76. Splitting an expression into tokens">import re
+
+def tokenize(expr):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> A number with an optional fractional part: <code>\d+(?:\.\d+)?</code>. The parentheses <code>(?:...)</code> group without making a group — otherwise <code>findall</code> would return only that group.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>|</code> joins patterns: <code>\d+(?:\.\d+)?|[-+*/()]|\S</code>. The last option <code>\S</code> catches any non-space character, including a wrong one.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Go through the tokens: if a token is neither a number nor a sign (<code>re.fullmatch</code>), <code>raise ValueError(token)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import re
+
+NUMBER = r"\d+(?:\.\d+)?"
+SIGN = r"[-+*/()]"
+
+def tokenize(expr):
+    tokens = re.findall(NUMBER + "|" + SIGN + r"|\S", expr)
+    for token in tokens:
+        if not re.fullmatch(NUMBER + "|" + SIGN, token):
+            raise ValueError(token)
+    return tokens</code></pre></details>
+<template data-kind="tests">def raises(fn):
+    try:
+        fn()
+    except Exception as error:
+        return type(error).__name__
+    return "no error"
+case('tokenize("12+(3*4)")', ["12", "+", "(", "3", "*", "4", ")"])
+case('tokenize(" 2.5 / 10 - 1 ")', ["2.5", "/", "10", "-", "1"], "Skip the spaces, 2.5 is one token")
+case('raises(lambda: tokenize("2 + x"))', "ValueError", "An unknown character: raise ValueError")
+case('raises(lambda: tokenize("1.2.3"))', "ValueError", "A number never has two dots")
+case('tokenize("")', [])</template>
 </article>
 </div>
 </section>

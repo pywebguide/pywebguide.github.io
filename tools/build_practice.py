@@ -97,6 +97,14 @@ SECTIONS = [
                  "en": "Sorting, grouping, parsing text and dates — this is what a server does between a request and a response."},
         "tasks": ["top", "chunks", "merge", "read_config", "group_titles", "status_counts", "days_until", "top_words", "flatten"],
     },
+    {
+        "id": "regex",
+        "title": {"ru": "Регулярные выражения", "kk": "Тұрақты өрнектер", "en": "Regular expressions"},
+        "lead": {"ru": "Короткие шаблоны для поиска и замены в тексте: телефоны, даты, адреса почты, строки логов.",
+                 "kk": "Мәтінде іздеу мен ауыстыруға арналған қысқа үлгілер: телефондар, күндер, пошта мекенжайлары, лог жолдары.",
+                 "en": "Short patterns for finding and replacing text: phone numbers, dates, email addresses, log lines."},
+        "tasks": ["numbers", "hashtags", "phone", "snake", "parse_date", "norm_phone", "mask_email", "parse_log", "tokens"],
+    },
 ]
 
 TASKS = {
@@ -1135,6 +1143,157 @@ TASKS = {
                  "case('flatten([])', [])\n"
                  "case('flatten([[], [[]], 7])', [7], \"Пустые списки ничего не добавляют\")\n"
                  "case('flatten([\"ab\", [\"cd\"]])', [\"ab\", \"cd\"], \"Строки не разбирайте на буквы: проверяйте isinstance(item, list)\")",
+    },
+    "numbers": {
+        "level": "easy",
+        "title": {"ru": "Все числа из текста"},
+        "text": {"ru": "Напишите <code>numbers(text)</code>: найдите в тексте все целые числа и верните их списком <code>int</code> в том порядке, в каком они встречаются."},
+        "starter": "import re\n\ndef numbers(text):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>\\d</code> — любая цифра, <code>+</code> — «один раз или больше». Шаблон <code>\\d+</code> ловит число целиком.",
+            "<code>re.findall(r\"\\d+\", text)</code> возвращает список найденных строк. Каждую превратите в число: <code>int(...)</code>.",
+        ]},
+        "solution": "import re\n\ndef numbers(text):\n    return [int(number) for number in re.findall(r\"\\d+\", text)]",
+        "tests": "case('numbers(\"Заказ 15: 3 книги по 4500 тенге\")', [15, 3, 4500])\n"
+                 "case('numbers(\"Код 007\")', [7], \"Нужны числа, а не строки: int(\\\"007\\\") даёт 7\")\n"
+                 "case('numbers(\"чисел нет\")', [])",
+    },
+    "hashtags": {
+        "level": "easy",
+        "title": {"ru": "Хэштеги"},
+        "text": {"ru": "Напишите <code>hashtags(text)</code>: верните хэштеги из текста без знака <code>#</code>, в нижнем регистре и без повторов, в порядке первого появления. Хэштег — это <code>#</code> и сразу за ним буквы, цифры или <code>_</code>."},
+        "starter": "import re\n\ndef hashtags(text):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>\\w</code> — буква, цифра или <code>_</code>. Скобки в шаблоне выделяют группу: <code>re.findall(r\"#(\\w+)\", text)</code> вернёт только то, что в скобках.",
+            "Повторы убирайте сами: идите по тегам и добавляйте в список только те, которых там ещё нет.",
+        ]},
+        "solution": "import re\n\ndef hashtags(text):\n    result = []\n    for tag in re.findall(r\"#(\\w+)\", text):\n        tag = tag.lower()\n        if tag not in result:\n            result.append(tag)\n    return result",
+        "tests": "case('hashtags(\"Учу #Python и #django, снова #python\")', [\"python\", \"django\"], \"#Python и #python — один и тот же тег\")\n"
+                 "case('hashtags(\"#python3_tips!\")', [\"python3_tips\"], \"Цифры и _ входят в тег, а ! — уже нет\")\n"
+                 "case('hashtags(\"тегов нет, только знак # и пробел\")', [], \"После # должна идти хотя бы одна буква\")",
+    },
+    "phone": {
+        "level": "easy",
+        "title": {"ru": "Проверка телефона"},
+        "text": {"ru": "Форма принимает телефон строго в виде <code>+7 701 123 45 67</code>: <code>+7</code>, пробел, три цифры, пробел, три цифры, пробел, две, пробел, две. Напишите <code>is_phone(value)</code>: верните <code>True</code>, если строка целиком в этом формате, иначе <code>False</code>."},
+        "starter": "import re\n\ndef is_phone(value):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>\\d{3}</code> — ровно три цифры. Знак <code>+</code> в шаблоне особый, поэтому сам плюс пишут как <code>\\+</code>.",
+            "<code>re.fullmatch</code> проверяет всю строку целиком, <code>re.match</code> — только её начало.",
+            "<code>re.fullmatch</code> возвращает совпадение или <code>None</code>. Чтобы вернуть <code>True</code> или <code>False</code>, сравните результат с <code>None</code>.",
+        ]},
+        "solution": "import re\n\ndef is_phone(value):\n    return re.fullmatch(r\"\\+7 \\d{3} \\d{3} \\d{2} \\d{2}\", value) is not None",
+        "tests": "case('is_phone(\"+7 701 123 45 67\")', True)\n"
+                 "case('is_phone(\"+7 701 123 45 678\")', False, \"Лишняя цифра в конце: проверяйте строку целиком, re.fullmatch\")\n"
+                 "case('is_phone(\"8 701 123 45 67\")', False, \"Номер начинается с +7\")\n"
+                 "case('is_phone(\"+7 701 1234567\")', False, \"Пробелы должны стоять на своих местах\")\n"
+                 "case('is_phone(\"+7 7O1 123 45 67\")', False, \"Вместо цифры 0 здесь буква O\")",
+    },
+    "snake": {
+        "level": "medium",
+        "title": {"ru": "Из camelCase в snake_case"},
+        "text": {"ru": "В JSON из JavaScript ключи часто пишут как <code>userName</code>, а в Python принято <code>user_name</code>. Напишите <code>to_snake(name)</code>: перед каждой заглавной латинской буквой, кроме первой буквы строки, поставьте <code>_</code> и сделайте всю строку строчной."},
+        "starter": "import re\n\ndef to_snake(name):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>re.sub(шаблон, замена, строка)</code> заменяет все совпадения. В замене <code>\\1</code> — текст первой группы: <code>re.sub(r\"([A-Z])\", r\"_\\1\", name)</code>.",
+            "Так <code>_</code> появится и перед первой буквой. Проверку «не в начале строки» делает <code>(?&lt;!^)</code>: <code>re.sub(r\"(?&lt;!^)([A-Z])\", r\"_\\1\", name)</code>.",
+            "В конце — <code>.lower()</code>.",
+        ]},
+        "solution": "import re\n\ndef to_snake(name):\n    return re.sub(r\"(?<!^)([A-Z])\", r\"_\\1\", name).lower()",
+        "tests": "case('to_snake(\"userName\")', \"user_name\")\n"
+                 "case('to_snake(\"getUserById\")', \"get_user_by_id\", \"Замените все заглавные буквы, а не только первую\")\n"
+                 "case('to_snake(\"Total\")', \"total\", \"Перед первой буквой строки _ не ставят\")\n"
+                 "case('to_snake(\"already_snake\")', \"already_snake\")",
+    },
+    "parse_date": {
+        "level": "medium",
+        "title": {"ru": "Дата из текста"},
+        "text": {"ru": "Напишите <code>parse_date(text)</code>: найдите в тексте дату вида <code>ДД.ММ.ГГГГ</code> и верните кортеж чисел <code>(год, месяц, день)</code>. Если даты нет, верните <code>None</code>."},
+        "starter": "import re\n\ndef parse_date(text):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Точка в шаблоне значит «любой символ». Саму точку пишут как <code>\\.</code>: <code>(\\d{2})\\.(\\d{2})\\.(\\d{4})</code>.",
+            "<code>re.search</code> ищет совпадение в любом месте строки и возвращает его или <code>None</code>.",
+            "<code>match.groups()</code> даёт строки из скобок по порядку: день, месяц, год. Переставьте их и превратите в числа.",
+        ]},
+        "solution": "import re\n\ndef parse_date(text):\n    match = re.search(r\"(\\d{2})\\.(\\d{2})\\.(\\d{4})\", text)\n    if match is None:\n        return None\n    day, month, year = match.groups()\n    return int(year), int(month), int(day)",
+        "tests": "case('parse_date(\"04.12.2026\")', (2026, 12, 4))\n"
+                 "case('parse_date(\"Срок: 31.01.2027, не позже\")', (2027, 1, 31), \"Дату ищут в любом месте строки: re.search\")\n"
+                 "case('parse_date(\"04-12-2026\")', None, \"Точка без обратной косой черты совпадает с любым символом, даже с -\")\n"
+                 "case('parse_date(\"4.12.2026\")', None, \"День и месяц — ровно по две цифры\")",
+    },
+    "norm_phone": {
+        "level": "medium",
+        "title": {"ru": "Телефон к одному виду"},
+        "text": {"ru": "Люди вводят номер по-разному: <code>8 (701) 123-45-67</code>, <code>+7 701 123 45 67</code>. Напишите <code>normalize_phone(value)</code>: оставьте только цифры. Если их ровно 11 и первая — <code>7</code> или <code>8</code>, верните номер в виде <code>+77011234567</code>. Иначе верните <code>None</code>."},
+        "starter": "import re\n\ndef normalize_phone(value):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>\\D</code> — любой символ, кроме цифры. <code>re.sub(r\"\\D\", \"\", value)</code> удалит всё лишнее.",
+            "Дальше обычные проверки: <code>len(digits) == 11</code> и <code>digits[0] in \"78\"</code>.",
+            "Первую цифру заменяет <code>\"+7\" + digits[1:]</code>.",
+        ]},
+        "solution": "import re\n\ndef normalize_phone(value):\n    digits = re.sub(r\"\\D\", \"\", value)\n    if len(digits) != 11 or digits[0] not in \"78\":\n        return None\n    return \"+7\" + digits[1:]",
+        "tests": "case('normalize_phone(\"8 (701) 123-45-67\")', \"+77011234567\")\n"
+                 "case('normalize_phone(\"+7 701 123 45 67\")', \"+77011234567\")\n"
+                 "case('normalize_phone(\"тел.: 8-701-123-45-67\")', \"+77011234567\", \"Уберите всё, кроме цифр\")\n"
+                 "case('normalize_phone(\"701 123 45 67\")', None, \"Нужно ровно 11 цифр\")\n"
+                 "case('normalize_phone(\"+1 701 123 45 67\")', None, \"Номер начинается с 7 или 8\")",
+    },
+    "mask_email": {
+        "level": "medium",
+        "title": {"ru": "Скрыть адреса почты"},
+        "text": {"ru": "Перед публикацией отзыва адреса почты прячут. Напишите <code>mask_emails(text)</code>: в каждом адресе оставьте первый символ имени до <code>@</code>, остальные символы имени замените звёздочками <code>*</code> (столько же, сколько их было). Часть после <code>@</code> не меняйте. В имени бывают буквы, цифры и знаки <code>_ . + -</code>."},
+        "starter": "import re\n\ndef mask_emails(text):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Шаблон имени с двумя группами: первый символ и остальные, а за ними <code>@</code>: <code>r\"([\\w.+-])([\\w.+-]*)@\"</code>.",
+            "Вторым аргументом <code>re.sub</code> можно передать функцию. Она получает совпадение и возвращает строку на замену.",
+            "В функции: <code>match.group(1) + \"*\" * len(match.group(2)) + \"@\"</code>.",
+        ]},
+        "solution": "import re\n\ndef mask_emails(text):\n    def hide(match):\n        return match.group(1) + \"*\" * len(match.group(2)) + \"@\"\n    return re.sub(r\"([\\w.+-])([\\w.+-]*)@\", hide, text)",
+        "tests": "case('mask_emails(\"Пишите на ali@mail.kz\")', \"Пишите на a**@mail.kz\")\n"
+                 "case('mask_emails(\"dana.k@site.com и ali@mail.kz\")', \"d*****@site.com и a**@mail.kz\", \"Замените все адреса в тексте\")\n"
+                 "case('mask_emails(\"x@y.kz\")', \"x@y.kz\", \"Звёздочек столько, сколько скрыто символов: здесь ноль\")\n"
+                 "case('mask_emails(\"адресов нет\")', \"адресов нет\")",
+    },
+    "parse_log": {
+        "level": "medium",
+        "title": {"ru": "Строка лога сервера"},
+        "text": {"ru": "Веб-сервер пишет каждый запрос строкой: <code>192.168.0.5 - - [04/Dec/2026:10:15:32 +0500] \"GET /about HTTP/1.1\" 200 512</code>. Напишите <code>parse_log(line)</code>: верните словарь с ключами <code>ip</code>, <code>method</code>, <code>path</code> и <code>status</code> (число). Если строка не похожа на запись лога, верните <code>None</code>."},
+        "starter": "import re\n\ndef parse_log(line):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Группе можно дать имя: <code>(?P&lt;ip&gt;\\S+)</code>. <code>\\S</code> — любой символ, кроме пробела.",
+            "Шаблон целиком: <code>r'(?P&lt;ip&gt;\\S+) .*?\"(?P&lt;method&gt;[A-Z]+) (?P&lt;path&gt;\\S+) [^\"]*\" (?P&lt;status&gt;\\d{3})'</code>. <code>.*?</code> пропускает дату, захватывая как можно меньше.",
+            "<code>match.groupdict()</code> возвращает словарь из именованных групп. Статус в нём строка — превратите его в <code>int</code>.",
+        ]},
+        "solution": "import re\n\nPATTERN = re.compile(r'(?P<ip>\\S+) .*?\"(?P<method>[A-Z]+) (?P<path>\\S+) [^\"]*\" (?P<status>\\d{3})')\n\ndef parse_log(line):\n    match = PATTERN.match(line)\n    if match is None:\n        return None\n    data = match.groupdict()\n    data[\"status\"] = int(data[\"status\"])\n    return data",
+        "tests": "A = '192.168.0.5 - - [04/Dec/2026:10:15:32 +0500] \"GET /about HTTP/1.1\" 200 512'\n"
+                 "B = '10.0.0.1 - - [04/Dec/2026:10:16:01 +0500] \"POST /login?next=/ HTTP/1.1\" 302 0'\n"
+                 "case('parse_log(A)', {\"ip\": \"192.168.0.5\", \"method\": \"GET\", \"path\": \"/about\", \"status\": 200})\n"
+                 "case('parse_log(B)', {\"ip\": \"10.0.0.1\", \"method\": \"POST\", \"path\": \"/login?next=/\", \"status\": 302}, \"Путь — всё до пробела, вместе с ?next=/\")\n"
+                 "case('parse_log(A)[\"status\"]', 200, \"Статус — число: int(...)\")\n"
+                 "case('parse_log(\"это не строка лога\")', None)",
+    },
+    "tokens": {
+        "level": "hard",
+        "title": {"ru": "Разбор выражения на токены"},
+        "text": {"ru": "Калькулятор сначала режет выражение на токены. Напишите <code>tokenize(expr)</code>: верните список строк — чисел (целых или с точкой, например <code>2.5</code>), знаков <code>+ - * /</code> и скобок. Пробелы пропускайте. Если встретился любой другой символ, бросьте <code>ValueError</code>."},
+        "starter": "import re\n\ndef tokenize(expr):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Число с необязательной дробной частью: <code>\\d+(?:\\.\\d+)?</code>. Скобки <code>(?:...)</code> группируют, но не создают группу — иначе <code>findall</code> вернул бы только её.",
+            "Шаблоны соединяет <code>|</code>: <code>\\d+(?:\\.\\d+)?|[-+*/()]|\\S</code>. Последний вариант <code>\\S</code> ловит любой непробельный символ, в том числе лишний.",
+            "Пройдите по токенам: если токен не число и не знак (<code>re.fullmatch</code>), бросьте <code>raise ValueError(token)</code>.",
+        ]},
+        "solution": "import re\n\nNUMBER = r\"\\d+(?:\\.\\d+)?\"\nSIGN = r\"[-+*/()]\"\n\ndef tokenize(expr):\n    tokens = re.findall(NUMBER + \"|\" + SIGN + r\"|\\S\", expr)\n    for token in tokens:\n        if not re.fullmatch(NUMBER + \"|\" + SIGN, token):\n            raise ValueError(token)\n    return tokens",
+        "tests": "def raises(fn):\n"
+                 "    try:\n"
+                 "        fn()\n"
+                 "    except Exception as error:\n"
+                 "        return type(error).__name__\n"
+                 "    return \"no error\"\n"
+                 "case('tokenize(\"12+(3*4)\")', [\"12\", \"+\", \"(\", \"3\", \"*\", \"4\", \")\"])\n"
+                 "case('tokenize(\" 2.5 / 10 - 1 \")', [\"2.5\", \"/\", \"10\", \"-\", \"1\"], \"Пробелы пропускайте, 2.5 — один токен\")\n"
+                 "case('raises(lambda: tokenize(\"2 + x\"))', \"ValueError\", \"Незнакомый символ: raise ValueError\")\n"
+                 "case('raises(lambda: tokenize(\"1.2.3\"))', \"ValueError\", \"У числа не бывает двух точек\")\n"
+                 "case('tokenize(\"\")', [])",
     },
 }
 

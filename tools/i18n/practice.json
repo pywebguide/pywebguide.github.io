@@ -565,6 +565,85 @@
      "Элементтер бойынша өтіңіз: элемент тізім болса (<code>isinstance(item, list)</code>), оны ашу керек, әйтпесе сол күйінде қосыңыз.",
      "Тізім ішіндегі тізімді сол функция ашады: <code>result.extend(flatten(item))</code>. Өзін-өзі шақыратын функция рекурсивті деп аталады."
     ]
+   },
+   "numbers": {
+    "title": "Мәтіндегі барлық сан",
+    "text": "<code>numbers(text)</code> функциясын жазыңыз: мәтіндегі барлық бүтін санды тауып, оларды кездесу ретімен <code>int</code> тізімі түрінде қайтарыңыз.",
+    "hints": [
+     "<code>\\d</code> — кез келген цифр, <code>+</code> — «бір рет немесе одан көп». <code>\\d+</code> үлгісі санды толығымен ұстайды.",
+     "<code>re.findall(r\"\\d+\", text)</code> табылған жолдардың тізімін қайтарады. Әрқайсысын санға айналдырыңыз: <code>int(...)</code>."
+    ]
+   },
+   "hashtags": {
+    "title": "Хэштегтер",
+    "text": "<code>hashtags(text)</code> функциясын жазыңыз: мәтіндегі хэштегтерді <code>#</code> белгісінсіз, кіші әріппен және қайталаусыз, алғаш пайда болу ретімен қайтарыңыз. Хэштег — <code>#</code> және одан кейін бірден келетін әріптер, цифрлар немесе <code>_</code>.",
+    "hints": [
+     "<code>\\w</code> — әріп, цифр немесе <code>_</code>. Үлгідегі жақшалар топты бөледі: <code>re.findall(r\"#(\\w+)\", text)</code> тек жақша ішіндегіні қайтарады.",
+     "Қайталауларды өзіңіз алып тастаңыз: тегтерді аралап, тізімге тек онда әлі жоқтарын қосыңыз."
+    ]
+   },
+   "phone": {
+    "title": "Телефонды тексеру",
+    "text": "Форма телефонды қатаң түрде <code>+7 701 123 45 67</code> пішінінде қабылдайды: <code>+7</code>, бос орын, үш цифр, бос орын, үш цифр, бос орын, екі, бос орын, екі. <code>is_phone(value)</code> функциясын жазыңыз: жол толығымен осы пішінде болса, <code>True</code>, әйтпесе <code>False</code> қайтарыңыз.",
+    "hints": [
+     "<code>\\d{3}</code> — дәл үш цифр. Үлгіде <code>+</code> белгісі ерекше, сондықтан қосу белгісінің өзін <code>\\+</code> деп жазады.",
+     "<code>re.fullmatch</code> бүкіл жолды тексереді, ал <code>re.match</code> — тек оның басын.",
+     "<code>re.fullmatch</code> сәйкестікті немесе <code>None</code> қайтарады. <code>True</code> не <code>False</code> қайтару үшін нәтижені <code>None</code> мәнімен салыстырыңыз."
+    ]
+   },
+   "snake": {
+    "title": "camelCase-тен snake_case-ке",
+    "text": "JavaScript-тен келген JSON-да кілттер жиі <code>userName</code> түрінде жазылады, ал Python-да <code>user_name</code> деп жазу қабылданған. <code>to_snake(name)</code> функциясын жазыңыз: жолдың бірінші әрпінен басқа әр латын бас әрпінің алдына <code>_</code> қойып, бүкіл жолды кіші әріпке айналдырыңыз.",
+    "hints": [
+     "<code>re.sub(үлгі, ауыстыру, жол)</code> барлық сәйкестікті ауыстырады. Ауыстыруда <code>\\1</code> — бірінші топтың мәтіні: <code>re.sub(r\"([A-Z])\", r\"_\\1\", name)</code>.",
+     "Бұлай <code>_</code> бірінші әріптің алдында да пайда болады. «Жолдың басында емес» тексерісін <code>(?&lt;!^)</code> жасайды: <code>re.sub(r\"(?&lt;!^)([A-Z])\", r\"_\\1\", name)</code>.",
+     "Соңында — <code>.lower()</code>."
+    ]
+   },
+   "parse_date": {
+    "title": "Мәтіндегі күн",
+    "text": "<code>parse_date(text)</code> функциясын жазыңыз: мәтіннен <code>КК.АА.ЖЖЖЖ</code> түріндегі күнді тауып, <code>(жыл, ай, күн)</code> сандар кортежін қайтарыңыз. Күн болмаса, <code>None</code> қайтарыңыз.",
+    "hints": [
+     "Үлгідегі нүкте «кез келген таңба» дегенді білдіреді. Нүктенің өзін <code>\\.</code> деп жазады: <code>(\\d{2})\\.(\\d{2})\\.(\\d{4})</code>.",
+     "<code>re.search</code> сәйкестікті жолдың кез келген жерінен іздеп, оны немесе <code>None</code> қайтарады.",
+     "<code>match.groups()</code> жақшалардағы жолдарды ретімен береді: күн, ай, жыл. Олардың орнын ауыстырып, сандарға айналдырыңыз."
+    ]
+   },
+   "norm_phone": {
+    "title": "Телефонды бір түрге келтіру",
+    "text": "Адамдар нөмірді әртүрлі енгізеді: <code>8 (701) 123-45-67</code>, <code>+7 701 123 45 67</code>. <code>normalize_phone(value)</code> функциясын жазыңыз: тек цифрларды қалдырыңыз. Олар дәл 11 болса және біріншісі <code>7</code> немесе <code>8</code> болса, нөмірді <code>+77011234567</code> түрінде қайтарыңыз. Әйтпесе <code>None</code> қайтарыңыз.",
+    "hints": [
+     "<code>\\D</code> — цифрдан басқа кез келген таңба. <code>re.sub(r\"\\D\", \"\", value)</code> артығының бәрін өшіреді.",
+     "Әрі қарай кәдімгі тексерістер: <code>len(digits) == 11</code> және <code>digits[0] in \"78\"</code>.",
+     "Бірінші цифрды <code>\"+7\" + digits[1:]</code> ауыстырады."
+    ]
+   },
+   "mask_email": {
+    "title": "Пошта мекенжайларын жасыру",
+    "text": "Пікірді жарияламас бұрын пошта мекенжайларын жасырады. <code>mask_emails(text)</code> функциясын жазыңыз: әр мекенжайда <code>@</code> алдындағы атаудың бірінші таңбасын қалдырып, атаудың қалған таңбаларын <code>*</code> жұлдызшаларымен (қанша болса, сонша) ауыстырыңыз. <code>@</code> белгісінен кейінгі бөлікті өзгертпеңіз. Атауда әріптер, цифрлар және <code>_ . + -</code> белгілері болады.",
+    "hints": [
+     "Екі топы бар атау үлгісі: бірінші таңба мен қалғаны, олардан кейін <code>@</code>: <code>r\"([\\w.+-])([\\w.+-]*)@\"</code>.",
+     "<code>re.sub</code> функциясына екінші аргумент ретінде функция беруге болады. Ол сәйкестікті алып, ауыстыратын жолды қайтарады.",
+     "Функцияның ішінде: <code>match.group(1) + \"*\" * len(match.group(2)) + \"@\"</code>."
+    ]
+   },
+   "parse_log": {
+    "title": "Сервер логының жолы",
+    "text": "Веб-сервер әр сұрауды жол етіп жазады: <code>192.168.0.5 - - [04/Dec/2026:10:15:32 +0500] \"GET /about HTTP/1.1\" 200 512</code>. <code>parse_log(line)</code> функциясын жазыңыз: <code>ip</code>, <code>method</code>, <code>path</code> және <code>status</code> (сан) кілттері бар сөздікті қайтарыңыз. Жол лог жазбасына ұқсамаса, <code>None</code> қайтарыңыз.",
+    "hints": [
+     "Топқа ат беруге болады: <code>(?P&lt;ip&gt;\\S+)</code>. <code>\\S</code> — бос орыннан басқа кез келген таңба.",
+     "Толық үлгі: <code>r'(?P&lt;ip&gt;\\S+) .*?\"(?P&lt;method&gt;[A-Z]+) (?P&lt;path&gt;\\S+) [^\"]*\" (?P&lt;status&gt;\\d{3})'</code>. <code>.*?</code> күнді өткізіп жібереді, мүмкіндігінше аз таңба алады.",
+     "<code>match.groupdict()</code> аты бар топтардан сөздік қайтарады. Ондағы мәртебе — жол, оны <code>int</code> санына айналдырыңыз."
+    ]
+   },
+   "tokens": {
+    "title": "Өрнекті токендерге бөлу",
+    "text": "Калькулятор алдымен өрнекті токендерге бөледі. <code>tokenize(expr)</code> функциясын жазыңыз: жолдар тізімін қайтарыңыз — сандар (бүтін немесе нүктесі бар, мысалы <code>2.5</code>), <code>+ - * /</code> белгілері және жақшалар. Бос орындарды өткізіп жіберіңіз. Басқа кез келген таңба кездессе, <code>ValueError</code> қатесін шығарыңыз.",
+    "hints": [
+     "Бөлшек бөлігі міндетті емес сан: <code>\\d+(?:\\.\\d+)?</code>. <code>(?:...)</code> жақшалары топтайды, бірақ топ жасамайды — әйтпесе <code>findall</code> тек соны қайтарар еді.",
+     "Үлгілерді <code>|</code> біріктіреді: <code>\\d+(?:\\.\\d+)?|[-+*/()]|\\S</code>. Соңғы <code>\\S</code> нұсқасы кез келген бос емес таңбаны, соның ішінде артығын да ұстайды.",
+     "Токендерді аралаңыз: токен сан да, белгі де болмаса (<code>re.fullmatch</code>), <code>raise ValueError(token)</code> орындаңыз."
+    ]
    }
   },
   "code": [
@@ -1175,6 +1254,150 @@
    [
     "\"Строки не разбирайте на буквы: проверяйте isinstance(item, list)\"",
     "\"Жолдарды әріптерге бөлмеңіз: isinstance(item, list) тексеріңіз\""
+   ],
+   [
+    "\"Заказ 15: 3 книги по 4500 тенге\"",
+    "\"Тапсырыс 15: 3 кітап, әрқайсысы 4500 теңге\""
+   ],
+   [
+    "\"Код 007\"",
+    "\"Код 007\""
+   ],
+   [
+    "\"Нужны числа, а не строки: int(\\\"007\\\") даёт 7\"",
+    "\"Жолдар емес, сандар керек: int(\\\"007\\\") 7 береді\""
+   ],
+   [
+    "\"чисел нет\"",
+    "\"сандар жоқ\""
+   ],
+   [
+    "\"Учу #Python и #django, снова #python\"",
+    "\"#Python мен #django үйренемін, тағы #python\""
+   ],
+   [
+    "\"#Python и #python — один и тот же тег\"",
+    "\"#Python мен #python — бір тег\""
+   ],
+   [
+    "\"Цифры и _ входят в тег, а ! — уже нет\"",
+    "\"Цифрлар мен _ тегке кіреді, ал ! кірмейді\""
+   ],
+   [
+    "\"тегов нет, только знак # и пробел\"",
+    "\"тегтер жоқ, тек # белгісі мен бос орын\""
+   ],
+   [
+    "\"После # должна идти хотя бы одна буква\"",
+    "\"# белгісінен кейін кемінде бір әріп болуы керек\""
+   ],
+   [
+    "\"Лишняя цифра в конце: проверяйте строку целиком, re.fullmatch\"",
+    "\"Соңында артық цифр бар: жолды толық тексеріңіз, re.fullmatch\""
+   ],
+   [
+    "\"Номер начинается с +7\"",
+    "\"Нөмір +7-ден басталады\""
+   ],
+   [
+    "\"Пробелы должны стоять на своих местах\"",
+    "\"Бос орындар өз орнында тұруы керек\""
+   ],
+   [
+    "\"Вместо цифры 0 здесь буква O\"",
+    "\"Мұнда 0 цифрының орнында O әрпі тұр\""
+   ],
+   [
+    "\"Замените все заглавные буквы, а не только первую\"",
+    "\"Біріншісін ғана емес, барлық бас әріптерді ауыстырыңыз\""
+   ],
+   [
+    "\"Перед первой буквой строки _ не ставят\"",
+    "\"Жолдың бірінші әрпінің алдына _ қойылмайды\""
+   ],
+   [
+    "\"Срок: 31.01.2027, не позже\"",
+    "\"Мерзімі: 31.01.2027, кешіктірмей\""
+   ],
+   [
+    "\"Дату ищут в любом месте строки: re.search\"",
+    "\"Күнді жолдың кез келген жерінен іздейді: re.search\""
+   ],
+   [
+    "\"Точка без обратной косой черты совпадает с любым символом, даже с -\"",
+    "\"Кері қиғаш сызықсыз нүкте кез келген таңбаға, тіпті - белгісіне де сәйкес келеді\""
+   ],
+   [
+    "\"День и месяц — ровно по две цифры\"",
+    "\"Күн мен ай — дәл екі цифрдан\""
+   ],
+   [
+    "\"тел.: 8-701-123-45-67\"",
+    "\"тел.: 8-701-123-45-67\""
+   ],
+   [
+    "\"Уберите всё, кроме цифр\"",
+    "\"Цифрлардан басқасының бәрін алып тастаңыз\""
+   ],
+   [
+    "\"Нужно ровно 11 цифр\"",
+    "\"Дәл 11 цифр керек\""
+   ],
+   [
+    "\"Номер начинается с 7 или 8\"",
+    "\"Нөмір 7 немесе 8 цифрынан басталады\""
+   ],
+   [
+    "\"Пишите на ali@mail.kz\"",
+    "\"ali@mail.kz мекенжайына жазыңыз\""
+   ],
+   [
+    "\"Пишите на a**@mail.kz\"",
+    "\"a**@mail.kz мекенжайына жазыңыз\""
+   ],
+   [
+    "\"dana.k@site.com и ali@mail.kz\"",
+    "\"dana.k@site.com және ali@mail.kz\""
+   ],
+   [
+    "\"d*****@site.com и a**@mail.kz\"",
+    "\"d*****@site.com және a**@mail.kz\""
+   ],
+   [
+    "\"Замените все адреса в тексте\"",
+    "\"Мәтіндегі барлық мекенжайды ауыстырыңыз\""
+   ],
+   [
+    "\"Звёздочек столько, сколько скрыто символов: здесь ноль\"",
+    "\"Жұлдызшалар жасырылған таңбалар санындай: мұнда нөл\""
+   ],
+   [
+    "\"адресов нет\"",
+    "\"мекенжайлар жоқ\""
+   ],
+   [
+    "\"Путь — всё до пробела, вместе с ?next=/\"",
+    "\"Жол — бос орынға дейінгі бәрі, ?next=/ бөлігімен бірге\""
+   ],
+   [
+    "\"Статус — число: int(...)\"",
+    "\"Мәртебе — сан: int(...)\""
+   ],
+   [
+    "\"это не строка лога\"",
+    "\"бұл лог жолы емес\""
+   ],
+   [
+    "\"Пробелы пропускайте, 2.5 — один токен\"",
+    "\"Бос орындарды өткізіп жіберіңіз, 2.5 — бір токен\""
+   ],
+   [
+    "\"Незнакомый символ: raise ValueError\"",
+    "\"Бейтаныс таңба: raise ValueError\""
+   ],
+   [
+    "\"У числа не бывает двух точек\"",
+    "\"Санда екі нүкте болмайды\""
    ]
   ]
  },
@@ -1743,6 +1966,85 @@
     "hints": [
      "Go through the items: if an item is a list (<code>isinstance(item, list)</code>), it has to be unpacked, otherwise add it as it is.",
      "The same function unpacks a list inside a list: <code>result.extend(flatten(item))</code>. A function that calls itself is called recursive."
+    ]
+   },
+   "numbers": {
+    "title": "All numbers in a text",
+    "text": "Write <code>numbers(text)</code>: find all whole numbers in the text and return them as a list of <code>int</code> in the order they appear.",
+    "hints": [
+     "<code>\\d</code> is any digit, <code>+</code> means “once or more”. The pattern <code>\\d+</code> catches a whole number.",
+     "<code>re.findall(r\"\\d+\", text)</code> returns a list of the strings it found. Turn each one into a number: <code>int(...)</code>."
+    ]
+   },
+   "hashtags": {
+    "title": "Hashtags",
+    "text": "Write <code>hashtags(text)</code>: return the hashtags from the text without the <code>#</code> sign, in lowercase and without repeats, in the order they first appear. A hashtag is <code>#</code> followed right away by letters, digits or <code>_</code>.",
+    "hints": [
+     "<code>\\w</code> is a letter, a digit or <code>_</code>. Parentheses in a pattern mark a group: <code>re.findall(r\"#(\\w+)\", text)</code> returns only what is inside them.",
+     "Remove repeats yourself: go through the tags and add to the list only those that are not there yet."
+    ]
+   },
+   "phone": {
+    "title": "Checking a phone number",
+    "text": "A form accepts a phone number strictly as <code>+7 701 123 45 67</code>: <code>+7</code>, a space, three digits, a space, three digits, a space, two, a space, two. Write <code>is_phone(value)</code>: return <code>True</code> if the whole string has this format, otherwise <code>False</code>.",
+    "hints": [
+     "<code>\\d{3}</code> is exactly three digits. The <code>+</code> sign is special in a pattern, so a plus itself is written as <code>\\+</code>.",
+     "<code>re.fullmatch</code> checks the whole string, <code>re.match</code> only its beginning.",
+     "<code>re.fullmatch</code> returns a match or <code>None</code>. To return <code>True</code> or <code>False</code>, compare the result with <code>None</code>."
+    ]
+   },
+   "snake": {
+    "title": "From camelCase to snake_case",
+    "text": "JSON from JavaScript often has keys like <code>userName</code>, while Python uses <code>user_name</code>. Write <code>to_snake(name)</code>: put <code>_</code> before every capital Latin letter except the first letter of the string, and make the whole string lowercase.",
+    "hints": [
+     "<code>re.sub(pattern, replacement, string)</code> replaces every match. In the replacement <code>\\1</code> is the text of the first group: <code>re.sub(r\"([A-Z])\", r\"_\\1\", name)</code>.",
+     "This way <code>_</code> also appears before the first letter. The “not at the start of the string” check is <code>(?&lt;!^)</code>: <code>re.sub(r\"(?&lt;!^)([A-Z])\", r\"_\\1\", name)</code>.",
+     "At the end — <code>.lower()</code>."
+    ]
+   },
+   "parse_date": {
+    "title": "A date in a text",
+    "text": "Write <code>parse_date(text)</code>: find a date like <code>DD.MM.YYYY</code> in the text and return a tuple of numbers <code>(year, month, day)</code>. If there is no date, return <code>None</code>.",
+    "hints": [
+     "A dot in a pattern means “any character”. A dot itself is written as <code>\\.</code>: <code>(\\d{2})\\.(\\d{2})\\.(\\d{4})</code>.",
+     "<code>re.search</code> looks for a match anywhere in the string and returns it or <code>None</code>.",
+     "<code>match.groups()</code> gives the strings from the parentheses in order: day, month, year. Reorder them and turn them into numbers."
+    ]
+   },
+   "norm_phone": {
+    "title": "One format for phone numbers",
+    "text": "People type a number in different ways: <code>8 (701) 123-45-67</code>, <code>+7 701 123 45 67</code>. Write <code>normalize_phone(value)</code>: keep only the digits. If there are exactly 11 of them and the first is <code>7</code> or <code>8</code>, return the number as <code>+77011234567</code>. Otherwise return <code>None</code>.",
+    "hints": [
+     "<code>\\D</code> is any character except a digit. <code>re.sub(r\"\\D\", \"\", value)</code> removes everything extra.",
+     "Then come ordinary checks: <code>len(digits) == 11</code> and <code>digits[0] in \"78\"</code>.",
+     "<code>\"+7\" + digits[1:]</code> replaces the first digit."
+    ]
+   },
+   "mask_email": {
+    "title": "Hiding email addresses",
+    "text": "Email addresses are hidden before a review is published. Write <code>mask_emails(text)</code>: in every address keep the first character of the name before <code>@</code> and replace the other characters of the name with asterisks <code>*</code> (as many as there were). Do not change the part after <code>@</code>. A name may have letters, digits and the signs <code>_ . + -</code>.",
+    "hints": [
+     "A name pattern with two groups, the first character and the rest, followed by <code>@</code>: <code>r\"([\\w.+-])([\\w.+-]*)@\"</code>.",
+     "You can pass a function as the second argument of <code>re.sub</code>. It gets a match and returns the replacement string.",
+     "In the function: <code>match.group(1) + \"*\" * len(match.group(2)) + \"@\"</code>."
+    ]
+   },
+   "parse_log": {
+    "title": "A server log line",
+    "text": "A web server writes every request as a line: <code>192.168.0.5 - - [04/Dec/2026:10:15:32 +0500] \"GET /about HTTP/1.1\" 200 512</code>. Write <code>parse_log(line)</code>: return a dictionary with the keys <code>ip</code>, <code>method</code>, <code>path</code> and <code>status</code> (a number). If the line does not look like a log entry, return <code>None</code>.",
+    "hints": [
+     "A group can have a name: <code>(?P&lt;ip&gt;\\S+)</code>. <code>\\S</code> is any character except a space.",
+     "The whole pattern: <code>r'(?P&lt;ip&gt;\\S+) .*?\"(?P&lt;method&gt;[A-Z]+) (?P&lt;path&gt;\\S+) [^\"]*\" (?P&lt;status&gt;\\d{3})'</code>. <code>.*?</code> skips the date, taking as little as possible.",
+     "<code>match.groupdict()</code> returns a dictionary of the named groups. The status there is a string — turn it into an <code>int</code>."
+    ]
+   },
+   "tokens": {
+    "title": "Splitting an expression into tokens",
+    "text": "A calculator first cuts an expression into tokens. Write <code>tokenize(expr)</code>: return a list of strings — numbers (whole or with a dot, for example <code>2.5</code>), the signs <code>+ - * /</code> and parentheses. Skip spaces. If any other character appears, raise <code>ValueError</code>.",
+    "hints": [
+     "A number with an optional fractional part: <code>\\d+(?:\\.\\d+)?</code>. The parentheses <code>(?:...)</code> group without making a group — otherwise <code>findall</code> would return only that group.",
+     "<code>|</code> joins patterns: <code>\\d+(?:\\.\\d+)?|[-+*/()]|\\S</code>. The last option <code>\\S</code> catches any non-space character, including a wrong one.",
+     "Go through the tokens: if a token is neither a number nor a sign (<code>re.fullmatch</code>), <code>raise ValueError(token)</code>."
     ]
    }
   },
@@ -2386,6 +2688,150 @@
    [
     "\"Строки не разбирайте на буквы: проверяйте isinstance(item, list)\"",
     "\"Do not split strings into letters: check isinstance(item, list)\""
+   ],
+   [
+    "\"Заказ 15: 3 книги по 4500 тенге\"",
+    "\"Order 15: 3 books at 4500 tenge\""
+   ],
+   [
+    "\"Код 007\"",
+    "\"Code 007\""
+   ],
+   [
+    "\"Нужны числа, а не строки: int(\\\"007\\\") даёт 7\"",
+    "\"Return numbers, not strings: int(\\\"007\\\") gives 7\""
+   ],
+   [
+    "\"чисел нет\"",
+    "\"no numbers here\""
+   ],
+   [
+    "\"Учу #Python и #django, снова #python\"",
+    "\"Learning #Python and #django, #python again\""
+   ],
+   [
+    "\"#Python и #python — один и тот же тег\"",
+    "\"#Python and #python are the same tag\""
+   ],
+   [
+    "\"Цифры и _ входят в тег, а ! — уже нет\"",
+    "\"Digits and _ belong to the tag, but ! does not\""
+   ],
+   [
+    "\"тегов нет, только знак # и пробел\"",
+    "\"no tags, only the # sign and a space\""
+   ],
+   [
+    "\"После # должна идти хотя бы одна буква\"",
+    "\"At least one letter must follow #\""
+   ],
+   [
+    "\"Лишняя цифра в конце: проверяйте строку целиком, re.fullmatch\"",
+    "\"An extra digit at the end: check the whole string, re.fullmatch\""
+   ],
+   [
+    "\"Номер начинается с +7\"",
+    "\"The number starts with +7\""
+   ],
+   [
+    "\"Пробелы должны стоять на своих местах\"",
+    "\"The spaces must be in their places\""
+   ],
+   [
+    "\"Вместо цифры 0 здесь буква O\"",
+    "\"Here the letter O stands instead of the digit 0\""
+   ],
+   [
+    "\"Замените все заглавные буквы, а не только первую\"",
+    "\"Replace all capital letters, not just the first one\""
+   ],
+   [
+    "\"Перед первой буквой строки _ не ставят\"",
+    "\"No _ goes before the first letter of the string\""
+   ],
+   [
+    "\"Срок: 31.01.2027, не позже\"",
+    "\"Deadline: 31.01.2027, no later\""
+   ],
+   [
+    "\"Дату ищут в любом месте строки: re.search\"",
+    "\"The date is searched anywhere in the string: re.search\""
+   ],
+   [
+    "\"Точка без обратной косой черты совпадает с любым символом, даже с -\"",
+    "\"A dot without a backslash matches any character, even -\""
+   ],
+   [
+    "\"День и месяц — ровно по две цифры\"",
+    "\"The day and the month are exactly two digits each\""
+   ],
+   [
+    "\"тел.: 8-701-123-45-67\"",
+    "\"tel.: 8-701-123-45-67\""
+   ],
+   [
+    "\"Уберите всё, кроме цифр\"",
+    "\"Remove everything except digits\""
+   ],
+   [
+    "\"Нужно ровно 11 цифр\"",
+    "\"Exactly 11 digits are needed\""
+   ],
+   [
+    "\"Номер начинается с 7 или 8\"",
+    "\"The number starts with 7 or 8\""
+   ],
+   [
+    "\"Пишите на ali@mail.kz\"",
+    "\"Write to ali@mail.kz\""
+   ],
+   [
+    "\"Пишите на a**@mail.kz\"",
+    "\"Write to a**@mail.kz\""
+   ],
+   [
+    "\"dana.k@site.com и ali@mail.kz\"",
+    "\"dana.k@site.com and ali@mail.kz\""
+   ],
+   [
+    "\"d*****@site.com и a**@mail.kz\"",
+    "\"d*****@site.com and a**@mail.kz\""
+   ],
+   [
+    "\"Замените все адреса в тексте\"",
+    "\"Replace every address in the text\""
+   ],
+   [
+    "\"Звёздочек столько, сколько скрыто символов: здесь ноль\"",
+    "\"As many asterisks as hidden characters: zero here\""
+   ],
+   [
+    "\"адресов нет\"",
+    "\"no addresses here\""
+   ],
+   [
+    "\"Путь — всё до пробела, вместе с ?next=/\"",
+    "\"The path is everything up to the space, ?next=/ included\""
+   ],
+   [
+    "\"Статус — число: int(...)\"",
+    "\"The status is a number: int(...)\""
+   ],
+   [
+    "\"это не строка лога\"",
+    "\"this is not a log line\""
+   ],
+   [
+    "\"Пробелы пропускайте, 2.5 — один токен\"",
+    "\"Skip the spaces, 2.5 is one token\""
+   ],
+   [
+    "\"Незнакомый символ: raise ValueError\"",
+    "\"An unknown character: raise ValueError\""
+   ],
+   [
+    "\"У числа не бывает двух точек\"",
+    "\"A number never has two dots\""
    ]
   ]
  }
