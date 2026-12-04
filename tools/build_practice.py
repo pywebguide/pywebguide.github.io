@@ -92,9 +92,9 @@ SECTIONS = [
     {
         "id": "data",
         "title": {"ru": "Обработка данных", "kk": "Деректерді өңдеу", "en": "Working with data"},
-        "lead": {"ru": "Сортировка, группировка, разбор текста и дат — этим сервер занят между запросом и ответом.",
-                 "kk": "Сұрыптау, топтау, мәтін мен күндерді талдау — сервер сұрау мен жауап арасында осымен айналысады.",
-                 "en": "Sorting, grouping, parsing text and dates — this is what a server does between a request and a response."},
+        "lead": {"ru": "Сортировка, группировка, разбор текста и дат — этим сервер занят между запросом и ответом. Пригодятся <a href=\"idioms.html\">«Приёмы Python»</a>.",
+                 "kk": "Сұрыптау, топтау, мәтін мен күндерді талдау — сервер сұрау мен жауап арасында осымен айналысады. <a href=\"idioms.html\">«Python тәсілдері»</a> пайдалы болады.",
+                 "en": "Sorting, grouping, parsing text and dates — this is what a server does between a request and a response. <a href=\"idioms.html\">“Python idioms”</a> will come in handy."},
         "tasks": ["top", "chunks", "merge", "read_config", "group_titles", "status_counts", "days_until", "top_words", "flatten"],
     },
     {
@@ -180,17 +180,17 @@ SECTIONS = [
     {
         "id": "bugs",
         "title": {"ru": "Найдите ошибку", "kk": "Қатені табыңыз", "en": "Find the bug"},
-        "lead": {"ru": "В каждой задаче уже есть код, и в нём типичная ошибка новичка. Запустите проверку, прочитайте, что не так, и исправьте.",
-                 "kk": "Әр есепте код бар, және онда жаңадан бастаушылардың әдеттегі қатесі бар. Тексеруді іске қосып, не дұрыс емес екенін оқып, түзетіңіз.",
-                 "en": "Every exercise already has code with a typical beginner's bug in it. Run the check, read what is wrong and fix it."},
+        "lead": {"ru": "В каждой задаче уже есть код, и в нём типичная ошибка новичка. Запустите проверку, прочитайте, что не так, и исправьте. Как искать ошибки — в уроке <a href=\"debugging.html\">«Как найти ошибку»</a>.",
+                 "kk": "Әр есепте код бар, және онда жаңадан бастаушылардың әдеттегі қатесі бар. Тексеруді іске қосып, не дұрыс емес екенін оқып, түзетіңіз. Қатені қалай іздеу керегі — <a href=\"debugging.html\">«Қатені қалай табуға болады»</a> сабағында.",
+                 "en": "Every exercise already has code with a typical beginner's bug in it. Run the check, read what is wrong and fix it. How to look for bugs — in the lesson <a href=\"debugging.html\">“How to find a bug”</a>."},
         "tasks": ["fix_return", "fix_strings", "fix_range", "fix_newline", "fix_remove", "fix_default", "fix_grid", "fix_float", "fix_lambda"],
     },
     {
         "id": "typing",
         "title": {"ru": "Аннотации типов и dataclass", "kk": "Түр аннотациялары және dataclass", "en": "Type hints and dataclasses"},
-        "lead": {"ru": "Аннотации подсказывают, какие данные ждёт функция, а dataclass по ним собирает класс. Так описывают данные в FastAPI и Pydantic.",
-                 "kk": "Аннотациялар функция қандай деректер күтетінін көрсетеді, ал dataclass солар бойынша класс құрастырады. FastAPI мен Pydantic-те деректер осылай сипатталады.",
-                 "en": "Type hints say what data a function expects, and a dataclass builds a class from them. This is how data is described in FastAPI and Pydantic."},
+        "lead": {"ru": "Аннотации подсказывают, какие данные ждёт функция, а dataclass по ним собирает класс. Так описывают данные в FastAPI и Pydantic. Теория — в уроке <a href=\"types.html\">«Аннотации типов»</a>.",
+                 "kk": "Аннотациялар функция қандай деректер күтетінін көрсетеді, ал dataclass солар бойынша класс құрастырады. FastAPI мен Pydantic-те деректер осылай сипатталады. Теориясы — <a href=\"types.html\">«Түр аннотациялары»</a> сабағында.",
+                 "en": "Type hints say what data a function expects, and a dataclass builds a class from them. This is how data is described in FastAPI and Pydantic. The theory is in the lesson <a href=\"types.html\">“Type hints”</a>."},
         "tasks": ["hint_vat", "hint_none", "dc_product", "dc_cart", "dc_playlist", "dc_version", "dc_validate", "dc_frozen", "dc_from_dict"],
     },
 ]
