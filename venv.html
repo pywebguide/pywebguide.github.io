@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Виртуальное окружение Python и pip: venv — PyWeb Guide</title>
+  <meta name="description" content="Как создать и включить виртуальное окружение Python, ставить пакеты через pip, записать requirements.txt и исправить ошибку externally-managed-environment.">
+  <link rel="canonical" href="https://pywebguide.github.io/venv.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/venv.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/venv.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/venv.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/venv.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Виртуальное окружение Python и pip: venv">
+  <meta property="og:description" content="Как создать и включить виртуальное окружение Python, ставить пакеты через pip, записать requirements.txt и исправить ошибку externally-managed-environment.">
+  <meta property="og:url" content="https://pywebguide.github.io/venv.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/venv.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="venv и pip — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/venv.png">
+  <meta name="twitter:image:alt" content="venv и pip — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/venv.html#resource",
+     "name": "Виртуальные окружения и pip",
+     "description": "Как создать и включить виртуальное окружение Python, ставить пакеты через pip, записать requirements.txt и исправить ошибку externally-managed-environment.",
+     "url": "https://pywebguide.github.io/venv.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT20M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/ru/venv.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/venv.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "venv и pip",
+       "item": "https://pywebguide.github.io/venv.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/venv.html#faq",
+     "url": "https://pywebguide.github.io/venv.html",
+     "inLanguage": "ru",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "ModuleNotFoundError: No module named 'requests'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Пакет не установлен в тот Python, которым запущена программа. Чаще всего окружение не включено (нет приписки (.venv)) или пакет ставили в другом окне терминала. Включите окружение и поставьте пакет ещё раз. Проверить, какой Python запущен: python -c \"import sys; print(sys.executable)\". Если команды pip и python смотрят в разные места, пишите python -m pip install … — так пакет точно попадёт в тот Python, которым вы запускаете код."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "error: externally-managed-environment",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Системный Python на Linux (и Python из Homebrew на macOS) защищён от pip install: его пакетами управляет система. Так выглядит ошибка на Ubuntu 24.04: Терминал Копировать $ python3 -m pip install requests error: externally-managed-environment × This environment is externally managed ╰─> To install Python packages system-wide, try apt install python3-xyz, where xyz is the package you are trying to install. If you wish to install a non-Debian-packaged Python package, create a virtual environment using python3 -m venv path/to/venv. Then use path/to/venv/bin/python and path/to/venv/bin/pip. Make sure you have python3-full installed. If you wish to install a non-Debian packaged Python application, it may be easiest to use pipx install xyz, which will manage a virtual environment for you. Make sure you have pipx installed. See /usr/share/doc/python3.12/README.venv for more information. note: If you believe this is a mistake, please contact your Python installation or OS distribution provider. You can override this, at the risk of breaking your Python installation or OS, by passing --break-system-packages. hint: See PEP 668 for the detailed specification. Создайте виртуальное окружение и ставьте пакеты в него. Флаг --break-system-packages не используйте: можно сломать программы системы, которые написаны на Python."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "The virtual environment was not created successfully because ensurepip is not available",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "На Debian и Ubuntu модуль venv ставится отдельным пакетом. Выполните команду из сообщения, например sudo apt install python3.12-venv (номер версии — как в сообщении), удалите недоделанную папку .venv и создайте окружение снова."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Windows: выполнение сценариев отключено (Activate.ps1)",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "PowerShell по умолчанию не запускает скрипты, а включение окружения — скрипт. Решение — в разделе «Частые ошибки» первого проекта."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "pip: command not found или «pip» не является командой",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Окружение не включено или папка Python не добавлена в PATH. Включите окружение или пишите python -m pip (на macOS и Linux вне окружения — python3 -m pip)."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="cyan" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="functions.html">Функции подробнее</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html">Классы подробнее</a></li>
+              <li><a href="exceptions.html">Исключения</a></li>
+              <li><a href="modules.html">Модули и пакеты</a></li>
+              <li><a href="venv.html" aria-current="page">venv и pip</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="json.html">JSON подробнее</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="venv.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/venv.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/venv.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Хлебные крошки">
+          <a href="index.html">Главная</a>
+          <span aria-hidden="true">/</span>
+          <span>venv и pip</span>
+        </nav>
+        <h1>Виртуальные окружения и pip</h1>
+        <p class="lead">
+          Почти любой проект на Python начинается с двух команд: создать окружение и поставить в него пакеты. Здесь — что такое <code>.venv</code>, как его включить, как работают <code>pip install</code>, <code>pip list</code> и <code>requirements.txt</code> и почему окружение нельзя переносить в другую папку. Около 20 минут.
+        </p>
+        <p class="note">Нужен установленный Python и терминал — см. раздел <a href="setup.html">«Подготовка компьютера»</a>. Вывод на странице — с настоящего запуска на Linux: Python 3.13, pip 26.2.2. Отличия Windows и macOS указаны рядом с командами.</p>
+
+        <nav class="page-toc" aria-label="Содержание страницы">
+          <a href="#why">Зачем</a>
+          <a href="#create">Создать и включить</a>
+          <a href="#install">pip install</a>
+          <a href="#list">pip list и show</a>
+          <a href="#requirements">requirements.txt</a>
+          <a href="#move">Перенос</a>
+          <a href="#errors">Частые ошибки</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="why" aria-labelledby="why-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="why-title">Зачем отдельное окружение</h2>
+            <p>Без окружения <code>pip install</code> ставит пакеты в общий Python — один на все проекты.</p>
+          </div>
+          <ul class="list stack-gap">
+            <li>Одному проекту нужна одна версия Django, другому — другая. В общем Python может стоять только одна.</li>
+            <li>Через год не вспомнить, какие пакеты нужны проекту. Окружение начинается пустым, и всё, что в нём есть, вы поставили сами для этого проекта.</li>
+            <li>На Linux и в Python из Homebrew на macOS системный Python вообще не даёт ставить пакеты через pip — ошибка <a href="#errors"><code>externally-managed-environment</code></a>.</li>
+            <li>Виртуальное окружение — обычная папка в проекте, обычно <code>.venv</code>. В ней свои команды <code>python</code> и <code>pip</code> и свои пакеты. Удалили папку — окружения нет, остальной компьютер не изменился.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="create" aria-labelledby="create-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="create-title">Создать и включить</h2>
+            <p>Откройте терминал в папке проекта. В этой папке пока один файл — <code>app.py</code>, он понадобится дальше.</p>
+          </div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>$ python -m venv .venv
+$ ls .venv
+bin
+include
+lib
+lib64
+pyvenv.cfg</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>python -m venv .venv</code> создаёт окружение в папке <code>.venv</code>. Имя может быть любым, но <code>.venv</code> — общая договорённость: его узнают редакторы кода и шаблоны <code>.gitignore</code>.</li>
+            <li>На macOS и Linux до включения окружения команда обычно называется <code>python3</code>: <code>python3 -m venv .venv</code>. Внутри окружения работают и <code>python</code>, и <code>python3</code>.</li>
+            <li>В <code>bin</code> лежат <code>python</code>, <code>pip</code> и скрипт включения, в <code>lib</code> — пакеты. На Windows вместо <code>bin</code> папка <code>Scripts</code>, а <code>lib64</code> бывает только на Linux.</li>
+          </ul>
+          <div class="table-wrap reveal" tabindex="0" role="region" aria-label="Таблица: команды включения окружения">
+            <table>
+              <caption>Как включить и выключить окружение</caption>
+              <thead><tr><th scope="col">Система</th><th scope="col">Включить</th><th scope="col">Выключить</th></tr></thead>
+              <tbody>
+                <tr><td>macOS, Linux</td><td><code>source .venv/bin/activate</code></td><td><code>deactivate</code></td></tr>
+                <tr><td>Windows (PowerShell, cmd)</td><td><code>.venv\Scripts\activate</code></td><td><code>deactivate</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>$ python -c "import sys; print(sys.prefix)"
+/usr/local
+$ source .venv/bin/activate
+$ python -c "import sys; print(sys.prefix)"
+/home/user/proj/.venv
+$ pip list
+Package Version
+------- -------
+pip     26.2.2</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>sys.prefix</code> показывает, какой Python работает. До включения — общий (у вас путь будет другим, на Windows — что-то вроде <code>C:\Users\…\Python313</code>), после — Python из <code>.venv</code>.</li>
+            <li>Включённое окружение видно по приписке <code>(.venv)</code> в начале строки терминала. Окружение действует только в этом окне терминала: в новом окне его включают заново.</li>
+            <li>В новом окружении один пакет — сам <code>pip</code>. Всего остального пока нет.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="install" aria-labelledby="install-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="install-title">Поставить пакет: pip install</h2>
+            <p>Программа берёт библиотеку <code>requests</code> и собирает адрес запроса к API. В сеть она не ходит — только печатает адрес.</p>
+          </div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>app.py</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import requests
+
+request = requests.Request("GET", "https://api.example.com/search", params={"q": "python", "page": 2})
+print(request.prepare().url)
+print("requests", requests.__version__)</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>$ python app.py
+Traceback (most recent call last):
+  File "/home/user/proj/app.py", line 1, in &lt;module&gt;
+    import requests
+ModuleNotFoundError: No module named 'requests'
+$ pip install requests
+Collecting requests
+  Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+Collecting charset_normalizer&lt;4,&gt;=2 (from requests)
+  Downloading charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+Collecting idna&lt;4,&gt;=2.5 (from requests)
+  Downloading idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+Collecting urllib3&lt;3,&gt;=1.26 (from requests)
+  Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+Collecting certifi&gt;=2023.5.7 (from requests)
+  Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+Downloading charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (256 kB)
+Downloading idna-3.21-py3-none-any.whl (69 kB)
+Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Installing collected packages: urllib3, idna, charset_normalizer, certifi, requests
+
+Successfully installed certifi-2026.11.20 charset_normalizer-3.5.3 idna-3.21 requests-2.34.2 urllib3-2.8.0
+
+[notice] A new release of pip is available: 26.2.2 -&gt; 26.3
+[notice] To update, run: pip install --upgrade pip
+$ python app.py
+https://api.example.com/search?q=python&amp;page=2
+requests 2.34.2</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Первый запуск падает: в новом окружении <code>requests</code> нет, даже если в общем Python он когда-то ставился.</li>
+            <li><code>pip install requests</code> скачал с <a href="https://pypi.org/" rel="noopener">PyPI</a> сам <code>requests</code> и четыре пакета, без которых он не работает (строки <code>from requests</code>). Версии у вас могут быть новее.</li>
+            <li>Строки <code>[notice]</code> — не ошибка: pip сообщает, что вышла его новая версия. Обновлять не обязательно; если хотите — <code>python -m pip install --upgrade pip</code>.</li>
+            <li>Нужна конкретная версия — укажите её: <code>pip install requests==2.34.2</code>. Подробнее о самой библиотеке — на странице <a href="requests.html">«Чужие API»</a>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="list" aria-labelledby="list-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="list-title">Что стоит в окружении: pip list и pip show</h2>
+          </div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>$ pip list
+Package            Version
+------------------ ----------
+certifi            2026.11.20
+charset-normalizer 3.5.3
+idna               3.21
+pip                26.2.2
+requests           2.34.2
+urllib3            2.8.0
+$ pip show requests
+Name: requests
+Version: 2.34.2
+Summary: Python HTTP for Humans.
+Home-page: 
+Author: 
+Author-email: Kenneth Reitz &lt;me@kennethreitz.org&gt;
+License: Apache-2.0
+Location: /home/user/proj/.venv/lib/python3.13/site-packages
+Requires: certifi, charset_normalizer, idna, urllib3
+Required-by:</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>pip list</code> — все пакеты окружения с версиями, включая те, что pip поставил «прицепом».</li>
+            <li><code>pip show requests</code> — подробности: строка <code>Location</code> показывает, куда пакет установлен, <code>Requires</code> — от чего он зависит.</li>
+          </ul>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>$ pip uninstall -y requests
+Found existing installation: requests 2.34.2
+Uninstalling requests-2.34.2:
+  Successfully uninstalled requests-2.34.2
+$ pip list
+Package            Version
+------------------ ----------
+certifi            2026.11.20
+charset-normalizer 3.5.3
+idna               3.21
+pip                26.2.2
+urllib3            2.8.0</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>pip uninstall</code> удаляет только названный пакет. Его зависимости остаются — pip не знает, нужны ли они кому-то ещё.</li>
+            <li>Проще всего начать с чистого листа: удалить <code>.venv</code> и создать заново. Для этого нужен список пакетов — <code>requirements.txt</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="requirements" aria-labelledby="requirements-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="requirements-title">requirements.txt: список пакетов проекта</h2>
+            <p>Файл со списком пакетов лежит в проекте и попадает в Git. По нему любой — вы на другом компьютере, коллега или хостинг — соберёт такое же окружение.</p>
+          </div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>$ pip freeze &gt; requirements.txt
+$ cat requirements.txt
+certifi==2026.11.20
+charset-normalizer==3.5.3
+idna==3.21
+requests==2.34.2
+urllib3==2.8.0</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>pip freeze</code> печатает пакеты окружения с точными версиями, а <code>&gt;</code> записывает вывод в файл. Этот снимок сделан до удаления <code>requests</code> в предыдущем разделе.</li>
+            <li>Знак <code>==</code> закрепляет версию: через год установится то же самое, что работает сегодня.</li>
+            <li>Файл можно писать и руками — только то, что проект импортирует сам: строка <code>requests&gt;=2.32</code> значит «2.32 или новее», зависимости pip подберёт сам.</li>
+          </ul>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>$ deactivate
+$ rm -rf .venv
+$ python -m venv .venv
+$ source .venv/bin/activate
+$ pip install -r requirements.txt
+Collecting certifi==2026.11.20 (from -r requirements.txt (line 1))
+  Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+Collecting charset-normalizer==3.5.3 (from -r requirements.txt (line 2))
+  Downloading charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (43 kB)
+Collecting idna==3.21 (from -r requirements.txt (line 3))
+  Downloading idna-3.21-py3-none-any.whl.metadata (7.2 kB)
+Collecting requests==2.34.2 (from -r requirements.txt (line 4))
+  Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+Collecting urllib3==2.8.0 (from -r requirements.txt (line 5))
+  Downloading urllib3-2.8.0-py3-none-any.whl.metadata (7.4 kB)
+Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+Downloading charset_normalizer-3.5.3-cp313-cp313-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (256 kB)
+Downloading idna-3.21-py3-none-any.whl (69 kB)
+Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+Downloading urllib3-2.8.0-py3-none-any.whl (135 kB)
+Installing collected packages: urllib3, idna, charset-normalizer, certifi, requests
+
+Successfully installed certifi-2026.11.20 charset-normalizer-3.5.3 idna-3.21 requests-2.34.2 urllib3-2.8.0
+
+[notice] A new release of pip is available: 26.2.2 -&gt; 26.3
+[notice] To update, run: pip install --upgrade pip
+$ python app.py
+https://api.example.com/search?q=python&amp;page=2
+requests 2.34.2</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Окружение удалили и создали заново, <code>pip install -r requirements.txt</code> поставил всё по списку — программа снова работает.</li>
+            <li>Саму папку <code>.venv</code> в Git не кладут: она большая и работает только на том компьютере, где создана. Добавьте строку <code>.venv/</code> в <code>.gitignore</code> — подробнее на странице <a href="git.html">«Git»</a>.</li>
+            <li>Хостинги ставят пакеты по <code>requirements.txt</code> при выкладке сайта: см. <a href="deploy.html">«Публикация»</a>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="move" aria-labelledby="move-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="move-title">Окружение нельзя переносить</h2>
+            <p>Переименовали папку проекта или скопировали её на другой компьютер — окружение внутри сломалось, хотя выглядит целым.</p>
+          </div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>$ deactivate
+$ cd ..
+$ mv proj proj2
+$ cd proj2
+$ source .venv/bin/activate
+$ echo $VIRTUAL_ENV
+/home/user/proj/.venv
+$ python -c "import sys; print(sys.prefix)"
+/usr/local</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Внутри <code>.venv</code> записан полный путь к папке, где окружение создали. После переименования <code>activate</code> по-прежнему указывает на старую папку <code>proj</code>, которой больше нет.</li>
+            <li>Ошибки не видно, но <code>python</code> уже общий: <code>sys.prefix</code> показывает <code>/usr/local</code>, а не <code>.venv</code>. Пакеты будут ставиться не туда.</li>
+            <li>Лечится так же, как в прошлом разделе: удалить <code>.venv</code>, создать заново и выполнить <code>pip install -r requirements.txt</code>. То же — после обновления Python до новой версии.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Частые ошибки</h2>
+          </div>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>ModuleNotFoundError: No module named 'requests'</summary>
+              <p>Пакет не установлен в тот Python, которым запущена программа. Чаще всего окружение не включено (нет приписки <code>(.venv)</code>) или пакет ставили в другом окне терминала. Включите окружение и поставьте пакет ещё раз. Проверить, какой Python запущен: <code>python -c "import sys; print(sys.executable)"</code>. Если команды <code>pip</code> и <code>python</code> смотрят в разные места, пишите <code>python -m pip install …</code> — так пакет точно попадёт в тот Python, которым вы запускаете код.</p>
+            </details>
+            <details>
+              <summary>error: externally-managed-environment</summary>
+              <p>Системный Python на Linux (и Python из Homebrew на macOS) защищён от <code>pip install</code>: его пакетами управляет система. Так выглядит ошибка на Ubuntu 24.04:</p>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>$ python3 -m pip install requests
+error: externally-managed-environment
+
+× This environment is externally managed
+╰─&gt; To install Python packages system-wide, try apt install
+    python3-xyz, where xyz is the package you are trying to
+    install.
+    
+    If you wish to install a non-Debian-packaged Python package,
+    create a virtual environment using python3 -m venv path/to/venv.
+    Then use path/to/venv/bin/python and path/to/venv/bin/pip. Make
+    sure you have python3-full installed.
+    
+    If you wish to install a non-Debian packaged Python application,
+    it may be easiest to use pipx install xyz, which will manage a
+    virtual environment for you. Make sure you have pipx installed.
+    
+    See /usr/share/doc/python3.12/README.venv for more information.
+
+note: If you believe this is a mistake, please contact your Python installation or OS distribution provider. You can override this, at the risk of breaking your Python installation or OS, by passing --break-system-packages.
+hint: See PEP 668 for the detailed specification.</code></pre>
+</div>
+              <p>Создайте виртуальное окружение и ставьте пакеты в него. Флаг <code>--break-system-packages</code> не используйте: можно сломать программы системы, которые написаны на Python.</p>
+            </details>
+            <details>
+              <summary>The virtual environment was not created successfully because ensurepip is not available</summary>
+              <p>На Debian и Ubuntu модуль <code>venv</code> ставится отдельным пакетом. Выполните команду из сообщения, например <code>sudo apt install python3.12-venv</code> (номер версии — как в сообщении), удалите недоделанную папку <code>.venv</code> и создайте окружение снова.</p>
+            </details>
+            <details>
+              <summary>Windows: выполнение сценариев отключено (Activate.ps1)</summary>
+              <p>PowerShell по умолчанию не запускает скрипты, а включение окружения — скрипт. Решение — в разделе <a href="project.html#errors">«Частые ошибки» первого проекта</a>.</p>
+            </details>
+            <details>
+              <summary>pip: command not found или «pip» не является командой</summary>
+              <p>Окружение не включено или папка Python не добавлена в PATH. Включите окружение или пишите <code>python -m pip</code> (на macOS и Linux вне окружения — <code>python3 -m pip</code>).</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Источники</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/tutorial/venv.html" rel="noopener">Virtual Environments and Packages</a> — учебник Python: venv и pip (на английском).</li>
+            <li><a href="https://docs.python.org/3/library/venv.html" rel="noopener">venv — Creation of virtual environments</a> — команды включения для разных систем (на английском).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Дальше: первый сайт</h2>
+              <p class="lead cta-lead">В первом проекте всё начинается с этих же шагов: окружение, <code>pip install flask</code>, <code>requirements.txt</code> — а потом сайт с формой и базой данных.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="project.html">Открыть проект</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="functions.html">Функции подробнее</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="modules.html">Модули и пакеты</a></li><li><a href="venv.html">venv и pip</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="json.html">JSON подробнее</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-04">04.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+</body>
+</html>

@@ -66,6 +66,7 @@ NAMES = {
     "functions.html": ("Функции подробнее", "Функциялар тереңірек", "Functions in depth"),
     "json.html": ("JSON подробнее", "JSON тереңірек", "JSON in depth"),
     "modules.html": ("Модули и пакеты", "Модульдер мен пакеттер", "Modules and packages"),
+    "venv.html": ("venv и pip", "venv және pip", "venv and pip"),
     "generators.html": ("Генераторы", "Генераторлар", "Generators"),
     "oop.html": ("Классы подробнее", "Кластар тереңірек", "Classes in depth"),
     "exceptions.html": ("Исключения", "Ерекше жағдайлар", "Exceptions"),
@@ -109,7 +110,7 @@ TOP = [
 # Группы меню «Ещё» (третий элемент True) и колонки подвала
 GROUPS = [
     (("Начать", "Бастау", "Start"), ["start.html", "html-css.html", "javascript.html", "glossary.html", "playground.html"], False),
-    (("Понять", "Түсіну", "Understand"), ["about.html", "idioms.html", "functions.html", "generators.html", "oop.html", "exceptions.html", "modules.html", "types.html", "async.html", "regex.html", "files.html", "json.html", "dates.html", "csv.html", "frameworks.html", "databases.html", "templates.html", "auth.html", "api.html", "debugging.html", "testing.html", "git.html"], True),
+    (("Понять", "Түсіну", "Understand"), ["about.html", "idioms.html", "functions.html", "generators.html", "oop.html", "exceptions.html", "modules.html", "venv.html", "types.html", "async.html", "regex.html", "files.html", "json.html", "dates.html", "csv.html", "frameworks.html", "databases.html", "templates.html", "auth.html", "api.html", "debugging.html", "testing.html", "git.html"], True),
     (("Сделать", "Жасау", "Build"), ["setup.html", "project.html", "django-next.html", "fastapi.html", "telegram-bot.html", "requests.html", "parser.html", "project2.html", "deploy.html"], True),
     (("Практика", "Практика", "Practice"), ["practice.html", "cheatsheet.html", "exam.html"], True),
     (("Сайт", "Сайт", "Site"), ["course.html", "progress.html", "contacts.html"], True),
