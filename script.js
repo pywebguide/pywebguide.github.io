@@ -877,7 +877,7 @@
     const name = label ? label.textContent.trim() : "";
 
     // Команды терминала, HTML-шаблоны и SQL не подсвечиваем как Python
-    if (/Терминал|Terminal|\.html$|SQL/.test(name)) return;
+    if (/Терминал|Terminal|PowerShell|\.html$|SQL/.test(name)) return;
 
     code.innerHTML = highlightPython(code.textContent);
   });

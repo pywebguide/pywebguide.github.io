@@ -132,7 +132,7 @@
        "name": "Windows: running scripts is disabled (Activate.ps1)",
        "acceptedAnswer": {
         "@type": "Answer",
-        "text": "PowerShell does not run scripts by default, and activating an environment is a script. The fix is in the common mistakes of the first project."
+        "text": "PowerShell does not run scripts by default, and activating an environment is a script. This is how the error looked on Windows 11 during the check: PowerShell — Windows 11 Copy PS> .venv\\Scripts\\activate .venv\\Scripts\\activate : File C:\\Users\\Admin\\…\\proj\\.venv\\Scripts\\Activate.ps1 cannot be loaded because running scripts is disabled on this system. For more information, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170. At line:1 char:1 + .venv\\Scripts\\activate + ~~~~~~~~~~~~~~~~~~~~~~ + CategoryInfo : SecurityError: (:) [], PSSecurityException + FullyQualifiedErrorId : UnauthorizedAccess Allow your own scripts once: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned, then run .venv\\Scripts\\activate again. Another option is to work in Command Prompt (cmd). More in the common mistakes of the first project."
        }
       },
       {
@@ -247,7 +247,7 @@
         <p class="lead">
           Almost every Python project starts with two commands: create an environment and install packages into it. Here: what <code>.venv</code> is, how to activate it, how <code>pip install</code>, <code>pip list</code> and <code>requirements.txt</code> work, and why an environment cannot be moved to another folder. About 20 minutes.
         </p>
-        <p class="note">You need Python installed and a terminal — see <a href="setup.html">Setting up your computer</a>. The output on this page comes from a real run on Linux: Python 3.13, pip 26.2.2. Differences on Windows and macOS are noted next to the commands.</p>
+        <p class="note">You need Python installed and a terminal — see <a href="setup.html">Setting up your computer</a>. The output on this page comes from a real run on Linux: Python 3.13, pip 26.2.2. The Windows commands were checked on Windows 11 with Python 3.13.17 — their output is shown separately. macOS differences are noted next to the commands.</p>
 
         <nav class="page-toc" aria-label="On this page">
           <a href="#why">Why</a> <a href="#create">Create and activate</a> <a href="#install">pip install</a> <a href="#list">pip list and show</a> <a href="#requirements">requirements.txt</a> <a href="#move">Moving</a> <a href="#errors">Common mistakes</a>
@@ -321,6 +321,42 @@ pip     26.2.2</code></pre>
             <li><code>sys.prefix</code> shows which Python is running. Before activation it is the shared one (your path will differ; on Windows something like <code>C:\Users\…\Python313</code>), after it is the Python from <code>.venv</code>.</li>
             <li>An active environment shows up as <code>(.venv)</code> at the start of the terminal line. It works only in this terminal window: in a new window you activate it again.</li>
             <li>A new environment has one package — <code>pip</code> itself. Nothing else yet.</li>
+          </ul>
+          <h3 class="reveal">What it looks like on Windows</h3>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>PowerShell — Windows 11</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>PS&gt; python -m venv .venv
+PS&gt; dir .venv
+
+
+    Каталог: C:\Users\Admin\…\proj\.venv
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----         12/4/2026   8:33 PM                Include
+d-----         12/4/2026   8:33 PM                Lib
+d-----         12/4/2026   8:33 PM                Scripts
+-a----         12/4/2026   8:33 PM             71 .gitignore
+-a----         12/4/2026   8:33 PM            363 pyvenv.cfg
+PS&gt; python -c "import sys; print(sys.prefix)"
+C:\Users\Admin\AppData\Local\Programs\Python\Python313
+PS&gt; .venv\Scripts\activate
+(.venv) PS&gt; python -c "import sys; print(sys.prefix)"
+C:\Users\Admin\…\proj\.venv
+(.venv) PS&gt; pip list
+Package Version
+------- -------
+pip     26.2.2</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Instead of <code>bin</code> and <code>lib</code>, <code>.venv</code> contains <code>Scripts</code>, <code>Lib</code> and <code>Include</code>; packages go into <code>.venv\Lib\site-packages</code>.</li>
+            <li>The long path to the project folder is shortened to <code>…</code> in the output; everything else is as on the screen.</li>
+            <li>On a fresh Windows, the first <code>.venv\Scripts\activate</code> in PowerShell fails with an error about running scripts. The command <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> is run once and needs no administrator rights — after it, activation works as above. The error text is in <a href="#errors">common mistakes</a>.</li>
+            <li>Command Prompt (cmd) does not have this error: there the environment is activated by <code>.venv\Scripts\activate.bat</code>.</li>
           </ul>
         </div>
       </section>
@@ -466,6 +502,7 @@ urllib3==2.8.0</code></pre>
           <ul class="list stack-gap">
             <li><code>pip freeze</code> prints the environment's packages with exact versions, and <code>&gt;</code> writes the output to a file. This snapshot was taken before <code>requests</code> was removed in the previous section.</li>
             <li>The <code>==</code> sign pins the version: a year from now you get the same thing that works today.</li>
+            <li>In Windows PowerShell 5.1 — the one that comes with Windows 10 and 11 — the <code>&gt;</code> sign writes the file in UTF-16. pip reads such a file, but Git and some editors may show it as binary. To get plain text, run <code>pip freeze &gt; requirements.txt</code> in Command Prompt (cmd).</li>
             <li>You can also write the file by hand — only what the project imports itself: the line <code>requests&gt;=2.32</code> means “2.32 or newer”, and pip picks the dependencies on its own.</li>
           </ul>
 <div class="code-block reveal">
@@ -586,7 +623,24 @@ hint: See PEP 668 for the detailed specification.</code></pre>
             </details>
             <details>
               <summary>Windows: running scripts is disabled (Activate.ps1)</summary>
-              <p>PowerShell does not run scripts by default, and activating an environment is a script. The fix is in the <a href="project.html#errors">common mistakes of the first project</a>.</p>
+              <p>PowerShell does not run scripts by default, and activating an environment is a script. This is how the error looked on Windows 11 during the check:</p>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>PowerShell — Windows 11</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>PS&gt; .venv\Scripts\activate
+.venv\Scripts\activate : File
+C:\Users\Admin\…\proj\.venv\Scripts\Activate.ps1 cannot be loaded
+because running scripts is disabled on this system. For more information, see about_Execution_Policies at
+https:/go.microsoft.com/fwlink/?LinkID=135170.
+At line:1 char:1
++ .venv\Scripts\activate
++ ~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : SecurityError: (:) [], PSSecurityException
+    + FullyQualifiedErrorId : UnauthorizedAccess</code></pre>
+</div>
+              <p>Allow your own scripts once: <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>, then run <code>.venv\Scripts\activate</code> again. Another option is to work in Command Prompt (cmd). More in the <a href="project.html#errors">common mistakes of the first project</a>.</p>
             </details>
             <details>
               <summary>pip: command not found, or “pip” is not recognized</summary>

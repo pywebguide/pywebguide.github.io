@@ -131,7 +131,7 @@
        "name": "Windows: выполнение сценариев отключено (Activate.ps1)",
        "acceptedAnswer": {
         "@type": "Answer",
-        "text": "PowerShell по умолчанию не запускает скрипты, а включение окружения — скрипт. Решение — в разделе «Частые ошибки» первого проекта."
+        "text": "PowerShell по умолчанию не запускает скрипты, а включение окружения — скрипт. Так выглядела ошибка на Windows 11 при проверке: PowerShell — Windows 11 Копировать PS> .venv\\Scripts\\activate .venv\\Scripts\\activate : File C:\\Users\\Admin\\…\\proj\\.venv\\Scripts\\Activate.ps1 cannot be loaded because running scripts is disabled on this system. For more information, see about_Execution_Policies at https:/go.microsoft.com/fwlink/?LinkID=135170. At line:1 char:1 + .venv\\Scripts\\activate + ~~~~~~~~~~~~~~~~~~~~~~ + CategoryInfo : SecurityError: (:) [], PSSecurityException + FullyQualifiedErrorId : UnauthorizedAccess Разрешите запуск своих скриптов один раз: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned, затем снова .venv\\Scripts\\activate. Другой вариант — работать в «Командной строке» (cmd). Подробнее — в разделе «Частые ошибки» первого проекта."
        }
       },
       {
@@ -248,7 +248,7 @@
         <p class="lead">
           Почти любой проект на Python начинается с двух команд: создать окружение и поставить в него пакеты. Здесь — что такое <code>.venv</code>, как его включить, как работают <code>pip install</code>, <code>pip list</code> и <code>requirements.txt</code> и почему окружение нельзя переносить в другую папку. Около 20 минут.
         </p>
-        <p class="note">Нужен установленный Python и терминал — см. раздел <a href="setup.html">«Подготовка компьютера»</a>. Вывод на странице — с настоящего запуска на Linux: Python 3.13, pip 26.2.2. Отличия Windows и macOS указаны рядом с командами.</p>
+        <p class="note">Нужен установленный Python и терминал — см. раздел <a href="setup.html">«Подготовка компьютера»</a>. Вывод на странице — с настоящего запуска на Linux: Python 3.13, pip 26.2.2. Команды для Windows проверены на Windows 11 с Python 3.13.17 — их вывод показан отдельно. Отличия macOS указаны рядом с командами.</p>
 
         <nav class="page-toc" aria-label="Содержание страницы">
           <a href="#why">Зачем</a>
@@ -328,6 +328,42 @@ pip     26.2.2</code></pre>
             <li><code>sys.prefix</code> показывает, какой Python работает. До включения — общий (у вас путь будет другим, на Windows — что-то вроде <code>C:\Users\…\Python313</code>), после — Python из <code>.venv</code>.</li>
             <li>Включённое окружение видно по приписке <code>(.venv)</code> в начале строки терминала. Окружение действует только в этом окне терминала: в новом окне его включают заново.</li>
             <li>В новом окружении один пакет — сам <code>pip</code>. Всего остального пока нет.</li>
+          </ul>
+          <h3 class="reveal">Так это выглядит на Windows</h3>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>PowerShell — Windows 11</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>PS&gt; python -m venv .venv
+PS&gt; dir .venv
+
+
+    Каталог: C:\Users\Admin\…\proj\.venv
+
+
+Mode                 LastWriteTime         Length Name
+----                 -------------         ------ ----
+d-----         12/4/2026   8:33 PM                Include
+d-----         12/4/2026   8:33 PM                Lib
+d-----         12/4/2026   8:33 PM                Scripts
+-a----         12/4/2026   8:33 PM             71 .gitignore
+-a----         12/4/2026   8:33 PM            363 pyvenv.cfg
+PS&gt; python -c "import sys; print(sys.prefix)"
+C:\Users\Admin\AppData\Local\Programs\Python\Python313
+PS&gt; .venv\Scripts\activate
+(.venv) PS&gt; python -c "import sys; print(sys.prefix)"
+C:\Users\Admin\…\proj\.venv
+(.venv) PS&gt; pip list
+Package Version
+------- -------
+pip     26.2.2</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Вместо <code>bin</code> и <code>lib</code> в <code>.venv</code> лежат <code>Scripts</code>, <code>Lib</code> и <code>Include</code>, пакеты ставятся в <code>.venv\Lib\site-packages</code>.</li>
+            <li>Длинный путь к папке проекта в выводе сокращён до <code>…</code>; остальное — как на экране.</li>
+            <li>На свежей Windows первое <code>.venv\Scripts\activate</code> в PowerShell падает с ошибкой про выполнение сценариев. Команда <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code> выполняется один раз и без прав администратора — после неё включение работает, как выше. Текст ошибки — в <a href="#errors">частых ошибках</a>.</li>
+            <li>В «Командной строке» (cmd) этой ошибки нет: там включение делает файл <code>.venv\Scripts\activate.bat</code>.</li>
           </ul>
         </div>
       </section>
@@ -473,6 +509,7 @@ urllib3==2.8.0</code></pre>
           <ul class="list stack-gap">
             <li><code>pip freeze</code> печатает пакеты окружения с точными версиями, а <code>&gt;</code> записывает вывод в файл. Этот снимок сделан до удаления <code>requests</code> в предыдущем разделе.</li>
             <li>Знак <code>==</code> закрепляет версию: через год установится то же самое, что работает сегодня.</li>
+            <li>В Windows PowerShell 5.1 — он стоит в Windows 10 и 11 — знак <code>&gt;</code> записывает файл в кодировке UTF-16. pip такой файл читает, но Git и некоторые редакторы могут показать его как двоичный. Чтобы получить обычный текст, выполните <code>pip freeze &gt; requirements.txt</code> в «Командной строке» (cmd).</li>
             <li>Файл можно писать и руками — только то, что проект импортирует сам: строка <code>requests&gt;=2.32</code> значит «2.32 или новее», зависимости pip подберёт сам.</li>
           </ul>
 <div class="code-block reveal">
@@ -593,7 +630,24 @@ hint: See PEP 668 for the detailed specification.</code></pre>
             </details>
             <details>
               <summary>Windows: выполнение сценариев отключено (Activate.ps1)</summary>
-              <p>PowerShell по умолчанию не запускает скрипты, а включение окружения — скрипт. Решение — в разделе <a href="project.html#errors">«Частые ошибки» первого проекта</a>.</p>
+              <p>PowerShell по умолчанию не запускает скрипты, а включение окружения — скрипт. Так выглядела ошибка на Windows 11 при проверке:</p>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>PowerShell — Windows 11</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>PS&gt; .venv\Scripts\activate
+.venv\Scripts\activate : File
+C:\Users\Admin\…\proj\.venv\Scripts\Activate.ps1 cannot be loaded
+because running scripts is disabled on this system. For more information, see about_Execution_Policies at
+https:/go.microsoft.com/fwlink/?LinkID=135170.
+At line:1 char:1
++ .venv\Scripts\activate
++ ~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : SecurityError: (:) [], PSSecurityException
+    + FullyQualifiedErrorId : UnauthorizedAccess</code></pre>
+</div>
+              <p>Разрешите запуск своих скриптов один раз: <code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>, затем снова <code>.venv\Scripts\activate</code>. Другой вариант — работать в «Командной строке» (cmd). Подробнее — в разделе <a href="project.html#errors">«Частые ошибки» первого проекта</a>.</p>
             </details>
             <details>
               <summary>pip: command not found или «pip» не является командой</summary>
