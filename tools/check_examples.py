@@ -13,7 +13,7 @@ from pathlib import Path
 from codeblocks import read
 
 ROOT = Path(__file__).resolve().parent.parent
-NOT_PYTHON = ("Терминал", "PowerShell", ".html", "SQL", "JSON", ".gitignore", "requirements", "JavaScript", ".js", "HTTP", ".md",
+NOT_PYTHON = ("Терминал", "PowerShell", ".env", ".html", "SQL", "JSON", ".gitignore", "requirements", "JavaScript", ".js", "HTTP", ".md",
               "Как должно получиться", "Terminal", "How it should look", "Қалай шығуы керек")
 
 
