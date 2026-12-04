@@ -156,9 +156,9 @@ SECTIONS = [
     {
         "id": "functions",
         "title": {"ru": "Функции: аргументы и замыкания", "kk": "Функциялар: аргументтер мен тұйықталулар", "en": "Functions: arguments and closures"},
-        "lead": {"ru": "*args и **kwargs, функции, которые возвращают функции, и одна классическая ловушка со значением по умолчанию.",
-                 "kk": "*args пен **kwargs, функция қайтаратын функциялар және әдепкі мәнмен байланысты бір классикалық тұзақ.",
-                 "en": "*args and **kwargs, functions that return functions, and one classic trap with a default value."},
+        "lead": {"ru": "*args и **kwargs, функции, которые возвращают функции, и одна классическая ловушка со значением по умолчанию. Теория — в уроке <a href=\"functions.html\">«Функции подробнее»</a>.",
+                 "kk": "*args пен **kwargs, функция қайтаратын функциялар және әдепкі мәнмен байланысты бір классикалық тұзақ. Теориясы — <a href=\"functions.html\">«Функциялар тереңірек»</a> сабағында.",
+                 "en": "*args and **kwargs, functions that return functions, and one classic trap with a default value. Theory — in the lesson <a href=\"functions.html\">“Functions in depth”</a>."},
         "tasks": ["sum_prices", "make_price", "default_arg", "shortcuts", "make_counter", "html_tag", "pipeline", "natural_sort", "validator"],
     },
     {

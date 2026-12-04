@@ -1,0 +1,538 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из functions.html. Правьте tools/i18n/en.json, а не этот файл. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python functions: *args, **kwargs and lambda — PyWeb Guide</title>
+  <meta name="description" content="Python functions after the basics: keyword arguments, *args and **kwargs, the default list trap, lambda, functions as values and closures with nonlocal.">
+  <link rel="canonical" href="https://pywebguide.github.io/en/functions.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/functions.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/functions.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/functions.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/functions.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python functions: *args, **kwargs and lambda">
+  <meta property="og:description" content="Python functions after the basics: keyword arguments, *args and **kwargs, the default list trap, lambda, functions as values and closures with nonlocal.">
+  <meta property="og:url" content="https://pywebguide.github.io/en/functions.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/functions.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Functions in depth — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/en/functions.png">
+  <meta name="twitter:image:alt" content="Functions in depth — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/en/functions.html#resource",
+     "name": "Functions: arguments, lambda and closures",
+     "description": "Python functions after the basics: keyword arguments, *args and **kwargs, the default list trap, lambda, functions as values and closures with nonlocal.",
+     "url": "https://pywebguide.github.io/en/functions.html",
+     "inLanguage": "en",
+     "educationalLevel": "Beginner",
+     "learningResourceType": "Lesson",
+     "timeRequired": "PT25M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/en/functions.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/en/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "E. Zhanguzhin",
+      "url": "https://pywebguide.github.io/en/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/en/functions.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Home",
+       "item": "https://pywebguide.github.io/en/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Functions in depth",
+       "item": "https://pywebguide.github.io/en/functions.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/en/functions.html#faq",
+     "url": "https://pywebguide.github.io/en/functions.html",
+     "inLanguage": "en",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "The function returned None",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "You forgot return: without it a function returns None. print inside a function only prints, it returns nothing."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "TypeError: greet() missing 1 required positional argument: 'name'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A required argument was not passed: one that has no default value."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "SyntaxError: parameter without a default follows parameter with a default",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Parameters with a default value must come after the required ones: def greet(name, greeting=\"Hello\"), not the other way round. In Python 3.11 the error text is different: non-default argument follows default argument."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "A function was passed with parentheses",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "sorted(data, key=len()) calls len first and fails. A function is passed without parentheses: key=len."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">From scratch</a></li>
+          <li><a class="nav-link" href="course.html">Full course</a></li>
+          <li><a class="nav-link" href="project.html">First project</a></li>
+          <li><a class="nav-link" href="playground.html">Sandbox</a></li>
+          <li><a class="nav-link" href="glossary.html">Glossary</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">More <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Understand</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">About Python</a></li>
+              <li><a href="idioms.html">Python idioms</a></li>
+              <li><a href="functions.html" aria-current="page">Functions in depth</a></li>
+              <li><a href="generators.html">Generators</a></li>
+              <li><a href="oop.html">Classes in depth</a></li>
+              <li><a href="exceptions.html">Exceptions</a></li>
+              <li><a href="types.html">Type hints</a></li>
+              <li><a href="async.html">Async</a></li>
+              <li><a href="regex.html">Regular expressions</a></li>
+              <li><a href="files.html">Files and folders</a></li>
+              <li><a href="dates.html">Dates and times</a></li>
+              <li><a href="csv.html">CSV and tables</a></li>
+              <li><a href="frameworks.html">Frameworks</a></li>
+              <li><a href="databases.html">Databases</a></li>
+              <li><a href="templates.html">Templates and forms</a></li>
+              <li><a href="auth.html">Authentication</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Debugging</a></li>
+              <li><a href="testing.html">Testing</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Build</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Setting up your computer</a></li>
+              <li><a href="django-next.html">Django next steps</a></li>
+              <li><a href="fastapi.html">API with FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram bot</a></li>
+              <li><a href="requests.html">External APIs</a></li>
+              <li><a href="parser.html">Web scraper</a></li>
+              <li><a href="project2.html">Second project</a></li>
+              <li><a href="deploy.html">Deployment</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Practice</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Exercises</a></li>
+              <li><a href="cheatsheet.html">Cheat sheet</a></li>
+              <li><a href="exam.html">Final test</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Site</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">My progress</a></li>
+              <li><a href="contacts.html">Contact</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Site language">
+            <a href="../functions.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="../kk/functions.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="functions.html" hreflang="en" lang="en" aria-current="true">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Light theme">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a> <span aria-hidden="true">/</span> <span>Functions in depth</span>
+        </nav>
+        <h1>Functions: arguments, lambda and closures</h1>
+        <p class="lead">
+          You already know how to write functions with <code>def</code> and <code>return</code>. Here is what you need to read framework code: keyword arguments, <code>*args</code> and <code>**kwargs</code>, the default list trap, <code>lambda</code>, functions as values and closures. About 25 minutes.
+        </p>
+        <p class="note">First go through the lesson <a href="start-3.html#lesson-5">“Functions: your own command”</a>. After this page <a href="start-5.html#lesson-decorators">decorators</a> will be easier to understand.</p>
+
+        <nav class="page-toc" aria-label="On this page">
+          <a href="#args">Arguments</a> <a href="#star">*args and **kwargs</a> <a href="#default">The default trap</a> <a href="#lambda">lambda</a> <a href="#closure">Closures</a> <a href="#errors">Common mistakes</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="args" aria-labelledby="args-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="args-title">Positional and keyword arguments</h2>
+            <p>Arguments are passed in order (positional) or by name (keyword). A parameter can have a default value. And everything after <code>*</code> in the parameter list can only be passed by name.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>A greeting with settings</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>def greet(name, greeting="Hello", *, punctuation="!"):
+    return f"{greeting}, {name}{punctuation}"
+
+
+print(greet("Ayan"))                             # default value
+print(greet("Dana", "Hi"))                       # by position
+print(greet(greeting="Good day", name="Erlan"))  # by name: order does not matter
+print(greet("Ayan", punctuation="?"))            # after *: by name only
+
+try:
+    greet("Ayan", "Hello", "?")
+except TypeError as error:
+    print("Error:", error)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>If <code>greeting</code> is not passed, <code>"Hello"</code> is used.</li>
+            <li>Arguments passed by name can go in any order: <code>greet(greeting=..., name=...)</code>.</li>
+            <li><code>punctuation</code> comes after <code>*</code>, so a third positional argument caused a <code>TypeError</code>. This is how settings that are easy to mix up are protected.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="star" aria-labelledby="star-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="star-title">*args and **kwargs</h2>
+            <p><code>*args</code> collects extra positional arguments into a tuple, <code>**kwargs</code> collects extra keyword arguments into a dictionary. The names <code>args</code> and <code>kwargs</code> are just a convention; the stars are what matters.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>A sum and an HTML tag</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>def total(*prices):                  # any number of positional arguments
+    print(type(prices).__name__, prices)
+    return sum(prices)
+
+
+def make_tag(name, **attrs):         # any number of keyword ones
+    parts = [f'{key}="{value}"' for key, value in attrs.items()]
+    return f"&lt;{name} {' '.join(parts)}&gt;"
+
+
+print(total(1200, 2500, 600))
+print(make_tag("a", href="/about", title="About us"))
+
+prices = [100, 200]
+options = {"href": "/", "id": "home"}
+print(total(*prices))                # unpack a list into arguments
+print(make_tag("a", **options))      # unpack a dictionary</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Inside the function <code>prices</code> is the tuple <code>(1200, 2500, 600)</code>.</li>
+            <li><code>attrs</code> is the dictionary <code>{'href': '/about', 'title': 'About us'}</code>: the tag is built from it.</li>
+            <li>In a call the stars work the other way round: <code>*prices</code> spreads a list into arguments, <code>**options</code> spreads a dictionary into keyword arguments.</li>
+            <li>Frameworks pass settings along this way: <code>def view(request, *args, **kwargs)</code> in Django.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="default" aria-labelledby="default-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="default-title">The trap: a default list</h2>
+            <p>A default value is computed once, when Python runs <code>def</code>. If it is a list or a dictionary, all calls share the very same object.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>One list shared between calls</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>def add_bad(item, items=[]):         # the list is created ONCE, at def
+    items.append(item)
+    return items
+
+
+print(add_bad("tea"))
+print(add_bad("coffee"))               # “coffee” went into the old list
+
+
+def add(item, items=None):
+    if items is None:
+        items = []                   # a new list on every call
+    items.append(item)
+    return items
+
+
+print(add("tea"))
+print(add("coffee"))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>In the second call of <code>add_bad</code> “coffee” was added to the “tea” from the first call.</li>
+            <li>The right way: use <code>None</code> as the default and create a new list inside the function.</li>
+            <li>It is the same mistake as with the class attribute on the <a href="oop.html">Classes in depth</a> page: one mutable object for everyone.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="lambda" aria-labelledby="lambda-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="lambda-title">lambda and functions as values</h2>
+            <p><code>lambda</code> is a short one-line function without a name: <code>lambda arguments: expression</code>. It is handy to pass where a function is expected: as <code>key</code> for <code>sorted</code>, into <code>filter</code> and <code>map</code>.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Sorting, filtering and a dictionary of operations</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>students = [("Ayan", 87), ("Dana", 92), ("Erlan", 78)]
+
+print(sorted(students, key=lambda student: student[1], reverse=True))
+print(list(filter(lambda student: student[1] &gt;= 80, students)))
+print(list(map(lambda student: student[0].upper(), students)))
+
+# a function is a value too: you can put it into a dictionary
+operations = {
+    "+": lambda a, b: a + b,
+    "-": lambda a, b: a - b,
+    "*": lambda a, b: a * b,
+}
+for sign in "+-*":
+    print(6, sign, 3, "=", operations[sign](6, 3))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>key=lambda student: student[1]</code> sorts by the second element, the score.</li>
+            <li><code>filter</code> kept those with 80 or more, <code>map</code> applied the function to each one. Often the same thing is clearer as a list comprehension: <code>[s[0].upper() for s in students]</code>.</li>
+            <li>A function can be put into a dictionary and called by its key: route tables in frameworks work like this.</li>
+            <li>If the logic does not fit into a lambda, write a regular function with <code>def</code> and a clear name.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="closure" aria-labelledby="closure-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="closure-title">Closures</h2>
+            <p>A function created inside another function remembers its variables even after the outer function has finished. That is a closure. Decorators are built on it.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>A multiplier and a counter</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>def make_multiplier(factor):
+    def multiply(number):
+        return number * factor       # factor is “remembered” from the outer function
+    return multiply
+
+
+double = make_multiplier(2)
+triple = make_multiplier(3)
+print(double(21), triple(1000))
+
+
+def make_counter():
+    count = 0
+
+    def counter():
+        nonlocal count               # change the outer function’s variable
+        count += 1
+        return count
+    return counter
+
+
+visits = make_counter()
+visits()
+visits()
+print("Visits:", visits())
+other = make_counter()               # the new counter has its own count
+print("Another counter:", other())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>make_multiplier(2)</code> returned a function that remembers <code>factor = 2</code>.</li>
+            <li>To change a variable of the outer function you need <code>nonlocal</code>. Without it <code>count += 1</code> raises an error.</li>
+            <li>Each call of <code>make_counter()</code> creates its own <code>count</code>: the counters do not get in each other’s way.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Common mistakes</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>A global variable inside a function</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>total = 0
+
+
+def add_bad(amount):
+    try:
+        total += amount              # Python treats total as local
+    except UnboundLocalError as error:
+        print("Error:", error)
+
+
+add_bad(100)
+
+
+def add(total, amount):              # better: pass the value in and return it
+    return total + amount
+
+
+total = add(total, 100)
+total = add(total, 50)
+print(total)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Since the function assigns <code>total += ...</code>, Python treats <code>total</code> as a local variable, and it cannot be read before the assignment.</li>
+            <li>You could write <code>global total</code>, but it is more reliable to pass the value as an argument and return the result: such a function is easy to test.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>The function returned None</summary>
+              <p>You forgot <code>return</code>: without it a function returns <code>None</code>. <code>print</code> inside a function only prints, it returns nothing.</p>
+            </details>
+            <details>
+              <summary>TypeError: greet() missing 1 required positional argument: 'name'</summary>
+              <p>A required argument was not passed: one that has no default value.</p>
+            </details>
+            <details>
+              <summary>SyntaxError: parameter without a default follows parameter with a default</summary>
+              <p>Parameters with a default value must come after the required ones: <code>def greet(name, greeting="Hello")</code>, not the other way round. In Python 3.11 the error text is different: <code>non-default argument follows default argument</code>.</p>
+            </details>
+            <details>
+              <summary>A function was passed with parentheses</summary>
+              <p><code>sorted(data, key=len())</code> calls <code>len</code> first and fails. A function is passed without parentheses: <code>key=len</code>.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Sources</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/tutorial/controlflow.html#more-on-defining-functions" rel="noopener">More on Defining Functions</a> — the Python tutorial: arguments, *args, **kwargs, lambda.</li>
+            <li><a href="https://docs.python.org/3/reference/simple_stmts.html#the-nonlocal-statement" rel="noopener">The nonlocal statement</a> — the language reference.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Next: tasks on functions</h2>
+              <p class="lead cta-lead">Nine tasks with automatic checking: *args, functions that return functions, a closure counter and the default value trap.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="practice.html#functions">Solve the tasks</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Start</strong><ul><li><a href="start.html">Python from scratch</a></li><li><a href="html-css.html">HTML and CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="playground.html">Sandbox</a></li></ul></div>
+        <div><strong>Understand</strong><ul><li><a href="about.html">About Python</a></li><li><a href="idioms.html">Python idioms</a></li><li><a href="functions.html">Functions in depth</a></li><li><a href="generators.html">Generators</a></li><li><a href="oop.html">Classes in depth</a></li><li><a href="exceptions.html">Exceptions</a></li><li><a href="types.html">Type hints</a></li><li><a href="async.html">Async</a></li><li><a href="regex.html">Regular expressions</a></li><li><a href="files.html">Files and folders</a></li><li><a href="dates.html">Dates and times</a></li><li><a href="csv.html">CSV and tables</a></li><li><a href="frameworks.html">Frameworks</a></li><li><a href="databases.html">Databases</a></li><li><a href="templates.html">Templates and forms</a></li><li><a href="auth.html">Authentication</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Debugging</a></li><li><a href="testing.html">Testing</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Build</strong><ul><li><a href="setup.html">Setting up your computer</a></li><li><a href="project.html">First project</a></li><li><a href="django-next.html">Django next steps</a></li><li><a href="fastapi.html">API with FastAPI</a></li><li><a href="telegram-bot.html">Telegram bot</a></li><li><a href="requests.html">External APIs</a></li><li><a href="parser.html">Web scraper</a></li><li><a href="project2.html">Second project</a></li><li><a href="deploy.html">Deployment</a></li></ul></div>
+        <div><strong>Practice</strong><ul><li><a href="practice.html">Exercises</a></li><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="exam.html">Final test</a></li></ul></div>
+        <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, a learning project about Python in web development</p>
+      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-04">04.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
+      <p class="note footer-note">This is a learning site. Messages from the form are sent through the public Issues section on GitHub. No GitHub account? <a href="contacts.html#no-github">Write directly</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Back to top">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

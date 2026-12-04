@@ -1,0 +1,543 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Функции в Python: *args, **kwargs и lambda — PyWeb Guide</title>
+  <meta name="description" content="Функции в Python после основ: именованные аргументы, *args и **kwargs, ловушка со списком по умолчанию, lambda, функции как значения и замыкания с nonlocal.">
+  <link rel="canonical" href="https://pywebguide.github.io/functions.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/functions.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/functions.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/functions.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/functions.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Функции в Python: *args, **kwargs и lambda">
+  <meta property="og:description" content="Функции в Python после основ: именованные аргументы, *args и **kwargs, ловушка со списком по умолчанию, lambda, функции как значения и замыкания с nonlocal.">
+  <meta property="og:url" content="https://pywebguide.github.io/functions.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/functions.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Функции подробнее — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/functions.png">
+  <meta name="twitter:image:alt" content="Функции подробнее — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/functions.html#resource",
+     "name": "Функции: аргументы, lambda и замыкания",
+     "description": "Функции в Python после основ: именованные аргументы, *args и **kwargs, ловушка со списком по умолчанию, lambda, функции как значения и замыкания с nonlocal.",
+     "url": "https://pywebguide.github.io/functions.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT25M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/ru/functions.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/functions.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Функции подробнее",
+       "item": "https://pywebguide.github.io/functions.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/functions.html#faq",
+     "url": "https://pywebguide.github.io/functions.html",
+     "inLanguage": "ru",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "Функция вернула None",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Забыли return: без него функция возвращает None. print внутри функции только печатает, но ничего не возвращает."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "TypeError: greet() missing 1 required positional argument: 'name'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Не передали обязательный аргумент — тот, у которого нет значения по умолчанию."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "SyntaxError: parameter without a default follows parameter with a default",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Параметры со значением по умолчанию должны идти после обязательных: def greet(name, greeting=\"Привет\"), а не наоборот. В Python 3.11 текст ошибки другой: non-default argument follows default argument."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Передали функцию со скобками",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "sorted(data, key=len()) сначала вызывает len и падает. Функцию передают без скобок: key=len."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="functions.html" aria-current="page">Функции подробнее</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html">Классы подробнее</a></li>
+              <li><a href="exceptions.html">Исключения</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="functions.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/functions.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/functions.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Хлебные крошки">
+          <a href="index.html">Главная</a>
+          <span aria-hidden="true">/</span>
+          <span>Функции подробнее</span>
+        </nav>
+        <h1>Функции: аргументы, lambda и замыкания</h1>
+        <p class="lead">
+          Писать функции с <code>def</code> и <code>return</code> вы уже умеете. Здесь — то, без чего не прочитать код фреймворков: именованные аргументы, <code>*args</code> и <code>**kwargs</code>, ловушка со списком по умолчанию, <code>lambda</code>, функции как значения и замыкания. Около 25 минут.
+        </p>
+        <p class="note">Сначала пройдите урок <a href="start-3.html#lesson-5">«Функции: своя команда»</a>. После этой страницы будет проще понять <a href="start-5.html#lesson-decorators">декораторы</a>.</p>
+
+        <nav class="page-toc" aria-label="Содержание страницы">
+          <a href="#args">Аргументы</a>
+          <a href="#star">*args и **kwargs</a>
+          <a href="#default">Ловушка по умолчанию</a>
+          <a href="#lambda">lambda</a>
+          <a href="#closure">Замыкания</a>
+          <a href="#errors">Частые ошибки</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="args" aria-labelledby="args-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="args-title">Позиционные и именованные аргументы</h2>
+            <p>Аргументы передают по порядку (позиционные) или по имени (именованные). У параметра может быть значение по умолчанию. А всё, что стоит после <code>*</code> в списке параметров, можно передать только по имени.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Приветствие с настройками</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>def greet(name, greeting="Привет", *, punctuation="!"):
+    return f"{greeting}, {name}{punctuation}"
+
+
+print(greet("Аян"))                              # значение по умолчанию
+print(greet("Дана", "Сәлем"))                    # по позиции
+print(greet(greeting="Здравствуйте", name="Ерлан"))  # по имени — порядок не важен
+print(greet("Аян", punctuation="?"))             # после * — только по имени
+
+try:
+    greet("Аян", "Привет", "?")
+except TypeError as error:
+    print("Ошибка:", error)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Если <code>greeting</code> не передать, берётся <code>"Привет"</code>.</li>
+            <li>По имени аргументы можно передавать в любом порядке: <code>greet(greeting=..., name=...)</code>.</li>
+            <li><code>punctuation</code> стоит после <code>*</code>, поэтому третий позиционный аргумент вызвал <code>TypeError</code>. Так защищают настройки, которые легко перепутать местами.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="star" aria-labelledby="star-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="star-title">*args и **kwargs</h2>
+            <p><code>*args</code> собирает лишние позиционные аргументы в кортеж, <code>**kwargs</code> — лишние именованные в словарь. Имена <code>args</code> и <code>kwargs</code> — просто договорённость, важны звёздочки.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Сумма и HTML-тег</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>def total(*prices):                  # сколько угодно позиционных аргументов
+    print(type(prices).__name__, prices)
+    return sum(prices)
+
+
+def make_tag(name, **attrs):         # сколько угодно именованных
+    parts = [f'{key}="{value}"' for key, value in attrs.items()]
+    return f"&lt;{name} {' '.join(parts)}&gt;"
+
+
+print(total(1200, 2500, 600))
+print(make_tag("a", href="/about", title="О нас"))
+
+prices = [100, 200]
+options = {"href": "/", "id": "home"}
+print(total(*prices))                # распаковать список в аргументы
+print(make_tag("a", **options))      # распаковать словарь</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>prices</code> внутри функции — кортеж <code>(1200, 2500, 600)</code>.</li>
+            <li><code>attrs</code> — словарь <code>{'href': '/about', 'title': 'О нас'}</code>: из него собран тег.</li>
+            <li>При вызове звёздочки работают наоборот: <code>*prices</code> раскладывает список в аргументы, <code>**options</code> — словарь в именованные аргументы.</li>
+            <li>Во фреймворках так передают настройки дальше: <code>def view(request, *args, **kwargs)</code> в Django.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="default" aria-labelledby="default-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="default-title">Ловушка: список по умолчанию</h2>
+            <p>Значение по умолчанию вычисляется один раз — когда Python выполняет <code>def</code>. Если это список или словарь, все вызовы делят один и тот же объект.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Общий список между вызовами</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>def add_bad(item, items=[]):         # список создаётся ОДИН раз — при def
+    items.append(item)
+    return items
+
+
+print(add_bad("чай"))
+print(add_bad("кофе"))               # «кофе» попал в старый список
+
+
+def add(item, items=None):
+    if items is None:
+        items = []                   # новый список при каждом вызове
+    items.append(item)
+    return items
+
+
+print(add("чай"))
+print(add("кофе"))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Во втором вызове <code>add_bad</code> «кофе» добавился к «чаю» из первого вызова.</li>
+            <li>Правильно: по умолчанию <code>None</code>, а новый список создавать внутри функции.</li>
+            <li>Та же ошибка, что с атрибутом класса на странице <a href="oop.html">«Классы подробнее»</a>: один изменяемый объект на всех.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="lambda" aria-labelledby="lambda-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="lambda-title">lambda и функции как значения</h2>
+            <p><code>lambda</code> — короткая функция в одну строку без имени: <code>lambda аргументы: выражение</code>. Её удобно передавать туда, где ждут функцию: в <code>key</code> для <code>sorted</code>, в <code>filter</code> и <code>map</code>.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Сортировка, фильтр и словарь операций</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>students = [("Аян", 87), ("Дана", 92), ("Ерлан", 78)]
+
+print(sorted(students, key=lambda student: student[1], reverse=True))
+print(list(filter(lambda student: student[1] &gt;= 80, students)))
+print(list(map(lambda student: student[0].upper(), students)))
+
+# функция — тоже значение: её можно положить в словарь
+operations = {
+    "+": lambda a, b: a + b,
+    "-": lambda a, b: a - b,
+    "*": lambda a, b: a * b,
+}
+for sign in "+-*":
+    print(6, sign, 3, "=", operations[sign](6, 3))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>key=lambda student: student[1]</code> сортирует по второму элементу — баллам.</li>
+            <li><code>filter</code> оставил тех, у кого 80 и больше, <code>map</code> применил функцию к каждому. Часто то же самое понятнее пишется генератором списка: <code>[s[0].upper() for s in students]</code>.</li>
+            <li>Функцию можно положить в словарь и вызвать по ключу — так устроены таблицы маршрутов во фреймворках.</li>
+            <li>Если в lambda не помещается логика, напишите обычную функцию с <code>def</code> и понятным именем.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="closure" aria-labelledby="closure-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="closure-title">Замыкания</h2>
+            <p>Функция, созданная внутри другой функции, запоминает её переменные, даже когда внешняя функция уже закончилась. Это и есть замыкание. На нём построены декораторы.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Множитель и счётчик</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>def make_multiplier(factor):
+    def multiply(number):
+        return number * factor       # factor «запомнился» из внешней функции
+    return multiply
+
+
+double = make_multiplier(2)
+triple = make_multiplier(3)
+print(double(21), triple(1000))
+
+
+def make_counter():
+    count = 0
+
+    def counter():
+        nonlocal count               # менять переменную внешней функции
+        count += 1
+        return count
+    return counter
+
+
+visits = make_counter()
+visits()
+visits()
+print("Посещений:", visits())
+other = make_counter()               # у нового счётчика свой count
+print("Другой счётчик:", other())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>make_multiplier(2)</code> вернул функцию, которая помнит <code>factor = 2</code>.</li>
+            <li>Чтобы изменить переменную внешней функции, нужен <code>nonlocal</code>. Без него <code>count += 1</code> вызовет ошибку.</li>
+            <li>Каждый вызов <code>make_counter()</code> создаёт свой <code>count</code>: счётчики не мешают друг другу.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Частые ошибки</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Глобальная переменная внутри функции</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>total = 0
+
+
+def add_bad(amount):
+    try:
+        total += amount              # Python считает total локальной
+    except UnboundLocalError as error:
+        print("Ошибка:", error)
+
+
+add_bad(100)
+
+
+def add(total, amount):              # лучше передать и вернуть значение
+    return total + amount
+
+
+total = add(total, 100)
+total = add(total, 50)
+print(total)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Раз внутри функции есть присваивание <code>total += ...</code>, Python считает <code>total</code> локальной переменной, а прочитать её до присваивания нельзя.</li>
+            <li>Можно написать <code>global total</code>, но надёжнее передать значение аргументом и вернуть результат: такую функцию легко проверить.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>Функция вернула None</summary>
+              <p>Забыли <code>return</code>: без него функция возвращает <code>None</code>. <code>print</code> внутри функции только печатает, но ничего не возвращает.</p>
+            </details>
+            <details>
+              <summary>TypeError: greet() missing 1 required positional argument: 'name'</summary>
+              <p>Не передали обязательный аргумент — тот, у которого нет значения по умолчанию.</p>
+            </details>
+            <details>
+              <summary>SyntaxError: parameter without a default follows parameter with a default</summary>
+              <p>Параметры со значением по умолчанию должны идти после обязательных: <code>def greet(name, greeting="Привет")</code>, а не наоборот. В Python 3.11 текст ошибки другой: <code>non-default argument follows default argument</code>.</p>
+            </details>
+            <details>
+              <summary>Передали функцию со скобками</summary>
+              <p><code>sorted(data, key=len())</code> сначала вызывает <code>len</code> и падает. Функцию передают без скобок: <code>key=len</code>.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Источники</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/tutorial/controlflow.html#more-on-defining-functions" rel="noopener">More on Defining Functions</a> — учебник Python: аргументы, *args, **kwargs, lambda (на английском).</li>
+            <li><a href="https://docs.python.org/3/reference/simple_stmts.html#the-nonlocal-statement" rel="noopener">The nonlocal statement</a> — справочник языка (на английском).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Дальше: задачи на функции</h2>
+              <p class="lead cta-lead">Девять задач с автопроверкой: *args, функции, которые возвращают функции, счётчик на замыкании и ловушка со значением по умолчанию.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="practice.html#functions">Решать задачи</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="functions.html">Функции подробнее</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-04">04.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+</body>
+</html>

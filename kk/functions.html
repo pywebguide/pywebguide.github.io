@@ -1,0 +1,539 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из functions.html. Правьте tools/i18n/kk.json, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python функциялары: *args, **kwargs, lambda — PyWeb Guide</title>
+  <meta name="description" content="Негіздерден кейінгі Python функциялары: атаулы аргументтер, *args және **kwargs, әдепкі тізім тұзағы, lambda, мән ретіндегі функциялар, nonlocal тұйықталулар.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/functions.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/functions.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/functions.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/functions.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/functions.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python функциялары: *args, **kwargs, lambda">
+  <meta property="og:description" content="Негіздерден кейінгі Python функциялары: атаулы аргументтер, *args және **kwargs, әдепкі тізім тұзағы, lambda, мән ретіндегі функциялар, nonlocal тұйықталулар.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/functions.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/functions.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Функциялар тереңірек — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/functions.png">
+  <meta name="twitter:image:alt" content="Функциялар тереңірек — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/functions.html#resource",
+     "name": "Функциялар: аргументтер, lambda және тұйықталулар",
+     "description": "Негіздерден кейінгі Python функциялары: атаулы аргументтер, *args және **kwargs, әдепкі тізім тұзағы, lambda, мән ретіндегі функциялар, nonlocal тұйықталулар.",
+     "url": "https://pywebguide.github.io/kk/functions.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Сабақ",
+     "timeRequired": "PT25M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/kk/functions.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/functions.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Функциялар тереңірек",
+       "item": "https://pywebguide.github.io/kk/functions.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/kk/functions.html#faq",
+     "url": "https://pywebguide.github.io/kk/functions.html",
+     "inLanguage": "kk",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "Функция None қайтарды",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "return ұмытылды: онсыз функция None қайтарады. Функция ішіндегі print тек басып шығарады, ештеңе қайтармайды."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "TypeError: greet() missing 1 required positional argument: 'name'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Міндетті аргумент — әдепкі мәні жоқ аргумент берілмеді."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "SyntaxError: parameter without a default follows parameter with a default",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Әдепкі мәні бар параметрлер міндеттілерден кейін тұруы керек: def greet(name, greeting=\"Сәлем\"), керісінше емес. Python 3.11-де қате мәтіні басқаша: non-default argument follows default argument."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Функцияны жақшамен берді",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "sorted(data, key=len()) алдымен len-ді шақырады да, құлайды. Функцияны жақшасыз береді: key=len."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="idioms.html">Python тәсілдері</a></li>
+              <li><a href="functions.html" aria-current="page">Функциялар тереңірек</a></li>
+              <li><a href="generators.html">Генераторлар</a></li>
+              <li><a href="oop.html">Кластар тереңірек</a></li>
+              <li><a href="exceptions.html">Ерекше жағдайлар</a></li>
+              <li><a href="types.html">Түр аннотациялары</a></li>
+              <li><a href="async.html">Асинхрондылық</a></li>
+              <li><a href="regex.html">Тұрақты өрнектер</a></li>
+              <li><a href="files.html">Файлдар мен қалталар</a></li>
+              <li><a href="dates.html">Күн мен уақыт</a></li>
+              <li><a href="csv.html">CSV және кестелер</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Қате іздеу</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Сыртқы API</a></li>
+              <li><a href="parser.html">Сайт парсері</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../functions.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="functions.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/functions.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Навигациялық тізбек">
+          <a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <span>Функциялар тереңірек</span>
+        </nav>
+        <h1>Функциялар: аргументтер, lambda және тұйықталулар</h1>
+        <p class="lead">
+          <code>def</code> және <code>return</code> арқылы функция жазуды сіз білесіз. Мұнда фреймворктердің кодын оқуға қажеттісі бар: атаулы аргументтер, <code>*args</code> және <code>**kwargs</code>, әдепкі тізім тұзағы, <code>lambda</code>, мән ретіндегі функциялар және тұйықталулар. Шамамен 25 минут.
+        </p>
+        <p class="note">Алдымен <a href="start-3.html#lesson-5">«Функциялар: өз командаңыз»</a> сабағынан өтіңіз. Осы беттен кейін <a href="start-5.html#lesson-decorators">декораторларды</a> түсіну оңайырақ болады.</p>
+
+        <nav class="page-toc" aria-label="Бет мазмұны">
+          <a href="#args">Аргументтер</a> <a href="#star">*args және **kwargs</a> <a href="#default">Әдепкі мән тұзағы</a> <a href="#lambda">lambda</a> <a href="#closure">Тұйықталулар</a> <a href="#errors">Жиі қателер</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="args" aria-labelledby="args-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="args-title">Позициялық және атаулы аргументтер</h2>
+            <p>Аргументтерді ретімен (позициялық) немесе аты бойынша (атаулы) береді. Параметрдің әдепкі мәні болуы мүмкін. Ал параметрлер тізімінде <code>*</code> белгісінен кейін тұрғанның бәрін тек аты бойынша беруге болады.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Баптаулары бар сәлемдесу</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>def greet(name, greeting="Сәлем", *, punctuation="!"):
+    return f"{greeting}, {name}{punctuation}"
+
+
+print(greet("Аян"))                              # әдепкі мән
+print(greet("Дана", "Привет"))                   # орны бойынша
+print(greet(greeting="Қайырлы күн", name="Ерлан"))  # аты бойынша — реті маңызды емес
+print(greet("Аян", punctuation="?"))             # * кейін — тек аты бойынша
+
+try:
+    greet("Аян", "Сәлем", "?")
+except TypeError as error:
+    print("Қате:", error)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>greeting</code> берілмесе, <code>"Сәлем"</code> алынады.</li>
+            <li>Аты бойынша берілген аргументтердің реті кез келген болуы мүмкін: <code>greet(greeting=..., name=...)</code>.</li>
+            <li><code>punctuation</code> параметрі <code>*</code> белгісінен кейін тұр, сондықтан үшінші позициялық аргумент <code>TypeError</code> тудырды. Оңай шатастыруға болатын баптауларды осылай қорғайды.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="star" aria-labelledby="star-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="star-title">*args және **kwargs</h2>
+            <p><code>*args</code> артық позициялық аргументтерді кортежге, <code>**kwargs</code> артық атаулы аргументтерді сөздікке жинайды. <code>args</code> және <code>kwargs</code> атаулары — жай келісім, жұлдызшалар маңызды.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Қосынды және HTML тегі</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>def total(*prices):                  # позициялық аргументтер қанша болса да
+    print(type(prices).__name__, prices)
+    return sum(prices)
+
+
+def make_tag(name, **attrs):         # атаулылар қанша болса да
+    parts = [f'{key}="{value}"' for key, value in attrs.items()]
+    return f"&lt;{name} {' '.join(parts)}&gt;"
+
+
+print(total(1200, 2500, 600))
+print(make_tag("a", href="/about", title="Біз туралы"))
+
+prices = [100, 200]
+options = {"href": "/", "id": "home"}
+print(total(*prices))                # тізімді аргументтерге ашу
+print(make_tag("a", **options))      # сөздікті ашу</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Функция ішінде <code>prices</code> — <code>(1200, 2500, 600)</code> кортежі.</li>
+            <li><code>attrs</code> — <code>{'href': '/about', 'title': 'Біз туралы'}</code> сөздігі: тег осыдан құрастырылды.</li>
+            <li>Шақыру кезінде жұлдызшалар керісінше жұмыс істейді: <code>*prices</code> тізімді аргументтерге жаяды, <code>**options</code> сөздікті атаулы аргументтерге жаяды.</li>
+            <li>Фреймворктерде баптауларды әрі қарай осылай береді: Django-дағы <code>def view(request, *args, **kwargs)</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="default" aria-labelledby="default-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="default-title">Тұзақ: әдепкі тізім</h2>
+            <p>Әдепкі мән бір рет есептеледі — Python <code>def</code> орындаған кезде. Егер ол тізім немесе сөздік болса, барлық шақыру бір объектіні ортақ пайдаланады.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Шақырулар арасындағы ортақ тізім</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>def add_bad(item, items=[]):         # тізім БІР рет жасалады — def кезінде
+    items.append(item)
+    return items
+
+
+print(add_bad("шай"))
+print(add_bad("кофе"))               # «кофе» ескі тізімге түсті
+
+
+def add(item, items=None):
+    if items is None:
+        items = []                   # әр шақыруда жаңа тізім
+    items.append(item)
+    return items
+
+
+print(add("шай"))
+print(add("кофе"))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>add_bad</code> екінші шақырылғанда «кофе» бірінші шақырудағы «шайға» қосылды.</li>
+            <li>Дұрысы: әдепкі мән <code>None</code> болсын, ал жаңа тізімді функция ішінде жасаңыз.</li>
+            <li><a href="oop.html">«Кластар тереңірек»</a> бетіндегі класс атрибутымен болған қатенің дәл өзі: барлығына бір өзгермелі объект.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="lambda" aria-labelledby="lambda-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="lambda-title">lambda және мән ретіндегі функциялар</h2>
+            <p><code>lambda</code> — атауы жоқ, бір жолдық қысқа функция: <code>lambda аргументтер: өрнек</code>. Оны функция күтетін жерге беру ыңғайлы: <code>sorted</code> үшін <code>key</code>-ке, <code>filter</code> мен <code>map</code>-қа.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Сұрыптау, сүзгі және амалдар сөздігі</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>students = [("Аян", 87), ("Дана", 92), ("Ерлан", 78)]
+
+print(sorted(students, key=lambda student: student[1], reverse=True))
+print(list(filter(lambda student: student[1] &gt;= 80, students)))
+print(list(map(lambda student: student[0].upper(), students)))
+
+# функция да мән: оны сөздікке салуға болады
+operations = {
+    "+": lambda a, b: a + b,
+    "-": lambda a, b: a - b,
+    "*": lambda a, b: a * b,
+}
+for sign in "+-*":
+    print(6, sign, 3, "=", operations[sign](6, 3))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>key=lambda student: student[1]</code> екінші элемент — балл бойынша сұрыптайды.</li>
+            <li><code>filter</code> 80 және одан жоғары балы барларды қалдырды, <code>map</code> функцияны әрқайсысына қолданды. Көбіне дәл осыны тізім генераторымен жазу түсініктірек: <code>[s[0].upper() for s in students]</code>.</li>
+            <li>Функцияны сөздікке салып, кілт бойынша шақыруға болады — фреймворктердегі маршрут кестелері осылай құрылған.</li>
+            <li>Логика lambda-ға сыймаса, <code>def</code> арқылы түсінікті атауы бар кәдімгі функция жазыңыз.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="closure" aria-labelledby="closure-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="closure-title">Тұйықталулар</h2>
+            <p>Басқа функцияның ішінде жасалған функция сыртқы функция аяқталып қойса да, оның айнымалыларын есте сақтайды. Бұл — тұйықталу (closure). Декораторлар осыған негізделген.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Көбейткіш және санауыш</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>def make_multiplier(factor):
+    def multiply(number):
+        return number * factor       # factor сыртқы функциядан «есте қалды»
+    return multiply
+
+
+double = make_multiplier(2)
+triple = make_multiplier(3)
+print(double(21), triple(1000))
+
+
+def make_counter():
+    count = 0
+
+    def counter():
+        nonlocal count               # сыртқы функцияның айнымалысын өзгерту
+        count += 1
+        return count
+    return counter
+
+
+visits = make_counter()
+visits()
+visits()
+print("Кірулер:", visits())
+other = make_counter()               # жаңа санауыштың өз count-ы бар
+print("Басқа санауыш:", other())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>make_multiplier(2)</code> шақыруы <code>factor = 2</code> мәнін есте сақтайтын функцияны қайтарды.</li>
+            <li>Сыртқы функцияның айнымалысын өзгерту үшін <code>nonlocal</code> керек. Онсыз <code>count += 1</code> қате тудырады.</li>
+            <li><code>make_counter()</code> әр шақырылғанда өз <code>count</code>-ын жасайды: санауыштар бір-біріне кедергі келтірмейді.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Жиі қателер</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Функция ішіндегі глобал айнымалы</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>total = 0
+
+
+def add_bad(amount):
+    try:
+        total += amount              # Python total-ды жергілікті деп санайды
+    except UnboundLocalError as error:
+        print("Қате:", error)
+
+
+add_bad(100)
+
+
+def add(total, amount):              # мәнді беріп, қайтарған дұрысырақ
+    return total + amount
+
+
+total = add(total, 100)
+total = add(total, 50)
+print(total)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Функция ішінде <code>total += ...</code> меншіктеуі болғандықтан, Python <code>total</code>-ды жергілікті айнымалы деп санайды, ал оны меншіктеуге дейін оқуға болмайды.</li>
+            <li><code>global total</code> деп жазуға болады, бірақ мәнді аргумент ретінде беріп, нәтижені қайтарған сенімдірек: мұндай функцияны тексеру оңай.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>Функция None қайтарды</summary>
+              <p><code>return</code> ұмытылды: онсыз функция <code>None</code> қайтарады. Функция ішіндегі <code>print</code> тек басып шығарады, ештеңе қайтармайды.</p>
+            </details>
+            <details>
+              <summary>TypeError: greet() missing 1 required positional argument: 'name'</summary>
+              <p>Міндетті аргумент — әдепкі мәні жоқ аргумент берілмеді.</p>
+            </details>
+            <details>
+              <summary>SyntaxError: parameter without a default follows parameter with a default</summary>
+              <p>Әдепкі мәні бар параметрлер міндеттілерден кейін тұруы керек: <code>def greet(name, greeting="Сәлем")</code>, керісінше емес. Python 3.11-де қате мәтіні басқаша: <code>non-default argument follows default argument</code>.</p>
+            </details>
+            <details>
+              <summary>Функцияны жақшамен берді</summary>
+              <p><code>sorted(data, key=len())</code> алдымен <code>len</code>-ді шақырады да, құлайды. Функцияны жақшасыз береді: <code>key=len</code>.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Дереккөздер</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/tutorial/controlflow.html#more-on-defining-functions" rel="noopener">More on Defining Functions</a> — Python оқулығы: аргументтер, *args, **kwargs, lambda (ағылшынша).</li>
+            <li><a href="https://docs.python.org/3/reference/simple_stmts.html#the-nonlocal-statement" rel="noopener">The nonlocal statement</a> — тіл анықтамалығы (ағылшынша).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Әрі қарай: функцияларға есептер</h2>
+              <p class="lead cta-lead">Автотексерісі бар тоғыз есеп: *args, функция қайтаратын функциялар, тұйықталудағы санауыш және әдепкі мән тұзағы.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="practice.html#functions">Есептерді шешу</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="idioms.html">Python тәсілдері</a></li><li><a href="functions.html">Функциялар тереңірек</a></li><li><a href="generators.html">Генераторлар</a></li><li><a href="oop.html">Кластар тереңірек</a></li><li><a href="exceptions.html">Ерекше жағдайлар</a></li><li><a href="types.html">Түр аннотациялары</a></li><li><a href="async.html">Асинхрондылық</a></li><li><a href="regex.html">Тұрақты өрнектер</a></li><li><a href="files.html">Файлдар мен қалталар</a></li><li><a href="dates.html">Күн мен уақыт</a></li><li><a href="csv.html">CSV және кестелер</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Қате іздеу</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Сыртқы API</a></li><li><a href="parser.html">Сайт парсері</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-04">04.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>
