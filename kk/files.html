@@ -1,0 +1,469 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из files.html. Правьте tools/i18n/kk.json, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python-дағы файлдар мен қалталар: pathlib — PyWeb Guide</title>
+  <meta name="description" content="Жаңадан бастаушыларға pathlib модулі: Path арқылы жолдар, файл аты мен кеңейтімі, мәтінді оқу және жазу, glob арқылы файл іздеу, жүктемелерді қалталарға бөлу.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/files.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/files.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/files.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/files.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/files.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python-дағы файлдар мен қалталар: pathlib">
+  <meta property="og:description" content="Жаңадан бастаушыларға pathlib модулі: Path арқылы жолдар, файл аты мен кеңейтімі, мәтінді оқу және жазу, glob арқылы файл іздеу, жүктемелерді қалталарға бөлу.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/files.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/files.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Файлдар мен қалталар — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/files.png">
+  <meta name="twitter:image:alt" content="Файлдар мен қалталар — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/files.html#resource",
+     "name": "Файлдар мен қалталар: pathlib",
+     "description": "Жаңадан бастаушыларға pathlib модулі: Path арқылы жолдар, файл аты мен кеңейтімі, мәтінді оқу және жазу, glob арқылы файл іздеу, жүктемелерді қалталарға бөлу.",
+     "url": "https://pywebguide.github.io/kk/files.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Сабақ",
+     "timeRequired": "PT20M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/kk/files.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/files.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Файлдар мен қалталар",
+       "item": "https://pywebguide.github.io/kk/files.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/kk/files.html#faq",
+     "url": "https://pywebguide.github.io/kk/files.html",
+     "inLanguage": "kk",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "Файл скрипттің жанында тұрса да табылмайды",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Салыстырмалы жол скрипттің қалтасынан емес, бағдарлама іске қосылған қалтадан саналады. Скрипттен бастап жол: Path(__file__).parent / \"data.txt\"."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Оқу кезінде UnicodeDecodeError",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Файл басқа кодировкада сақталған. Көбіне encoding=\"utf-8\" деп нақты көрсету көмектеседі, ал кириллицасы бар ескі Windows файлдары үшін — encoding=\"cp1251\"."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Жолда кері қиғаш сызықтар",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "\"C:\\new\\table.txt\" жолында \\n және \\t тіркестері жол ауыстыру мен табуляцияға айналады. Шикі жол r\"C:\\new\\table.txt\", тура қиғаш сызықтар \"C:/new/table.txt\" жазыңыз немесе жолды / арқылы құрастырыңыз."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "PermissionError",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Файлға немесе қалтаға құқық жоқ, немесе файл басқа бағдарламада ашық тұр (Windows-та, мысалы, Excel-де). Файлды жабыңыз немесе басқа қалта таңдаңыз."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="cyan" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="idioms.html">Python тәсілдері</a></li>
+              <li><a href="generators.html">Генераторлар</a></li>
+              <li><a href="types.html">Түр аннотациялары</a></li>
+              <li><a href="async.html">Асинхрондылық</a></li>
+              <li><a href="regex.html">Тұрақты өрнектер</a></li>
+              <li><a href="files.html" aria-current="page">Файлдар мен қалталар</a></li>
+              <li><a href="dates.html">Күн мен уақыт</a></li>
+              <li><a href="csv.html">CSV және кестелер</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Қате іздеу</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Сыртқы API</a></li>
+              <li><a href="parser.html">Сайт парсері</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../files.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="files.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/files.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Навигациялық тізбек">
+          <a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <span>Файлдар мен қалталар</span>
+        </nav>
+        <h1>Файлдар мен қалталар: pathlib</h1>
+        <p class="lead">
+          Бағдарламалар файлдармен үнемі жұмыс істейді: баптауларды оқиды, есептерді сақтайды, жүктемелерді қалталарға бөледі. <code>pathlib</code> модулі файлға апаратын жолды <code>Path</code> нысанына айналдырады, онда керектің бәрі бар: аты, кеңейтімі, қалтасы, оқу және жазу. Шамамен 20 минут.
+        </p>
+        <p class="note"><a href="start-5.html#lesson-files">«Файлдар»</a> сабағы көмектеседі. Мысалдар тікелей бетте іске қосылады: файлдар мен қалталар браузер жадында жасалады, компьютеріңізде ештеңе пайда болмайды.</p>
+
+        <nav class="page-toc" aria-label="Бет мазмұны">
+          <a href="#path">Жол</a> <a href="#rw">Оқу және жазу</a> <a href="#list">Қалтаның ішіндегісі</a> <a href="#sort">Қалталарға бөлу</a> <a href="#errors">Жиі қателер</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="path" aria-labelledby="path-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="path-title">Жол — бұл Path нысаны</h2>
+            <p>Жолды <code>/</code> операторымен құрастырады, ал оның бөліктерін қасиеттер арқылы алады. Жолдарды жол ретінде желімдеудің қажеті жоқ: <code>Path</code> дұрыс бөлгішті өзі қояды.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Жол бөліктері</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from pathlib import Path
+
+report = Path("reports") / "2026" / "december.txt"   # / жол бөліктерін біріктіреді
+print(report)
+print(report.name)        # файл аты
+print(report.stem)        # кеңейтімсіз аты
+print(report.suffix)      # кеңейтімі
+print(report.parent)      # файл жатқан қалта
+print(report.with_suffix(".csv"))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>name</code> — кеңейтімі бар аты, <code>stem</code> — онсыз, <code>suffix</code> — нүктесімен бірге кеңейтімнің өзі.</li>
+            <li><code>parent</code> — файл жатқан қалта. <code>with_suffix</code> сол жолды басқа кеңейтіммен береді.</li>
+            <li>Windows-та бөлгіш — кері қиғаш сызық: <code>reports\2026\december.txt</code>. Код бұл кезде өзгермейді.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="rw" aria-labelledby="rw-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="rw-title">Оқу және жазу</h2>
+            <p>Шағын мәтіндік файлдарға екі әдіс жеткілікті: <code>write_text</code> және <code>read_text</code>. Олар файлды өздері ашып, жабады. Кодировканы әрқашан көрсетіңіз: <code>encoding="utf-8"</code>.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Жазбалары бар қалта мен файл</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from pathlib import Path
+
+notes = Path("notes")
+notes.mkdir(exist_ok=True)                 # қалта жоқ болса, жасау
+
+todo = notes / "todo.txt"
+todo.write_text("нан сатып алу\nсабақ оқу\n", encoding="utf-8")
+print(todo.exists(), todo.is_file(), notes.is_dir())
+
+text = todo.read_text(encoding="utf-8")
+print(text.splitlines())
+print(Path("notes/nothing.txt").exists())  # файл бар-жоғын тексеру</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>mkdir(exist_ok=True)</code> қалта жасайды және ол бұрыннан бар болса, қате бермейді.</li>
+            <li><code>exists()</code>, <code>is_file()</code> және <code>is_dir()</code> жолда не жатқанын тексереді.</li>
+            <li>Үлкен файлдар мен жол-жолымен оқу үшін <code>with path.open(encoding="utf-8") as file:</code> жарайды — сабақтағы <code>open()</code> сияқты.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="list" aria-labelledby="list-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="list-title">Қалтада не жатыр</h2>
+            <p><code>iterdir()</code> қалтадағының бәрін аралап шығады. <code>glob</code> үлгі бойынша іріктейді, ал <code>rglob</code> барлық ішкі қалталардан да іздейді.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Суреттерді іздеу</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from pathlib import Path
+
+photos = Path("photos")
+(photos / "2025").mkdir(parents=True, exist_ok=True)   # ішкі қалтасымен бірге
+for name in ["cat.jpg", "dog.png", "list.txt", "sea.JPG", "2025/snow.jpg"]:
+    (photos / name).write_text("…", encoding="utf-8")
+
+print(sorted(p.name for p in photos.iterdir()))      # қалтадағының бәрі
+print(sorted(p.name for p in photos.glob("*.jpg")))  # үлгі бойынша
+print(sorted(str(p) for p in photos.rglob("*.jpg"))) # ішкі қалталарда да
+print(sorted(p.name for p in photos.iterdir() if p.suffix.lower() in {".jpg", ".png"}))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Файлдардың реті жүйеге байланысты, сондықтан нәтиже <code>sorted</code> арқылы сұрыпталған.</li>
+            <li><code>glob("*.jpg")</code> <code>sea.JPG</code> файлын таппады: Linux пен macOS-та үлгі бас және кіші әріптерді ажыратады. Windows-та регистр маңызды емес, сондықтан <code>sea.JPG</code> тізімге түсер еді.</li>
+            <li>Кеңейтімді кіші әріппен салыстырған сенімдірек: соңғы жолдағыдай <code>p.suffix.lower()</code>.</li>
+            <li><code>parents=True</code> қалталардың бүкіл тізбегін бірден жасайды.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="sort" aria-labelledby="sort-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sort-title">Файлдарды қалталарға бөлу</h2>
+            <p>Скриптке арналған әдеттегі міндет: жүктемелер қалтасын ретке келтіру. Әр файл өз кеңейтімі бойынша қалтаға жіберіледі.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Жүктемелерді сұрыптау</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from pathlib import Path
+
+inbox = Path("inbox")
+inbox.mkdir(exist_ok=True)
+for name in ["Есеп.PDF", "фото 1.jpg", "фото 2.jpg", "жазба.txt"]:
+    (inbox / name).write_text("…", encoding="utf-8")
+
+for file in sorted(inbox.iterdir()):
+    if file.is_file():
+        folder = inbox / file.suffix.lower().lstrip(".")   # pdf, jpg, txt
+        folder.mkdir(exist_ok=True)
+        file.rename(folder / file.name)                    # жылжыту
+
+for folder in sorted(inbox.iterdir()):
+    print(folder.name, sorted(p.name for p in folder.iterdir()))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>rename</code> файлды жаңа жолға көшіреді. Онда осындай аты бар файл бұрыннан болса, Windows-та қате шығады, ал Linux пен macOS-та ескі файл ауыстырылады.</li>
+            <li>Файлдар тізімі алдын ала <code>sorted</code> арқылы алынған: осылайша цикл жүріп жатқанда файлдарды жылжыту қауіпсіз.</li>
+            <li>Мұндай скриптті нағыз файлдарда іске қоспас бұрын, оны қалтаның көшірмесінде тексеріңіз.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Жиі қателер</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Файл жоқ, қалта бар</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from pathlib import Path
+
+try:
+    Path("settings.toml").read_text(encoding="utf-8")
+except FileNotFoundError as error:
+    print("Файл жоқ:", error.filename)
+
+config = Path("settings.toml")
+text = config.read_text(encoding="utf-8") if config.exists() else "debug = false"
+print(text)
+
+Path("drafts").mkdir(exist_ok=True)
+try:
+    Path("drafts").mkdir()                 # екінші рет exist_ok-сыз
+except FileExistsError:
+    print("Қалта бар: exist_ok=True қосыңыз")</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Жоқ файлды оқу <code>FileNotFoundError</code> береді. Не қатені <code>try</code> ішінде ұстаңыз, не <code>exists()</code> тексеріп, әдепкі мәнді алыңыз.</li>
+            <li><code>exist_ok=True</code> жоқ қайталанған <code>mkdir()</code> <code>FileExistsError</code> береді.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>Файл скрипттің жанында тұрса да табылмайды</summary>
+              <p>Салыстырмалы жол скрипттің қалтасынан емес, бағдарлама іске қосылған қалтадан саналады. Скрипттен бастап жол: <code>Path(__file__).parent / "data.txt"</code>.</p>
+            </details>
+            <details>
+              <summary>Оқу кезінде UnicodeDecodeError</summary>
+              <p>Файл басқа кодировкада сақталған. Көбіне <code>encoding="utf-8"</code> деп нақты көрсету көмектеседі, ал кириллицасы бар ескі Windows файлдары үшін — <code>encoding="cp1251"</code>.</p>
+            </details>
+            <details>
+              <summary>Жолда кері қиғаш сызықтар</summary>
+              <p><code>"C:\new\table.txt"</code> жолында <code>\n</code> және <code>\t</code> тіркестері жол ауыстыру мен табуляцияға айналады. Шикі жол <code>r"C:\new\table.txt"</code>, тура қиғаш сызықтар <code>"C:/new/table.txt"</code> жазыңыз немесе жолды <code>/</code> арқылы құрастырыңыз.</p>
+            </details>
+            <details>
+              <summary>PermissionError</summary>
+              <p>Файлға немесе қалтаға құқық жоқ, немесе файл басқа бағдарламада ашық тұр (Windows-та, мысалы, Excel-де). Файлды жабыңыз немесе басқа қалта таңдаңыз.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Дереккөздер</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/library/pathlib.html" rel="noopener">pathlib — Object-oriented filesystem paths</a> — pathlib модулі (ағылшынша).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Әрі қарай: CSV және кестелер</h2>
+              <p class="lead cta-lead">Деректері бар файлдардың ең жиі кездесетін түрі — кестелер. Оларды оқып, қорытындыны есептеуге csv модулі көмектеседі.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="csv.html">Бөлімді ашу</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="idioms.html">Python тәсілдері</a></li><li><a href="generators.html">Генераторлар</a></li><li><a href="types.html">Түр аннотациялары</a></li><li><a href="async.html">Асинхрондылық</a></li><li><a href="regex.html">Тұрақты өрнектер</a></li><li><a href="files.html">Файлдар мен қалталар</a></li><li><a href="dates.html">Күн мен уақыт</a></li><li><a href="csv.html">CSV және кестелер</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Қате іздеу</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Сыртқы API</a></li><li><a href="parser.html">Сайт парсері</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-04">04.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

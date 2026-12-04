@@ -64,6 +64,7 @@ NAMES = {
     "regex.html": ("Регулярные выражения", "Тұрақты өрнектер", "Regular expressions"),
     "idioms.html": ("Приёмы Python", "Python тәсілдері", "Python idioms"),
     "generators.html": ("Генераторы", "Генераторлар", "Generators"),
+    "files.html": ("Файлы и папки", "Файлдар мен қалталар", "Files and folders"),
     "dates.html": ("Даты и время", "Күн мен уақыт", "Dates and times"),
     "csv.html": ("CSV и таблицы", "CSV және кестелер", "CSV and tables"),
     "debugging.html": ("Отладка", "Қате іздеу", "Debugging"),
@@ -103,7 +104,7 @@ TOP = [
 # Группы меню «Ещё» (третий элемент True) и колонки подвала
 GROUPS = [
     (("Начать", "Бастау", "Start"), ["start.html", "html-css.html", "javascript.html", "glossary.html", "playground.html"], False),
-    (("Понять", "Түсіну", "Understand"), ["about.html", "idioms.html", "generators.html", "types.html", "async.html", "regex.html", "dates.html", "csv.html", "frameworks.html", "databases.html", "templates.html", "auth.html", "api.html", "debugging.html", "testing.html", "git.html"], True),
+    (("Понять", "Түсіну", "Understand"), ["about.html", "idioms.html", "generators.html", "types.html", "async.html", "regex.html", "files.html", "dates.html", "csv.html", "frameworks.html", "databases.html", "templates.html", "auth.html", "api.html", "debugging.html", "testing.html", "git.html"], True),
     (("Сделать", "Жасау", "Build"), ["setup.html", "project.html", "django-next.html", "fastapi.html", "telegram-bot.html", "requests.html", "parser.html", "project2.html", "deploy.html"], True),
     (("Практика", "Практика", "Practice"), ["practice.html", "cheatsheet.html", "exam.html"], True),
     (("Сайт", "Сайт", "Site"), ["course.html", "progress.html", "contacts.html"], True),

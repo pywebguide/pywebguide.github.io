@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Файлы и папки в Python: модуль pathlib — PyWeb Guide</title>
+  <meta name="description" content="Модуль pathlib для начинающих: пути через Path, имя и расширение файла, чтение и запись текста, поиск файлов через glob, сортировка загрузок по папкам.">
+  <link rel="canonical" href="https://pywebguide.github.io/files.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/files.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/files.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/files.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/files.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Файлы и папки в Python: модуль pathlib">
+  <meta property="og:description" content="Модуль pathlib для начинающих: пути через Path, имя и расширение файла, чтение и запись текста, поиск файлов через glob, сортировка загрузок по папкам.">
+  <meta property="og:url" content="https://pywebguide.github.io/files.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/files.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Файлы и папки — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/files.png">
+  <meta name="twitter:image:alt" content="Файлы и папки — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/files.html#resource",
+     "name": "Файлы и папки: pathlib",
+     "description": "Модуль pathlib для начинающих: пути через Path, имя и расширение файла, чтение и запись текста, поиск файлов через glob, сортировка загрузок по папкам.",
+     "url": "https://pywebguide.github.io/files.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT20M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/ru/files.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/files.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Файлы и папки",
+       "item": "https://pywebguide.github.io/files.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/files.html#faq",
+     "url": "https://pywebguide.github.io/files.html",
+     "inLanguage": "ru",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "Файл не находится, хотя он рядом со скриптом",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Относительный путь считается от папки, из которой запустили программу, а не от папки скрипта. Путь от скрипта: Path(__file__).parent / \"data.txt\"."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "UnicodeDecodeError при чтении",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Файл сохранён в другой кодировке. Чаще всего помогает явное encoding=\"utf-8\", а для старых файлов из Windows — encoding=\"cp1251\"."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Путь с обратными косыми в строке",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "В строке \"C:\\new\\table.txt\" сочетания \\n и \\t превращаются в перенос строки и табуляцию. Пишите сырую строку r\"C:\\new\\table.txt\", прямые косые \"C:/new/table.txt\" или собирайте путь через /."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "PermissionError",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Нет прав на файл или папку, или файл открыт в другой программе (на Windows — например, в Excel). Закройте файл или выберите другую папку."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="cyan" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html" aria-current="page">Файлы и папки</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="files.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/files.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/files.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Хлебные крошки">
+          <a href="index.html">Главная</a>
+          <span aria-hidden="true">/</span>
+          <span>Файлы и папки</span>
+        </nav>
+        <h1>Файлы и папки: pathlib</h1>
+        <p class="lead">
+          Программы постоянно работают с файлами: читают настройки, сохраняют отчёты, раскладывают загрузки по папкам. Модуль <code>pathlib</code> превращает путь к файлу в объект <code>Path</code>, у которого есть всё нужное: имя, расширение, папка, чтение и запись. Около 20 минут.
+        </p>
+        <p class="note">Пригодится урок <a href="start-5.html#lesson-files">«Файлы»</a>. Примеры запускаются прямо на странице: файлы и папки создаются в памяти браузера, на вашем компьютере ничего не появится.</p>
+
+        <nav class="page-toc" aria-label="Содержание страницы">
+          <a href="#path">Путь</a>
+          <a href="#rw">Чтение и запись</a>
+          <a href="#list">Содержимое папки</a>
+          <a href="#sort">Разложить по папкам</a>
+          <a href="#errors">Частые ошибки</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="path" aria-labelledby="path-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="path-title">Путь — это объект Path</h2>
+            <p>Путь собирают оператором <code>/</code>, а части пути берут через свойства. Склеивать пути строками не нужно: <code>Path</code> сам поставит правильный разделитель.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Части пути</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>from pathlib import Path
+
+report = Path("reports") / "2026" / "december.txt"   # / склеивает части пути
+print(report)
+print(report.name)        # имя файла
+print(report.stem)        # имя без расширения
+print(report.suffix)      # расширение
+print(report.parent)      # папка, в которой лежит файл
+print(report.with_suffix(".csv"))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>name</code> — имя с расширением, <code>stem</code> — без него, <code>suffix</code> — само расширение с точкой.</li>
+            <li><code>parent</code> — папка, где лежит файл. <code>with_suffix</code> даёт тот же путь с другим расширением.</li>
+            <li>На Windows разделитель — обратная косая черта: <code>reports\2026\december.txt</code>. Код при этом не меняется.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="rw" aria-labelledby="rw-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="rw-title">Чтение и запись</h2>
+            <p>Для небольших текстовых файлов хватает двух методов: <code>write_text</code> и <code>read_text</code>. Они сами открывают и закрывают файл. Кодировку указывайте всегда: <code>encoding="utf-8"</code>.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Папка и файл с заметками</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>from pathlib import Path
+
+notes = Path("notes")
+notes.mkdir(exist_ok=True)                 # создать папку, если её нет
+
+todo = notes / "todo.txt"
+todo.write_text("купить хлеб\nсделать урок\n", encoding="utf-8")
+print(todo.exists(), todo.is_file(), notes.is_dir())
+
+text = todo.read_text(encoding="utf-8")
+print(text.splitlines())
+print(Path("notes/nothing.txt").exists())  # проверить, есть ли файл</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>mkdir(exist_ok=True)</code> создаёт папку и не ругается, если она уже есть.</li>
+            <li><code>exists()</code>, <code>is_file()</code> и <code>is_dir()</code> проверяют, что лежит по пути.</li>
+            <li>Для больших файлов и построчного чтения подходит <code>with path.open(encoding="utf-8") as file:</code> — как <code>open()</code> из урока.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="list" aria-labelledby="list-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="list-title">Что лежит в папке</h2>
+            <p><code>iterdir()</code> перебирает всё, что лежит в папке. <code>glob</code> отбирает по шаблону, а <code>rglob</code> ищет ещё и во всех вложенных папках.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Поиск картинок</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>from pathlib import Path
+
+photos = Path("photos")
+(photos / "2025").mkdir(parents=True, exist_ok=True)   # сразу с вложенной папкой
+for name in ["cat.jpg", "dog.png", "list.txt", "sea.JPG", "2025/snow.jpg"]:
+    (photos / name).write_text("…", encoding="utf-8")
+
+print(sorted(p.name for p in photos.iterdir()))      # всё в папке
+print(sorted(p.name for p in photos.glob("*.jpg")))  # по шаблону
+print(sorted(str(p) for p in photos.rglob("*.jpg"))) # и во вложенных папках
+print(sorted(p.name for p in photos.iterdir() if p.suffix.lower() in {".jpg", ".png"}))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Порядок файлов зависит от системы, поэтому результат отсортирован через <code>sorted</code>.</li>
+            <li><code>glob("*.jpg")</code> не нашёл <code>sea.JPG</code>: в Linux и macOS шаблон различает большие и маленькие буквы. На Windows регистр не важен, и <code>sea.JPG</code> попал бы в список.</li>
+            <li>Надёжнее сравнивать расширение в нижнем регистре: <code>p.suffix.lower()</code>, как в последней строке.</li>
+            <li><code>parents=True</code> создаёт сразу всю цепочку папок.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="sort" aria-labelledby="sort-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sort-title">Разложить файлы по папкам</h2>
+            <p>Обычная задача для скрипта: навести порядок в папке загрузок. Каждый файл отправляется в папку по своему расширению.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Сортировка загрузок</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>from pathlib import Path
+
+inbox = Path("inbox")
+inbox.mkdir(exist_ok=True)
+for name in ["Отчёт.PDF", "фото 1.jpg", "фото 2.jpg", "заметка.txt"]:
+    (inbox / name).write_text("…", encoding="utf-8")
+
+for file in sorted(inbox.iterdir()):
+    if file.is_file():
+        folder = inbox / file.suffix.lower().lstrip(".")   # pdf, jpg, txt
+        folder.mkdir(exist_ok=True)
+        file.rename(folder / file.name)                    # переместить
+
+for folder in sorted(inbox.iterdir()):
+    print(folder.name, sorted(p.name for p in folder.iterdir()))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>rename</code> переносит файл по новому пути. Если там уже есть файл с таким именем, на Windows будет ошибка, а в Linux и macOS старый файл заменится.</li>
+            <li>Список файлов взят через <code>sorted</code> заранее: так безопасно двигать файлы, пока идёт цикл.</li>
+            <li>Прежде чем запускать такой скрипт на настоящих файлах, проверьте его на копии папки.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Частые ошибки</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Файла нет, папка уже есть</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>from pathlib import Path
+
+try:
+    Path("settings.toml").read_text(encoding="utf-8")
+except FileNotFoundError as error:
+    print("Нет файла:", error.filename)
+
+config = Path("settings.toml")
+text = config.read_text(encoding="utf-8") if config.exists() else "debug = false"
+print(text)
+
+Path("drafts").mkdir(exist_ok=True)
+try:
+    Path("drafts").mkdir()                 # второй раз без exist_ok
+except FileExistsError:
+    print("Папка уже есть: добавьте exist_ok=True")</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Чтение несуществующего файла даёт <code>FileNotFoundError</code>. Либо ловите ошибку в <code>try</code>, либо проверяйте <code>exists()</code> и берите значение по умолчанию.</li>
+            <li>Повторный <code>mkdir()</code> без <code>exist_ok=True</code> даёт <code>FileExistsError</code>.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>Файл не находится, хотя он рядом со скриптом</summary>
+              <p>Относительный путь считается от папки, из которой запустили программу, а не от папки скрипта. Путь от скрипта: <code>Path(__file__).parent / "data.txt"</code>.</p>
+            </details>
+            <details>
+              <summary>UnicodeDecodeError при чтении</summary>
+              <p>Файл сохранён в другой кодировке. Чаще всего помогает явное <code>encoding="utf-8"</code>, а для старых файлов из Windows — <code>encoding="cp1251"</code>.</p>
+            </details>
+            <details>
+              <summary>Путь с обратными косыми в строке</summary>
+              <p>В строке <code>"C:\new\table.txt"</code> сочетания <code>\n</code> и <code>\t</code> превращаются в перенос строки и табуляцию. Пишите сырую строку <code>r"C:\new\table.txt"</code>, прямые косые <code>"C:/new/table.txt"</code> или собирайте путь через <code>/</code>.</p>
+            </details>
+            <details>
+              <summary>PermissionError</summary>
+              <p>Нет прав на файл или папку, или файл открыт в другой программе (на Windows — например, в Excel). Закройте файл или выберите другую папку.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Источники</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/library/pathlib.html" rel="noopener">pathlib — Object-oriented filesystem paths</a> — модуль pathlib (на английском).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Дальше: CSV и таблицы</h2>
+              <p class="lead cta-lead">Самый частый формат файлов с данными — таблицы. Прочитать их и посчитать итоги поможет модуль csv.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="csv.html">Открыть раздел</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-04">04.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+</body>
+</html>
