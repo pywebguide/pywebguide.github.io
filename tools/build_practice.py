@@ -145,6 +145,14 @@ SECTIONS = [
                  "en": "JOIN, GROUP BY and transactions: build a report from several tables and do not lose data halfway."},
         "tasks": ["join_authors", "post_stats", "posts_page", "post_counts", "top_authors", "upsert", "add_posts", "by_tag", "related"],
     },
+    {
+        "id": "dates",
+        "title": {"ru": "Даты и время", "kk": "Күндер мен уақыт", "en": "Dates and time"},
+        "lead": {"ru": "Возраст, «5 минут назад», часовые пояса и рабочие дни: модуль datetime в задачах, которые есть почти на каждом сайте.",
+                 "kk": "Жас, «5 минут бұрын», уақыт белдеулері және жұмыс күндері: datetime модулі әр сайтта дерлік кездесетін есептерде.",
+                 "en": "Age, “5 minutes ago”, time zones and working days: the datetime module in tasks that almost every site has."},
+        "tasks": ["is_weekend", "human_date", "duration", "age", "time_ago", "to_local", "month_end", "add_workdays", "free_slots"],
+    },
 ]
 
 TASKS = {
@@ -2181,6 +2189,151 @@ TASKS = {
                  "case('related(db, 3)', [\"Flask\", \"Django\", \"CSS\"])\n"
                  "case('related(db, 4)', [\"Flask\", \"Django\", \"FastAPI\"], \"При равном числе общих тегов — по id\")\n"
                  "case('related(db, 99)', [])",
+    },
+    "is_weekend": {
+        "level": "easy",
+        "title": {"ru": "Выходной или нет"},
+        "text": {"ru": "Напишите <code>is_weekend(text)</code>: дата приходит строкой <code>ГГГГ-ММ-ДД</code>. Верните <code>True</code>, если это суббота или воскресенье."},
+        "starter": "from datetime import date\n\ndef is_weekend(text):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>date.fromisoformat(\"2026-12-04\")</code> превращает строку в дату.",
+            "<code>.weekday()</code> даёт номер дня недели: понедельник — 0, суббота — 5, воскресенье — 6.",
+        ]},
+        "solution": "from datetime import date\n\ndef is_weekend(text):\n    return date.fromisoformat(text).weekday() >= 5",
+        "tests": "case('is_weekend(\"2026-12-05\")', True, \"5 декабря 2026 года — суббота\")\n"
+                 "case('is_weekend(\"2026-12-06\")', True)\n"
+                 "case('is_weekend(\"2026-12-07\")', False)\n"
+                 "case('is_weekend(\"2026-12-04\")', False, \"Пятница — ещё рабочий день\")",
+    },
+    "human_date": {
+        "level": "easy",
+        "title": {"ru": "Дата для людей"},
+        "text": {"ru": "Напишите <code>human_date(dt)</code>: превратите объект <code>datetime</code> в строку вида <code>04.12.2026 09:05</code> — день, месяц и год через точку, затем часы и минуты, всё с ведущими нулями."},
+        "starter": "from datetime import datetime\n\ndef human_date(dt):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>dt.strftime(шаблон)</code> собирает строку по шаблону.",
+            "<code>%d</code> — день, <code>%m</code> — месяц, <code>%Y</code> — год из четырёх цифр, <code>%H</code> — часы, <code>%M</code> — минуты. Все с ведущим нулём.",
+        ]},
+        "solution": "from datetime import datetime\n\ndef human_date(dt):\n    return dt.strftime(\"%d.%m.%Y %H:%M\")",
+        "tests": "case('human_date(datetime(2026, 12, 4, 9, 5))', \"04.12.2026 09:05\", \"Ведущие нули: %d, %m, %H, %M\")\n"
+                 "case('human_date(datetime(2027, 1, 31, 23, 59))', \"31.01.2027 23:59\")",
+    },
+    "duration": {
+        "level": "easy",
+        "title": {"ru": "Длительность видео"},
+        "text": {"ru": "Напишите <code>format_duration(seconds)</code>: превратите число секунд в строку <code>Ч:ММ:СС</code>. Минуты и секунды — всегда двумя цифрами, часы — как есть."},
+        "starter": "def format_duration(seconds):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>divmod(a, b)</code> возвращает сразу частное и остаток: <code>minutes, seconds = divmod(seconds, 60)</code>.",
+            "Так же из минут получаются часы. Две цифры с нулём даёт f-строка: <code>f\"{minutes:02}\"</code>.",
+        ]},
+        "solution": "def format_duration(seconds):\n    minutes, seconds = divmod(seconds, 60)\n    hours, minutes = divmod(minutes, 60)\n    return f\"{hours}:{minutes:02}:{seconds:02}\"",
+        "tests": "case('format_duration(3723)', \"1:02:03\")\n"
+                 "case('format_duration(59)', \"0:00:59\", \"Меньше минуты: часы и минуты — нули\")\n"
+                 "case('format_duration(36000)', \"10:00:00\", \"Часы могут быть двузначными\")",
+    },
+    "age": {
+        "level": "medium",
+        "title": {"ru": "Полных лет"},
+        "text": {"ru": "Напишите <code>age(birth, today)</code>: обе даты — объекты <code>date</code>. Верните, сколько полных лет исполнилось человеку на дату <code>today</code>."},
+        "starter": "from datetime import date\n\ndef age(birth, today):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Деление дней на 365 ошибается: в году бывает 366 дней.",
+            "Начните с разницы лет: <code>today.year - birth.year</code>. Если день рождения в этом году ещё не наступил, вычтите 1.",
+            "«Ещё не наступил» — это <code>(today.month, today.day) &lt; (birth.month, birth.day)</code>: кортежи сравниваются по порядку.",
+        ]},
+        "solution": "from datetime import date\n\ndef age(birth, today):\n    years = today.year - birth.year\n    if (today.month, today.day) < (birth.month, birth.day):\n        years -= 1\n    return years",
+        "tests": "case('age(date(2007, 3, 15), date(2026, 12, 4))', 19)\n"
+                 "case('age(date(2007, 12, 5), date(2026, 12, 4))', 18, \"День рождения в этом году ещё не наступил\")\n"
+                 "case('age(date(2007, 12, 4), date(2026, 12, 4))', 19, \"В день рождения год уже прибавился\")\n"
+                 "case('age(date(2008, 2, 29), date(2026, 2, 28))', 17, \"Родился 29 февраля: 28 февраля день рождения ещё не наступил\")\n"
+                 "case('age(date(2008, 2, 29), date(2026, 3, 1))', 18)",
+    },
+    "time_ago": {
+        "level": "medium",
+        "title": {"ru": "Сколько времени назад"},
+        "text": {"ru": "Под комментарием пишут, когда он оставлен. Напишите <code>time_ago(then, now)</code>: если прошло меньше минуты, верните <code>now</code>, меньше часа — минуты (<code>5m</code>), меньше суток — часы (<code>3h</code>), иначе — дни (<code>2d</code>). Числа округляйте вниз."},
+        "starter": "from datetime import datetime\n\ndef time_ago(then, now):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Разность двух <code>datetime</code> — объект <code>timedelta</code>.",
+            "<code>.seconds</code> у <code>timedelta</code> — только секунды внутри последних суток, дни туда не входят. Всё время целиком даёт <code>.total_seconds()</code>.",
+            "Целая часть: <code>int(seconds // 60)</code>, <code>int(seconds // 3600)</code>, <code>int(seconds // 86400)</code>.",
+        ]},
+        "solution": "from datetime import datetime\n\ndef time_ago(then, now):\n    seconds = (now - then).total_seconds()\n    if seconds < 60:\n        return \"now\"\n    if seconds < 3600:\n        return f\"{int(seconds // 60)}m\"\n    if seconds < 86400:\n        return f\"{int(seconds // 3600)}h\"\n    return f\"{int(seconds // 86400)}d\"",
+        "tests": "NOW = datetime(2026, 12, 4, 12, 0)\n"
+                 "case('time_ago(datetime(2026, 12, 4, 11, 59, 30), NOW)', \"now\")\n"
+                 "case('time_ago(datetime(2026, 12, 4, 11, 55), NOW)', \"5m\")\n"
+                 "case('time_ago(datetime(2026, 12, 4, 9, 1), NOW)', \"2h\", \"2 часа 59 минут — это ещё 2h: округляйте вниз\")\n"
+                 "case('time_ago(datetime(2026, 12, 3, 12, 0, 1), NOW)', \"23h\", \"Меньше суток — ещё часы\")\n"
+                 "case('time_ago(datetime(2026, 12, 1, 12, 0), NOW)', \"3d\", \"Дни не входят в .seconds: берите .total_seconds()\")",
+    },
+    "to_local": {
+        "level": "medium",
+        "title": {"ru": "Время в другом поясе"},
+        "text": {"ru": "Сервер хранит время с часовым поясом, например <code>2026-12-04T18:30:00+00:00</code>. Напишите <code>to_local(text, offset_hours)</code>: переведите это время в пояс со сдвигом <code>offset_hours</code> часов от UTC и верните строку в том же формате."},
+        "starter": "from datetime import datetime, timedelta, timezone\n\ndef to_local(text, offset_hours):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>datetime.fromisoformat(text)</code> читает строку вместе с поясом.",
+            "Пояс со сдвигом: <code>timezone(timedelta(hours=offset_hours))</code>. Перевод — <code>dt.astimezone(пояс)</code>: момент времени тот же, меняются часы и сдвиг.",
+            "Обратно в строку — <code>.isoformat()</code>.",
+        ]},
+        "solution": "from datetime import datetime, timedelta, timezone\n\ndef to_local(text, offset_hours):\n    zone = timezone(timedelta(hours=offset_hours))\n    return datetime.fromisoformat(text).astimezone(zone).isoformat()",
+        "tests": "case('to_local(\"2026-12-04T18:30:00+00:00\", 5)', \"2026-12-04T23:30:00+05:00\")\n"
+                 "case('to_local(\"2026-12-04T22:00:00+00:00\", 5)', \"2026-12-05T03:00:00+05:00\", \"Вместе со временем может смениться и дата\")\n"
+                 "case('to_local(\"2026-12-04T10:00:00+05:00\", 0)', \"2026-12-04T05:00:00+00:00\")\n"
+                 "case('to_local(\"2026-12-04T23:30:00+05:00\", -5)', \"2026-12-04T13:30:00-05:00\", \"Сдвиг бывает отрицательным\")",
+    },
+    "month_end": {
+        "level": "medium",
+        "title": {"ru": "Последний день месяца"},
+        "text": {"ru": "Счёт выставляют в последний день месяца. Напишите <code>month_end(d)</code>: для даты <code>d</code> верните дату последнего дня её месяца."},
+        "starter": "from datetime import date\n\ndef month_end(d):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>calendar.monthrange(year, month)</code> возвращает пару: день недели первого числа и число дней в месяце.",
+            "Дату с другим днём делает <code>d.replace(day=...)</code>.",
+            "Без <code>calendar</code>: возьмите первое число следующего месяца и вычтите <code>timedelta(days=1)</code>. Не забудьте про декабрь.",
+        ]},
+        "solution": "import calendar\nfrom datetime import date\n\ndef month_end(d):\n    days = calendar.monthrange(d.year, d.month)[1]\n    return d.replace(day=days)",
+        "tests": "case('month_end(date(2026, 2, 10))', date(2026, 2, 28))\n"
+                 "case('month_end(date(2028, 2, 1))', date(2028, 2, 29), \"2028 год високосный\")\n"
+                 "case('month_end(date(2026, 12, 4))', date(2026, 12, 31), \"Декабрь: следующий месяц уже в другом году\")\n"
+                 "case('month_end(date(2026, 4, 30))', date(2026, 4, 30))",
+    },
+    "add_workdays": {
+        "level": "medium",
+        "title": {"ru": "Срок в рабочих днях"},
+        "text": {"ru": "Доставка занимает <code>n</code> рабочих дней. Напишите <code>add_workdays(start, n)</code>: верните дату, которая наступит через <code>n</code> рабочих дней после <code>start</code>. Суббота и воскресенье не считаются. При <code>n = 0</code> верните <code>start</code>."},
+        "starter": "from datetime import date, timedelta\n\ndef add_workdays(start, n):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Идите по одному дню: <code>day += timedelta(days=1)</code>.",
+            "Считайте только дни, у которых <code>day.weekday() &lt; 5</code>. Остановитесь, когда насчитали <code>n</code>.",
+        ]},
+        "solution": "from datetime import date, timedelta\n\ndef add_workdays(start, n):\n    day = start\n    while n > 0:\n        day += timedelta(days=1)\n        if day.weekday() < 5:\n            n -= 1\n    return day",
+        "tests": "case('add_workdays(date(2026, 12, 2), 2)', date(2026, 12, 4))\n"
+                 "case('add_workdays(date(2026, 12, 4), 1)', date(2026, 12, 7), \"Из пятницы через один рабочий день — понедельник\")\n"
+                 "case('add_workdays(date(2026, 12, 4), 5)', date(2026, 12, 11))\n"
+                 "case('add_workdays(date(2026, 12, 5), 1)', date(2026, 12, 7), \"Из субботы — тоже понедельник\")\n"
+                 "case('add_workdays(date(2026, 12, 4), 0)', date(2026, 12, 4))",
+    },
+    "free_slots": {
+        "level": "hard",
+        "title": {"ru": "Свободное время в календаре"},
+        "text": {"ru": "Встречи заданы парами <code>(начало, конец)</code> в виде строк <code>ЧЧ:ММ</code> с ведущим нулём, поэтому их можно сравнивать как строки. Встречи могут идти в любом порядке и пересекаться. Напишите <code>free_slots(busy, start=\"09:00\", end=\"18:00\")</code>: верните свободные промежутки рабочего дня от <code>start</code> до <code>end</code> списком пар по порядку."},
+        "starter": "def free_slots(busy, start=\"09:00\", end=\"18:00\"):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Сначала отсортируйте встречи: <code>sorted(busy)</code> — по началу.",
+            "Храните <code>current</code> — момент, до которого день уже занят или разобран. Если встреча начинается позже <code>current</code>, между ними — свободный промежуток.",
+            "После встречи <code>current = max(current, конец встречи)</code>: встреча внутри другой не должна отодвигать конец назад.",
+            "Не выходите за <code>end</code>: промежуток обрезает <code>min(начало встречи, end)</code>, а после цикла добавьте остаток дня, если он есть.",
+        ]},
+        "solution": "def free_slots(busy, start=\"09:00\", end=\"18:00\"):\n    slots = []\n    current = start\n    for meeting_start, meeting_end in sorted(busy):\n        if current >= end:\n            break\n        if meeting_start > current:\n            slots.append((current, min(meeting_start, end)))\n        current = max(current, meeting_end)\n    if current < end:\n        slots.append((current, end))\n    return slots",
+        "tests": "case('free_slots([(\"10:00\", \"11:00\"), (\"13:00\", \"14:30\")])', [(\"09:00\", \"10:00\"), (\"11:00\", \"13:00\"), (\"14:30\", \"18:00\")])\n"
+                 "case('free_slots([(\"13:00\", \"14:00\"), (\"09:00\", \"12:00\")])', [(\"12:00\", \"13:00\"), (\"14:00\", \"18:00\")], \"Встречи приходят в любом порядке: сначала sorted()\")\n"
+                 "case('free_slots([(\"10:00\", \"12:00\"), (\"11:00\", \"13:00\")])', [(\"09:00\", \"10:00\"), (\"13:00\", \"18:00\")], \"Встречи могут пересекаться\")\n"
+                 "case('free_slots([(\"10:00\", \"15:00\"), (\"11:00\", \"12:00\")])', [(\"09:00\", \"10:00\"), (\"15:00\", \"18:00\")], \"Встреча внутри другой не отодвигает конец назад: max()\")\n"
+                 "case('free_slots([(\"08:00\", \"09:30\"), (\"17:00\", \"19:00\")])', [(\"09:30\", \"17:00\")], \"Время до start и после end не считается\")\n"
+                 "case('free_slots([])', [(\"09:00\", \"18:00\")])\n"
+                 "case('free_slots([(\"09:00\", \"18:00\")])', [])",
     },
 }
 

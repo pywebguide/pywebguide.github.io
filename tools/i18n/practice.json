@@ -1035,6 +1035,84 @@
      "<code>a.post_id = ?</code> — біздің пост, <code>b.post_id != a.post_id</code> — басқалары.",
      "<code>GROUP BY b.post_id</code> мен <code>COUNT(*)</code> ортақ тегтер санын береді. Реті: <code>ORDER BY COUNT(*) DESC, b.post_id</code>."
     ]
+   },
+   "is_weekend": {
+    "title": "Демалыс па, жоқ па",
+    "text": "<code>is_weekend(text)</code> функциясын жазыңыз: күн <code>ЖЖЖЖ-АА-КК</code> жолы түрінде келеді. Бұл сенбі немесе жексенбі болса, <code>True</code> қайтарыңыз.",
+    "hints": [
+     "<code>date.fromisoformat(\"2026-12-04\")</code> жолды күнге айналдырады.",
+     "<code>.weekday()</code> апта күнінің нөмірін береді: дүйсенбі — 0, сенбі — 5, жексенбі — 6."
+    ]
+   },
+   "human_date": {
+    "title": "Адамдарға арналған күн",
+    "text": "<code>human_date(dt)</code> функциясын жазыңыз: <code>datetime</code> объектісін <code>04.12.2026 09:05</code> түріндегі жолға айналдырыңыз — нүкте арқылы күн, ай және жыл, содан кейін сағат пен минут, бәрі алдыңғы нөлдерімен.",
+    "hints": [
+     "<code>dt.strftime(үлгі)</code> жолды үлгі бойынша құрастырады.",
+     "<code>%d</code> — күн, <code>%m</code> — ай, <code>%Y</code> — төрт цифрлы жыл, <code>%H</code> — сағат, <code>%M</code> — минут. Бәрі алдыңғы нөлмен."
+    ]
+   },
+   "duration": {
+    "title": "Бейненің ұзақтығы",
+    "text": "<code>format_duration(seconds)</code> функциясын жазыңыз: секундтар санын <code>С:ММ:СС</code> жолына айналдырыңыз. Минуттар мен секундтар әрқашан екі цифрмен, ал сағаттар сол күйінде жазылады.",
+    "hints": [
+     "<code>divmod(a, b)</code> бөлінді мен қалдықты бірден қайтарады: <code>minutes, seconds = divmod(seconds, 60)</code>.",
+     "Минуттардан сағаттар да осылай шығады. Нөлі бар екі цифрды f-жол береді: <code>f\"{minutes:02}\"</code>."
+    ]
+   },
+   "age": {
+    "title": "Толық жас",
+    "text": "<code>age(birth, today)</code> функциясын жазыңыз: екі күн де <code>date</code> объектілері. <code>today</code> күніне адамның неше толық жасқа толғанын қайтарыңыз.",
+    "hints": [
+     "Күндерді 365-ке бөлу қателеседі: жылда 366 күн болуы мүмкін.",
+     "Жылдар айырмасынан бастаңыз: <code>today.year - birth.year</code>. Биыл туған күн әлі келмесе, 1 азайтыңыз.",
+     "«Әлі келмеді» — бұл <code>(today.month, today.day) &lt; (birth.month, birth.day)</code>: кортеждер ретімен салыстырылады."
+    ]
+   },
+   "time_ago": {
+    "title": "Қанша уақыт бұрын",
+    "text": "Пікірдің астында оның қашан қалдырылғаны жазылады. <code>time_ago(then, now)</code> функциясын жазыңыз: бір минуттан аз уақыт өтсе, <code>now</code>, бір сағаттан аз болса — минуттар (<code>5m</code>), бір тәуліктен аз болса — сағаттар (<code>3h</code>), әйтпесе — күндер (<code>2d</code>) қайтарыңыз. Сандарды төменге дөңгелектеңіз.",
+    "hints": [
+     "Екі <code>datetime</code> айырмасы — <code>timedelta</code> объектісі.",
+     "<code>timedelta</code> объектісіндегі <code>.seconds</code> — соңғы тәулік ішіндегі секундтар ғана, күндер оған кірмейді. Бүкіл уақытты <code>.total_seconds()</code> береді.",
+     "Бүтін бөлігі: <code>int(seconds // 60)</code>, <code>int(seconds // 3600)</code>, <code>int(seconds // 86400)</code>."
+    ]
+   },
+   "to_local": {
+    "title": "Басқа белдеудегі уақыт",
+    "text": "Сервер уақытты уақыт белдеуімен сақтайды, мысалы <code>2026-12-04T18:30:00+00:00</code>. <code>to_local(text, offset_hours)</code> функциясын жазыңыз: бұл уақытты UTC-тен <code>offset_hours</code> сағатқа ығысқан белдеуге ауыстырып, сол форматтағы жолды қайтарыңыз.",
+    "hints": [
+     "<code>datetime.fromisoformat(text)</code> жолды белдеуімен бірге оқиды.",
+     "Ығысуы бар белдеу: <code>timezone(timedelta(hours=offset_hours))</code>. Ауыстыру — <code>dt.astimezone(белдеу)</code>: уақыт сәті сол күйінде қалады, сағаттар мен ығысу өзгереді.",
+     "Қайтадан жолға — <code>.isoformat()</code>."
+    ]
+   },
+   "month_end": {
+    "title": "Айдың соңғы күні",
+    "text": "Шот айдың соңғы күні жасалады. <code>month_end(d)</code> функциясын жазыңыз: <code>d</code> күні үшін оның айының соңғы күнін қайтарыңыз.",
+    "hints": [
+     "<code>calendar.monthrange(year, month)</code> жұп қайтарады: бірінші күннің апта күні және айдағы күндер саны.",
+     "Басқа күні бар күнді <code>d.replace(day=...)</code> жасайды.",
+     "<code>calendar</code> қолданбай: келесі айдың бірінші күнін алып, <code>timedelta(days=1)</code> азайтыңыз. Желтоқсанды ұмытпаңыз."
+    ]
+   },
+   "add_workdays": {
+    "title": "Жұмыс күндеріндегі мерзім",
+    "text": "Жеткізу <code>n</code> жұмыс күніне созылады. <code>add_workdays(start, n)</code> функциясын жазыңыз: <code>start</code> күнінен кейін <code>n</code> жұмыс күні өткенде келетін күнді қайтарыңыз. Сенбі мен жексенбі саналмайды. <code>n = 0</code> болса, <code>start</code> қайтарыңыз.",
+    "hints": [
+     "Бір-бір күннен жүріңіз: <code>day += timedelta(days=1)</code>.",
+     "Тек <code>day.weekday() &lt; 5</code> болатын күндерді санаңыз. <code>n</code> санағанда тоқтаңыз."
+    ]
+   },
+   "free_slots": {
+    "title": "Күнтізбедегі бос уақыт",
+    "text": "Кездесулер алдыңғы нөлі бар <code>СС:ММ</code> жолдарынан тұратын <code>(басы, соңы)</code> жұптарымен берілген, сондықтан оларды жол ретінде салыстыруға болады. Кездесулер кез келген ретпен келіп, қиылысуы мүмкін. <code>free_slots(busy, start=\"09:00\", end=\"18:00\")</code> функциясын жазыңыз: <code>start</code>-тан <code>end</code>-ке дейінгі жұмыс күнінің бос аралықтарын ретімен жұптар тізімі түрінде қайтарыңыз.",
+    "hints": [
+     "Алдымен кездесулерді сұрыптаңыз: <code>sorted(busy)</code> — басы бойынша.",
+     "<code>current</code> сақтаңыз — күн қай сәтке дейін бос емес немесе қаралып қойған. Кездесу <code>current</code>-тан кешірек басталса, олардың арасында бос аралық бар.",
+     "Кездесуден кейін <code>current = max(current, кездесудің соңы)</code>: басқасының ішіндегі кездесу соңын кері жылжытпауы керек.",
+     "<code>end</code> шегінен шықпаңыз: аралықты <code>min(кездесудің басы, end)</code> қиып тастайды, ал циклден кейін күннің қалғанын, бар болса, қосыңыз."
+    ]
    }
   },
   "code": [
@@ -2213,6 +2291,90 @@
    [
     "\"При равном числе общих тегов — по id\"",
     "\"Ортақ тегтер саны тең болса — id бойынша\""
+   ],
+   [
+    "\"5 декабря 2026 года — суббота\"",
+    "\"2026 жылғы 5 желтоқсан — сенбі\""
+   ],
+   [
+    "\"Пятница — ещё рабочий день\"",
+    "\"Жұма — әлі жұмыс күні\""
+   ],
+   [
+    "\"Ведущие нули: %d, %m, %H, %M\"",
+    "\"Алдыңғы нөлдер: %d, %m, %H, %M\""
+   ],
+   [
+    "\"Меньше минуты: часы и минуты — нули\"",
+    "\"Бір минуттан аз: сағат пен минут — нөл\""
+   ],
+   [
+    "\"Часы могут быть двузначными\"",
+    "\"Сағат екі таңбалы болуы мүмкін\""
+   ],
+   [
+    "\"День рождения в этом году ещё не наступил\"",
+    "\"Биыл туған күн әлі келмеді\""
+   ],
+   [
+    "\"В день рождения год уже прибавился\"",
+    "\"Туған күні жыл қосылып қойған\""
+   ],
+   [
+    "\"Родился 29 февраля: 28 февраля день рождения ещё не наступил\"",
+    "\"29 ақпанда туған: 28 ақпанда туған күн әлі келмеген\""
+   ],
+   [
+    "\"2 часа 59 минут — это ещё 2h: округляйте вниз\"",
+    "\"2 сағат 59 минут — әлі 2h: төменге дөңгелектеңіз\""
+   ],
+   [
+    "\"Меньше суток — ещё часы\"",
+    "\"Бір тәуліктен аз — әлі сағаттар\""
+   ],
+   [
+    "\"Дни не входят в .seconds: берите .total_seconds()\"",
+    "\"Күндер .seconds ішіне кірмейді: .total_seconds() алыңыз\""
+   ],
+   [
+    "\"Вместе со временем может смениться и дата\"",
+    "\"Уақытпен бірге күн де ауысуы мүмкін\""
+   ],
+   [
+    "\"Сдвиг бывает отрицательным\"",
+    "\"Ығысу теріс болуы мүмкін\""
+   ],
+   [
+    "\"2028 год високосный\"",
+    "\"2028 жыл — кібісе жыл\""
+   ],
+   [
+    "\"Декабрь: следующий месяц уже в другом году\"",
+    "\"Желтоқсан: келесі ай басқа жылда\""
+   ],
+   [
+    "\"Из пятницы через один рабочий день — понедельник\"",
+    "\"Жұмадан бір жұмыс күнінен кейін — дүйсенбі\""
+   ],
+   [
+    "\"Из субботы — тоже понедельник\"",
+    "\"Сенбіден де — дүйсенбі\""
+   ],
+   [
+    "\"Встречи приходят в любом порядке: сначала sorted()\"",
+    "\"Кездесулер кез келген ретпен келеді: алдымен sorted()\""
+   ],
+   [
+    "\"Встречи могут пересекаться\"",
+    "\"Кездесулер қиылысуы мүмкін\""
+   ],
+   [
+    "\"Встреча внутри другой не отодвигает конец назад: max()\"",
+    "\"Басқасының ішіндегі кездесу соңын кері жылжытпайды: max()\""
+   ],
+   [
+    "\"Время до start и после end не считается\"",
+    "\"start алдындағы және end кейінгі уақыт саналмайды\""
    ]
   ]
  },
@@ -3251,6 +3413,84 @@
      "A table can be joined with itself by giving it two names: <code>post_tags AS a JOIN post_tags AS b ON b.tag_id = a.tag_id</code>. A pair of rows is two posts with one tag.",
      "<code>a.post_id = ?</code> is our post, <code>b.post_id != a.post_id</code> are the others.",
      "<code>GROUP BY b.post_id</code> and <code>COUNT(*)</code> give the number of shared tags. The order: <code>ORDER BY COUNT(*) DESC, b.post_id</code>."
+    ]
+   },
+   "is_weekend": {
+    "title": "A day off or not",
+    "text": "Write <code>is_weekend(text)</code>: the date comes as a string <code>YYYY-MM-DD</code>. Return <code>True</code> if it is a Saturday or a Sunday.",
+    "hints": [
+     "<code>date.fromisoformat(\"2026-12-04\")</code> turns a string into a date.",
+     "<code>.weekday()</code> gives the number of the weekday: Monday is 0, Saturday 5, Sunday 6."
+    ]
+   },
+   "human_date": {
+    "title": "A date for people",
+    "text": "Write <code>human_date(dt)</code>: turn a <code>datetime</code> object into a string like <code>04.12.2026 09:05</code> — the day, month and year separated by dots, then hours and minutes, all with leading zeros.",
+    "hints": [
+     "<code>dt.strftime(pattern)</code> builds a string from a pattern.",
+     "<code>%d</code> is the day, <code>%m</code> the month, <code>%Y</code> the four-digit year, <code>%H</code> the hours, <code>%M</code> the minutes. All with a leading zero."
+    ]
+   },
+   "duration": {
+    "title": "Video length",
+    "text": "Write <code>format_duration(seconds)</code>: turn a number of seconds into a string <code>H:MM:SS</code>. Minutes and seconds always have two digits, hours as they are.",
+    "hints": [
+     "<code>divmod(a, b)</code> returns the quotient and the remainder at once: <code>minutes, seconds = divmod(seconds, 60)</code>.",
+     "Hours come out of minutes the same way. An f-string gives two digits with a zero: <code>f\"{minutes:02}\"</code>."
+    ]
+   },
+   "age": {
+    "title": "Full years",
+    "text": "Write <code>age(birth, today)</code>: both dates are <code>date</code> objects. Return how many full years old the person is on the date <code>today</code>.",
+    "hints": [
+     "Dividing days by 365 goes wrong: a year can have 366 days.",
+     "Start with the difference of years: <code>today.year - birth.year</code>. If the birthday has not come yet this year, subtract 1.",
+     "“Has not come yet” is <code>(today.month, today.day) &lt; (birth.month, birth.day)</code>: tuples are compared in order."
+    ]
+   },
+   "time_ago": {
+    "title": "How long ago",
+    "text": "A comment shows when it was posted. Write <code>time_ago(then, now)</code>: if less than a minute has passed, return <code>now</code>; less than an hour — minutes (<code>5m</code>); less than a day — hours (<code>3h</code>); otherwise — days (<code>2d</code>). Round the numbers down.",
+    "hints": [
+     "The difference of two <code>datetime</code> objects is a <code>timedelta</code> object.",
+     "<code>.seconds</code> of a <code>timedelta</code> is only the seconds within the last day; days are not included. <code>.total_seconds()</code> gives the whole time.",
+     "The whole part: <code>int(seconds // 60)</code>, <code>int(seconds // 3600)</code>, <code>int(seconds // 86400)</code>."
+    ]
+   },
+   "to_local": {
+    "title": "The time in another zone",
+    "text": "The server keeps time with a time zone, for example <code>2026-12-04T18:30:00+00:00</code>. Write <code>to_local(text, offset_hours)</code>: convert this time to the zone offset by <code>offset_hours</code> hours from UTC and return a string in the same format.",
+    "hints": [
+     "<code>datetime.fromisoformat(text)</code> reads the string together with the zone.",
+     "A zone with an offset: <code>timezone(timedelta(hours=offset_hours))</code>. The conversion is <code>dt.astimezone(zone)</code>: the moment stays the same, the hours and offset change.",
+     "Back to a string — <code>.isoformat()</code>."
+    ]
+   },
+   "month_end": {
+    "title": "The last day of the month",
+    "text": "An invoice is issued on the last day of the month. Write <code>month_end(d)</code>: for the date <code>d</code> return the date of the last day of its month.",
+    "hints": [
+     "<code>calendar.monthrange(year, month)</code> returns a pair: the weekday of the first day and the number of days in the month.",
+     "<code>d.replace(day=...)</code> makes a date with a different day.",
+     "Without <code>calendar</code>: take the first day of the next month and subtract <code>timedelta(days=1)</code>. Do not forget December."
+    ]
+   },
+   "add_workdays": {
+    "title": "A deadline in working days",
+    "text": "Delivery takes <code>n</code> working days. Write <code>add_workdays(start, n)</code>: return the date that comes <code>n</code> working days after <code>start</code>. Saturday and Sunday do not count. For <code>n = 0</code> return <code>start</code>.",
+    "hints": [
+     "Go one day at a time: <code>day += timedelta(days=1)</code>.",
+     "Count only the days with <code>day.weekday() &lt; 5</code>. Stop when you have counted <code>n</code>."
+    ]
+   },
+   "free_slots": {
+    "title": "Free time in a calendar",
+    "text": "Meetings are given as pairs <code>(start, end)</code> of strings <code>HH:MM</code> with a leading zero, so they can be compared as strings. Meetings may come in any order and overlap. Write <code>free_slots(busy, start=\"09:00\", end=\"18:00\")</code>: return the free gaps of the working day from <code>start</code> to <code>end</code> as a list of pairs in order.",
+    "hints": [
+     "First sort the meetings: <code>sorted(busy)</code> — by their start.",
+     "Keep <code>current</code> — the moment up to which the day is already busy or handled. If a meeting starts later than <code>current</code>, there is a free gap between them.",
+     "After a meeting <code>current = max(current, meeting end)</code>: a meeting inside another must not move the end back.",
+     "Do not go past <code>end</code>: <code>min(meeting start, end)</code> cuts the gap, and after the loop add the rest of the day if there is any."
     ]
    }
   },
@@ -4462,6 +4702,90 @@
    [
     "\"При равном числе общих тегов — по id\"",
     "\"With an equal number of shared tags — by id\""
+   ],
+   [
+    "\"5 декабря 2026 года — суббота\"",
+    "\"5 December 2026 is a Saturday\""
+   ],
+   [
+    "\"Пятница — ещё рабочий день\"",
+    "\"Friday is still a working day\""
+   ],
+   [
+    "\"Ведущие нули: %d, %m, %H, %M\"",
+    "\"Leading zeros: %d, %m, %H, %M\""
+   ],
+   [
+    "\"Меньше минуты: часы и минуты — нули\"",
+    "\"Less than a minute: hours and minutes are zeros\""
+   ],
+   [
+    "\"Часы могут быть двузначными\"",
+    "\"Hours may have two digits\""
+   ],
+   [
+    "\"День рождения в этом году ещё не наступил\"",
+    "\"The birthday has not come yet this year\""
+   ],
+   [
+    "\"В день рождения год уже прибавился\"",
+    "\"On the birthday the year has already been added\""
+   ],
+   [
+    "\"Родился 29 февраля: 28 февраля день рождения ещё не наступил\"",
+    "\"Born on 29 February: on 28 February the birthday has not come yet\""
+   ],
+   [
+    "\"2 часа 59 минут — это ещё 2h: округляйте вниз\"",
+    "\"2 hours 59 minutes is still 2h: round down\""
+   ],
+   [
+    "\"Меньше суток — ещё часы\"",
+    "\"Less than a day — still hours\""
+   ],
+   [
+    "\"Дни не входят в .seconds: берите .total_seconds()\"",
+    "\"Days are not part of .seconds: use .total_seconds()\""
+   ],
+   [
+    "\"Вместе со временем может смениться и дата\"",
+    "\"The date may change along with the time\""
+   ],
+   [
+    "\"Сдвиг бывает отрицательным\"",
+    "\"The offset can be negative\""
+   ],
+   [
+    "\"2028 год високосный\"",
+    "\"2028 is a leap year\""
+   ],
+   [
+    "\"Декабрь: следующий месяц уже в другом году\"",
+    "\"December: the next month is already in another year\""
+   ],
+   [
+    "\"Из пятницы через один рабочий день — понедельник\"",
+    "\"One working day after Friday is Monday\""
+   ],
+   [
+    "\"Из субботы — тоже понедельник\"",
+    "\"From Saturday it is Monday too\""
+   ],
+   [
+    "\"Встречи приходят в любом порядке: сначала sorted()\"",
+    "\"Meetings come in any order: sorted() first\""
+   ],
+   [
+    "\"Встречи могут пересекаться\"",
+    "\"Meetings may overlap\""
+   ],
+   [
+    "\"Встреча внутри другой не отодвигает конец назад: max()\"",
+    "\"A meeting inside another does not move the end back: max()\""
+   ],
+   [
+    "\"Время до start и после end не считается\"",
+    "\"Time before start and after end does not count\""
    ]
   ]
  }
