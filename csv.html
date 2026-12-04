@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSV в Python: чтение и запись таблиц — PyWeb Guide</title>
+  <meta name="description" content="Модуль csv для начинающих: reader и DictReader, запись через DictWriter, файлы из Excel с точкой с запятой и BOM, простой отчёт по продажам. Примеры в браузере.">
+  <link rel="canonical" href="https://pywebguide.github.io/csv.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/csv.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/csv.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/csv.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/csv.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="CSV в Python: чтение и запись таблиц">
+  <meta property="og:description" content="Модуль csv для начинающих: reader и DictReader, запись через DictWriter, файлы из Excel с точкой с запятой и BOM, простой отчёт по продажам. Примеры в браузере.">
+  <meta property="og:url" content="https://pywebguide.github.io/csv.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/csv.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="CSV и таблицы — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/csv.png">
+  <meta name="twitter:image:alt" content="CSV и таблицы — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/csv.html#resource",
+     "name": "CSV: таблицы в Python",
+     "description": "Модуль csv для начинающих: reader и DictReader, запись через DictWriter, файлы из Excel с точкой с запятой и BOM, простой отчёт по продажам. Примеры в браузере.",
+     "url": "https://pywebguide.github.io/csv.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT25M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/ru/csv.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/csv.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "CSV и таблицы",
+       "item": "https://pywebguide.github.io/csv.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/csv.html#faq",
+     "url": "https://pywebguide.github.io/csv.html",
+     "inLanguage": "ru",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "Все значения в одном столбце",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Файл разделён точкой с запятой, а читаете вы с запятой по умолчанию: строка a;b превращается в ['a;b']. Укажите delimiter=\";\"."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "ValueError: invalid literal for int() with base 10: '1200,50'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "В числе десятичная запятая. Замените её на точку и переведите в дробное число: float(value.replace(\",\", \".\")) даёт 1200.5."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Пустые строки между записями в Excel",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Файл записали без newline=\"\". Документация модуля csv требует открывать файлы с этим параметром, иначе на Windows в конце строк появляется лишний символ \\r."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "В Excel вместо букв непонятные символы",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Excel не узнал кодировку. Сохраняйте файл с encoding=\"utf-8-sig\" или в Excel откройте его через «Данные → Из текстового/CSV-файла» и выберите UTF-8."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="orange" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="csv.html" aria-current="page">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="csv.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/csv.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/csv.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Хлебные крошки">
+          <a href="index.html">Главная</a>
+          <span aria-hidden="true">/</span>
+          <span>CSV и таблицы</span>
+        </nav>
+        <h1>CSV: таблицы в Python</h1>
+        <p class="lead">
+          CSV — простой текстовый формат таблиц: одна строка файла — одна строка таблицы, значения через запятую. Его открывают Excel и Google Таблицы, в нём выгружают заказы, оценки и отчёты. В Python с ним работает модуль <code>csv</code>. Около 20 минут.
+        </p>
+        <p class="note">Пригодится урок <a href="start-5.html#lesson-files">«Файлы»</a>. Примеры запускаются прямо на странице: файлы создаются в памяти браузера.</p>
+
+        <nav class="page-toc" aria-label="Содержание страницы">
+          <a href="#read">Чтение</a>
+          <a href="#dict">DictReader</a>
+          <a href="#write">Запись</a>
+          <a href="#excel">Excel</a>
+          <a href="#report">Отчёт</a>
+          <a href="#errors">Частые ошибки</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="read" aria-labelledby="read-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="read-title">Чтение: csv.reader</h2>
+            <p><code>csv.reader</code> разбирает файл на строки, а каждую строку — на список значений. Первая строка обычно заголовок: названия столбцов.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>orders.csv построчно</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import csv
+
+# создаём файл, чтобы было что читать
+with open("orders.csv", "w", encoding="utf-8", newline="") as file:
+    file.write("id,product,price,qty\n1,Чай,1200,2\n2,Кофе,2500,1\n3,Чай,1200,3\n")
+
+with open("orders.csv", encoding="utf-8", newline="") as file:
+    for row in csv.reader(file):
+        print(row)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Каждая строка — список строк: <code>['1', 'Чай', '1200', '2']</code>. Числа тоже приходят текстом.</li>
+            <li>Файл открывают с <code>newline=""</code>: так модуль <code>csv</code> сам разбирается с переносами строк, как требует его документация.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="dict" aria-labelledby="dict-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="dict-title">DictReader: столбцы по названию</h2>
+            <p><code>csv.DictReader</code> берёт названия столбцов из первой строки и отдаёт каждую строку словарём. Код читается понятнее: <code>row["price"]</code> вместо <code>row[2]</code>.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Сумма заказов</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import csv
+
+with open("orders.csv", "w", encoding="utf-8", newline="") as file:
+    file.write("id,product,price,qty\n1,Чай,1200,2\n2,Кофе,2500,1\n3,Чай,1200,3\n")
+
+total = 0
+with open("orders.csv", encoding="utf-8", newline="") as file:
+    for row in csv.DictReader(file):
+        amount = int(row["price"]) * int(row["qty"])  # из файла приходят строки
+        print(row["product"], amount)
+        total += amount
+print("Итого:", total)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Для каждого заказа печатается товар и сумма: <code>Чай 2400</code>, <code>Кофе 2500</code>, <code>Чай 3600</code>, в конце <code>Итого: 8500</code>.</li>
+            <li>Значения из файла — строки, поэтому перед умножением их переводят в числа: <code>int(row["price"])</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="write" aria-labelledby="write-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="write-title">Запись: DictWriter</h2>
+            <p><code>csv.DictWriter</code> записывает список словарей: <code>writeheader()</code> — строку заголовка, <code>writerows()</code> — все строки сразу.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>scores.csv из списка словарей</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import csv
+
+students = [
+    {"name": "Аян", "score": 87},
+    {"name": "Дана", "score": 92},
+    {"name": "Ерлан, мл.", "score": 78},  # запятая внутри значения
+]
+
+with open("scores.csv", "w", encoding="utf-8", newline="") as file:
+    writer = csv.DictWriter(file, fieldnames=["name", "score"])
+    writer.writeheader()
+    writer.writerows(students)
+
+print(open("scores.csv", encoding="utf-8").read())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>В файле появились заголовок <code>name,score</code> и три строки.</li>
+            <li>Значение с запятой модуль сам взял в кавычки: <code>"Ерлан, мл.",78</code>. Если склеивать строки вручную через <code>",".join(...)</code>, такая запятая сломает таблицу.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="excel" aria-labelledby="excel-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="excel-title">CSV для Excel</h2>
+            <p>В русской и казахской версии Excel дробные числа пишутся через запятую, поэтому столбцы в CSV часто разделяют точкой с запятой. Кодировка <code>utf-8-sig</code> добавляет в начало файла метку BOM: по ней Excel понимает, что файл в UTF-8.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Точка с запятой и BOM</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import csv
+
+rows = [["Товар", "Цена"], ["Чай", "1200,50"], ["Кофе", "2500"]]
+
+# для Excel: разделитель ; и кодировка utf-8-sig
+with open("for_excel.csv", "w", encoding="utf-8-sig", newline="") as file:
+    csv.writer(file, delimiter=";").writerows(rows)
+
+data = open("for_excel.csv", "rb").read()
+print(data[:3])  # первые три байта — метка BOM
+print(open("for_excel.csv", encoding="utf-8-sig").read())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Первые три байта файла — <code>b'\xef\xbb\xbf'</code>: это и есть метка BOM.</li>
+            <li>Значения разделены <code>;</code>, и цена <code>1200,50</code> осталась одним значением.</li>
+            <li>Читать такой файл нужно с теми же настройками: <code>csv.reader(file, delimiter=";")</code> и <code>encoding="utf-8-sig"</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="report" aria-labelledby="report-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="report-title">Отчёт: итоги по товарам</h2>
+            <p>Обычная задача: прочитать выгрузку и посчитать итоги по группам. Здесь пригодятся <code>defaultdict</code> и сортировка по ключу со страницы <a href="idioms.html">«Приёмы Python»</a> и модуль <code>statistics</code>.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Выручка по товарам</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import csv
+from collections import defaultdict
+from statistics import mean, median
+
+with open("orders.csv", "w", encoding="utf-8", newline="") as file:
+    file.write("id,product,price,qty\n1,Чай,1200,2\n2,Кофе,2500,1\n3,Чай,1200,3\n4,Сок,600,5\n")
+
+by_product = defaultdict(int)
+amounts = []
+with open("orders.csv", encoding="utf-8", newline="") as file:
+    for row in csv.DictReader(file):
+        amount = int(row["price"]) * int(row["qty"])
+        by_product[row["product"]] += amount
+        amounts.append(amount)
+
+for product, amount in sorted(by_product.items(), key=lambda item: item[1], reverse=True):
+    print(f"{product:&lt;6}{amount:&gt;8}")
+print("Средний заказ:", mean(amounts), "медиана:", median(amounts))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Товары отсортированы по выручке: <code>Чай 6000</code>, <code>Сок 3000</code>, <code>Кофе 2500</code>. Формат <code>:&lt;6</code> и <code>:&gt;8</code> выровнял столбцы.</li>
+            <li><code>mean</code> — среднее (<code>2875</code>), <code>median</code> — значение посередине (<code>2750.0</code>).</li>
+          </ul>
+          <p class="note stack-gap">Когда таблиц много и они связаны (заказы, товары, покупатели), удобнее база данных: см. <a href="databases.html">«Базы данных»</a>. Для больших таблиц есть библиотека pandas, но для начала хватает модуля <code>csv</code>.</p>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Частые ошибки</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Ошибка: невидимый BOM в названии столбца</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import csv
+
+# файл сохранили в Excel как «CSV UTF-8»: в начале метка BOM
+with open("from_excel.csv", "w", encoding="utf-8-sig", newline="") as file:
+    file.write("name;score\nАян;87\n")
+
+with open("from_excel.csv", encoding="utf-8", newline="") as file:
+    row = next(csv.DictReader(file, delimiter=";"))
+print(row)                      # ключ '\ufeffname', а не 'name'
+
+with open("from_excel.csv", encoding="utf-8-sig", newline="") as file:
+    row = next(csv.DictReader(file, delimiter=";"))
+print(row["name"])</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Файл из Excel прочитали с <code>encoding="utf-8"</code>: метка BOM попала в название первого столбца, ключ стал <code>'\ufeffname'</code>, и <code>row["name"]</code> выдал бы <code>KeyError: 'name'</code>.</li>
+            <li>С <code>encoding="utf-8-sig"</code> метка убирается, и ключ — просто <code>name</code>.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>Все значения в одном столбце</summary>
+              <p>Файл разделён точкой с запятой, а читаете вы с запятой по умолчанию: строка <code>a;b</code> превращается в <code>['a;b']</code>. Укажите <code>delimiter=";"</code>.</p>
+            </details>
+            <details>
+              <summary>ValueError: invalid literal for int() with base 10: '1200,50'</summary>
+              <p>В числе десятичная запятая. Замените её на точку и переведите в дробное число: <code>float(value.replace(",", "."))</code> даёт <code>1200.5</code>.</p>
+            </details>
+            <details>
+              <summary>Пустые строки между записями в Excel</summary>
+              <p>Файл записали без <code>newline=""</code>. Документация модуля <code>csv</code> требует открывать файлы с этим параметром, иначе на Windows в конце строк появляется лишний символ <code>\r</code>.</p>
+            </details>
+            <details>
+              <summary>В Excel вместо букв непонятные символы</summary>
+              <p>Excel не узнал кодировку. Сохраняйте файл с <code>encoding="utf-8-sig"</code> или в Excel откройте его через «Данные → Из текстового/CSV-файла» и выберите UTF-8.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Источники</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/library/csv.html" rel="noopener">csv — CSV File Reading and Writing</a> — модуль csv (на английском).</li>
+            <li><a href="https://docs.python.org/3/library/statistics.html" rel="noopener">statistics</a> — среднее, медиана и другие (на английском).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Дальше: базы данных</h2>
+              <p class="lead cta-lead">Когда таблиц несколько и они связаны между собой, данные хранят в базе: SQL, SQLite и ORM.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="databases.html">Открыть раздел</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-04">04.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+</body>
+</html>

@@ -1,0 +1,495 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из csv.html. Правьте tools/i18n/en.json, а не этот файл. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CSV in Python: reading and writing tables — PyWeb Guide</title>
+  <meta name="description" content="The csv module for beginners: reader and DictReader, writing with DictWriter, Excel files with semicolons and a BOM, and a simple sales report. Runs in browser.">
+  <link rel="canonical" href="https://pywebguide.github.io/en/csv.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/csv.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/csv.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/csv.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/csv.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="CSV in Python: reading and writing tables">
+  <meta property="og:description" content="The csv module for beginners: reader and DictReader, writing with DictWriter, Excel files with semicolons and a BOM, and a simple sales report. Runs in browser.">
+  <meta property="og:url" content="https://pywebguide.github.io/en/csv.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/csv.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="CSV and tables — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/en/csv.png">
+  <meta name="twitter:image:alt" content="CSV and tables — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/en/csv.html#resource",
+     "name": "CSV: tables in Python",
+     "description": "The csv module for beginners: reader and DictReader, writing with DictWriter, Excel files with semicolons and a BOM, and a simple sales report. Runs in browser.",
+     "url": "https://pywebguide.github.io/en/csv.html",
+     "inLanguage": "en",
+     "educationalLevel": "Beginner",
+     "learningResourceType": "Lesson",
+     "timeRequired": "PT25M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/en/csv.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/en/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "E. Zhanguzhin",
+      "url": "https://pywebguide.github.io/en/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/en/csv.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Home",
+       "item": "https://pywebguide.github.io/en/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "CSV and tables",
+       "item": "https://pywebguide.github.io/en/csv.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/en/csv.html#faq",
+     "url": "https://pywebguide.github.io/en/csv.html",
+     "inLanguage": "en",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "All values end up in one column",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The file is separated by semicolons, but you read it with the default comma: the row a;b turns into ['a;b']. Pass delimiter=\";\"."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "ValueError: invalid literal for int() with base 10: '1200,50'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The number has a decimal comma. Replace it with a dot and convert it to a float: float(value.replace(\",\", \".\")) gives 1200.5."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Blank lines between rows in Excel",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The file was written without newline=\"\". The csv module documentation requires opening files with this parameter, otherwise on Windows an extra \\r character appears at the end of the lines."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Excel shows strange symbols instead of letters",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Excel did not recognize the encoding. Save the file with encoding=\"utf-8-sig\", or in Excel open it via “Data → From Text/CSV” and choose UTF-8."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="orange" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">From scratch</a></li>
+          <li><a class="nav-link" href="course.html">Full course</a></li>
+          <li><a class="nav-link" href="project.html">First project</a></li>
+          <li><a class="nav-link" href="playground.html">Sandbox</a></li>
+          <li><a class="nav-link" href="glossary.html">Glossary</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">More <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Understand</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">About Python</a></li>
+              <li><a href="idioms.html">Python idioms</a></li>
+              <li><a href="types.html">Type hints</a></li>
+              <li><a href="async.html">Async</a></li>
+              <li><a href="regex.html">Regular expressions</a></li>
+              <li><a href="csv.html" aria-current="page">CSV and tables</a></li>
+              <li><a href="frameworks.html">Frameworks</a></li>
+              <li><a href="databases.html">Databases</a></li>
+              <li><a href="templates.html">Templates and forms</a></li>
+              <li><a href="auth.html">Authentication</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Debugging</a></li>
+              <li><a href="testing.html">Testing</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Build</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Setting up your computer</a></li>
+              <li><a href="django-next.html">Django next steps</a></li>
+              <li><a href="fastapi.html">API with FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram bot</a></li>
+              <li><a href="requests.html">External APIs</a></li>
+              <li><a href="parser.html">Web scraper</a></li>
+              <li><a href="project2.html">Second project</a></li>
+              <li><a href="deploy.html">Deployment</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Practice</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Exercises</a></li>
+              <li><a href="cheatsheet.html">Cheat sheet</a></li>
+              <li><a href="exam.html">Final test</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Site</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">My progress</a></li>
+              <li><a href="contacts.html">Contact</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Site language">
+            <a href="../csv.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="../kk/csv.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="csv.html" hreflang="en" lang="en" aria-current="true">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Light theme">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a> <span aria-hidden="true">/</span> <span>CSV and tables</span>
+        </nav>
+        <h1>CSV: tables in Python</h1>
+        <p class="lead">
+          CSV is a simple text format for tables: one line of the file is one row of the table, with values separated by commas. Excel and Google Sheets open it, and orders, grades and reports are often exported in it. In Python it is handled by the <code>csv</code> module. About 20 minutes.
+        </p>
+        <p class="note">The lesson <a href="start-5.html#lesson-files">“Files”</a> will help. The examples run right on the page: the files are created in the browser’s memory.</p>
+
+        <nav class="page-toc" aria-label="On this page">
+          <a href="#read">Reading</a> <a href="#dict">DictReader</a> <a href="#write">Writing</a> <a href="#excel">Excel</a> <a href="#report">Report</a> <a href="#errors">Common mistakes</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="read" aria-labelledby="read-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="read-title">Reading: csv.reader</h2>
+            <p><code>csv.reader</code> splits the file into rows and each row into a list of values. The first row is usually the header: the column names.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>orders.csv row by row</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>import csv
+
+# create a file so there is something to read
+with open("orders.csv", "w", encoding="utf-8", newline="") as file:
+    file.write("id,product,price,qty\n1,Tea,1200,2\n2,Coffee,2500,1\n3,Tea,1200,3\n")
+
+with open("orders.csv", encoding="utf-8", newline="") as file:
+    for row in csv.reader(file):
+        print(row)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Each row is a list of strings: <code>['1', 'Tea', '1200', '2']</code>. Numbers come as text too.</li>
+            <li>The file is opened with <code>newline=""</code>: this way the <code>csv</code> module handles line breaks itself, as its documentation requires.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="dict" aria-labelledby="dict-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="dict-title">DictReader: columns by name</h2>
+            <p><code>csv.DictReader</code> takes the column names from the first row and returns each row as a dictionary. The code is easier to read: <code>row["price"]</code> instead of <code>row[2]</code>.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Order totals</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>import csv
+
+with open("orders.csv", "w", encoding="utf-8", newline="") as file:
+    file.write("id,product,price,qty\n1,Tea,1200,2\n2,Coffee,2500,1\n3,Tea,1200,3\n")
+
+total = 0
+with open("orders.csv", encoding="utf-8", newline="") as file:
+    for row in csv.DictReader(file):
+        amount = int(row["price"]) * int(row["qty"])  # the file gives us strings
+        print(row["product"], amount)
+        total += amount
+print("Total:", total)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>For each order the product and the amount are printed: <code>Tea 2400</code>, <code>Coffee 2500</code>, <code>Tea 3600</code>, and at the end <code>Total: 8500</code>.</li>
+            <li>Values from the file are strings, so they are converted to numbers before multiplying: <code>int(row["price"])</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="write" aria-labelledby="write-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="write-title">Writing: DictWriter</h2>
+            <p><code>csv.DictWriter</code> writes a list of dictionaries: <code>writeheader()</code> writes the header row, <code>writerows()</code> writes all rows at once.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>scores.csv from a list of dictionaries</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>import csv
+
+students = [
+    {"name": "Ayan", "score": 87},
+    {"name": "Dana", "score": 92},
+    {"name": "Erlan, Jr.", "score": 78},  # a comma inside the value
+]
+
+with open("scores.csv", "w", encoding="utf-8", newline="") as file:
+    writer = csv.DictWriter(file, fieldnames=["name", "score"])
+    writer.writeheader()
+    writer.writerows(students)
+
+print(open("scores.csv", encoding="utf-8").read())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>The file now has the header <code>name,score</code> and three rows.</li>
+            <li>The module put the value with a comma in quotes by itself: <code>"Erlan, Jr.",78</code>. If you glue the rows together by hand with <code>",".join(...)</code>, such a comma breaks the table.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="excel" aria-labelledby="excel-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="excel-title">CSV for Excel</h2>
+            <p>In Russian, Kazakh and many European versions of Excel, decimal numbers are written with a comma, so CSV columns are often separated by semicolons. The <code>utf-8-sig</code> encoding adds a BOM mark at the start of the file: it tells Excel that the file is in UTF-8.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Semicolon and BOM</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>import csv
+
+rows = [["Product", "Price"], ["Tea", "1200,50"], ["Coffee", "2500"]]
+
+# for Excel: the ; separator and the utf-8-sig encoding
+with open("for_excel.csv", "w", encoding="utf-8-sig", newline="") as file:
+    csv.writer(file, delimiter=";").writerows(rows)
+
+data = open("for_excel.csv", "rb").read()
+print(data[:3])  # the first three bytes are the BOM mark
+print(open("for_excel.csv", encoding="utf-8-sig").read())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>The first three bytes of the file are <code>b'\xef\xbb\xbf'</code>: this is the BOM mark.</li>
+            <li>The values are separated by <code>;</code>, and the price <code>1200,50</code> stayed one value.</li>
+            <li>Read such a file with the same settings: <code>csv.reader(file, delimiter=";")</code> and <code>encoding="utf-8-sig"</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="report" aria-labelledby="report-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="report-title">Report: totals by product</h2>
+            <p>A typical task: read an export and count totals by group. Here <code>defaultdict</code> and sorting by key from the <a href="idioms.html">Python idioms</a> page come in handy, together with the <code>statistics</code> module.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Revenue by product</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>import csv
+from collections import defaultdict
+from statistics import mean, median
+
+with open("orders.csv", "w", encoding="utf-8", newline="") as file:
+    file.write("id,product,price,qty\n1,Tea,1200,2\n2,Coffee,2500,1\n3,Tea,1200,3\n4,Juice,600,5\n")
+
+by_product = defaultdict(int)
+amounts = []
+with open("orders.csv", encoding="utf-8", newline="") as file:
+    for row in csv.DictReader(file):
+        amount = int(row["price"]) * int(row["qty"])
+        by_product[row["product"]] += amount
+        amounts.append(amount)
+
+for product, amount in sorted(by_product.items(), key=lambda item: item[1], reverse=True):
+    print(f"{product:&lt;6}{amount:&gt;8}")
+print("Average order:", mean(amounts), "median:", median(amounts))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>The products are sorted by revenue: <code>Tea 6000</code>, <code>Juice 3000</code>, <code>Coffee 2500</code>. The <code>:&lt;6</code> and <code>:&gt;8</code> formats lined up the columns.</li>
+            <li><code>mean</code> is the average (<code>2875</code>), <code>median</code> is the middle value (<code>2750.0</code>).</li>
+          </ul>
+          <p class="note stack-gap">When there are many related tables (orders, products, customers), a database is more convenient: see <a href="databases.html">Databases</a>. For large tables there is the pandas library, but the <code>csv</code> module is enough to start with.</p>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Common mistakes</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Mistake: an invisible BOM in the column name</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>import csv
+
+# the file was saved in Excel as “CSV UTF-8”: a BOM mark at the start
+with open("from_excel.csv", "w", encoding="utf-8-sig", newline="") as file:
+    file.write("name;score\nAyan;87\n")
+
+with open("from_excel.csv", encoding="utf-8", newline="") as file:
+    row = next(csv.DictReader(file, delimiter=";"))
+print(row)                      # the key is '\ufeffname', not 'name'
+
+with open("from_excel.csv", encoding="utf-8-sig", newline="") as file:
+    row = next(csv.DictReader(file, delimiter=";"))
+print(row["name"])</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>A file from Excel was read with <code>encoding="utf-8"</code>: the BOM mark got into the name of the first column, the key became <code>'\ufeffname'</code>, and <code>row["name"]</code> would raise <code>KeyError: 'name'</code>.</li>
+            <li>With <code>encoding="utf-8-sig"</code> the mark is removed, and the key is just <code>name</code>.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>All values end up in one column</summary>
+              <p>The file is separated by semicolons, but you read it with the default comma: the row <code>a;b</code> turns into <code>['a;b']</code>. Pass <code>delimiter=";"</code>.</p>
+            </details>
+            <details>
+              <summary>ValueError: invalid literal for int() with base 10: '1200,50'</summary>
+              <p>The number has a decimal comma. Replace it with a dot and convert it to a float: <code>float(value.replace(",", "."))</code> gives <code>1200.5</code>.</p>
+            </details>
+            <details>
+              <summary>Blank lines between rows in Excel</summary>
+              <p>The file was written without <code>newline=""</code>. The <code>csv</code> module documentation requires opening files with this parameter, otherwise on Windows an extra <code>\r</code> character appears at the end of the lines.</p>
+            </details>
+            <details>
+              <summary>Excel shows strange symbols instead of letters</summary>
+              <p>Excel did not recognize the encoding. Save the file with <code>encoding="utf-8-sig"</code>, or in Excel open it via “Data → From Text/CSV” and choose UTF-8.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Sources</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/library/csv.html" rel="noopener">csv — CSV File Reading and Writing</a> — the csv module.</li>
+            <li><a href="https://docs.python.org/3/library/statistics.html" rel="noopener">statistics</a> — mean, median and more.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Next: databases</h2>
+              <p class="lead cta-lead">When there are several tables linked to each other, the data is kept in a database: SQL, SQLite and ORM.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="databases.html">Open the section</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Start</strong><ul><li><a href="start.html">Python from scratch</a></li><li><a href="html-css.html">HTML and CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="playground.html">Sandbox</a></li></ul></div>
+        <div><strong>Understand</strong><ul><li><a href="about.html">About Python</a></li><li><a href="idioms.html">Python idioms</a></li><li><a href="types.html">Type hints</a></li><li><a href="async.html">Async</a></li><li><a href="regex.html">Regular expressions</a></li><li><a href="csv.html">CSV and tables</a></li><li><a href="frameworks.html">Frameworks</a></li><li><a href="databases.html">Databases</a></li><li><a href="templates.html">Templates and forms</a></li><li><a href="auth.html">Authentication</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Debugging</a></li><li><a href="testing.html">Testing</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Build</strong><ul><li><a href="setup.html">Setting up your computer</a></li><li><a href="project.html">First project</a></li><li><a href="django-next.html">Django next steps</a></li><li><a href="fastapi.html">API with FastAPI</a></li><li><a href="telegram-bot.html">Telegram bot</a></li><li><a href="requests.html">External APIs</a></li><li><a href="parser.html">Web scraper</a></li><li><a href="project2.html">Second project</a></li><li><a href="deploy.html">Deployment</a></li></ul></div>
+        <div><strong>Practice</strong><ul><li><a href="practice.html">Exercises</a></li><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="exam.html">Final test</a></li></ul></div>
+        <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, a learning project about Python in web development</p>
+      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-04">04.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
+      <p class="note footer-note">This is a learning site. Messages from the form are sent through the public Issues section on GitHub. No GitHub account? <a href="contacts.html#no-github">Write directly</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Back to top">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

@@ -1,0 +1,496 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из csv.html. Правьте tools/i18n/kk.json, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python-дағы CSV: кестелерді оқу және жазу — PyWeb Guide</title>
+  <meta name="description" content="Жаңадан бастаушыларға csv модулі: reader және DictReader, DictWriter арқылы жазу, нүктелі үтір мен BOM бар Excel файлдары, сатылым бойынша қарапайым есеп.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/csv.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/csv.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/csv.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/csv.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/csv.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python-дағы CSV: кестелерді оқу және жазу">
+  <meta property="og:description" content="Жаңадан бастаушыларға csv модулі: reader және DictReader, DictWriter арқылы жазу, нүктелі үтір мен BOM бар Excel файлдары, сатылым бойынша қарапайым есеп.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/csv.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/csv.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="CSV және кестелер — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/csv.png">
+  <meta name="twitter:image:alt" content="CSV және кестелер — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/csv.html#resource",
+     "name": "CSV: Python-дағы кестелер",
+     "description": "Жаңадан бастаушыларға csv модулі: reader және DictReader, DictWriter арқылы жазу, нүктелі үтір мен BOM бар Excel файлдары, сатылым бойынша қарапайым есеп.",
+     "url": "https://pywebguide.github.io/kk/csv.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Сабақ",
+     "timeRequired": "PT25M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/kk/csv.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/csv.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "CSV және кестелер",
+       "item": "https://pywebguide.github.io/kk/csv.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/kk/csv.html#faq",
+     "url": "https://pywebguide.github.io/kk/csv.html",
+     "inLanguage": "kk",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "Барлық мән бір бағанда",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Файл нүктелі үтірмен бөлінген, ал сіз әдепкі үтірмен оқып отырсыз: a;b жолы ['a;b'] болып шығады. delimiter=\";\" көрсетіңіз."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "ValueError: invalid literal for int() with base 10: '1200,50'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Санда ондық үтір бар. Оны нүктеге ауыстырып, бөлшек санға айналдырыңыз: float(value.replace(\",\", \".\")) нәтижесі — 1200.5."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Excel-де жазбалар арасында бос жолдар",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Файл newline=\"\" параметрінсіз жазылған. csv модулінің құжаттамасы файлдарды осы параметрмен ашуды талап етеді, әйтпесе Windows-та жол соңында артық \\r таңбасы пайда болады."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Excel-де әріптердің орнына түсініксіз таңбалар",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Excel кодировканы танымады. Файлды encoding=\"utf-8-sig\" арқылы сақтаңыз немесе Excel-де оны «Деректер → Мәтіндік/CSV файлдан» арқылы ашып, UTF-8 таңдаңыз."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="orange" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="idioms.html">Python тәсілдері</a></li>
+              <li><a href="types.html">Түр аннотациялары</a></li>
+              <li><a href="async.html">Асинхрондылық</a></li>
+              <li><a href="regex.html">Тұрақты өрнектер</a></li>
+              <li><a href="csv.html" aria-current="page">CSV және кестелер</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Қате іздеу</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Сыртқы API</a></li>
+              <li><a href="parser.html">Сайт парсері</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../csv.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="csv.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/csv.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Навигациялық тізбек">
+          <a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <span>CSV және кестелер</span>
+        </nav>
+        <h1>CSV: Python-дағы кестелер</h1>
+        <p class="lead">
+          CSV — кестелердің қарапайым мәтіндік форматы: файлдың бір жолы — кестенің бір жолы, мәндер үтір арқылы жазылады. Оны Excel мен Google Кестелер ашады, онымен тапсырыстарды, бағаларды және есептерді жүктеп алады. Python-да онымен <code>csv</code> модулі жұмыс істейді. Шамамен 20 минут.
+        </p>
+        <p class="note"><a href="start-5.html#lesson-files">«Файлдар»</a> сабағы көмектеседі. Мысалдар тікелей бетте іске қосылады: файлдар браузер жадында жасалады.</p>
+
+        <nav class="page-toc" aria-label="Бет мазмұны">
+          <a href="#read">Оқу</a> <a href="#dict">DictReader</a> <a href="#write">Жазу</a> <a href="#excel">Excel</a> <a href="#report">Есеп</a> <a href="#errors">Жиі қателер</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="read" aria-labelledby="read-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="read-title">Оқу: csv.reader</h2>
+            <p><code>csv.reader</code> файлды жолдарға, ал әр жолды мәндер тізіміне бөледі. Бірінші жол әдетте тақырып болады: бағандардың атаулары.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>orders.csv жол-жолымен</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import csv
+
+# оқитын нәрсе болуы үшін файл жасаймыз
+with open("orders.csv", "w", encoding="utf-8", newline="") as file:
+    file.write("id,product,price,qty\n1,Шай,1200,2\n2,Кофе,2500,1\n3,Шай,1200,3\n")
+
+with open("orders.csv", encoding="utf-8", newline="") as file:
+    for row in csv.reader(file):
+        print(row)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Әр жол — жолдар тізімі: <code>['1', 'Шай', '1200', '2']</code>. Сандар да мәтін болып келеді.</li>
+            <li>Файлды <code>newline=""</code> параметрімен ашады: сонда <code>csv</code> модулі жол ауыстыруларды өзі өңдейді, оның құжаттамасы осыны талап етеді.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="dict" aria-labelledby="dict-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="dict-title">DictReader: бағандар атауы бойынша</h2>
+            <p><code>csv.DictReader</code> бағандардың атауларын бірінші жолдан алады да, әр жолды сөздік ретінде береді. Код түсініктірек оқылады: <code>row[2]</code> орнына <code>row["price"]</code>.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Тапсырыстар сомасы</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import csv
+
+with open("orders.csv", "w", encoding="utf-8", newline="") as file:
+    file.write("id,product,price,qty\n1,Шай,1200,2\n2,Кофе,2500,1\n3,Шай,1200,3\n")
+
+total = 0
+with open("orders.csv", encoding="utf-8", newline="") as file:
+    for row in csv.DictReader(file):
+        amount = int(row["price"]) * int(row["qty"])  # файлдан жолдар келеді
+        print(row["product"], amount)
+        total += amount
+print("Барлығы:", total)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Әр тапсырыс үшін тауар мен сома шығады: <code>Шай 2400</code>, <code>Кофе 2500</code>, <code>Шай 3600</code>, соңында <code>Барлығы: 8500</code>.</li>
+            <li>Файлдағы мәндер — жолдар, сондықтан көбейтер алдында оларды санға айналдырады: <code>int(row["price"])</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="write" aria-labelledby="write-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="write-title">Жазу: DictWriter</h2>
+            <p><code>csv.DictWriter</code> сөздіктер тізімін жазады: <code>writeheader()</code> — тақырып жолын, <code>writerows()</code> — барлық жолды бірден.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Сөздіктер тізімінен scores.csv</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import csv
+
+students = [
+    {"name": "Аян", "score": 87},
+    {"name": "Дана", "score": 92},
+    {"name": "Ерлан, кіші", "score": 78},  # мәннің ішінде үтір
+]
+
+with open("scores.csv", "w", encoding="utf-8", newline="") as file:
+    writer = csv.DictWriter(file, fieldnames=["name", "score"])
+    writer.writeheader()
+    writer.writerows(students)
+
+print(open("scores.csv", encoding="utf-8").read())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Файлда <code>name,score</code> тақырыбы және үш жол пайда болды.</li>
+            <li>Үтірі бар мәнді модуль өзі тырнақшаға алды: <code>"Ерлан, кіші",78</code>. Жолдарды <code>",".join(...)</code> арқылы қолмен біріктірсеңіз, мұндай үтір кестені бұзады.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="excel" aria-labelledby="excel-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="excel-title">Excel үшін CSV</h2>
+            <p>Excel-дің орыс және қазақ нұсқаларында бөлшек сандар үтір арқылы жазылады, сондықтан CSV бағандарын көбіне нүктелі үтірмен бөледі. <code>utf-8-sig</code> кодировкасы файлдың басына BOM белгісін қосады: соған қарап Excel файлдың UTF-8 екенін түсінеді.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Нүктелі үтір және BOM</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import csv
+
+rows = [["Тауар", "Баға"], ["Шай", "1200,50"], ["Кофе", "2500"]]
+
+# Excel үшін: ; бөлгіші және utf-8-sig кодировкасы
+with open("for_excel.csv", "w", encoding="utf-8-sig", newline="") as file:
+    csv.writer(file, delimiter=";").writerows(rows)
+
+data = open("for_excel.csv", "rb").read()
+print(data[:3])  # алғашқы үш байт — BOM белгісі
+print(open("for_excel.csv", encoding="utf-8-sig").read())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Файлдың алғашқы үш байты — <code>b'\xef\xbb\xbf'</code>: бұл BOM белгісі.</li>
+            <li>Мәндер <code>;</code> арқылы бөлінген, ал <code>1200,50</code> бағасы бір мән болып қалды.</li>
+            <li>Мұндай файлды сол баптаулармен оқу керек: <code>csv.reader(file, delimiter=";")</code> және <code>encoding="utf-8-sig"</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="report" aria-labelledby="report-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="report-title">Есеп: тауарлар бойынша қорытынды</h2>
+            <p>Жиі кездесетін міндет: жүктелген деректі оқып, топтар бойынша қорытынды есептеу. Мұнда <a href="idioms.html">«Python тәсілдері»</a> бетіндегі <code>defaultdict</code> пен кілт бойынша сұрыптау және <code>statistics</code> модулі керек болады.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Тауарлар бойынша түсім</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import csv
+from collections import defaultdict
+from statistics import mean, median
+
+with open("orders.csv", "w", encoding="utf-8", newline="") as file:
+    file.write("id,product,price,qty\n1,Шай,1200,2\n2,Кофе,2500,1\n3,Шай,1200,3\n4,Шырын,600,5\n")
+
+by_product = defaultdict(int)
+amounts = []
+with open("orders.csv", encoding="utf-8", newline="") as file:
+    for row in csv.DictReader(file):
+        amount = int(row["price"]) * int(row["qty"])
+        by_product[row["product"]] += amount
+        amounts.append(amount)
+
+for product, amount in sorted(by_product.items(), key=lambda item: item[1], reverse=True):
+    print(f"{product:&lt;6}{amount:&gt;8}")
+print("Орташа тапсырыс:", mean(amounts), "медиана:", median(amounts))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Тауарлар түсім бойынша сұрыпталған: <code>Шай 6000</code>, <code>Шырын 3000</code>, <code>Кофе 2500</code>. <code>:&lt;6</code> және <code>:&gt;8</code> форматтары бағандарды теңестірді.</li>
+            <li><code>mean</code> — орташа мән (<code>2875</code>), <code>median</code> — ортадағы мән (<code>2750.0</code>).</li>
+          </ul>
+          <p class="note stack-gap">Кестелер көп әрі өзара байланысты болса (тапсырыстар, тауарлар, сатып алушылар), дерекқор ыңғайлырақ: <a href="databases.html">«Дерекқорлар»</a> бөлімін қараңыз. Үлкен кестелер үшін pandas кітапханасы бар, бірақ бастау үшін <code>csv</code> модулі жеткілікті.</p>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Жиі қателер</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Қате: баған атауындағы көрінбейтін BOM</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import csv
+
+# файлды Excel-де «CSV UTF-8» ретінде сақтады: басында BOM белгісі
+with open("from_excel.csv", "w", encoding="utf-8-sig", newline="") as file:
+    file.write("name;score\nАян;87\n")
+
+with open("from_excel.csv", encoding="utf-8", newline="") as file:
+    row = next(csv.DictReader(file, delimiter=";"))
+print(row)                      # кілт 'name' емес, '\ufeffname'
+
+with open("from_excel.csv", encoding="utf-8-sig", newline="") as file:
+    row = next(csv.DictReader(file, delimiter=";"))
+print(row["name"])</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Excel-ден келген файлды <code>encoding="utf-8"</code> арқылы оқыды: BOM белгісі бірінші бағанның атауына түсті, кілт <code>'\ufeffname'</code> болды, ал <code>row["name"]</code> <code>KeyError: 'name'</code> қатесін берер еді.</li>
+            <li><code>encoding="utf-8-sig"</code> болғанда белгі алынып тасталады, ал кілт — жай ғана <code>name</code>.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>Барлық мән бір бағанда</summary>
+              <p>Файл нүктелі үтірмен бөлінген, ал сіз әдепкі үтірмен оқып отырсыз: <code>a;b</code> жолы <code>['a;b']</code> болып шығады. <code>delimiter=";"</code> көрсетіңіз.</p>
+            </details>
+            <details>
+              <summary>ValueError: invalid literal for int() with base 10: '1200,50'</summary>
+              <p>Санда ондық үтір бар. Оны нүктеге ауыстырып, бөлшек санға айналдырыңыз: <code>float(value.replace(",", "."))</code> нәтижесі — <code>1200.5</code>.</p>
+            </details>
+            <details>
+              <summary>Excel-де жазбалар арасында бос жолдар</summary>
+              <p>Файл <code>newline=""</code> параметрінсіз жазылған. <code>csv</code> модулінің құжаттамасы файлдарды осы параметрмен ашуды талап етеді, әйтпесе Windows-та жол соңында артық <code>\r</code> таңбасы пайда болады.</p>
+            </details>
+            <details>
+              <summary>Excel-де әріптердің орнына түсініксіз таңбалар</summary>
+              <p>Excel кодировканы танымады. Файлды <code>encoding="utf-8-sig"</code> арқылы сақтаңыз немесе Excel-де оны «Деректер → Мәтіндік/CSV файлдан» арқылы ашып, UTF-8 таңдаңыз.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Дереккөздер</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/library/csv.html" rel="noopener">csv — CSV File Reading and Writing</a> — csv модулі (ағылшынша).</li>
+            <li><a href="https://docs.python.org/3/library/statistics.html" rel="noopener">statistics</a> — орташа мән, медиана және басқалар (ағылшынша).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Әрі қарай: дерекқорлар</h2>
+              <p class="lead cta-lead">Кестелер бірнешеу болып, өзара байланысқанда деректерді дерекқорда сақтайды: SQL, SQLite және ORM.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="databases.html">Бөлімді ашу</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="idioms.html">Python тәсілдері</a></li><li><a href="types.html">Түр аннотациялары</a></li><li><a href="async.html">Асинхрондылық</a></li><li><a href="regex.html">Тұрақты өрнектер</a></li><li><a href="csv.html">CSV және кестелер</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Қате іздеу</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Сыртқы API</a></li><li><a href="parser.html">Сайт парсері</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-04">04.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>
