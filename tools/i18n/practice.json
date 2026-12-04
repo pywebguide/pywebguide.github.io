@@ -957,6 +957,84 @@
      "Файл үшін <code>prefix + name</code> беріңіз. Қалта бүкіл ағаш сияқты құрылған, сондықтан генератор өзін-өзі шақыра алады.",
      "<code>yield from walk(child, prefix + name + \"/\")</code> ішкі генератор берген барлық мәнді сыртқа береді."
     ]
+   },
+   "join_authors": {
+    "title": "Пост және оның авторы",
+    "text": "<code>posts</code> кестесінде посттың тек <code>user_id</code> мәні бар, ал автордың аты <code>users</code> ішінде жатыр. <code>posts_with_authors(db)</code> функциясын жазыңыз: <code>posts.id</code> ретімен <code>(title, name)</code> жұптарының тізімін қайтарыңыз.",
+    "hints": [
+     "<code>JOIN users ON users.id = posts.user_id</code> әр постқа оның авторының жолын жалғайды.",
+     "Кестелер бірнешеу болса, бағандарды кесте атауымен жазады: <code>posts.title</code>, <code>users.name</code>.",
+     "<code>.fetchall()</code> кортеждер тізімін қайтарады — дәл керекті жұптар."
+    ]
+   },
+   "post_stats": {
+    "title": "Бір сұраумен статистика",
+    "text": "<code>stats(db)</code> функциясын жазыңыз: бір сұраумен <code>(посттар саны, қаралымдар қосындысы, орташа қаралым, ең көп қаралым)</code> кортежін қайтарыңыз. Орташаны SQL ішінде үтірден кейін бір таңбаға дейін дөңгелектеңіз.",
+    "hints": [
+     "Агрегат функциялар: <code>COUNT(*)</code>, <code>SUM(views)</code>, <code>AVG(views)</code>, <code>MAX(views)</code>. Оларды бір <code>SELECT</code> ішінде тізіп жазуға болады.",
+     "<code>ROUND(AVG(views), 1)</code> дөңгелектейді. Нәтиже — бір жол: <code>.fetchone()</code>."
+    ]
+   },
+   "posts_page": {
+    "title": "SQL-дағы бет",
+    "text": "<code>posts_page(db, page, per_page)</code> функциясын жазыңыз: посттар қаралымы бойынша көптен азға сұрыпталған кездегі <code>page</code> бетінің (нөмірлеу 1-ден) тақырыптар тізімін қайтарыңыз. Артық жолдарды дерекқор мүлде бермеуі керек.",
+    "hints": [
+     "<code>ORDER BY views DESC</code> кему ретімен сұрыптайды.",
+     "<code>LIMIT ? OFFSET ?</code>: қанша жол алу және қаншасын өткізіп жіберу. <code>page</code> беті үшін <code>(page - 1) * per_page</code> жолды өткізіп жібереді."
+    ]
+   },
+   "post_counts": {
+    "title": "Әркімнің неше посты бар",
+    "text": "<code>post_counts(db)</code> функциясын жазыңыз: барлық пайдаланушы үшін аттарының әліпби ретімен <code>(name, посттар саны)</code> жұптарын қайтарыңыз. Посты жоқ пайдаланушылар да нөлмен керек.",
+    "hints": [
+     "<code>GROUP BY users.id</code> әр пайдаланушының жолдарын топқа жинайды, ал <code>COUNT</code> оларды санайды.",
+     "Кәдімгі <code>JOIN</code> посты жоқ пайдаланушыны тастап кетеді. <code>LEFT JOIN posts</code> оны қалдырады, ал посттың бағандары <code>NULL</code> болады.",
+     "<code>COUNT(*)</code> мұндай бос жолды да санайды. <code>COUNT(posts.id)</code> <code>NULL</code> мәндерін өткізіп жіберіп, 0 береді."
+    ]
+   },
+   "top_authors": {
+    "title": "Танымал авторлар",
+    "text": "<code>top_authors(db, min_views)</code> функциясын жазыңыз: қаралымдарының қосындысы <code>min_views</code>-тен кем емес авторлар үшін <code>(name, қаралымдар қосындысы)</code> жұптарын үлкен қосындыдан кішісіне қарай қайтарыңыз. Іріктеуді дерекқор жасауы керек.",
+    "hints": [
+     "Автор бойынша қосынды: <code>GROUP BY users.id</code> бірге <code>SUM(posts.views)</code>.",
+     "<code>WHERE</code> жолдарды топтауға дейін, ал <code>HAVING</code> топтарды кейін іріктейді: <code>HAVING SUM(posts.views) &gt;= ?</code>.",
+     "Реті: <code>ORDER BY SUM(posts.views) DESC</code>."
+    ]
+   },
+   "upsert": {
+    "title": "Қосу немесе жаңарту",
+    "text": "<code>settings</code> кестесінде <code>key</code> кілті бірегей. <code>set_setting(db, key, value)</code> функциясын жазыңыз: кілт жоқ болса, жол қосыңыз, бар болса — мәнді ауыстырыңыз. Мұны бір сұраумен жасаңыз.",
+    "hints": [
+     "Бар кілт үшін кәдімгі <code>INSERT</code> <code>IntegrityError</code> береді: кілт — <code>PRIMARY KEY</code>.",
+     "<code>INSERT ... ON CONFLICT(key) DO UPDATE SET value = excluded.value</code>: қайшылық болса, жол жаңартылады. <code>excluded</code> — енгізуге тырысқан мәндер.",
+     "<code>db.commit()</code> ұмытпаңыз."
+    ]
+   },
+   "add_posts": {
+    "title": "Бәрі немесе ештеңе",
+    "text": "<code>add_posts(db, user_id, titles)</code> функциясын жазыңыз: әр тақырыпқа пост қосып, қаншасы қосылғанын қайтарыңыз. Кесте бос тақырыпты қабылдамайды (<code>CHECK</code>). Дерекқор бір жолды болса да қабылдамаса, бірде-бір жол сақталмауы керек, ал қате әрі қарай кетуі керек.",
+    "hints": [
+     "Транзакция — толығымен қолданылатын немесе толығымен болдырмайтын өзгерістер тобы.",
+     "<code>with db:</code> транзакция ашады: блок қатесіз аяқталса, <code>commit</code> жасайды, қатемен аяқталса — <code>rollback</code> жасап, қатені әрі қарай жібереді.",
+     "Ішінде — <code>db.executemany(\"INSERT ...\", [(user_id, title) for title in titles])</code>."
+    ]
+   },
+   "by_tag": {
+    "title": "Тег бойынша посттар",
+    "text": "Посттың көп тегі, ал тегтің көп посты болуы мүмкін. Байланыстар <code>post_tags</code> кестесінде (<code>post_id</code>, <code>tag_id</code>) жатыр. <code>posts_by_tag(db, tag)</code> функциясын жазыңыз: атауы <code>tag</code> болатын тегі бар посттардың тақырыптарын <code>posts.id</code> ретімен қайтарыңыз.",
+    "hints": [
+     "Үш кесте керек: <code>posts JOIN post_tags ON post_tags.post_id = posts.id JOIN tags ON tags.id = post_tags.tag_id</code>.",
+     "Тег атауын параметрмен беріңіз: <code>WHERE tags.name = ?</code>."
+    ]
+   },
+   "related": {
+    "title": "Ұқсас посттар",
+    "text": "Посттың астында ұқсас посттарды көрсетеді. <code>related(db, post_id)</code> функциясын жазыңыз: <code>post_id</code> постымен кемінде бір ортақ тегі бар басқа посттардың тақырыптарын қайтарыңыз. Алдымен ортақ тегі көбірек посттар; тең болса — <code>id</code> бойынша.",
+    "hints": [
+     "Кестені екі ат беріп, өзімен-өзі біріктіруге болады: <code>post_tags AS a JOIN post_tags AS b ON b.tag_id = a.tag_id</code>. Жолдар жұбы — бір тегі бар екі пост.",
+     "<code>a.post_id = ?</code> — біздің пост, <code>b.post_id != a.post_id</code> — басқалары.",
+     "<code>GROUP BY b.post_id</code> мен <code>COUNT(*)</code> ортақ тегтер санын береді. Реті: <code>ORDER BY COUNT(*) DESC, b.post_id</code>."
+    ]
    }
   },
   "code": [
@@ -2079,6 +2157,62 @@
    [
     "\"yield from выдаёт наружу значения вложенного генератора\"",
     "\"yield from ішкі генератордың мәндерін сыртқа береді\""
+   ],
+   [
+    "\"Среднее округляет ROUND(AVG(views), 1)\"",
+    "\"Орташаны ROUND(AVG(views), 1) дөңгелектейді\""
+   ],
+   [
+    "\"Вторая страница пропускает per_page строк: OFFSET\"",
+    "\"Екінші бет per_page жолды өткізіп жібереді: OFFSET\""
+   ],
+   [
+    "\"На последней странице строк может быть меньше\"",
+    "\"Соңғы бетте жолдар азырақ болуы мүмкін\""
+   ],
+   [
+    "\"Erlan без постов тоже в списке: LEFT JOIN и COUNT(posts.id)\"",
+    "\"Посты жоқ Erlan да тізімде: LEFT JOIN және COUNT(posts.id)\""
+   ],
+   [
+    "\"Сумма просмотров по автору: SUM и GROUP BY\"",
+    "\"Автор бойынша қаралымдар қосындысы: SUM және GROUP BY\""
+   ],
+   [
+    "\"Группы отбирает HAVING\"",
+    "\"Топтарды HAVING іріктейді\""
+   ],
+   [
+    "\"Нового ключа ещё нет — строку добавляют\"",
+    "\"Жаңа кілт әлі жоқ — жол қосылады\""
+   ],
+   [
+    "\"Ключ уже есть — значение заменяют: ON CONFLICT(key) DO UPDATE\"",
+    "\"Кілт бар — мән ауыстырылады: ON CONFLICT(key) DO UPDATE\""
+   ],
+   [
+    "\"Каждый ключ в таблице один раз\"",
+    "\"Әр кілт кестеде бір рет болады\""
+   ],
+   [
+    "\"Пустой заголовок отклоняет база, ошибка уходит дальше\"",
+    "\"Бос тақырыпты дерекқор қабылдамайды, қате әрі қарай кетеді\""
+   ],
+   [
+    "\"После ошибки не должно остаться ни одной новой строки: with db:\"",
+    "\"Қатеден кейін бірде-бір жаңа жол қалмауы керек: with db:\""
+   ],
+   [
+    "\"Имя тега передавайте через ?, тогда кавычка не сломает запрос\"",
+    "\"Тег атауын ? арқылы беріңіз, сонда тырнақша сұрауды бұзбайды\""
+   ],
+   [
+    "\"Django и FastAPI делят с Flask два тега, CSS — один\"",
+    "\"Django мен FastAPI Flask-пен екі тегті бөліседі, CSS — біреуін\""
+   ],
+   [
+    "\"При равном числе общих тегов — по id\"",
+    "\"Ортақ тегтер саны тең болса — id бойынша\""
    ]
   ]
  },
@@ -3039,6 +3173,84 @@
     "hints": [
      "For a file hand out <code>prefix + name</code>. A folder is built the same way as the whole tree, so the generator can call itself.",
      "<code>yield from walk(child, prefix + name + \"/\")</code> passes outwards everything the nested generator hands out."
+    ]
+   },
+   "join_authors": {
+    "title": "A post and its author",
+    "text": "In the <code>posts</code> table a post only has <code>user_id</code>, and the author’s name is in <code>users</code>. Write <code>posts_with_authors(db)</code>: return a list of pairs <code>(title, name)</code> in <code>posts.id</code> order.",
+    "hints": [
+     "<code>JOIN users ON users.id = posts.user_id</code> attaches its author’s row to every post.",
+     "With several tables, columns are written with the table name: <code>posts.title</code>, <code>users.name</code>.",
+     "<code>.fetchall()</code> returns a list of tuples — exactly the pairs needed."
+    ]
+   },
+   "post_stats": {
+    "title": "Statistics in one query",
+    "text": "Write <code>stats(db)</code>: with one query return the tuple <code>(number of posts, total views, average views, maximum views)</code>. Round the average in SQL to one decimal place.",
+    "hints": [
+     "Aggregate functions: <code>COUNT(*)</code>, <code>SUM(views)</code>, <code>AVG(views)</code>, <code>MAX(views)</code>. They can all be listed in one <code>SELECT</code>.",
+     "<code>ROUND(AVG(views), 1)</code> rounds. The result is one row: <code>.fetchone()</code>."
+    ]
+   },
+   "posts_page": {
+    "title": "A page in SQL",
+    "text": "Write <code>posts_page(db, page, per_page)</code>: return the list of titles on page <code>page</code> (numbered from 1), with posts sorted by views from most to least. The database must not return the extra rows at all.",
+    "hints": [
+     "<code>ORDER BY views DESC</code> sorts in descending order.",
+     "<code>LIMIT ? OFFSET ?</code>: how many rows to take and how many to skip. For page <code>page</code>, skip <code>(page - 1) * per_page</code>."
+    ]
+   },
+   "post_counts": {
+    "title": "How many posts each one has",
+    "text": "Write <code>post_counts(db)</code>: return pairs <code>(name, number of posts)</code> for all users in alphabetical order of names. Users without posts are needed too — with zero.",
+    "hints": [
+     "<code>GROUP BY users.id</code> gathers each user’s rows into a group, <code>COUNT</code> counts them.",
+     "A plain <code>JOIN</code> drops a user without posts. <code>LEFT JOIN posts</code> keeps them, and the post columns become <code>NULL</code>.",
+     "<code>COUNT(*)</code> counts such an empty row too. <code>COUNT(posts.id)</code> skips <code>NULL</code> and gives 0."
+    ]
+   },
+   "top_authors": {
+    "title": "Popular authors",
+    "text": "Write <code>top_authors(db, min_views)</code>: return pairs <code>(name, total views)</code> for authors with at least <code>min_views</code> views in total, from the biggest total to the smallest. The database must do the filtering.",
+    "hints": [
+     "The total per author: <code>SUM(posts.views)</code> with <code>GROUP BY users.id</code>.",
+     "<code>WHERE</code> filters rows before grouping, and <code>HAVING</code> filters groups after it: <code>HAVING SUM(posts.views) &gt;= ?</code>.",
+     "The order: <code>ORDER BY SUM(posts.views) DESC</code>."
+    ]
+   },
+   "upsert": {
+    "title": "Insert or update",
+    "text": "In the <code>settings</code> table the <code>key</code> is unique. Write <code>set_setting(db, key, value)</code>: if the key is not there, add a row; if it is, replace the value. Do it with one query.",
+    "hints": [
+     "A plain <code>INSERT</code> for an existing key gives <code>IntegrityError</code>: the key is the <code>PRIMARY KEY</code>.",
+     "<code>INSERT ... ON CONFLICT(key) DO UPDATE SET value = excluded.value</code>: on a conflict the row is updated. <code>excluded</code> holds the values you tried to insert.",
+     "Do not forget <code>db.commit()</code>."
+    ]
+   },
+   "add_posts": {
+    "title": "All or nothing",
+    "text": "Write <code>add_posts(db, user_id, titles)</code>: add a post for every title and return how many were added. The table does not accept an empty title (<code>CHECK</code>). If the database rejects even one row, none may be saved, and the error must go further.",
+    "hints": [
+     "A transaction is a group of changes that is applied as a whole or cancelled as a whole.",
+     "<code>with db:</code> opens a transaction: if the block ends without an error, it does <code>commit</code>; with an error, <code>rollback</code>, and the error goes further.",
+     "Inside — <code>db.executemany(\"INSERT ...\", [(user_id, title) for title in titles])</code>."
+    ]
+   },
+   "by_tag": {
+    "title": "Posts by tag",
+    "text": "A post can have many tags, and a tag many posts. The links are in the <code>post_tags</code> table (<code>post_id</code>, <code>tag_id</code>). Write <code>posts_by_tag(db, tag)</code>: return the titles of posts with the tag named <code>tag</code> in <code>posts.id</code> order.",
+    "hints": [
+     "Three tables are needed: <code>posts JOIN post_tags ON post_tags.post_id = posts.id JOIN tags ON tags.id = post_tags.tag_id</code>.",
+     "Pass the tag name as a parameter: <code>WHERE tags.name = ?</code>."
+    ]
+   },
+   "related": {
+    "title": "Related posts",
+    "text": "Related posts are shown under a post. Write <code>related(db, post_id)</code>: return the titles of other posts that share at least one tag with post <code>post_id</code>. Those with more shared tags come first; with a tie — by <code>id</code>.",
+    "hints": [
+     "A table can be joined with itself by giving it two names: <code>post_tags AS a JOIN post_tags AS b ON b.tag_id = a.tag_id</code>. A pair of rows is two posts with one tag.",
+     "<code>a.post_id = ?</code> is our post, <code>b.post_id != a.post_id</code> are the others.",
+     "<code>GROUP BY b.post_id</code> and <code>COUNT(*)</code> give the number of shared tags. The order: <code>ORDER BY COUNT(*) DESC, b.post_id</code>."
     ]
    }
   },
@@ -4194,6 +4406,62 @@
    [
     "\"yield from выдаёт наружу значения вложенного генератора\"",
     "\"yield from passes the nested generator’s values outwards\""
+   ],
+   [
+    "\"Среднее округляет ROUND(AVG(views), 1)\"",
+    "\"ROUND(AVG(views), 1) rounds the average\""
+   ],
+   [
+    "\"Вторая страница пропускает per_page строк: OFFSET\"",
+    "\"The second page skips per_page rows: OFFSET\""
+   ],
+   [
+    "\"На последней странице строк может быть меньше\"",
+    "\"The last page may have fewer rows\""
+   ],
+   [
+    "\"Erlan без постов тоже в списке: LEFT JOIN и COUNT(posts.id)\"",
+    "\"Erlan has no posts but is in the list too: LEFT JOIN and COUNT(posts.id)\""
+   ],
+   [
+    "\"Сумма просмотров по автору: SUM и GROUP BY\"",
+    "\"Total views per author: SUM and GROUP BY\""
+   ],
+   [
+    "\"Группы отбирает HAVING\"",
+    "\"HAVING filters the groups\""
+   ],
+   [
+    "\"Нового ключа ещё нет — строку добавляют\"",
+    "\"The new key is not there yet — the row is added\""
+   ],
+   [
+    "\"Ключ уже есть — значение заменяют: ON CONFLICT(key) DO UPDATE\"",
+    "\"The key already exists — the value is replaced: ON CONFLICT(key) DO UPDATE\""
+   ],
+   [
+    "\"Каждый ключ в таблице один раз\"",
+    "\"Each key appears in the table once\""
+   ],
+   [
+    "\"Пустой заголовок отклоняет база, ошибка уходит дальше\"",
+    "\"The database rejects an empty title, the error goes further\""
+   ],
+   [
+    "\"После ошибки не должно остаться ни одной новой строки: with db:\"",
+    "\"After an error not a single new row may remain: with db:\""
+   ],
+   [
+    "\"Имя тега передавайте через ?, тогда кавычка не сломает запрос\"",
+    "\"Pass the tag name through ?, then a quote will not break the query\""
+   ],
+   [
+    "\"Django и FastAPI делят с Flask два тега, CSS — один\"",
+    "\"Django and FastAPI share two tags with Flask, CSS shares one\""
+   ],
+   [
+    "\"При равном числе общих тегов — по id\"",
+    "\"With an equal number of shared tags — by id\""
    ]
   ]
  }

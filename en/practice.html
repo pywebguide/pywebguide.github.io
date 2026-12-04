@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Python exercises with auto-checking: 112 tasks — PyWeb Guide</title>
-  <meta name="description" content="112 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
+  <title>Python exercises with auto-checking: 121 tasks — PyWeb Guide</title>
+  <meta name="description" content="121 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <link rel="canonical" href="https://pywebguide.github.io/en/practice.html">
   <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/practice.html">
@@ -16,8 +16,8 @@
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:locale:alternate" content="kk_KZ">
   <meta property="og:site_name" content="PyWeb Guide">
-  <meta property="og:title" content="Python exercises with auto-checking: 112 tasks">
-  <meta property="og:description" content="112 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
+  <meta property="og:title" content="Python exercises with auto-checking: 121 tasks">
+  <meta property="og:description" content="121 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <meta property="og:url" content="https://pywebguide.github.io/en/practice.html">
   <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/practice.png">
   <meta property="og:image:type" content="image/png">
@@ -59,7 +59,7 @@
      "@type": "LearningResource",
      "@id": "https://pywebguide.github.io/en/practice.html#resource",
      "name": "Exercises with automatic checking",
-     "description": "112 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.",
+     "description": "121 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.",
      "url": "https://pywebguide.github.io/en/practice.html",
      "inLanguage": "en",
      "educationalLevel": "Beginner",
@@ -191,7 +191,7 @@
 <p>The first check loads Python: about 5 MB, which takes a few seconds.</p>
 </div>
 <div class="progress-box reveal">
-<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="112">112</span> exercises solved</p>
+<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="121">121</span> exercises solved</p>
 <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-tasks-fill></div></div>
 </div>
 </div>
@@ -211,6 +211,7 @@
 <a href="#algo">Algorithms and data structures (9)</a>
 <a href="#security">Security (9)</a>
 <a href="#generators">Generators and iterators (9)</a>
+<a href="#sql2">SQL: relations and reports (9)</a>
 </nav></div>
 <section class="section task-section" id="basics" aria-labelledby="basics-title">
 <div class="container">
@@ -3924,6 +3925,457 @@ case('list(walk(TREE))', ["src/app.py", "src/static/site.css", "src/static/logo.
 case('list(walk({}))', [])
 case('next(walk(TREE))', "src/app.py", "yield from passes the nested generator’s values outwards")
 case('type(walk(TREE)).__name__', "generator")</template>
+</article>
+</div>
+</section>
+<section class="section task-section" id="sql2" aria-labelledby="sql2-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="sql2-title">SQL: relations and reports</h2>
+<p>JOIN, GROUP BY and transactions: build a report from several tables and do not lose data halfway.</p>
+</div>
+<article class="task reveal" data-task="join_authors" data-level="easy">
+<div class="task-head"><h3>113. A post and its author</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>In the <code>posts</code> table a post only has <code>user_id</code>, and the author’s name is in <code>users</code>. Write <code>posts_with_authors(db)</code>: return a list of pairs <code>(title, name)</code> in <code>posts.id</code> order.</p>
+<textarea class="editor-area" rows="16" spellcheck="false" aria-label="Solution: 113. A post and its author">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);
+INSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');
+INSERT INTO posts (user_id, title, views) VALUES
+    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);
+""")
+
+def posts_with_authors(db):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>JOIN users ON users.id = posts.user_id</code> attaches its author’s row to every post.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> With several tables, columns are written with the table name: <code>posts.title</code>, <code>users.name</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> <code>.fetchall()</code> returns a list of tuples — exactly the pairs needed.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);
+INSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');
+INSERT INTO posts (user_id, title, views) VALUES
+    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);
+""")
+
+def posts_with_authors(db):
+    return db.execute("""
+        SELECT posts.title, users.name
+        FROM posts JOIN users ON users.id = posts.user_id
+        ORDER BY posts.id
+    """).fetchall()</code></pre></details>
+<template data-kind="tests">case('posts_with_authors(db)', [("Flask", "Ali"), ("SQL", "Ali"), ("Django", "Dana"), ("CSS", "Dana"), ("Git", "Ali")], "JOIN users ON users.id = posts.user_id, ORDER BY posts.id")</template>
+</article>
+<article class="task reveal" data-task="post_stats" data-level="easy">
+<div class="task-head"><h3>114. Statistics in one query</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Write <code>stats(db)</code>: with one query return the tuple <code>(number of posts, total views, average views, maximum views)</code>. Round the average in SQL to one decimal place.</p>
+<textarea class="editor-area" rows="16" spellcheck="false" aria-label="Solution: 114. Statistics in one query">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);
+INSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');
+INSERT INTO posts (user_id, title, views) VALUES
+    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);
+""")
+
+def stats(db):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Aggregate functions: <code>COUNT(*)</code>, <code>SUM(views)</code>, <code>AVG(views)</code>, <code>MAX(views)</code>. They can all be listed in one <code>SELECT</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>ROUND(AVG(views), 1)</code> rounds. The result is one row: <code>.fetchone()</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);
+INSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');
+INSERT INTO posts (user_id, title, views) VALUES
+    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);
+""")
+
+def stats(db):
+    return db.execute(
+        "SELECT COUNT(*), SUM(views), ROUND(AVG(views), 1), MAX(views) FROM posts"
+    ).fetchone()</code></pre></details>
+<template data-kind="tests">case('stats(db)', (5, 455, 91.0, 200))
+db.execute("INSERT INTO posts (user_id, title, views) VALUES (3, 'Docker', 0)")
+case('stats(db)', (6, 455, 75.8, 200), "ROUND(AVG(views), 1) rounds the average")</template>
+</article>
+<article class="task reveal" data-task="posts_page" data-level="easy">
+<div class="task-head"><h3>115. A page in SQL</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Write <code>posts_page(db, page, per_page)</code>: return the list of titles on page <code>page</code> (numbered from 1), with posts sorted by views from most to least. The database must not return the extra rows at all.</p>
+<textarea class="editor-area" rows="16" spellcheck="false" aria-label="Solution: 115. A page in SQL">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);
+INSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');
+INSERT INTO posts (user_id, title, views) VALUES
+    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);
+""")
+
+def posts_page(db, page, per_page):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>ORDER BY views DESC</code> sorts in descending order.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>LIMIT ? OFFSET ?</code>: how many rows to take and how many to skip. For page <code>page</code>, skip <code>(page - 1) * per_page</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);
+INSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');
+INSERT INTO posts (user_id, title, views) VALUES
+    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);
+""")
+
+def posts_page(db, page, per_page):
+    rows = db.execute(
+        "SELECT title FROM posts ORDER BY views DESC LIMIT ? OFFSET ?",
+        (per_page, (page - 1) * per_page),
+    )
+    return [row[0] for row in rows]</code></pre></details>
+<template data-kind="tests">case('posts_page(db, 1, 2)', ["Django", "Flask"])
+case('posts_page(db, 2, 2)', ["SQL", "Git"], "The second page skips per_page rows: OFFSET")
+case('posts_page(db, 3, 2)', ["CSS"], "The last page may have fewer rows")
+case('posts_page(db, 4, 2)', [])</template>
+</article>
+<article class="task reveal" data-task="post_counts" data-level="medium">
+<div class="task-head"><h3>116. How many posts each one has</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Write <code>post_counts(db)</code>: return pairs <code>(name, number of posts)</code> for all users in alphabetical order of names. Users without posts are needed too — with zero.</p>
+<textarea class="editor-area" rows="16" spellcheck="false" aria-label="Solution: 116. How many posts each one has">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);
+INSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');
+INSERT INTO posts (user_id, title, views) VALUES
+    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);
+""")
+
+def post_counts(db):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>GROUP BY users.id</code> gathers each user’s rows into a group, <code>COUNT</code> counts them.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> A plain <code>JOIN</code> drops a user without posts. <code>LEFT JOIN posts</code> keeps them, and the post columns become <code>NULL</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> <code>COUNT(*)</code> counts such an empty row too. <code>COUNT(posts.id)</code> skips <code>NULL</code> and gives 0.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);
+INSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');
+INSERT INTO posts (user_id, title, views) VALUES
+    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);
+""")
+
+def post_counts(db):
+    return db.execute("""
+        SELECT users.name, COUNT(posts.id)
+        FROM users LEFT JOIN posts ON posts.user_id = users.id
+        GROUP BY users.id
+        ORDER BY users.name
+    """).fetchall()</code></pre></details>
+<template data-kind="tests">case('post_counts(db)', [("Ali", 3), ("Dana", 2), ("Erlan", 0)], "Erlan has no posts but is in the list too: LEFT JOIN and COUNT(posts.id)")</template>
+</article>
+<article class="task reveal" data-task="top_authors" data-level="medium">
+<div class="task-head"><h3>117. Popular authors</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Write <code>top_authors(db, min_views)</code>: return pairs <code>(name, total views)</code> for authors with at least <code>min_views</code> views in total, from the biggest total to the smallest. The database must do the filtering.</p>
+<textarea class="editor-area" rows="16" spellcheck="false" aria-label="Solution: 117. Popular authors">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);
+INSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');
+INSERT INTO posts (user_id, title, views) VALUES
+    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);
+""")
+
+def top_authors(db, min_views):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> The total per author: <code>SUM(posts.views)</code> with <code>GROUP BY users.id</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>WHERE</code> filters rows before grouping, and <code>HAVING</code> filters groups after it: <code>HAVING SUM(posts.views) &gt;= ?</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> The order: <code>ORDER BY SUM(posts.views) DESC</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);
+INSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');
+INSERT INTO posts (user_id, title, views) VALUES
+    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);
+""")
+
+def top_authors(db, min_views):
+    return db.execute("""
+        SELECT users.name, SUM(posts.views)
+        FROM users JOIN posts ON posts.user_id = users.id
+        GROUP BY users.id
+        HAVING SUM(posts.views) &gt;= ?
+        ORDER BY SUM(posts.views) DESC
+    """, (min_views,)).fetchall()</code></pre></details>
+<template data-kind="tests">case('top_authors(db, 100)', [("Ali", 240), ("Dana", 215)], "Total views per author: SUM and GROUP BY")
+case('top_authors(db, 220)', [("Ali", 240)], "HAVING filters the groups")
+case('top_authors(db, 1000)', [])</template>
+</article>
+<article class="task reveal" data-task="upsert" data-level="medium">
+<div class="task-head"><h3>118. Insert or update</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>In the <code>settings</code> table the <code>key</code> is unique. Write <code>set_setting(db, key, value)</code>: if the key is not there, add a row; if it is, replace the value. Do it with one query.</p>
+<textarea class="editor-area" rows="13" spellcheck="false" aria-label="Solution: 118. Insert or update">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT);
+INSERT INTO settings VALUES ('theme', 'light');
+""")
+
+def set_setting(db, key, value):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> A plain <code>INSERT</code> for an existing key gives <code>IntegrityError</code>: the key is the <code>PRIMARY KEY</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>INSERT ... ON CONFLICT(key) DO UPDATE SET value = excluded.value</code>: on a conflict the row is updated. <code>excluded</code> holds the values you tried to insert.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Do not forget <code>db.commit()</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT);
+INSERT INTO settings VALUES ('theme', 'light');
+""")
+
+def set_setting(db, key, value):
+    db.execute(
+        "INSERT INTO settings (key, value) VALUES (?, ?) "
+        "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        (key, value),
+    )
+    db.commit()</code></pre></details>
+<template data-kind="tests">def value(key):
+    row = db.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
+    return row[0] if row else None
+case('(set_setting(db, "lang", "kk"), value("lang"))[1]', "kk", "The new key is not there yet — the row is added")
+case('(set_setting(db, "theme", "dark"), value("theme"))[1]', "dark", "The key already exists — the value is replaced: ON CONFLICT(key) DO UPDATE")
+case('db.execute("SELECT COUNT(*) FROM settings").fetchone()', (2,), "Each key appears in the table once")</template>
+</article>
+<article class="task reveal" data-task="add_posts" data-level="medium">
+<div class="task-head"><h3>119. All or nothing</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Write <code>add_posts(db, user_id, titles)</code>: add a post for every title and return how many were added. The table does not accept an empty title (<code>CHECK</code>). If the database rejects even one row, none may be saved, and the error must go further.</p>
+<textarea class="editor-area" rows="13" spellcheck="false" aria-label="Solution: 119. All or nothing">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT CHECK (title &lt;&gt; ''));
+INSERT INTO posts (user_id, title) VALUES (1, 'Flask'), (1, 'SQL'), (2, 'Django');
+""")
+
+def add_posts(db, user_id, titles):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> A transaction is a group of changes that is applied as a whole or cancelled as a whole.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>with db:</code> opens a transaction: if the block ends without an error, it does <code>commit</code>; with an error, <code>rollback</code>, and the error goes further.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Inside — <code>db.executemany("INSERT ...", [(user_id, title) for title in titles])</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT CHECK (title &lt;&gt; ''));
+INSERT INTO posts (user_id, title) VALUES (1, 'Flask'), (1, 'SQL'), (2, 'Django');
+""")
+
+def add_posts(db, user_id, titles):
+    with db:
+        db.executemany(
+            "INSERT INTO posts (user_id, title) VALUES (?, ?)",
+            [(user_id, title) for title in titles],
+        )
+    return len(titles)</code></pre></details>
+<template data-kind="tests">def raises(fn):
+    try:
+        fn()
+    except Exception as error:
+        return type(error).__name__
+    return "no error"
+case('raises(lambda: add_posts(db, 3, ["A", "", "B"]))', "IntegrityError", "The database rejects an empty title, the error goes further")
+case('db.execute("SELECT COUNT(*) FROM posts").fetchone()', (3,), "After an error not a single new row may remain: with db:")
+case('add_posts(db, 3, ["Docker", "Linux"])', 2)
+case('db.execute("SELECT title FROM posts WHERE user_id = 3 ORDER BY id").fetchall()', [("Docker",), ("Linux",)])</template>
+</article>
+<article class="task reveal" data-task="by_tag" data-level="medium">
+<div class="task-head"><h3>120. Posts by tag</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>A post can have many tags, and a tag many posts. The links are in the <code>post_tags</code> table (<code>post_id</code>, <code>tag_id</code>). Write <code>posts_by_tag(db, tag)</code>: return the titles of posts with the tag named <code>tag</code> in <code>posts.id</code> order.</p>
+<textarea class="editor-area" rows="17" spellcheck="false" aria-label="Solution: 120. Posts by tag">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE posts (id INTEGER PRIMARY KEY, title TEXT);
+CREATE TABLE tags (id INTEGER PRIMARY KEY, name TEXT UNIQUE);
+CREATE TABLE post_tags (post_id INTEGER, tag_id INTEGER);
+INSERT INTO posts (title) VALUES ('Flask'), ('Django'), ('FastAPI'), ('CSS');
+INSERT INTO tags (name) VALUES ('python'), ('web'), ('api'), ('design');
+INSERT INTO post_tags VALUES (1, 1), (1, 2), (2, 1), (2, 2), (3, 1), (3, 3), (3, 2), (4, 2), (4, 4);
+""")
+
+def posts_by_tag(db, tag):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Three tables are needed: <code>posts JOIN post_tags ON post_tags.post_id = posts.id JOIN tags ON tags.id = post_tags.tag_id</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Pass the tag name as a parameter: <code>WHERE tags.name = ?</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE posts (id INTEGER PRIMARY KEY, title TEXT);
+CREATE TABLE tags (id INTEGER PRIMARY KEY, name TEXT UNIQUE);
+CREATE TABLE post_tags (post_id INTEGER, tag_id INTEGER);
+INSERT INTO posts (title) VALUES ('Flask'), ('Django'), ('FastAPI'), ('CSS');
+INSERT INTO tags (name) VALUES ('python'), ('web'), ('api'), ('design');
+INSERT INTO post_tags VALUES (1, 1), (1, 2), (2, 1), (2, 2), (3, 1), (3, 3), (3, 2), (4, 2), (4, 4);
+""")
+
+def posts_by_tag(db, tag):
+    rows = db.execute("""
+        SELECT posts.title
+        FROM posts
+        JOIN post_tags ON post_tags.post_id = posts.id
+        JOIN tags ON tags.id = post_tags.tag_id
+        WHERE tags.name = ?
+        ORDER BY posts.id
+    """, (tag,))
+    return [row[0] for row in rows]</code></pre></details>
+<template data-kind="tests">Q = "it's"
+case('posts_by_tag(db, "python")', ["Flask", "Django", "FastAPI"])
+case('posts_by_tag(db, "design")', ["CSS"])
+case('posts_by_tag(db, "rust")', [])
+case('posts_by_tag(db, Q)', [], "Pass the tag name through ?, then a quote will not break the query")</template>
+</article>
+<article class="task reveal" data-task="related" data-level="hard">
+<div class="task-head"><h3>121. Related posts</h3><span class="level level-hard"><span class="visually-hidden">Level: </span>Hard</span></div>
+<p>Related posts are shown under a post. Write <code>related(db, post_id)</code>: return the titles of other posts that share at least one tag with post <code>post_id</code>. Those with more shared tags come first; with a tie — by <code>id</code>.</p>
+<textarea class="editor-area" rows="17" spellcheck="false" aria-label="Solution: 121. Related posts">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE posts (id INTEGER PRIMARY KEY, title TEXT);
+CREATE TABLE tags (id INTEGER PRIMARY KEY, name TEXT UNIQUE);
+CREATE TABLE post_tags (post_id INTEGER, tag_id INTEGER);
+INSERT INTO posts (title) VALUES ('Flask'), ('Django'), ('FastAPI'), ('CSS');
+INSERT INTO tags (name) VALUES ('python'), ('web'), ('api'), ('design');
+INSERT INTO post_tags VALUES (1, 1), (1, 2), (2, 1), (2, 2), (3, 1), (3, 3), (3, 2), (4, 2), (4, 4);
+""")
+
+def related(db, post_id):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> A table can be joined with itself by giving it two names: <code>post_tags AS a JOIN post_tags AS b ON b.tag_id = a.tag_id</code>. A pair of rows is two posts with one tag.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>a.post_id = ?</code> is our post, <code>b.post_id != a.post_id</code> are the others.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> <code>GROUP BY b.post_id</code> and <code>COUNT(*)</code> give the number of shared tags. The order: <code>ORDER BY COUNT(*) DESC, b.post_id</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE posts (id INTEGER PRIMARY KEY, title TEXT);
+CREATE TABLE tags (id INTEGER PRIMARY KEY, name TEXT UNIQUE);
+CREATE TABLE post_tags (post_id INTEGER, tag_id INTEGER);
+INSERT INTO posts (title) VALUES ('Flask'), ('Django'), ('FastAPI'), ('CSS');
+INSERT INTO tags (name) VALUES ('python'), ('web'), ('api'), ('design');
+INSERT INTO post_tags VALUES (1, 1), (1, 2), (2, 1), (2, 2), (3, 1), (3, 3), (3, 2), (4, 2), (4, 4);
+""")
+
+def related(db, post_id):
+    rows = db.execute("""
+        SELECT posts.title
+        FROM post_tags AS a
+        JOIN post_tags AS b ON b.tag_id = a.tag_id AND b.post_id != a.post_id
+        JOIN posts ON posts.id = b.post_id
+        WHERE a.post_id = ?
+        GROUP BY b.post_id
+        ORDER BY COUNT(*) DESC, b.post_id
+    """, (post_id,))
+    return [row[0] for row in rows]</code></pre></details>
+<template data-kind="tests">case('related(db, 1)', ["Django", "FastAPI", "CSS"], "Django and FastAPI share two tags with Flask, CSS shares one")
+case('related(db, 3)', ["Flask", "Django", "CSS"])
+case('related(db, 4)', ["Flask", "Django", "FastAPI"], "With an equal number of shared tags — by id")
+case('related(db, 99)', [])</template>
 </article>
 </div>
 </section>

@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Автотексерілетін Python есептері: 112 есеп — PyWeb Guide</title>
-  <meta name="description" content="Python, HTTP, SQL, формалар, Flask және желі деректері бойынша 112 есеп: тікелей браузерде шешесіз және тесттен өткеніңізді бірден көресіз.">
+  <title>Автотексерілетін Python есептері: 121 есеп — PyWeb Guide</title>
+  <meta name="description" content="Python, HTTP, SQL, формалар, Flask және желі деректері бойынша 121 есеп: тікелей браузерде шешесіз және тесттен өткеніңізді бірден көресіз.">
   <link rel="canonical" href="https://pywebguide.github.io/kk/practice.html">
   <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/practice.html">
@@ -16,8 +16,8 @@
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:locale:alternate" content="en_GB">
   <meta property="og:site_name" content="PyWeb Guide">
-  <meta property="og:title" content="Автотексерілетін Python есептері: 112 есеп">
-  <meta property="og:description" content="Python, HTTP, SQL, формалар, Flask және желі деректері бойынша 112 есеп: тікелей браузерде шешесіз және тесттен өткеніңізді бірден көресіз.">
+  <meta property="og:title" content="Автотексерілетін Python есептері: 121 есеп">
+  <meta property="og:description" content="Python, HTTP, SQL, формалар, Flask және желі деректері бойынша 121 есеп: тікелей браузерде шешесіз және тесттен өткеніңізді бірден көресіз.">
   <meta property="og:url" content="https://pywebguide.github.io/kk/practice.html">
   <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/practice.png">
   <meta property="og:image:type" content="image/png">
@@ -60,7 +60,7 @@
      "@type": "LearningResource",
      "@id": "https://pywebguide.github.io/kk/practice.html#resource",
      "name": "Автоматты тексерілетін есептер",
-     "description": "Python, HTTP, SQL, формалар, Flask және желі деректері бойынша 112 есеп: тікелей браузерде шешесіз және тесттен өткеніңізді бірден көресіз.",
+     "description": "Python, HTTP, SQL, формалар, Flask және желі деректері бойынша 121 есеп: тікелей браузерде шешесіз және тесттен өткеніңізді бірден көресіз.",
      "url": "https://pywebguide.github.io/kk/practice.html",
      "inLanguage": "kk",
      "educationalLevel": "Бастауыш",
@@ -192,7 +192,7 @@
 <p>Алғашқы тексеру Python-ды жүктейді: шамамен 5 МБ, бұл бірнеше секундқа созылады.</p>
 </div>
 <div class="progress-box reveal">
-<p class="progress-label" role="status"><span data-tasks-total="112">112</span> есептің <span data-tasks-count>0</span> есебі шешілді</p>
+<p class="progress-label" role="status"><span data-tasks-total="121">121</span> есептің <span data-tasks-count>0</span> есебі шешілді</p>
 <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-tasks-fill></div></div>
 </div>
 </div>
@@ -212,6 +212,7 @@
 <a href="#algo">Алгоритмдер мен деректер құрылымдары (9)</a>
 <a href="#security">Қауіпсіздік (9)</a>
 <a href="#generators">Генераторлар мен итераторлар (9)</a>
+<a href="#sql2">SQL: байланыстар мен есептер (9)</a>
 </nav></div>
 <section class="section task-section" id="basics" aria-labelledby="basics-title">
 <div class="container">
@@ -3925,6 +3926,457 @@ case('list(walk(TREE))', ["src/app.py", "src/static/site.css", "src/static/logo.
 case('list(walk({}))', [])
 case('next(walk(TREE))', "src/app.py", "yield from ішкі генератордың мәндерін сыртқа береді")
 case('type(walk(TREE)).__name__', "generator")</template>
+</article>
+</div>
+</section>
+<section class="section task-section" id="sql2" aria-labelledby="sql2-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="sql2-title">SQL: байланыстар мен есептер</h2>
+<p>JOIN, GROUP BY және транзакциялар: бірнеше кестеден есеп жинаймыз және деректерді жарты жолда жоғалтпаймыз.</p>
+</div>
+<article class="task reveal" data-task="join_authors" data-level="easy">
+<div class="task-head"><h3>113. Пост және оның авторы</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
+<p><code>posts</code> кестесінде посттың тек <code>user_id</code> мәні бар, ал автордың аты <code>users</code> ішінде жатыр. <code>posts_with_authors(db)</code> функциясын жазыңыз: <code>posts.id</code> ретімен <code>(title, name)</code> жұптарының тізімін қайтарыңыз.</p>
+<textarea class="editor-area" rows="16" spellcheck="false" aria-label="Шешім: 113. Пост және оның авторы">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);
+INSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');
+INSERT INTO posts (user_id, title, views) VALUES
+    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);
+""")
+
+def posts_with_authors(db):
+    # сіздің кодыңыз
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> <code>JOIN users ON users.id = posts.user_id</code> әр постқа оның авторының жолын жалғайды.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> Кестелер бірнешеу болса, бағандарды кесте атауымен жазады: <code>posts.title</code>, <code>users.name</code>.</li>
+<li hidden tabindex="-1"><strong>Кеңес 3.</strong> <code>.fetchall()</code> кортеждер тізімін қайтарады — дәл керекті жұптар.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);
+INSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');
+INSERT INTO posts (user_id, title, views) VALUES
+    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);
+""")
+
+def posts_with_authors(db):
+    return db.execute("""
+        SELECT posts.title, users.name
+        FROM posts JOIN users ON users.id = posts.user_id
+        ORDER BY posts.id
+    """).fetchall()</code></pre></details>
+<template data-kind="tests">case('posts_with_authors(db)', [("Flask", "Ali"), ("SQL", "Ali"), ("Django", "Dana"), ("CSS", "Dana"), ("Git", "Ali")], "JOIN users ON users.id = posts.user_id, ORDER BY posts.id")</template>
+</article>
+<article class="task reveal" data-task="post_stats" data-level="easy">
+<div class="task-head"><h3>114. Бір сұраумен статистика</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
+<p><code>stats(db)</code> функциясын жазыңыз: бір сұраумен <code>(посттар саны, қаралымдар қосындысы, орташа қаралым, ең көп қаралым)</code> кортежін қайтарыңыз. Орташаны SQL ішінде үтірден кейін бір таңбаға дейін дөңгелектеңіз.</p>
+<textarea class="editor-area" rows="16" spellcheck="false" aria-label="Шешім: 114. Бір сұраумен статистика">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);
+INSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');
+INSERT INTO posts (user_id, title, views) VALUES
+    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);
+""")
+
+def stats(db):
+    # сіздің кодыңыз
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> Агрегат функциялар: <code>COUNT(*)</code>, <code>SUM(views)</code>, <code>AVG(views)</code>, <code>MAX(views)</code>. Оларды бір <code>SELECT</code> ішінде тізіп жазуға болады.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> <code>ROUND(AVG(views), 1)</code> дөңгелектейді. Нәтиже — бір жол: <code>.fetchone()</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);
+INSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');
+INSERT INTO posts (user_id, title, views) VALUES
+    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);
+""")
+
+def stats(db):
+    return db.execute(
+        "SELECT COUNT(*), SUM(views), ROUND(AVG(views), 1), MAX(views) FROM posts"
+    ).fetchone()</code></pre></details>
+<template data-kind="tests">case('stats(db)', (5, 455, 91.0, 200))
+db.execute("INSERT INTO posts (user_id, title, views) VALUES (3, 'Docker', 0)")
+case('stats(db)', (6, 455, 75.8, 200), "Орташаны ROUND(AVG(views), 1) дөңгелектейді")</template>
+</article>
+<article class="task reveal" data-task="posts_page" data-level="easy">
+<div class="task-head"><h3>115. SQL-дағы бет</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
+<p><code>posts_page(db, page, per_page)</code> функциясын жазыңыз: посттар қаралымы бойынша көптен азға сұрыпталған кездегі <code>page</code> бетінің (нөмірлеу 1-ден) тақырыптар тізімін қайтарыңыз. Артық жолдарды дерекқор мүлде бермеуі керек.</p>
+<textarea class="editor-area" rows="16" spellcheck="false" aria-label="Шешім: 115. SQL-дағы бет">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);
+INSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');
+INSERT INTO posts (user_id, title, views) VALUES
+    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);
+""")
+
+def posts_page(db, page, per_page):
+    # сіздің кодыңыз
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> <code>ORDER BY views DESC</code> кему ретімен сұрыптайды.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> <code>LIMIT ? OFFSET ?</code>: қанша жол алу және қаншасын өткізіп жіберу. <code>page</code> беті үшін <code>(page - 1) * per_page</code> жолды өткізіп жібереді.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);
+INSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');
+INSERT INTO posts (user_id, title, views) VALUES
+    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);
+""")
+
+def posts_page(db, page, per_page):
+    rows = db.execute(
+        "SELECT title FROM posts ORDER BY views DESC LIMIT ? OFFSET ?",
+        (per_page, (page - 1) * per_page),
+    )
+    return [row[0] for row in rows]</code></pre></details>
+<template data-kind="tests">case('posts_page(db, 1, 2)', ["Django", "Flask"])
+case('posts_page(db, 2, 2)', ["SQL", "Git"], "Екінші бет per_page жолды өткізіп жібереді: OFFSET")
+case('posts_page(db, 3, 2)', ["CSS"], "Соңғы бетте жолдар азырақ болуы мүмкін")
+case('posts_page(db, 4, 2)', [])</template>
+</article>
+<article class="task reveal" data-task="post_counts" data-level="medium">
+<div class="task-head"><h3>116. Әркімнің неше посты бар</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p><code>post_counts(db)</code> функциясын жазыңыз: барлық пайдаланушы үшін аттарының әліпби ретімен <code>(name, посттар саны)</code> жұптарын қайтарыңыз. Посты жоқ пайдаланушылар да нөлмен керек.</p>
+<textarea class="editor-area" rows="16" spellcheck="false" aria-label="Шешім: 116. Әркімнің неше посты бар">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);
+INSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');
+INSERT INTO posts (user_id, title, views) VALUES
+    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);
+""")
+
+def post_counts(db):
+    # сіздің кодыңыз
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> <code>GROUP BY users.id</code> әр пайдаланушының жолдарын топқа жинайды, ал <code>COUNT</code> оларды санайды.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> Кәдімгі <code>JOIN</code> посты жоқ пайдаланушыны тастап кетеді. <code>LEFT JOIN posts</code> оны қалдырады, ал посттың бағандары <code>NULL</code> болады.</li>
+<li hidden tabindex="-1"><strong>Кеңес 3.</strong> <code>COUNT(*)</code> мұндай бос жолды да санайды. <code>COUNT(posts.id)</code> <code>NULL</code> мәндерін өткізіп жіберіп, 0 береді.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);
+INSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');
+INSERT INTO posts (user_id, title, views) VALUES
+    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);
+""")
+
+def post_counts(db):
+    return db.execute("""
+        SELECT users.name, COUNT(posts.id)
+        FROM users LEFT JOIN posts ON posts.user_id = users.id
+        GROUP BY users.id
+        ORDER BY users.name
+    """).fetchall()</code></pre></details>
+<template data-kind="tests">case('post_counts(db)', [("Ali", 3), ("Dana", 2), ("Erlan", 0)], "Посты жоқ Erlan да тізімде: LEFT JOIN және COUNT(posts.id)")</template>
+</article>
+<article class="task reveal" data-task="top_authors" data-level="medium">
+<div class="task-head"><h3>117. Танымал авторлар</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p><code>top_authors(db, min_views)</code> функциясын жазыңыз: қаралымдарының қосындысы <code>min_views</code>-тен кем емес авторлар үшін <code>(name, қаралымдар қосындысы)</code> жұптарын үлкен қосындыдан кішісіне қарай қайтарыңыз. Іріктеуді дерекқор жасауы керек.</p>
+<textarea class="editor-area" rows="16" spellcheck="false" aria-label="Шешім: 117. Танымал авторлар">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);
+INSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');
+INSERT INTO posts (user_id, title, views) VALUES
+    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);
+""")
+
+def top_authors(db, min_views):
+    # сіздің кодыңыз
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> Автор бойынша қосынды: <code>GROUP BY users.id</code> бірге <code>SUM(posts.views)</code>.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> <code>WHERE</code> жолдарды топтауға дейін, ал <code>HAVING</code> топтарды кейін іріктейді: <code>HAVING SUM(posts.views) &gt;= ?</code>.</li>
+<li hidden tabindex="-1"><strong>Кеңес 3.</strong> Реті: <code>ORDER BY SUM(posts.views) DESC</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);
+CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);
+INSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');
+INSERT INTO posts (user_id, title, views) VALUES
+    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);
+""")
+
+def top_authors(db, min_views):
+    return db.execute("""
+        SELECT users.name, SUM(posts.views)
+        FROM users JOIN posts ON posts.user_id = users.id
+        GROUP BY users.id
+        HAVING SUM(posts.views) &gt;= ?
+        ORDER BY SUM(posts.views) DESC
+    """, (min_views,)).fetchall()</code></pre></details>
+<template data-kind="tests">case('top_authors(db, 100)', [("Ali", 240), ("Dana", 215)], "Автор бойынша қаралымдар қосындысы: SUM және GROUP BY")
+case('top_authors(db, 220)', [("Ali", 240)], "Топтарды HAVING іріктейді")
+case('top_authors(db, 1000)', [])</template>
+</article>
+<article class="task reveal" data-task="upsert" data-level="medium">
+<div class="task-head"><h3>118. Қосу немесе жаңарту</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p><code>settings</code> кестесінде <code>key</code> кілті бірегей. <code>set_setting(db, key, value)</code> функциясын жазыңыз: кілт жоқ болса, жол қосыңыз, бар болса — мәнді ауыстырыңыз. Мұны бір сұраумен жасаңыз.</p>
+<textarea class="editor-area" rows="13" spellcheck="false" aria-label="Шешім: 118. Қосу немесе жаңарту">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT);
+INSERT INTO settings VALUES ('theme', 'light');
+""")
+
+def set_setting(db, key, value):
+    # сіздің кодыңыз
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> Бар кілт үшін кәдімгі <code>INSERT</code> <code>IntegrityError</code> береді: кілт — <code>PRIMARY KEY</code>.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> <code>INSERT ... ON CONFLICT(key) DO UPDATE SET value = excluded.value</code>: қайшылық болса, жол жаңартылады. <code>excluded</code> — енгізуге тырысқан мәндер.</li>
+<li hidden tabindex="-1"><strong>Кеңес 3.</strong> <code>db.commit()</code> ұмытпаңыз.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT);
+INSERT INTO settings VALUES ('theme', 'light');
+""")
+
+def set_setting(db, key, value):
+    db.execute(
+        "INSERT INTO settings (key, value) VALUES (?, ?) "
+        "ON CONFLICT(key) DO UPDATE SET value = excluded.value",
+        (key, value),
+    )
+    db.commit()</code></pre></details>
+<template data-kind="tests">def value(key):
+    row = db.execute("SELECT value FROM settings WHERE key = ?", (key,)).fetchone()
+    return row[0] if row else None
+case('(set_setting(db, "lang", "kk"), value("lang"))[1]', "kk", "Жаңа кілт әлі жоқ — жол қосылады")
+case('(set_setting(db, "theme", "dark"), value("theme"))[1]', "dark", "Кілт бар — мән ауыстырылады: ON CONFLICT(key) DO UPDATE")
+case('db.execute("SELECT COUNT(*) FROM settings").fetchone()', (2,), "Әр кілт кестеде бір рет болады")</template>
+</article>
+<article class="task reveal" data-task="add_posts" data-level="medium">
+<div class="task-head"><h3>119. Бәрі немесе ештеңе</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p><code>add_posts(db, user_id, titles)</code> функциясын жазыңыз: әр тақырыпқа пост қосып, қаншасы қосылғанын қайтарыңыз. Кесте бос тақырыпты қабылдамайды (<code>CHECK</code>). Дерекқор бір жолды болса да қабылдамаса, бірде-бір жол сақталмауы керек, ал қате әрі қарай кетуі керек.</p>
+<textarea class="editor-area" rows="13" spellcheck="false" aria-label="Шешім: 119. Бәрі немесе ештеңе">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT CHECK (title &lt;&gt; ''));
+INSERT INTO posts (user_id, title) VALUES (1, 'Flask'), (1, 'SQL'), (2, 'Django');
+""")
+
+def add_posts(db, user_id, titles):
+    # сіздің кодыңыз
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> Транзакция — толығымен қолданылатын немесе толығымен болдырмайтын өзгерістер тобы.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> <code>with db:</code> транзакция ашады: блок қатесіз аяқталса, <code>commit</code> жасайды, қатемен аяқталса — <code>rollback</code> жасап, қатені әрі қарай жібереді.</li>
+<li hidden tabindex="-1"><strong>Кеңес 3.</strong> Ішінде — <code>db.executemany("INSERT ...", [(user_id, title) for title in titles])</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT CHECK (title &lt;&gt; ''));
+INSERT INTO posts (user_id, title) VALUES (1, 'Flask'), (1, 'SQL'), (2, 'Django');
+""")
+
+def add_posts(db, user_id, titles):
+    with db:
+        db.executemany(
+            "INSERT INTO posts (user_id, title) VALUES (?, ?)",
+            [(user_id, title) for title in titles],
+        )
+    return len(titles)</code></pre></details>
+<template data-kind="tests">def raises(fn):
+    try:
+        fn()
+    except Exception as error:
+        return type(error).__name__
+    return "no error"
+case('raises(lambda: add_posts(db, 3, ["A", "", "B"]))', "IntegrityError", "Бос тақырыпты дерекқор қабылдамайды, қате әрі қарай кетеді")
+case('db.execute("SELECT COUNT(*) FROM posts").fetchone()', (3,), "Қатеден кейін бірде-бір жаңа жол қалмауы керек: with db:")
+case('add_posts(db, 3, ["Docker", "Linux"])', 2)
+case('db.execute("SELECT title FROM posts WHERE user_id = 3 ORDER BY id").fetchall()', [("Docker",), ("Linux",)])</template>
+</article>
+<article class="task reveal" data-task="by_tag" data-level="medium">
+<div class="task-head"><h3>120. Тег бойынша посттар</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p>Посттың көп тегі, ал тегтің көп посты болуы мүмкін. Байланыстар <code>post_tags</code> кестесінде (<code>post_id</code>, <code>tag_id</code>) жатыр. <code>posts_by_tag(db, tag)</code> функциясын жазыңыз: атауы <code>tag</code> болатын тегі бар посттардың тақырыптарын <code>posts.id</code> ретімен қайтарыңыз.</p>
+<textarea class="editor-area" rows="17" spellcheck="false" aria-label="Шешім: 120. Тег бойынша посттар">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE posts (id INTEGER PRIMARY KEY, title TEXT);
+CREATE TABLE tags (id INTEGER PRIMARY KEY, name TEXT UNIQUE);
+CREATE TABLE post_tags (post_id INTEGER, tag_id INTEGER);
+INSERT INTO posts (title) VALUES ('Flask'), ('Django'), ('FastAPI'), ('CSS');
+INSERT INTO tags (name) VALUES ('python'), ('web'), ('api'), ('design');
+INSERT INTO post_tags VALUES (1, 1), (1, 2), (2, 1), (2, 2), (3, 1), (3, 3), (3, 2), (4, 2), (4, 4);
+""")
+
+def posts_by_tag(db, tag):
+    # сіздің кодыңыз
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> Үш кесте керек: <code>posts JOIN post_tags ON post_tags.post_id = posts.id JOIN tags ON tags.id = post_tags.tag_id</code>.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> Тег атауын параметрмен беріңіз: <code>WHERE tags.name = ?</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE posts (id INTEGER PRIMARY KEY, title TEXT);
+CREATE TABLE tags (id INTEGER PRIMARY KEY, name TEXT UNIQUE);
+CREATE TABLE post_tags (post_id INTEGER, tag_id INTEGER);
+INSERT INTO posts (title) VALUES ('Flask'), ('Django'), ('FastAPI'), ('CSS');
+INSERT INTO tags (name) VALUES ('python'), ('web'), ('api'), ('design');
+INSERT INTO post_tags VALUES (1, 1), (1, 2), (2, 1), (2, 2), (3, 1), (3, 3), (3, 2), (4, 2), (4, 4);
+""")
+
+def posts_by_tag(db, tag):
+    rows = db.execute("""
+        SELECT posts.title
+        FROM posts
+        JOIN post_tags ON post_tags.post_id = posts.id
+        JOIN tags ON tags.id = post_tags.tag_id
+        WHERE tags.name = ?
+        ORDER BY posts.id
+    """, (tag,))
+    return [row[0] for row in rows]</code></pre></details>
+<template data-kind="tests">Q = "it's"
+case('posts_by_tag(db, "python")', ["Flask", "Django", "FastAPI"])
+case('posts_by_tag(db, "design")', ["CSS"])
+case('posts_by_tag(db, "rust")', [])
+case('posts_by_tag(db, Q)', [], "Тег атауын ? арқылы беріңіз, сонда тырнақша сұрауды бұзбайды")</template>
+</article>
+<article class="task reveal" data-task="related" data-level="hard">
+<div class="task-head"><h3>121. Ұқсас посттар</h3><span class="level level-hard"><span class="visually-hidden">Деңгейі: </span>Күрделі</span></div>
+<p>Посттың астында ұқсас посттарды көрсетеді. <code>related(db, post_id)</code> функциясын жазыңыз: <code>post_id</code> постымен кемінде бір ортақ тегі бар басқа посттардың тақырыптарын қайтарыңыз. Алдымен ортақ тегі көбірек посттар; тең болса — <code>id</code> бойынша.</p>
+<textarea class="editor-area" rows="17" spellcheck="false" aria-label="Шешім: 121. Ұқсас посттар">import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE posts (id INTEGER PRIMARY KEY, title TEXT);
+CREATE TABLE tags (id INTEGER PRIMARY KEY, name TEXT UNIQUE);
+CREATE TABLE post_tags (post_id INTEGER, tag_id INTEGER);
+INSERT INTO posts (title) VALUES ('Flask'), ('Django'), ('FastAPI'), ('CSS');
+INSERT INTO tags (name) VALUES ('python'), ('web'), ('api'), ('design');
+INSERT INTO post_tags VALUES (1, 1), (1, 2), (2, 1), (2, 2), (3, 1), (3, 3), (3, 2), (4, 2), (4, 4);
+""")
+
+def related(db, post_id):
+    # сіздің кодыңыз
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> Кестені екі ат беріп, өзімен-өзі біріктіруге болады: <code>post_tags AS a JOIN post_tags AS b ON b.tag_id = a.tag_id</code>. Жолдар жұбы — бір тегі бар екі пост.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> <code>a.post_id = ?</code> — біздің пост, <code>b.post_id != a.post_id</code> — басқалары.</li>
+<li hidden tabindex="-1"><strong>Кеңес 3.</strong> <code>GROUP BY b.post_id</code> мен <code>COUNT(*)</code> ортақ тегтер санын береді. Реті: <code>ORDER BY COUNT(*) DESC, b.post_id</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>import sqlite3
+
+db = sqlite3.connect(":memory:")
+db.executescript("""
+CREATE TABLE posts (id INTEGER PRIMARY KEY, title TEXT);
+CREATE TABLE tags (id INTEGER PRIMARY KEY, name TEXT UNIQUE);
+CREATE TABLE post_tags (post_id INTEGER, tag_id INTEGER);
+INSERT INTO posts (title) VALUES ('Flask'), ('Django'), ('FastAPI'), ('CSS');
+INSERT INTO tags (name) VALUES ('python'), ('web'), ('api'), ('design');
+INSERT INTO post_tags VALUES (1, 1), (1, 2), (2, 1), (2, 2), (3, 1), (3, 3), (3, 2), (4, 2), (4, 4);
+""")
+
+def related(db, post_id):
+    rows = db.execute("""
+        SELECT posts.title
+        FROM post_tags AS a
+        JOIN post_tags AS b ON b.tag_id = a.tag_id AND b.post_id != a.post_id
+        JOIN posts ON posts.id = b.post_id
+        WHERE a.post_id = ?
+        GROUP BY b.post_id
+        ORDER BY COUNT(*) DESC, b.post_id
+    """, (post_id,))
+    return [row[0] for row in rows]</code></pre></details>
+<template data-kind="tests">case('related(db, 1)', ["Django", "FastAPI", "CSS"], "Django мен FastAPI Flask-пен екі тегті бөліседі, CSS — біреуін")
+case('related(db, 3)', ["Flask", "Django", "CSS"])
+case('related(db, 4)', ["Flask", "Django", "FastAPI"], "Ортақ тегтер саны тең болса — id бойынша")
+case('related(db, 99)', [])</template>
 </article>
 </div>
 </section>

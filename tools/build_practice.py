@@ -137,6 +137,14 @@ SECTIONS = [
                  "en": "yield hands out data one piece at a time: this is how big files, paged APIs and long streams are read without loading everything into memory."},
         "tasks": ["countdown", "clean_lines", "first_match", "running_total", "batches", "deltas", "all_items", "merge_streams", "walk"],
     },
+    {
+        "id": "sql2",
+        "title": {"ru": "SQL: связи и отчёты", "kk": "SQL: байланыстар мен есептер", "en": "SQL: relations and reports"},
+        "lead": {"ru": "JOIN, GROUP BY и транзакции: собираем отчёт из нескольких таблиц и не теряем данные на полпути.",
+                 "kk": "JOIN, GROUP BY және транзакциялар: бірнеше кестеден есеп жинаймыз және деректерді жарты жолда жоғалтпаймыз.",
+                 "en": "JOIN, GROUP BY and transactions: build a report from several tables and do not lose data halfway."},
+        "tasks": ["join_authors", "post_stats", "posts_page", "post_counts", "top_authors", "upsert", "add_posts", "by_tag", "related"],
+    },
 ]
 
 TASKS = {
@@ -2031,6 +2039,148 @@ TASKS = {
                  "case('list(walk({}))', [])\n"
                  "case('next(walk(TREE))', \"src/app.py\", \"yield from выдаёт наружу значения вложенного генератора\")\n"
                  "case('type(walk(TREE)).__name__', \"generator\")",
+    },
+    "join_authors": {
+        "level": "easy",
+        "title": {"ru": "Пост и его автор"},
+        "text": {"ru": "В таблице <code>posts</code> у поста есть только <code>user_id</code>, а имя автора лежит в <code>users</code>. Напишите <code>posts_with_authors(db)</code>: верните список пар <code>(title, name)</code> в порядке <code>posts.id</code>."},
+        "starter": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);\nINSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');\nINSERT INTO posts (user_id, title, views) VALUES\n    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);\n\"\"\")\n\ndef posts_with_authors(db):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>JOIN users ON users.id = posts.user_id</code> приклеивает к каждому посту строку его автора.",
+            "Когда таблиц несколько, столбцы пишут с именем таблицы: <code>posts.title</code>, <code>users.name</code>.",
+            "<code>.fetchall()</code> возвращает список кортежей — как раз нужные пары.",
+        ]},
+        "solution": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);\nINSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');\nINSERT INTO posts (user_id, title, views) VALUES\n    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);\n\"\"\")\n\ndef posts_with_authors(db):\n    return db.execute(\"\"\"\n        SELECT posts.title, users.name\n        FROM posts JOIN users ON users.id = posts.user_id\n        ORDER BY posts.id\n    \"\"\").fetchall()",
+        "tests": "case('posts_with_authors(db)', [(\"Flask\", \"Ali\"), (\"SQL\", \"Ali\"), (\"Django\", \"Dana\"), (\"CSS\", \"Dana\"), (\"Git\", \"Ali\")], \"JOIN users ON users.id = posts.user_id, ORDER BY posts.id\")",
+    },
+    "post_stats": {
+        "level": "easy",
+        "title": {"ru": "Статистика одним запросом"},
+        "text": {"ru": "Напишите <code>stats(db)</code>: одним запросом верните кортеж <code>(число постов, сумма просмотров, среднее число просмотров, максимум просмотров)</code>. Среднее округлите в SQL до одного знака после запятой."},
+        "starter": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);\nINSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');\nINSERT INTO posts (user_id, title, views) VALUES\n    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);\n\"\"\")\n\ndef stats(db):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Агрегатные функции: <code>COUNT(*)</code>, <code>SUM(views)</code>, <code>AVG(views)</code>, <code>MAX(views)</code>. Их можно перечислить в одном <code>SELECT</code>.",
+            "Округляет <code>ROUND(AVG(views), 1)</code>. Результат — одна строка: <code>.fetchone()</code>.",
+        ]},
+        "solution": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);\nINSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');\nINSERT INTO posts (user_id, title, views) VALUES\n    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);\n\"\"\")\n\ndef stats(db):\n    return db.execute(\n        \"SELECT COUNT(*), SUM(views), ROUND(AVG(views), 1), MAX(views) FROM posts\"\n    ).fetchone()",
+        "tests": "case('stats(db)', (5, 455, 91.0, 200))\n"
+                 "db.execute(\"INSERT INTO posts (user_id, title, views) VALUES (3, 'Docker', 0)\")\n"
+                 "case('stats(db)', (6, 455, 75.8, 200), \"Среднее округляет ROUND(AVG(views), 1)\")",
+    },
+    "posts_page": {
+        "level": "easy",
+        "title": {"ru": "Страница в SQL"},
+        "text": {"ru": "Напишите <code>posts_page(db, page, per_page)</code>: верните список заголовков страницы <code>page</code> (нумерация с 1), где посты отсортированы по просмотрам от большего к меньшему. Лишние строки база не должна отдавать вовсе."},
+        "starter": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);\nINSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');\nINSERT INTO posts (user_id, title, views) VALUES\n    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);\n\"\"\")\n\ndef posts_page(db, page, per_page):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>ORDER BY views DESC</code> сортирует по убыванию.",
+            "<code>LIMIT ? OFFSET ?</code>: сколько строк взять и сколько пропустить. Для страницы <code>page</code> пропускают <code>(page - 1) * per_page</code>.",
+        ]},
+        "solution": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);\nINSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');\nINSERT INTO posts (user_id, title, views) VALUES\n    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);\n\"\"\")\n\ndef posts_page(db, page, per_page):\n    rows = db.execute(\n        \"SELECT title FROM posts ORDER BY views DESC LIMIT ? OFFSET ?\",\n        (per_page, (page - 1) * per_page),\n    )\n    return [row[0] for row in rows]",
+        "tests": "case('posts_page(db, 1, 2)', [\"Django\", \"Flask\"])\n"
+                 "case('posts_page(db, 2, 2)', [\"SQL\", \"Git\"], \"Вторая страница пропускает per_page строк: OFFSET\")\n"
+                 "case('posts_page(db, 3, 2)', [\"CSS\"], \"На последней странице строк может быть меньше\")\n"
+                 "case('posts_page(db, 4, 2)', [])",
+    },
+    "post_counts": {
+        "level": "medium",
+        "title": {"ru": "Сколько постов у каждого"},
+        "text": {"ru": "Напишите <code>post_counts(db)</code>: верните пары <code>(name, число постов)</code> для всех пользователей в алфавитном порядке имён. Пользователи без постов тоже нужны — с нулём."},
+        "starter": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);\nINSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');\nINSERT INTO posts (user_id, title, views) VALUES\n    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);\n\"\"\")\n\ndef post_counts(db):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>GROUP BY users.id</code> собирает строки каждого пользователя в группу, <code>COUNT</code> считает их.",
+            "Обычный <code>JOIN</code> выбросит пользователя без постов. <code>LEFT JOIN posts</code> оставит его, а столбцы поста будут <code>NULL</code>.",
+            "<code>COUNT(*)</code> посчитает и такую пустую строку. <code>COUNT(posts.id)</code> пропускает <code>NULL</code> и даёт 0.",
+        ]},
+        "solution": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);\nINSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');\nINSERT INTO posts (user_id, title, views) VALUES\n    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);\n\"\"\")\n\ndef post_counts(db):\n    return db.execute(\"\"\"\n        SELECT users.name, COUNT(posts.id)\n        FROM users LEFT JOIN posts ON posts.user_id = users.id\n        GROUP BY users.id\n        ORDER BY users.name\n    \"\"\").fetchall()",
+        "tests": "case('post_counts(db)', [(\"Ali\", 3), (\"Dana\", 2), (\"Erlan\", 0)], \"Erlan без постов тоже в списке: LEFT JOIN и COUNT(posts.id)\")",
+    },
+    "top_authors": {
+        "level": "medium",
+        "title": {"ru": "Популярные авторы"},
+        "text": {"ru": "Напишите <code>top_authors(db, min_views)</code>: верните пары <code>(name, сумма просмотров)</code> для авторов, у которых в сумме не меньше <code>min_views</code> просмотров, от большей суммы к меньшей. Отбирать должна база."},
+        "starter": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);\nINSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');\nINSERT INTO posts (user_id, title, views) VALUES\n    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);\n\"\"\")\n\ndef top_authors(db, min_views):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Сумма по автору: <code>SUM(posts.views)</code> с <code>GROUP BY users.id</code>.",
+            "<code>WHERE</code> отбирает строки до группировки, а <code>HAVING</code> — группы после: <code>HAVING SUM(posts.views) &gt;= ?</code>.",
+            "Порядок: <code>ORDER BY SUM(posts.views) DESC</code>.",
+        ]},
+        "solution": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT);\nCREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT, views INTEGER);\nINSERT INTO users (name) VALUES ('Ali'), ('Dana'), ('Erlan');\nINSERT INTO posts (user_id, title, views) VALUES\n    (1, 'Flask', 120), (1, 'SQL', 80), (2, 'Django', 200), (2, 'CSS', 15), (1, 'Git', 40);\n\"\"\")\n\ndef top_authors(db, min_views):\n    return db.execute(\"\"\"\n        SELECT users.name, SUM(posts.views)\n        FROM users JOIN posts ON posts.user_id = users.id\n        GROUP BY users.id\n        HAVING SUM(posts.views) >= ?\n        ORDER BY SUM(posts.views) DESC\n    \"\"\", (min_views,)).fetchall()",
+        "tests": "case('top_authors(db, 100)', [(\"Ali\", 240), (\"Dana\", 215)], \"Сумма просмотров по автору: SUM и GROUP BY\")\n"
+                 "case('top_authors(db, 220)', [(\"Ali\", 240)], \"Группы отбирает HAVING\")\n"
+                 "case('top_authors(db, 1000)', [])",
+    },
+    "upsert": {
+        "level": "medium",
+        "title": {"ru": "Добавить или обновить"},
+        "text": {"ru": "В таблице <code>settings</code> ключ <code>key</code> уникален. Напишите <code>set_setting(db, key, value)</code>: если ключа нет, добавьте строку, если есть — замените значение. Сделайте это одним запросом."},
+        "starter": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT);\nINSERT INTO settings VALUES ('theme', 'light');\n\"\"\")\n\ndef set_setting(db, key, value):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Обычный <code>INSERT</code> для существующего ключа даст <code>IntegrityError</code>: ключ — <code>PRIMARY KEY</code>.",
+            "<code>INSERT ... ON CONFLICT(key) DO UPDATE SET value = excluded.value</code>: при конфликте строка обновляется. <code>excluded</code> — значения, которые пытались вставить.",
+            "Не забудьте <code>db.commit()</code>.",
+        ]},
+        "solution": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT);\nINSERT INTO settings VALUES ('theme', 'light');\n\"\"\")\n\ndef set_setting(db, key, value):\n    db.execute(\n        \"INSERT INTO settings (key, value) VALUES (?, ?) \"\n        \"ON CONFLICT(key) DO UPDATE SET value = excluded.value\",\n        (key, value),\n    )\n    db.commit()",
+        "tests": "def value(key):\n"
+                 "    row = db.execute(\"SELECT value FROM settings WHERE key = ?\", (key,)).fetchone()\n"
+                 "    return row[0] if row else None\n"
+                 "case('(set_setting(db, \"lang\", \"kk\"), value(\"lang\"))[1]', \"kk\", \"Нового ключа ещё нет — строку добавляют\")\n"
+                 "case('(set_setting(db, \"theme\", \"dark\"), value(\"theme\"))[1]', \"dark\", \"Ключ уже есть — значение заменяют: ON CONFLICT(key) DO UPDATE\")\n"
+                 "case('db.execute(\"SELECT COUNT(*) FROM settings\").fetchone()', (2,), \"Каждый ключ в таблице один раз\")",
+    },
+    "add_posts": {
+        "level": "medium",
+        "title": {"ru": "Всё или ничего"},
+        "text": {"ru": "Напишите <code>add_posts(db, user_id, titles)</code>: добавьте пост на каждый заголовок и верните, сколько добавлено. Таблица не принимает пустой заголовок (<code>CHECK</code>). Если база отклонит хоть одну строку, не должна сохраниться ни одна, а ошибка должна уйти дальше."},
+        "starter": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT CHECK (title <> ''));\nINSERT INTO posts (user_id, title) VALUES (1, 'Flask'), (1, 'SQL'), (2, 'Django');\n\"\"\")\n\ndef add_posts(db, user_id, titles):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Транзакция — группа изменений, которая применяется целиком или отменяется целиком.",
+            "<code>with db:</code> открывает транзакцию: если блок закончился без ошибки, делает <code>commit</code>, если с ошибкой — <code>rollback</code> и пропускает ошибку дальше.",
+            "Внутри — <code>db.executemany(\"INSERT ...\", [(user_id, title) for title in titles])</code>.",
+        ]},
+        "solution": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE posts (id INTEGER PRIMARY KEY, user_id INTEGER, title TEXT CHECK (title <> ''));\nINSERT INTO posts (user_id, title) VALUES (1, 'Flask'), (1, 'SQL'), (2, 'Django');\n\"\"\")\n\ndef add_posts(db, user_id, titles):\n    with db:\n        db.executemany(\n            \"INSERT INTO posts (user_id, title) VALUES (?, ?)\",\n            [(user_id, title) for title in titles],\n        )\n    return len(titles)",
+        "tests": "def raises(fn):\n"
+                 "    try:\n"
+                 "        fn()\n"
+                 "    except Exception as error:\n"
+                 "        return type(error).__name__\n"
+                 "    return \"no error\"\n"
+                 "case('raises(lambda: add_posts(db, 3, [\"A\", \"\", \"B\"]))', \"IntegrityError\", \"Пустой заголовок отклоняет база, ошибка уходит дальше\")\n"
+                 "case('db.execute(\"SELECT COUNT(*) FROM posts\").fetchone()', (3,), \"После ошибки не должно остаться ни одной новой строки: with db:\")\n"
+                 "case('add_posts(db, 3, [\"Docker\", \"Linux\"])', 2)\n"
+                 "case('db.execute(\"SELECT title FROM posts WHERE user_id = 3 ORDER BY id\").fetchall()', [(\"Docker\",), (\"Linux\",)])",
+    },
+    "by_tag": {
+        "level": "medium",
+        "title": {"ru": "Посты по тегу"},
+        "text": {"ru": "У поста может быть много тегов, у тега — много постов. Связи лежат в таблице <code>post_tags</code> (<code>post_id</code>, <code>tag_id</code>). Напишите <code>posts_by_tag(db, tag)</code>: верните заголовки постов с тегом по имени <code>tag</code> в порядке <code>posts.id</code>."},
+        "starter": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE posts (id INTEGER PRIMARY KEY, title TEXT);\nCREATE TABLE tags (id INTEGER PRIMARY KEY, name TEXT UNIQUE);\nCREATE TABLE post_tags (post_id INTEGER, tag_id INTEGER);\nINSERT INTO posts (title) VALUES ('Flask'), ('Django'), ('FastAPI'), ('CSS');\nINSERT INTO tags (name) VALUES ('python'), ('web'), ('api'), ('design');\nINSERT INTO post_tags VALUES (1, 1), (1, 2), (2, 1), (2, 2), (3, 1), (3, 3), (3, 2), (4, 2), (4, 4);\n\"\"\")\n\ndef posts_by_tag(db, tag):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Нужны три таблицы: <code>posts JOIN post_tags ON post_tags.post_id = posts.id JOIN tags ON tags.id = post_tags.tag_id</code>.",
+            "Имя тега передайте параметром: <code>WHERE tags.name = ?</code>.",
+        ]},
+        "solution": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE posts (id INTEGER PRIMARY KEY, title TEXT);\nCREATE TABLE tags (id INTEGER PRIMARY KEY, name TEXT UNIQUE);\nCREATE TABLE post_tags (post_id INTEGER, tag_id INTEGER);\nINSERT INTO posts (title) VALUES ('Flask'), ('Django'), ('FastAPI'), ('CSS');\nINSERT INTO tags (name) VALUES ('python'), ('web'), ('api'), ('design');\nINSERT INTO post_tags VALUES (1, 1), (1, 2), (2, 1), (2, 2), (3, 1), (3, 3), (3, 2), (4, 2), (4, 4);\n\"\"\")\n\ndef posts_by_tag(db, tag):\n    rows = db.execute(\"\"\"\n        SELECT posts.title\n        FROM posts\n        JOIN post_tags ON post_tags.post_id = posts.id\n        JOIN tags ON tags.id = post_tags.tag_id\n        WHERE tags.name = ?\n        ORDER BY posts.id\n    \"\"\", (tag,))\n    return [row[0] for row in rows]",
+        "tests": "Q = \"it's\"\n"
+                 "case('posts_by_tag(db, \"python\")', [\"Flask\", \"Django\", \"FastAPI\"])\n"
+                 "case('posts_by_tag(db, \"design\")', [\"CSS\"])\n"
+                 "case('posts_by_tag(db, \"rust\")', [])\n"
+                 "case('posts_by_tag(db, Q)', [], \"Имя тега передавайте через ?, тогда кавычка не сломает запрос\")",
+    },
+    "related": {
+        "level": "hard",
+        "title": {"ru": "Похожие посты"},
+        "text": {"ru": "Под постом показывают похожие. Напишите <code>related(db, post_id)</code>: верните заголовки других постов, у которых есть хотя бы один общий тег с постом <code>post_id</code>. Сначала те, у кого общих тегов больше; при равенстве — по <code>id</code>."},
+        "starter": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE posts (id INTEGER PRIMARY KEY, title TEXT);\nCREATE TABLE tags (id INTEGER PRIMARY KEY, name TEXT UNIQUE);\nCREATE TABLE post_tags (post_id INTEGER, tag_id INTEGER);\nINSERT INTO posts (title) VALUES ('Flask'), ('Django'), ('FastAPI'), ('CSS');\nINSERT INTO tags (name) VALUES ('python'), ('web'), ('api'), ('design');\nINSERT INTO post_tags VALUES (1, 1), (1, 2), (2, 1), (2, 2), (3, 1), (3, 3), (3, 2), (4, 2), (4, 4);\n\"\"\")\n\ndef related(db, post_id):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Таблицу можно соединить саму с собой, дав ей два имени: <code>post_tags AS a JOIN post_tags AS b ON b.tag_id = a.tag_id</code>. Пара строк — это два поста с одним тегом.",
+            "<code>a.post_id = ?</code> — наш пост, <code>b.post_id != a.post_id</code> — другие.",
+            "<code>GROUP BY b.post_id</code> и <code>COUNT(*)</code> дают число общих тегов. Порядок: <code>ORDER BY COUNT(*) DESC, b.post_id</code>.",
+        ]},
+        "solution": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.executescript(\"\"\"\nCREATE TABLE posts (id INTEGER PRIMARY KEY, title TEXT);\nCREATE TABLE tags (id INTEGER PRIMARY KEY, name TEXT UNIQUE);\nCREATE TABLE post_tags (post_id INTEGER, tag_id INTEGER);\nINSERT INTO posts (title) VALUES ('Flask'), ('Django'), ('FastAPI'), ('CSS');\nINSERT INTO tags (name) VALUES ('python'), ('web'), ('api'), ('design');\nINSERT INTO post_tags VALUES (1, 1), (1, 2), (2, 1), (2, 2), (3, 1), (3, 3), (3, 2), (4, 2), (4, 4);\n\"\"\")\n\ndef related(db, post_id):\n    rows = db.execute(\"\"\"\n        SELECT posts.title\n        FROM post_tags AS a\n        JOIN post_tags AS b ON b.tag_id = a.tag_id AND b.post_id != a.post_id\n        JOIN posts ON posts.id = b.post_id\n        WHERE a.post_id = ?\n        GROUP BY b.post_id\n        ORDER BY COUNT(*) DESC, b.post_id\n    \"\"\", (post_id,))\n    return [row[0] for row in rows]",
+        "tests": "case('related(db, 1)', [\"Django\", \"FastAPI\", \"CSS\"], \"Django и FastAPI делят с Flask два тега, CSS — один\")\n"
+                 "case('related(db, 3)', [\"Flask\", \"Django\", \"CSS\"])\n"
+                 "case('related(db, 4)', [\"Flask\", \"Django\", \"FastAPI\"], \"При равном числе общих тегов — по id\")\n"
+                 "case('related(db, 99)', [])",
     },
 }
 
