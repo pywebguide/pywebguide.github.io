@@ -1,5 +1,6 @@
 """Тесты инструментов сборки: python tools/test_tools.py"""
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -237,6 +238,15 @@ class ServiceWorker(unittest.TestCase):
         self.assertNotIn("CLAUDE.md", files)
         self.assertNotIn("sw.js", files)
         self.assertFalse(any(name.startswith(("tools/", "docs/", "drafts/", "examples/")) or "__pycache__" in name for name in files))
+
+    def test_revisions_cover_precache_and_match_files(self):
+        # По REVISIONS новый service worker решает, какие файлы можно взять из старого кэша
+        text = (ROOT / "sw.js").read_text(encoding="utf-8")
+        precache = json.loads(re.search(r"const PRECACHE = (\[.*?\]);", text, re.S).group(1))
+        revisions = json.loads(re.search(r"const REVISIONS = (\{.*?\});", text, re.S).group(1))
+        self.assertEqual(set(precache), set(revisions))
+        self.assertEqual(revisions["/"], build_sw.file_hash("index.html"))
+        self.assertEqual(revisions["/styles.css"], build_sw.file_hash("styles.css"))
 
 
 if __name__ == "__main__":

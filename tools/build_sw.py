@@ -3,7 +3,10 @@
 Версия — хеш всех файлов сайта: изменили страницу, стиль или скрипт — версия другая,
 браузер ставит новый service worker, и он удаляет кэш прошлой версии.
 
-    python tools/build_sw.py           # вписать VERSION и PRECACHE в sw.js
+Для каждого файла предзагрузки пишется ещё и короткий хеш (REVISIONS): после обновления сайта
+новый service worker берёт из старого кэша файлы с тем же хешем и скачивает только изменённые.
+
+    python tools/build_sw.py           # вписать VERSION, PRECACHE и REVISIONS в sw.js
     python tools/build_sw.py --check   # проверить, что sw.js актуален (для CI)
 """
 import hashlib
@@ -33,6 +36,10 @@ def site_files():
     return sorted(names)
 
 
+def file_hash(rel):
+    return hashlib.sha256((ROOT / rel).read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:10]
+
+
 def build():
     digest = hashlib.sha256()
     for rel in site_files():
@@ -43,9 +50,12 @@ def build():
     pages = [rel for rel in site_files() if rel.endswith(".html") and rel.rsplit("/", 1)[-1] != "404.html"
              and not re.match(r"(google[0-9a-f]+|yandex_[0-9a-f]+)\.html$", rel)]
     precache = ["/", "/kk/", "/en/"] + ["/" + rel for rel in pages] + ["/" + rel for rel in CORE]
+    files = {"/": "index.html", "/kk/": "kk/index.html", "/en/": "en/index.html"}
+    revisions = {url: file_hash(files.get(url, url.lstrip("/"))) for url in precache}
     text = (ROOT / "sw.js").read_text(encoding="utf-8")
     text = re.sub(r'const VERSION = "[^"]*";', f'const VERSION = "pyweb-{digest.hexdigest()[:10]}";', text, count=1)
     text = re.sub(r"const PRECACHE = \[.*?\];", "const PRECACHE = " + json.dumps(precache, ensure_ascii=False) + ";", text, count=1, flags=re.S)
+    text = re.sub(r"const REVISIONS = \{.*?\};", "const REVISIONS = " + json.dumps(revisions, ensure_ascii=False) + ";", text, count=1, flags=re.S)
     return text
 
 
