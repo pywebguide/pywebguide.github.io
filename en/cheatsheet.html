@@ -354,6 +354,37 @@ breakpoint()  # debugger: p x, n, s, c, ll, q</code></pre>
 </div>
 </div>
 </section>
+<section class="section" id="regex" aria-labelledby="regex-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="regex-title">Regular expressions</h2>
+<p>More in the section <a href="regex.html">“Regular expressions”</a>. Write patterns as raw strings: <code>r"\d+"</code>.</p>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>regex_demo.py</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>import re
+
+text = "Order 15 of 25.12.2026, tel. +7 701 123 45 67"
+
+re.findall(r"\d+", text)                   # all matches: ['15', '25', '12', ...]
+re.search(r"\d{2}\.\d{2}\.\d{4}", text)    # the first match or None
+re.fullmatch(r"\d{6}", "050000")           # does the whole string fit
+re.sub(r"\D", "", "+7 701 123 45 67")      # replace: '77011234567'
+re.split(r"[,;]\s*", "tea, coffee;juice")  # split: ['tea', 'coffee', 'juice']
+
+found = re.search(r"(?P&lt;day&gt;\d{2})\.(?P&lt;month&gt;\d{2})", text)
+if found:
+    print(found.group("day"))              # group by name: 25
+
+re.findall(r"error", "error ERROR", flags=re.IGNORECASE)  # ignoring case
+re.findall(r"&lt;.*?&gt;", "&lt;b&gt;a&lt;/b&gt;")           # lazy repeat: ['&lt;b&gt;', '&lt;/b&gt;']
+# \d digit  \w letter  \s space  . any  + 1 or more  * 0 or more  ? 0 or 1</code></pre>
+</div>
+</div>
+</section>
 <section class="section" id="async" aria-labelledby="async-title">
 <div class="container">
 <div class="section-head reveal">

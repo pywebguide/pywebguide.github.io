@@ -355,6 +355,37 @@ breakpoint()  # жөндеуіш: p x, n, s, c, ll, q</code></pre>
 </div>
 </div>
 </section>
+<section class="section" id="regex" aria-labelledby="regex-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="regex-title">Тұрақты өрнектер</h2>
+<p>Толығырақ <a href="regex.html">«Тұрақты өрнектер»</a> бөлімінде. Үлгілерді шикі жолдармен жазыңыз: <code>r"\d+"</code>.</p>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>regex_demo.py</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import re
+
+text = "Тапсырыс 15, 25.12.2026, тел. +7 701 123 45 67"
+
+re.findall(r"\d+", text)                   # барлық сәйкестіктер: ['15', '25', '12', ...]
+re.search(r"\d{2}\.\d{2}\.\d{4}", text)    # алғашқы сәйкестік немесе None
+re.fullmatch(r"\d{6}", "050000")           # бүкіл жол сәйкес пе
+re.sub(r"\D", "", "+7 701 123 45 67")      # ауыстыру: '77011234567'
+re.split(r"[,;]\s*", "шай, кофе;шырын")    # бөлу: ['шай', 'кофе', 'шырын']
+
+found = re.search(r"(?P&lt;day&gt;\d{2})\.(?P&lt;month&gt;\d{2})", text)
+if found:
+    print(found.group("day"))              # аты бойынша топ: 25
+
+re.findall(r"error", "error ERROR", flags=re.IGNORECASE)  # әріп регистрін ескермей
+re.findall(r"&lt;.*?&gt;", "&lt;b&gt;a&lt;/b&gt;")           # жалқау қайталау: ['&lt;b&gt;', '&lt;/b&gt;']
+# \d цифр  \w әріп  \s бос орын  . кез келген  + 1 не көп  * 0 не көп  ? 0 не 1</code></pre>
+</div>
+</div>
+</section>
 <section class="section" id="async" aria-labelledby="async-title">
 <div class="container">
 <div class="section-head reveal">
