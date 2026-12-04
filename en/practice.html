@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Python exercises with auto-checking: 157 tasks — PyWeb Guide</title>
-  <meta name="description" content="157 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
+  <title>Python exercises with auto-checking: 166 tasks — PyWeb Guide</title>
+  <meta name="description" content="166 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <link rel="canonical" href="https://pywebguide.github.io/en/practice.html">
   <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/practice.html">
@@ -16,8 +16,8 @@
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:locale:alternate" content="kk_KZ">
   <meta property="og:site_name" content="PyWeb Guide">
-  <meta property="og:title" content="Python exercises with auto-checking: 157 tasks">
-  <meta property="og:description" content="157 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
+  <meta property="og:title" content="Python exercises with auto-checking: 166 tasks">
+  <meta property="og:description" content="166 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <meta property="og:url" content="https://pywebguide.github.io/en/practice.html">
   <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/practice.png">
   <meta property="og:image:type" content="image/png">
@@ -59,7 +59,7 @@
      "@type": "LearningResource",
      "@id": "https://pywebguide.github.io/en/practice.html#resource",
      "name": "Exercises with automatic checking",
-     "description": "157 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.",
+     "description": "166 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.",
      "url": "https://pywebguide.github.io/en/practice.html",
      "inLanguage": "en",
      "educationalLevel": "Beginner",
@@ -192,7 +192,7 @@
 <p>The first check loads Python: about 5 MB, which takes a few seconds.</p>
 </div>
 <div class="progress-box reveal">
-<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="157">157</span> exercises solved</p>
+<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="166">166</span> exercises solved</p>
 <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-tasks-fill></div></div>
 </div>
 </div>
@@ -217,6 +217,7 @@
 <a href="#functions">Functions: arguments and closures (9)</a>
 <a href="#jsondata">JSON and API data (9)</a>
 <a href="#text">Strings and text (9)</a>
+<a href="#bugs">Find the bug (9)</a>
 </nav></div>
 <section class="section task-section" id="basics" aria-labelledby="basics-title">
 <div class="container">
@@ -5502,6 +5503,222 @@ NEW = "a\nB\nc\nd"
 case('line_diff(OLD, NEW)', ["- b", "+ B", "+ d"])
 case('line_diff("hello world\\nok", "hello World\\nok")', ["- hello world", "+ hello World"], "Lines with “? ” are ndiff hints, do not put them in the answer")
 case('line_diff("same", "same")', [], "No changes — an empty list")</template>
+</article>
+</div>
+</section>
+<section class="section task-section" id="bugs" aria-labelledby="bugs-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="bugs-title">Find the bug</h2>
+<p>Every exercise already has code with a typical beginner's bug in it. Run the check, read what is wrong and fix it.</p>
+</div>
+<article class="task reveal" data-task="fix_return" data-level="easy">
+<div class="task-head"><h3>158. The function prints but returns nothing</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>The function <code>full_name(first, last)</code> should return the first and last name separated by a space, so that the result can be saved in a variable. Right now <code>name = full_name("Ali", "Serik")</code> puts <code>None</code> into <code>name</code>. Fix it.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 158. The function prints but returns nothing">def full_name(first, last):
+    print(first + " " + last)</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>print</code> only shows text on the screen. A function without <code>return</code> returns <code>None</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Replace <code>print(...)</code> with <code>return ...</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def full_name(first, last):
+    return first + " " + last</code></pre></details>
+<template data-kind="tests">case('full_name("Ali", "Serik")', "Ali Serik", "The function must return the string: return, not print")
+case('full_name("A", "B")', "A B")</template>
+</article>
+<article class="task reveal" data-task="fix_strings" data-level="easy">
+<div class="task-head"><h3>159. Why 5 + 3 = 53</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>The function <code>add(a, b)</code> adds two numbers from a form. But everything from a form arrives as strings, and instead of <code>8</code> you get <code>"53"</code>. Fix it: the function must return the sum as an integer.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 159. Why 5 + 3 = 53">def add(a, b):
+    # a and b come from a form — they are strings
+    return a + b</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Check what arrived: <code>print(repr(a), type(a))</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>int()</code> turns a string into an integer. Spaces at the edges do not bother it.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def add(a, b):
+    return int(a) + int(b)</code></pre></details>
+<template data-kind="tests">case('add("5", "3")', 8, "The strings must be turned into numbers: int()")
+case('add("10", "-4")', 6)
+case('add(" 7 ", "1")', 8, "int() removes the spaces at the edges by itself")</template>
+</article>
+<article class="task reveal" data-task="fix_range" data-level="easy">
+<div class="task-head"><h3>160. A sum without the last price</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>The function <code>total(prices)</code> should add up all the prices, but for <code>[100, 200, 300]</code> it returns <code>300</code>. Find which item gets lost and fix it.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 160. A sum without the last price">def total(prices):
+    result = 0
+    for i in range(len(prices) - 1):
+        result += prices[i]
+    return result</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Print <code>list(range(len(prices) - 1))</code>: which indexes do you get for a list of three prices?</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> It is simplest to loop over the prices themselves: <code>for price in prices:</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def total(prices):
+    result = 0
+    for price in prices:
+        result += price
+    return result</code></pre></details>
+<template data-kind="tests">case('total([100, 200, 300])', 600, "The last price must be in the sum too")
+case('total([50])', 50, "A list of one price")
+case('total([])', 0)</template>
+</article>
+<article class="task reveal" data-task="fix_newline" data-level="medium">
+<div class="task-head"><h3>161. Lines from a file do not match</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>The lines were read from a file with <code>readlines()</code>. The function <code>count_done(lines)</code> should count the lines with the word <code>done</code>, but it always returns 0 or almost 0. Fix it. Spaces at the edges of a line must not get in the way either.</p>
+<textarea class="editor-area" rows="8" spellcheck="false" aria-label="Solution: 161. Lines from a file do not match">def count_done(lines):
+    count = 0
+    for line in lines:
+        if line == "done":
+            count += 1
+    return count</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Look at a line with <code>print(repr(line))</code>: what is at the end?</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>line.strip()</code> removes the line break and the spaces at the edges.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def count_done(lines):
+    count = 0
+    for line in lines:
+        if line.strip() == "done":
+            count += 1
+    return count</code></pre></details>
+<template data-kind="tests">LINES = ["done\n", "todo\n", "done\n", "done"]
+case('count_done(LINES)', 3, "Lines from a file end with \\n: remove it with strip()")
+case('count_done(["  done  \\n"])', 1, "strip() also removes spaces at the edges")
+case('count_done(["todo\\n"])', 0)</template>
+</article>
+<article class="task reveal" data-task="fix_remove" data-level="medium">
+<div class="task-head"><h3>162. Removing from a list while looping over it</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>The function <code>remove_empty(items)</code> should return a new list without empty strings and leave the original list as it was. Right now empty strings sometimes stay, and the original list gets spoiled. Fix it.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 162. Removing from a list while looping over it">def remove_empty(items):
+    for item in items:
+        if item == "":
+            items.remove(item)
+    return items</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> When the loop removes an item, the rest shift to the left, and the loop skips the next item.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Do not change the list you are looping over. Build a new one: <code>[item for item in items if item != ""]</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def remove_empty(items):
+    return [item for item in items if item != ""]</code></pre></details>
+<template data-kind="tests">case('remove_empty(["", "", "a", "", "b"])', ["a", "b"], "The loop skips empty strings that follow each other: build a new list")
+case('remove_empty(["a"])', ["a"])
+ITEMS = ["", "x"]
+remove_empty(ITEMS)
+case('ITEMS', ["", "x"], "The original list must not change")</template>
+</article>
+<article class="task reveal" data-task="fix_default" data-level="medium">
+<div class="task-head"><h3>163. A list that remembers earlier calls</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>The function <code>add_tag(tag, tags)</code> adds a tag to a list. If no list is passed, it should start a new one. But the second call <code>add_tag("flask")</code> returns <code>['python', 'flask']</code>, even though <code>python</code> was added another time. Fix it.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 163. A list that remembers earlier calls">def add_tag(tag, tags=[]):
+    tags.append(tag)
+    return tags</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> The default value <code>[]</code> is created once, when Python reads the <code>def</code>, and is then shared by all calls.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Write <code>tags=None</code>, and at the start of the function: <code>if tags is None: tags = []</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def add_tag(tag, tags=None):
+    if tags is None:
+        tags = []
+    tags.append(tag)
+    return tags</code></pre></details>
+<template data-kind="tests">case('add_tag("python")', ["python"])
+case('add_tag("flask")', ["flask"], "Every call without a list starts a new list: tags=None")
+case('add_tag("x", ["a"])', ["a", "x"], "A passed list is extended")</template>
+</article>
+<article class="task reveal" data-task="fix_grid" data-level="hard">
+<div class="task-head"><h3>164. One cell changes the whole column</h3><span class="level level-hard"><span class="visually-hidden">Level: </span>Hard</span></div>
+<p>The function <code>make_grid(rows, cols)</code> creates a field of zeros: a list of <code>rows</code> rows with <code>cols</code> cells each. But after <code>grid[0][0] = 1</code> a one appears in every row. Fix it.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 164. One cell changes the whole column">def make_grid(rows, cols):
+    return [[0] * cols] * rows</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>[row] * rows</code> does not copy the row, it repeats a reference to one and the same list.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Check: <code>grid[0] is grid[1]</code>. It should be <code>False</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Create every row anew: <code>[[0] * cols for _ in range(rows)]</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def make_grid(rows, cols):
+    return [[0] * cols for _ in range(rows)]</code></pre></details>
+<template data-kind="tests">GRID = make_grid(2, 3)
+GRID[0][0] = 1
+case('GRID', [[1, 0, 0], [0, 0, 0]], "The rows must be different lists, not one and the same")
+case('make_grid(1, 2)', [[0, 0]])
+case('make_grid(0, 3)', [])</template>
+</article>
+<article class="task reveal" data-task="fix_float" data-level="hard">
+<div class="task-head"><h3>165. 0.1 + 0.2 = 0.30000000000000004 in Python</h3><span class="level level-hard"><span class="visually-hidden">Level: </span>Hard</span></div>
+<p>The function <code>total(prices)</code> adds up prices with cents, but for <code>[0.1, 0.2]</code> it gives <code>0.30000000000000004</code>, and the comparison with <code>0.3</code> fails. Fix it: return the sum rounded to two digits after the point.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 165. 0.1 + 0.2 = 0.30000000000000004 in Python">def total(prices):
+    return sum(prices)</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Fractional numbers are stored in binary, and 0.1 cannot be written exactly in it. This is not a Python bug, this is how <code>float</code> numbers work.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> For money, round the result: <code>round(number, 2)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def total(prices):
+    return round(sum(prices), 2)</code></pre></details>
+<template data-kind="tests">case('total([0.1, 0.2])', 0.3, "Round the sum to two decimal places: round(..., 2)")
+case('total([1.1, 2.2])', 3.3)
+case('total([0.1, 0.2, 0.3])', 0.6)
+case('total([])', 0)</template>
+</article>
+<article class="task reveal" data-task="fix_lambda" data-level="hard">
+<div class="task-head"><h3>166. All the functions multiply by 3</h3><span class="level level-hard"><span class="visually-hidden">Level: </span>Hard</span></div>
+<p>The function <code>make_multipliers()</code> should return three functions: the first multiplies by 1, the second by 2, the third by 3. But all three multiply by 3. Fix it.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 166. All the functions multiply by 3">def make_multipliers():
+    return [lambda x: x * i for i in range(1, 4)]</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> A <code>lambda</code> remembers not the value of <code>i</code> but the variable itself. The functions are called after the loop, when <code>i</code> is already 3.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> A default value is computed right away: <code>lambda x, i=i: x * i</code> keeps the current <code>i</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def make_multipliers():
+    return [lambda x, i=i: x * i for i in range(1, 4)]</code></pre></details>
+<template data-kind="tests">case('[f(10) for f in make_multipliers()]', [10, 20, 30], "Each function must remember its own i: lambda x, i=i: x * i")
+case('len(make_multipliers())', 3)
+case('make_multipliers()[0](7)', 7)</template>
 </article>
 </div>
 </section>

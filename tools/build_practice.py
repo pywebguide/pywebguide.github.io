@@ -177,6 +177,14 @@ SECTIONS = [
                  "en": "A website is mostly text: prices, search snippets, highlighted matches, template emails and the “Did you mean…” hint."},
         "tasks": ["wrap_text", "money", "palindrome", "excerpt", "highlight", "did_you_mean", "text_table", "fill_template", "line_diff"],
     },
+    {
+        "id": "bugs",
+        "title": {"ru": "Найдите ошибку", "kk": "Қатені табыңыз", "en": "Find the bug"},
+        "lead": {"ru": "В каждой задаче уже есть код, и в нём типичная ошибка новичка. Запустите проверку, прочитайте, что не так, и исправьте.",
+                 "kk": "Әр есепте код бар, және онда жаңадан бастаушылардың әдеттегі қатесі бар. Тексеруді іске қосып, не дұрыс емес екенін оқып, түзетіңіз.",
+                 "en": "Every exercise already has code with a typical beginner's bug in it. Run the check, read what is wrong and fix it."},
+        "tasks": ["fix_return", "fix_strings", "fix_range", "fix_newline", "fix_remove", "fix_default", "fix_grid", "fix_float", "fix_lambda"],
+    },
 ]
 
 TASKS = {
@@ -2810,6 +2818,138 @@ TASKS = {
                  "case('line_diff(OLD, NEW)', [\"- b\", \"+ B\", \"+ d\"])\n"
                  "case('line_diff(\"hello world\\\\nok\", \"hello World\\\\nok\")', [\"- hello world\", \"+ hello World\"], \"Строки с «? » — подсказки ndiff, их в ответ не берите\")\n"
                  "case('line_diff(\"same\", \"same\")', [], \"Без изменений — пустой список\")",
+    },
+    "fix_return": {
+        "level": "easy",
+        "title": {"ru": "Функция печатает, но ничего не возвращает"},
+        "text": {"ru": "Функция <code>full_name(first, last)</code> должна вернуть имя и фамилию через пробел, чтобы результат можно было сохранить в переменную. Сейчас <code>name = full_name(\"Ali\", \"Serik\")</code> кладёт в <code>name</code> значение <code>None</code>. Исправьте."},
+        "starter": "def full_name(first, last):\n    print(first + \" \" + last)",
+        "hints": {"ru": [
+            "<code>print</code> только показывает текст на экране. Функция без <code>return</code> возвращает <code>None</code>.",
+            "Замените <code>print(...)</code> на <code>return ...</code>.",
+        ]},
+        "solution": "def full_name(first, last):\n    return first + \" \" + last",
+        "tests": "case('full_name(\"Ali\", \"Serik\")', \"Ali Serik\", \"Функция должна вернуть строку: return, а не print\")\n"
+                 "case('full_name(\"A\", \"B\")', \"A B\")",
+    },
+    "fix_strings": {
+        "level": "easy",
+        "title": {"ru": "Сумма 5 + 3 = 53"},
+        "text": {"ru": "Функция <code>add(a, b)</code> складывает два числа из формы. Но из формы всё приходит строками, и вместо <code>8</code> получается <code>\"53\"</code>. Исправьте: функция должна вернуть сумму целым числом."},
+        "starter": "def add(a, b):\n    # a и b приходят из формы — это строки\n    return a + b",
+        "hints": {"ru": [
+            "Проверьте, что пришло: <code>print(repr(a), type(a))</code>.",
+            "Строку в целое число переводит <code>int()</code>. Пробелы по краям ей не мешают.",
+        ]},
+        "solution": "def add(a, b):\n    return int(a) + int(b)",
+        "tests": "case('add(\"5\", \"3\")', 8, \"Строки нужно перевести в числа: int()\")\n"
+                 "case('add(\"10\", \"-4\")', 6)\n"
+                 "case('add(\" 7 \", \"1\")', 8, \"int() сам убирает пробелы по краям\")",
+    },
+    "fix_range": {
+        "level": "easy",
+        "title": {"ru": "Сумма без последней цены"},
+        "text": {"ru": "Функция <code>total(prices)</code> должна сложить все цены, но для <code>[100, 200, 300]</code> возвращает <code>300</code>. Найдите, какой элемент теряется, и исправьте."},
+        "starter": "def total(prices):\n    result = 0\n    for i in range(len(prices) - 1):\n        result += prices[i]\n    return result",
+        "hints": {"ru": [
+            "Напечатайте <code>list(range(len(prices) - 1))</code>: какие номера получились для списка из трёх цен?",
+            "Проще всего перебирать сами цены: <code>for price in prices:</code>.",
+        ]},
+        "solution": "def total(prices):\n    result = 0\n    for price in prices:\n        result += price\n    return result",
+        "tests": "case('total([100, 200, 300])', 600, \"Последняя цена тоже должна попасть в сумму\")\n"
+                 "case('total([50])', 50, \"Список из одной цены\")\n"
+                 "case('total([])', 0)",
+    },
+    "fix_newline": {
+        "level": "medium",
+        "title": {"ru": "Строки из файла не совпадают"},
+        "text": {"ru": "Строки прочитаны из файла через <code>readlines()</code>. Функция <code>count_done(lines)</code> должна посчитать строки со словом <code>done</code>, но всегда возвращает 0 или почти 0. Исправьте. Пробелы по краям строки тоже не должны мешать."},
+        "starter": "def count_done(lines):\n    count = 0\n    for line in lines:\n        if line == \"done\":\n            count += 1\n    return count",
+        "hints": {"ru": [
+            "Посмотрите на строку через <code>print(repr(line))</code>: что стоит в конце?",
+            "<code>line.strip()</code> убирает перенос строки и пробелы по краям.",
+        ]},
+        "solution": "def count_done(lines):\n    count = 0\n    for line in lines:\n        if line.strip() == \"done\":\n            count += 1\n    return count",
+        "tests": "LINES = [\"done\\n\", \"todo\\n\", \"done\\n\", \"done\"]\n"
+                 "case('count_done(LINES)', 3, \"В конце строк из файла стоит \\\\n: уберите его через strip()\")\n"
+                 "case('count_done([\"  done  \\\\n\"])', 1, \"Пробелы по краям тоже убирает strip()\")\n"
+                 "case('count_done([\"todo\\\\n\"])', 0)",
+    },
+    "fix_remove": {
+        "level": "medium",
+        "title": {"ru": "Удаление из списка во время обхода"},
+        "text": {"ru": "Функция <code>remove_empty(items)</code> должна вернуть новый список без пустых строк, а исходный список оставить как был. Сейчас пустые строки иногда остаются, а исходный список портится. Исправьте."},
+        "starter": "def remove_empty(items):\n    for item in items:\n        if item == \"\":\n            items.remove(item)\n    return items",
+        "hints": {"ru": [
+            "Когда цикл удаляет элемент, остальные сдвигаются влево, и следующий элемент цикл пропускает.",
+            "Не меняйте список, по которому идёт цикл. Соберите новый: <code>[item for item in items if item != \"\"]</code>.",
+        ]},
+        "solution": "def remove_empty(items):\n    return [item for item in items if item != \"\"]",
+        "tests": "case('remove_empty([\"\", \"\", \"a\", \"\", \"b\"])', [\"a\", \"b\"], \"Подряд идущие пустые строки цикл пропускает: соберите новый список\")\n"
+                 "case('remove_empty([\"a\"])', [\"a\"])\n"
+                 "ITEMS = [\"\", \"x\"]\n"
+                 "remove_empty(ITEMS)\n"
+                 "case('ITEMS', [\"\", \"x\"], \"Исходный список менять нельзя\")",
+    },
+    "fix_default": {
+        "level": "medium",
+        "title": {"ru": "Список, который помнит прошлые вызовы"},
+        "text": {"ru": "Функция <code>add_tag(tag, tags)</code> добавляет тег в список. Если список не передали, она должна начать новый. Но второй вызов <code>add_tag(\"flask\")</code> возвращает <code>['python', 'flask']</code>, хотя <code>python</code> добавляли в другой раз. Исправьте."},
+        "starter": "def add_tag(tag, tags=[]):\n    tags.append(tag)\n    return tags",
+        "hints": {"ru": [
+            "Значение по умолчанию <code>[]</code> создаётся один раз, когда Python читает <code>def</code>, и потом общее для всех вызовов.",
+            "Пишите <code>tags=None</code>, а в начале функции: <code>if tags is None: tags = []</code>.",
+        ]},
+        "solution": "def add_tag(tag, tags=None):\n    if tags is None:\n        tags = []\n    tags.append(tag)\n    return tags",
+        "tests": "case('add_tag(\"python\")', [\"python\"])\n"
+                 "case('add_tag(\"flask\")', [\"flask\"], \"Каждый вызов без списка начинает новый список: tags=None\")\n"
+                 "case('add_tag(\"x\", [\"a\"])', [\"a\", \"x\"], \"Переданный список дополняется\")",
+    },
+    "fix_grid": {
+        "level": "hard",
+        "title": {"ru": "Одна клетка меняет всю колонку"},
+        "text": {"ru": "Функция <code>make_grid(rows, cols)</code> создаёт поле из нулей: список из <code>rows</code> строк по <code>cols</code> клеток. Но после <code>grid[0][0] = 1</code> единица появляется в каждой строке. Исправьте."},
+        "starter": "def make_grid(rows, cols):\n    return [[0] * cols] * rows",
+        "hints": {"ru": [
+            "<code>[строка] * rows</code> не копирует строку, а повторяет ссылку на один и тот же список.",
+            "Проверьте: <code>grid[0] is grid[1]</code>. Должно быть <code>False</code>.",
+            "Каждую строку создайте заново: <code>[[0] * cols for _ in range(rows)]</code>.",
+        ]},
+        "solution": "def make_grid(rows, cols):\n    return [[0] * cols for _ in range(rows)]",
+        "tests": "GRID = make_grid(2, 3)\n"
+                 "GRID[0][0] = 1\n"
+                 "case('GRID', [[1, 0, 0], [0, 0, 0]], \"Строки должны быть разными списками, а не одним и тем же\")\n"
+                 "case('make_grid(1, 2)', [[0, 0]])\n"
+                 "case('make_grid(0, 3)', [])",
+    },
+    "fix_float": {
+        "level": "hard",
+        "title": {"ru": "Сумма 0.1 + 0.2 = 0.30000000000000004"},
+        "text": {"ru": "Функция <code>total(prices)</code> складывает цены с копейками, но для <code>[0.1, 0.2]</code> выдаёт <code>0.30000000000000004</code>, и сравнение с <code>0.3</code> не проходит. Исправьте: верните сумму, округлённую до двух знаков после точки."},
+        "starter": "def total(prices):\n    return sum(prices)",
+        "hints": {"ru": [
+            "Дробные числа хранятся в двоичном виде, и 0.1 в нём нельзя записать точно. Это не ошибка Python, так устроены числа <code>float</code>.",
+            "Для денег округляйте результат: <code>round(число, 2)</code>.",
+        ]},
+        "solution": "def total(prices):\n    return round(sum(prices), 2)",
+        "tests": "case('total([0.1, 0.2])', 0.3, \"Округлите сумму до двух знаков: round(..., 2)\")\n"
+                 "case('total([1.1, 2.2])', 3.3)\n"
+                 "case('total([0.1, 0.2, 0.3])', 0.6)\n"
+                 "case('total([])', 0)",
+    },
+    "fix_lambda": {
+        "level": "hard",
+        "title": {"ru": "Все функции умножают на 3"},
+        "text": {"ru": "Функция <code>make_multipliers()</code> должна вернуть три функции: первая умножает на 1, вторая на 2, третья на 3. Но все три умножают на 3. Исправьте."},
+        "starter": "def make_multipliers():\n    return [lambda x: x * i for i in range(1, 4)]",
+        "hints": {"ru": [
+            "<code>lambda</code> запоминает не значение <code>i</code>, а саму переменную. Функции вызываются после цикла, когда <code>i</code> уже равна 3.",
+            "Значение по умолчанию вычисляется сразу: <code>lambda x, i=i: x * i</code> сохраняет текущее <code>i</code>.",
+        ]},
+        "solution": "def make_multipliers():\n    return [lambda x, i=i: x * i for i in range(1, 4)]",
+        "tests": "case('[f(10) for f in make_multipliers()]', [10, 20, 30], \"Каждая функция должна запомнить своё i: lambda x, i=i: x * i\")\n"
+                 "case('len(make_multipliers())', 3)\n"
+                 "case('make_multipliers()[0](7)', 7)",
     },
 }
 

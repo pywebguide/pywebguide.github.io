@@ -1341,6 +1341,79 @@
      "<code>difflib.ndiff(old.splitlines(), new.splitlines())</code> белгілері бар жолдарды береді: <code>\"  \"</code> — өзгеріссіз, <code>\"- \"</code>, <code>\"+ \"</code> және <code>\"? \"</code>.",
      "<code>\"? \"</code> бар жолдар — жолдың ішінде айырмашылық қай жерде екенін көрсететін кеңестер. Оларды алмаңыз."
     ]
+   },
+   "fix_return": {
+    "title": "Функция басып шығарады, бірақ ештеңе қайтармайды",
+    "text": "<code>full_name(first, last)</code> функциясы нәтижені айнымалыға сақтауға болатындай етіп, аты мен тегін бос орын арқылы қайтаруы керек. Қазір <code>name = full_name(\"Ali\", \"Serik\")</code> <code>name</code> ішіне <code>None</code> салады. Түзетіңіз.",
+    "hints": [
+     "<code>print</code> мәтінді экранға ғана шығарады. <code>return</code> жоқ функция <code>None</code> қайтарады.",
+     "<code>print(...)</code> орнына <code>return ...</code> жазыңыз."
+    ]
+   },
+   "fix_strings": {
+    "title": "Python-да 5 + 3 = 53",
+    "text": "<code>add(a, b)</code> функциясы формадан келген екі санды қосады. Бірақ формадан бәрі жол болып келеді, сондықтан <code>8</code> орнына <code>\"53\"</code> шығады. Түзетіңіз: функция қосындыны бүтін сан етіп қайтаруы керек.",
+    "hints": [
+     "Не келгенін тексеріңіз: <code>print(repr(a), type(a))</code>.",
+     "Жолды бүтін санға <code>int()</code> айналдырады. Шеттеріндегі бос орындар оған кедергі емес."
+    ]
+   },
+   "fix_range": {
+    "title": "Соңғы бағасыз қосынды",
+    "text": "<code>total(prices)</code> функциясы барлық бағаны қосуы керек, бірақ <code>[100, 200, 300]</code> үшін <code>300</code> қайтарады. Қай элемент жоғалатынын тауып, түзетіңіз.",
+    "hints": [
+     "<code>list(range(len(prices) - 1))</code> басып шығарыңыз: үш бағадан тұратын тізім үшін қандай нөмірлер шықты?",
+     "Ең оңайы — бағалардың өзін аралау: <code>for price in prices:</code>."
+    ]
+   },
+   "fix_newline": {
+    "title": "Файлдағы жолдар сәйкес келмейді",
+    "text": "Жолдар файлдан <code>readlines()</code> арқылы оқылған. <code>count_done(lines)</code> функциясы <code>done</code> сөзі бар жолдарды санауы керек, бірақ әрқашан 0 немесе 0-ге жуық қайтарады. Түзетіңіз. Жол шеттеріндегі бос орындар да кедергі болмауы керек.",
+    "hints": [
+     "Жолға <code>print(repr(line))</code> арқылы қараңыз: соңында не тұр?",
+     "<code>line.strip()</code> жол ауысуын және шеттеріндегі бос орындарды алып тастайды."
+    ]
+   },
+   "fix_remove": {
+    "title": "Аралау кезінде тізімнен өшіру",
+    "text": "<code>remove_empty(items)</code> функциясы бос жолдары жоқ жаңа тізім қайтаруы, ал бастапқы тізімді өзгеріссіз қалдыруы керек. Қазір бос жолдар кейде қалып қояды, ал бастапқы тізім бұзылады. Түзетіңіз.",
+    "hints": [
+     "Цикл элементті өшіргенде қалғандары солға жылжиды, ал цикл келесі элементті өткізіп жібереді.",
+     "Цикл жүріп жатқан тізімді өзгертпеңіз. Жаңасын құрастырыңыз: <code>[item for item in items if item != \"\"]</code>."
+    ]
+   },
+   "fix_default": {
+    "title": "Бұрынғы шақыруларды есте сақтайтын тізім",
+    "text": "<code>add_tag(tag, tags)</code> функциясы тегті тізімге қосады. Тізім берілмесе, ол жаңа тізім бастауы керек. Бірақ екінші <code>add_tag(\"flask\")</code> шақыруы <code>['python', 'flask']</code> қайтарады, дегенмен <code>python</code> басқа жолы қосылған. Түзетіңіз.",
+    "hints": [
+     "<code>[]</code> әдепкі мәні Python <code>def</code> жолын оқығанда бір рет жасалады да, кейін барлық шақыруға ортақ болады.",
+     "<code>tags=None</code> деп жазыңыз, ал функцияның басында: <code>if tags is None: tags = []</code>."
+    ]
+   },
+   "fix_grid": {
+    "title": "Бір ұяшық бүкіл бағанды өзгертеді",
+    "text": "<code>make_grid(rows, cols)</code> функциясы нөлдерден өріс жасайды: әрқайсысында <code>cols</code> ұяшық бар <code>rows</code> жолдан тұратын тізім. Бірақ <code>grid[0][0] = 1</code> кейін бірлік әр жолда пайда болады. Түзетіңіз.",
+    "hints": [
+     "<code>[жол] * rows</code> жолды көшірмейді, бір ғана тізімге сілтемені қайталайды.",
+     "Тексеріңіз: <code>grid[0] is grid[1]</code>. <code>False</code> болуы керек.",
+     "Әр жолды жаңадан жасаңыз: <code>[[0] * cols for _ in range(rows)]</code>."
+    ]
+   },
+   "fix_float": {
+    "title": "Python-да 0.1 + 0.2 = 0.30000000000000004",
+    "text": "<code>total(prices)</code> функциясы тиыны бар бағаларды қосады, бірақ <code>[0.1, 0.2]</code> үшін <code>0.30000000000000004</code> береді, және <code>0.3</code> санымен салыстыру өтпейді. Түзетіңіз: нүктеден кейін екі таңбаға дейін дөңгелектелген қосындыны қайтарыңыз.",
+    "hints": [
+     "Бөлшек сандар екілік түрде сақталады, ал 0.1 санын онда дәл жазу мүмкін емес. Бұл Python қатесі емес, <code>float</code> сандары осылай жасалған.",
+     "Ақша үшін нәтижені дөңгелектеңіз: <code>round(сан, 2)</code>."
+    ]
+   },
+   "fix_lambda": {
+    "title": "Барлық функция 3-ке көбейтеді",
+    "text": "<code>make_multipliers()</code> функциясы үш функция қайтаруы керек: біріншісі 1-ге, екіншісі 2-ге, үшіншісі 3-ке көбейтеді. Бірақ үшеуі де 3-ке көбейтеді. Түзетіңіз.",
+    "hints": [
+     "<code>lambda</code> <code>i</code> мәнін емес, айнымалының өзін есте сақтайды. Функциялар цикл біткен соң шақырылады, ол кезде <code>i</code> 3-ке тең.",
+     "Әдепкі мән бірден есептеледі: <code>lambda x, i=i: x * i</code> ағымдағы <code>i</code> мәнін сақтайды."
+    ]
    }
   },
   "code": [
@@ -2915,6 +2988,62 @@
    [
     "\"Без изменений — пустой список\"",
     "\"Өзгеріс жоқ — бос тізім\""
+   ],
+   [
+    "\"Функция должна вернуть строку: return, а не print\"",
+    "\"Функция жолды қайтаруы керек: print емес, return\""
+   ],
+   [
+    "# a и b приходят из формы — это строки",
+    "# a мен b формадан келеді — бұл жолдар"
+   ],
+   [
+    "\"Строки нужно перевести в числа: int()\"",
+    "\"Жолдарды санға айналдыру керек: int()\""
+   ],
+   [
+    "\"Последняя цена тоже должна попасть в сумму\"",
+    "\"Соңғы баға да қосындыға кіруі керек\""
+   ],
+   [
+    "\"Список из одной цены\"",
+    "\"Бір бағадан тұратын тізім\""
+   ],
+   [
+    "\"В конце строк из файла стоит \\\\n: уберите его через strip()\"",
+    "\"Файлдан оқылған жолдардың соңында \\\\n тұр: оны strip() арқылы алып тастаңыз\""
+   ],
+   [
+    "\"Пробелы по краям тоже убирает strip()\"",
+    "\"Шеттеріндегі бос орындарды да strip() алып тастайды\""
+   ],
+   [
+    "\"Подряд идущие пустые строки цикл пропускает: соберите новый список\"",
+    "\"Қатар тұрған бос жолдарды цикл өткізіп жібереді: жаңа тізім құрастырыңыз\""
+   ],
+   [
+    "\"Исходный список менять нельзя\"",
+    "\"Бастапқы тізімді өзгертуге болмайды\""
+   ],
+   [
+    "\"Каждый вызов без списка начинает новый список: tags=None\"",
+    "\"Тізімсіз әр шақыру жаңа тізім бастайды: tags=None\""
+   ],
+   [
+    "\"Переданный список дополняется\"",
+    "\"Берілген тізім толықтырылады\""
+   ],
+   [
+    "\"Строки должны быть разными списками, а не одним и тем же\"",
+    "\"Жолдар бір ғана тізім емес, әртүрлі тізімдер болуы керек\""
+   ],
+   [
+    "\"Округлите сумму до двух знаков: round(..., 2)\"",
+    "\"Қосындыны екі таңбаға дейін дөңгелектеңіз: round(..., 2)\""
+   ],
+   [
+    "\"Каждая функция должна запомнить своё i: lambda x, i=i: x * i\"",
+    "\"Әр функция өз i мәнін есте сақтауы керек: lambda x, i=i: x * i\""
    ]
   ]
  },
@@ -4259,6 +4388,79 @@
     "hints": [
      "<code>difflib.ndiff(old.splitlines(), new.splitlines())</code> gives lines with marks: <code>\"  \"</code> — unchanged, <code>\"- \"</code>, <code>\"+ \"</code> and <code>\"? \"</code>.",
      "Lines with <code>\"? \"</code> are hints showing where exactly a line differs. Do not take them."
+    ]
+   },
+   "fix_return": {
+    "title": "The function prints but returns nothing",
+    "text": "The function <code>full_name(first, last)</code> should return the first and last name separated by a space, so that the result can be saved in a variable. Right now <code>name = full_name(\"Ali\", \"Serik\")</code> puts <code>None</code> into <code>name</code>. Fix it.",
+    "hints": [
+     "<code>print</code> only shows text on the screen. A function without <code>return</code> returns <code>None</code>.",
+     "Replace <code>print(...)</code> with <code>return ...</code>."
+    ]
+   },
+   "fix_strings": {
+    "title": "Why 5 + 3 = 53",
+    "text": "The function <code>add(a, b)</code> adds two numbers from a form. But everything from a form arrives as strings, and instead of <code>8</code> you get <code>\"53\"</code>. Fix it: the function must return the sum as an integer.",
+    "hints": [
+     "Check what arrived: <code>print(repr(a), type(a))</code>.",
+     "<code>int()</code> turns a string into an integer. Spaces at the edges do not bother it."
+    ]
+   },
+   "fix_range": {
+    "title": "A sum without the last price",
+    "text": "The function <code>total(prices)</code> should add up all the prices, but for <code>[100, 200, 300]</code> it returns <code>300</code>. Find which item gets lost and fix it.",
+    "hints": [
+     "Print <code>list(range(len(prices) - 1))</code>: which indexes do you get for a list of three prices?",
+     "It is simplest to loop over the prices themselves: <code>for price in prices:</code>."
+    ]
+   },
+   "fix_newline": {
+    "title": "Lines from a file do not match",
+    "text": "The lines were read from a file with <code>readlines()</code>. The function <code>count_done(lines)</code> should count the lines with the word <code>done</code>, but it always returns 0 or almost 0. Fix it. Spaces at the edges of a line must not get in the way either.",
+    "hints": [
+     "Look at a line with <code>print(repr(line))</code>: what is at the end?",
+     "<code>line.strip()</code> removes the line break and the spaces at the edges."
+    ]
+   },
+   "fix_remove": {
+    "title": "Removing from a list while looping over it",
+    "text": "The function <code>remove_empty(items)</code> should return a new list without empty strings and leave the original list as it was. Right now empty strings sometimes stay, and the original list gets spoiled. Fix it.",
+    "hints": [
+     "When the loop removes an item, the rest shift to the left, and the loop skips the next item.",
+     "Do not change the list you are looping over. Build a new one: <code>[item for item in items if item != \"\"]</code>."
+    ]
+   },
+   "fix_default": {
+    "title": "A list that remembers earlier calls",
+    "text": "The function <code>add_tag(tag, tags)</code> adds a tag to a list. If no list is passed, it should start a new one. But the second call <code>add_tag(\"flask\")</code> returns <code>['python', 'flask']</code>, even though <code>python</code> was added another time. Fix it.",
+    "hints": [
+     "The default value <code>[]</code> is created once, when Python reads the <code>def</code>, and is then shared by all calls.",
+     "Write <code>tags=None</code>, and at the start of the function: <code>if tags is None: tags = []</code>."
+    ]
+   },
+   "fix_grid": {
+    "title": "One cell changes the whole column",
+    "text": "The function <code>make_grid(rows, cols)</code> creates a field of zeros: a list of <code>rows</code> rows with <code>cols</code> cells each. But after <code>grid[0][0] = 1</code> a one appears in every row. Fix it.",
+    "hints": [
+     "<code>[row] * rows</code> does not copy the row, it repeats a reference to one and the same list.",
+     "Check: <code>grid[0] is grid[1]</code>. It should be <code>False</code>.",
+     "Create every row anew: <code>[[0] * cols for _ in range(rows)]</code>."
+    ]
+   },
+   "fix_float": {
+    "title": "0.1 + 0.2 = 0.30000000000000004 in Python",
+    "text": "The function <code>total(prices)</code> adds up prices with cents, but for <code>[0.1, 0.2]</code> it gives <code>0.30000000000000004</code>, and the comparison with <code>0.3</code> fails. Fix it: return the sum rounded to two digits after the point.",
+    "hints": [
+     "Fractional numbers are stored in binary, and 0.1 cannot be written exactly in it. This is not a Python bug, this is how <code>float</code> numbers work.",
+     "For money, round the result: <code>round(number, 2)</code>."
+    ]
+   },
+   "fix_lambda": {
+    "title": "All the functions multiply by 3",
+    "text": "The function <code>make_multipliers()</code> should return three functions: the first multiplies by 1, the second by 2, the third by 3. But all three multiply by 3. Fix it.",
+    "hints": [
+     "A <code>lambda</code> remembers not the value of <code>i</code> but the variable itself. The functions are called after the loop, when <code>i</code> is already 3.",
+     "A default value is computed right away: <code>lambda x, i=i: x * i</code> keeps the current <code>i</code>."
     ]
    }
   },
@@ -5866,6 +6068,62 @@
    [
     "\"Без изменений — пустой список\"",
     "\"No changes — an empty list\""
+   ],
+   [
+    "\"Функция должна вернуть строку: return, а не print\"",
+    "\"The function must return the string: return, not print\""
+   ],
+   [
+    "# a и b приходят из формы — это строки",
+    "# a and b come from a form — they are strings"
+   ],
+   [
+    "\"Строки нужно перевести в числа: int()\"",
+    "\"The strings must be turned into numbers: int()\""
+   ],
+   [
+    "\"Последняя цена тоже должна попасть в сумму\"",
+    "\"The last price must be in the sum too\""
+   ],
+   [
+    "\"Список из одной цены\"",
+    "\"A list of one price\""
+   ],
+   [
+    "\"В конце строк из файла стоит \\\\n: уберите его через strip()\"",
+    "\"Lines from a file end with \\\\n: remove it with strip()\""
+   ],
+   [
+    "\"Пробелы по краям тоже убирает strip()\"",
+    "\"strip() also removes spaces at the edges\""
+   ],
+   [
+    "\"Подряд идущие пустые строки цикл пропускает: соберите новый список\"",
+    "\"The loop skips empty strings that follow each other: build a new list\""
+   ],
+   [
+    "\"Исходный список менять нельзя\"",
+    "\"The original list must not change\""
+   ],
+   [
+    "\"Каждый вызов без списка начинает новый список: tags=None\"",
+    "\"Every call without a list starts a new list: tags=None\""
+   ],
+   [
+    "\"Переданный список дополняется\"",
+    "\"A passed list is extended\""
+   ],
+   [
+    "\"Строки должны быть разными списками, а не одним и тем же\"",
+    "\"The rows must be different lists, not one and the same\""
+   ],
+   [
+    "\"Округлите сумму до двух знаков: round(..., 2)\"",
+    "\"Round the sum to two decimal places: round(..., 2)\""
+   ],
+   [
+    "\"Каждая функция должна запомнить своё i: lambda x, i=i: x * i\"",
+    "\"Each function must remember its own i: lambda x, i=i: x * i\""
    ]
   ]
  }
