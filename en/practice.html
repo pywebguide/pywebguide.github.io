@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Python exercises with auto-checking: 175 tasks — PyWeb Guide</title>
-  <meta name="description" content="175 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
+  <title>Python exercises with auto-checking: 187 tasks — PyWeb Guide</title>
+  <meta name="description" content="187 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <link rel="canonical" href="https://pywebguide.github.io/en/practice.html">
   <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/practice.html">
@@ -16,8 +16,8 @@
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:locale:alternate" content="kk_KZ">
   <meta property="og:site_name" content="PyWeb Guide">
-  <meta property="og:title" content="Python exercises with auto-checking: 175 tasks">
-  <meta property="og:description" content="175 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
+  <meta property="og:title" content="Python exercises with auto-checking: 187 tasks">
+  <meta property="og:description" content="187 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <meta property="og:url" content="https://pywebguide.github.io/en/practice.html">
   <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/practice.png">
   <meta property="og:image:type" content="image/png">
@@ -59,7 +59,7 @@
      "@type": "LearningResource",
      "@id": "https://pywebguide.github.io/en/practice.html#resource",
      "name": "Exercises with automatic checking",
-     "description": "175 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.",
+     "description": "187 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.",
      "url": "https://pywebguide.github.io/en/practice.html",
      "inLanguage": "en",
      "educationalLevel": "Beginner",
@@ -209,7 +209,7 @@
 <p>The first check loads Python: about 5 MB, which takes a few seconds.</p>
 </div>
 <div class="progress-box reveal">
-<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="175">175</span> exercises solved</p>
+<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="187">187</span> exercises solved</p>
 <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-tasks-fill></div></div>
 </div>
 </div>
@@ -236,6 +236,8 @@
 <a href="#text">Strings and text (9)</a>
 <a href="#bugs">Find the bug (9)</a>
 <a href="#typing">Type hints and dataclasses (9)</a>
+<a href="#collections">Lists, dicts and sets (8)</a>
+<a href="#settings">Settings and secrets (4)</a>
 </nav></div>
 <section class="section task-section" id="basics" aria-labelledby="basics-title">
 <div class="container">
@@ -6084,6 +6086,327 @@ case('from_dict(Order, {"product": "Tea", "quantity": 2, "price": 100, "extra": 
 case('type(from_dict(Order, {"product": "Tea", "quantity": "1", "price": "5"}).price).__name__', "float")
 case('raises(lambda: from_dict(Order, {"product": "Tea"}))', "KeyError", "A missing field gives KeyError")
 case('raises(lambda: from_dict(Order, {"product": "Tea", "quantity": "three", "price": "1"}))', "ValueError")</template>
+</article>
+</div>
+</section>
+<section class="section task-section" id="collections" aria-labelledby="collections-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="collections-title">Lists, dicts and sets</h2>
+<p>A warehouse, tags, grades and changes in lists: here it matters not to spoil the original data and to choose the right collection. The theory is in the lesson <a href="lists.html">“Lists and dicts”</a>.</p>
+</div>
+<article class="task reveal" data-task="merge_stock" data-level="easy">
+<div class="task-head"><h3>176. Two warehouses</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Write <code>merge_stock(a, b)</code>: add up the stock of two warehouses. Return a new dictionary and do not change the original ones. An item that is in only one warehouse also goes into the answer.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 176. Two warehouses">def merge_stock(a, b):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Start with a copy: <code>result = a.copy()</code>. That way <code>a</code> does not change.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> For each item from <code>b</code>: <code>result[name] = result.get(name, 0) + count</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def merge_stock(a, b):
+    result = a.copy()
+    for name, count in b.items():
+        result[name] = result.get(name, 0) + count
+    return result</code></pre></details>
+<template data-kind="tests">a = {"tea": 3, "milk": 1}
+b = {"tea": 2, "bread": 5}
+case('merge_stock(a, b)', {"tea": 5, "milk": 1, "bread": 5})
+case('a', {"tea": 3, "milk": 1})
+case('merge_stock({}, {"x": 1})', {"x": 1})</template>
+</article>
+<article class="task reveal" data-task="first_repeat" data-level="easy">
+<div class="task-head"><h3>177. First repeat</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Write <code>first_repeat(items)</code>: return the first element that appears for the second time. If there are no repeats, return <code>None</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 177. First repeat">def first_repeat(items):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Create an empty set <code>seen = set()</code> for the elements already met.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> If an element is already <code>in seen</code>, it is the answer. Otherwise add it: <code>seen.add(item)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def first_repeat(items):
+    seen = set()
+    for item in items:
+        if item in seen:
+            return item
+        seen.add(item)
+    return None</code></pre></details>
+<template data-kind="tests">case('first_repeat([3, 1, 4, 1, 5, 3])', 1)
+case('first_repeat(["a", "b", "c"])', None)
+case('first_repeat([])', None)
+case('first_repeat([7, 7])', 7)</template>
+</article>
+<article class="task reveal" data-task="remove_zero" data-level="medium">
+<div class="task-head"><h3>178. Remove sold-out items</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Write <code>remove_zero(stock)</code>: delete all items with a stock of <code>0</code> from the <code>stock</code> dictionary. Change the dictionary itself; there is no need to return anything.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 178. Remove sold-out items">def remove_zero(stock):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> You cannot delete keys right while looping <code>for name in stock</code> — you get <code>RuntimeError</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Loop over a copy of the keys: <code>for name in list(stock):</code> and delete with <code>del stock[name]</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def remove_zero(stock):
+    for name in list(stock):
+        if stock[name] == 0:
+            del stock[name]</code></pre></details>
+<template data-kind="tests">stock = {"tea": 0, "milk": 2, "bread": 0, "jam": 1}
+result = remove_zero(stock)
+case('stock', {"milk": 2, "jam": 1})
+case('result', None)
+empty = {"a": 0}
+remove_zero(empty)
+case('empty', {})</template>
+</article>
+<article class="task reveal" data-task="make_grid" data-level="medium">
+<div class="task-head"><h3>179. Empty table</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Write <code>make_grid(rows, cols)</code>: return a table — a list of <code>rows</code> lists of <code>cols</code> zeros each. The rows must be different lists: changing one must not change the others.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 179. Empty table">def make_grid(rows, cols):
+    return [[0] * cols] * rows</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>[[0] * cols] * rows</code> repeats a reference to the same row.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Create a new row on every step: <code>[[0] * cols for _ in range(rows)]</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def make_grid(rows, cols):
+    return [[0] * cols for _ in range(rows)]</code></pre></details>
+<template data-kind="tests">grid = make_grid(2, 3)
+case('grid', [[0, 0, 0], [0, 0, 0]])
+grid[0][0] = 1
+case('grid', [[1, 0, 0], [0, 0, 0]])
+case('make_grid(0, 5)', [])</template>
+</article>
+<article class="task reveal" data-task="top_prices" data-level="medium">
+<div class="task-head"><h3>180. The most expensive</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Write <code>top_prices(prices, n)</code>: <code>prices</code> is an “item — price” dictionary. Return a list of the <code>n</code> most expensive items, from the most expensive to the cheapest. Items with the same price go in alphabetical order.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 180. The most expensive">def top_prices(prices, n):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>sorted(prices, key=...)</code> sorts the dictionary keys. The sort key can be a tuple.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>key=lambda name: (-prices[name], name)</code>: the minus puts expensive items first, and the name decides when prices are equal. Then take the slice <code>[:n]</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def top_prices(prices, n):
+    return sorted(prices, key=lambda name: (-prices[name], name))[:n]</code></pre></details>
+<template data-kind="tests">prices = {"tea": 990, "milk": 450, "cake": 1200, "jam": 990}
+case('top_prices(prices, 2)', ["cake", "jam"])
+case('top_prices(prices, 3)', ["cake", "jam", "tea"])
+case('top_prices(prices, 10)', ["cake", "jam", "tea", "milk"])
+case('prices', {"tea": 990, "milk": 450, "cake": 1200, "jam": 990})</template>
+</article>
+<article class="task reveal" data-task="common_tags" data-level="medium">
+<div class="task-head"><h3>181. Common tags</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Write <code>common_tags(posts)</code>: <code>posts</code> is a list of tag lists. Return a sorted list of the tags that all posts have. For an empty list of posts return <code>[]</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 181. Common tags">def common_tags(posts):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Start with the set of tags of the first post: <code>result = set(posts[0])</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Intersect it with the rest: <code>result &amp;= set(tags)</code>. At the end, <code>sorted(result)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def common_tags(posts):
+    if not posts:
+        return []
+    result = set(posts[0])
+    for tags in posts[1:]:
+        result &amp;= set(tags)
+    return sorted(result)</code></pre></details>
+<template data-kind="tests">case('common_tags([["python", "web", "django"], ["web", "python"], ["python", "web", "sql"]])', ["python", "web"])
+case('common_tags([["a"], ["b"]])', [])
+case('common_tags([["x", "y", "x"]])', ["x", "y"])
+case('common_tags([])', [])</template>
+</article>
+<article class="task reveal" data-task="list_changes" data-level="medium">
+<div class="task-head"><h3>182. What changed</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Write <code>list_changes(old, new)</code>: compare two lists and return a dictionary <code>{"added": [...], "removed": [...]}</code> — what appeared in the new list and what disappeared from the old one. Both lists in the answer are sorted, without duplicates.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 182. What changed">def list_changes(old, new):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Turn the lists into sets: <code>set(old)</code>, <code>set(new)</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> The set difference <code>set(new) - set(old)</code> gives the added ones, the other way round gives the removed ones. Wrap them in <code>sorted()</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def list_changes(old, new):
+    old, new = set(old), set(new)
+    return {"added": sorted(new - old), "removed": sorted(old - new)}</code></pre></details>
+<template data-kind="tests">case('list_changes(["ann", "bob", "kim"], ["bob", "kim", "dan", "ann", "eve"])', {"added": ["dan", "eve"], "removed": []})
+case('list_changes([1, 2, 3], [3, 4])', {"added": [4], "removed": [1, 2]})
+case('list_changes(["a", "a"], [])', {"added": [], "removed": ["a"]})</template>
+</article>
+<article class="task reveal" data-task="by_value" data-level="medium">
+<div class="task-head"><h3>183. Group by value</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Write <code>by_value(scores)</code>: <code>scores</code> is a “student — grade” dictionary. Return a “grade — list of students” dictionary with the names in alphabetical order.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 183. Group by value">def by_value(scores):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>result.setdefault(score, [])</code> returns the list for a grade, creating an empty one if it does not exist yet.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Add the name with <code>.append(name)</code>, and sort every list at the end.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def by_value(scores):
+    result = {}
+    for name, score in scores.items():
+        result.setdefault(score, []).append(name)
+    for names in result.values():
+        names.sort()
+    return result</code></pre></details>
+<template data-kind="tests">case('by_value({"dana": 5, "ali": 4, "aru": 5})', {5: ["aru", "dana"], 4: ["ali"]})
+case('by_value({})', {})
+case('by_value({"kim": 3})', {3: ["kim"]})</template>
+</article>
+</div>
+</section>
+<section class="section task-section" id="settings" aria-labelledby="settings-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="settings-title">Settings and secrets</h2>
+<p>A program gets its settings from environment variables and the <code>.env</code> file — as strings. Here a plain dictionary is used instead of <code>os.environ</code> so the tasks can be checked in the browser. The theory is in the lesson <a href="env.html">“Environment variables”</a>.</p>
+</div>
+<article class="task reveal" data-task="env_bool" data-level="easy">
+<div class="task-head"><h3>184. Yes or no from the environment</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Write <code>env_bool(env, name, default=False)</code>: <code>env</code> is a dictionary of environment variables. The values <code>1</code>, <code>true</code>, <code>yes</code>, <code>on</code> (in any case) mean <code>True</code>, and <code>0</code>, <code>false</code>, <code>no</code>, <code>off</code> mean <code>False</code>. If the variable is missing or empty, return <code>default</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 184. Yes or no from the environment">def env_bool(env, name, default=False):
+    return bool(env.get(name, default))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>bool("False")</code> is <code>True</code>, so compare the text: <code>value.strip().lower()</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> First check for an empty value and return <code>default</code>, then check whether the text is in <code>("1", "true", "yes", "on")</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def env_bool(env, name, default=False):
+    value = env.get(name, "").strip().lower()
+    if not value:
+        return default
+    return value in ("1", "true", "yes", "on")</code></pre></details>
+<template data-kind="tests">env = {"DEBUG": "False", "CACHE": "YES", "LOG": "1", "EMPTY": ""}
+case('env_bool(env, "DEBUG")', False)
+case('env_bool(env, "CACHE")', True)
+case('env_bool(env, "LOG")', True)
+case('env_bool(env, "EMPTY", True)', True)
+case('env_bool(env, "MISSING")', False)
+case('env_bool({"X": "off"}, "X", True)', False)</template>
+</article>
+<article class="task reveal" data-task="missing_vars" data-level="easy">
+<div class="task-head"><h3>185. What is missing</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Write <code>missing_vars(env, required)</code>: return a sorted list of the names from <code>required</code> that are not in the <code>env</code> dictionary or have an empty value (spaces count as empty too).</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 185. What is missing">def missing_vars(env, required):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>env.get(name, "")</code> does not fail if the variable is missing.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> A value that is empty after <code>.strip()</code> also counts as missing. Collect the names and return <code>sorted(...)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def missing_vars(env, required):
+    return sorted(name for name in required if not env.get(name, "").strip())</code></pre></details>
+<template data-kind="tests">env = {"BOT_TOKEN": "123:abc", "DB_URL": "  ", "MODE": "dev"}
+case('missing_vars(env, ["MODE", "BOT_TOKEN"])', [])
+case('missing_vars(env, ["SECRET_KEY", "DB_URL", "MODE"])', ["DB_URL", "SECRET_KEY"])
+case('missing_vars({}, [])', [])</template>
+</article>
+<article class="task reveal" data-task="mask_secret" data-level="easy">
+<div class="task-head"><h3>186. Hide a secret</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Write <code>mask_secret(value)</code> for logs: keep the first 4 characters and replace the rest with asterisks <code>*</code>. If the string has 8 characters or fewer, replace all of them — such a short secret is easy to guess from its beginning.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 186. Hide a secret">def mask_secret(value):
+    return value</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> The length of a string is <code>len(value)</code>, and <code>"*" * n</code> gives a string of asterisks.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> For a long string: <code>value[:4] + "*" * (len(value) - 4)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def mask_secret(value):
+    if len(value) &lt;= 8:
+        return "*" * len(value)
+    return value[:4] + "*" * (len(value) - 4)</code></pre></details>
+<template data-kind="tests">case('mask_secret("7012345678:AAH")', "7012**********")
+case('mask_secret("abc")', "***")
+case('mask_secret("12345678")', "********")
+case('mask_secret("")', "")
+case('len(mask_secret("x" * 40))', 40)</template>
+</article>
+<article class="task reveal" data-task="parse_env" data-level="hard">
+<div class="task-head"><h3>187. Read .env</h3><span class="level level-hard"><span class="visually-hidden">Level: </span>Hard</span></div>
+<p>Write <code>parse_env(text)</code>: parse the contents of a <code>.env</code> file and return a dictionary. Skip empty lines and lines that start with <code>#</code>. Split a line at the first <code>=</code> and remove the spaces around the name and the value. If the value is in matching quotes — <code>"…"</code> or <code>'…'</code> — remove the quotes.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 187. Read .env">def parse_env(text):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>text.splitlines()</code> gives the lines, <code>line.strip()</code> removes spaces at the edges, <code>line.startswith("#")</code> finds comments.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>name, value = line.split("=", 1)</code> splits only at the first <code>=</code>. Quotes: if <code>len(value) &gt;= 2</code>, <code>value[0] == value[-1]</code> and it is <code>"</code> or <code>'</code>, take <code>value[1:-1]</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def parse_env(text):
+    result = {}
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        name, value = line.split("=", 1)
+        value = value.strip()
+        if len(value) &gt;= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        result[name.strip()] = value
+    return result</code></pre></details>
+<template data-kind="tests">text = "# settings\nAPP_MODE=prod\n\nDB_URL = sqlite:///db.sqlite3\nTOKEN=\"a=b c\"\nNAME='Aru'\nEMPTY=\n"
+case('parse_env(text)', {"APP_MODE": "prod", "DB_URL": "sqlite:///db.sqlite3", "TOKEN": "a=b c", "NAME": "Aru", "EMPTY": ""})
+case('parse_env("")', {})
+case('parse_env("X=\\"1\\"")', {"X": "1"})</template>
 </article>
 </div>
 </section>

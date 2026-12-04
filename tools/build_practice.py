@@ -193,6 +193,22 @@ SECTIONS = [
                  "en": "Type hints say what data a function expects, and a dataclass builds a class from them. This is how data is described in FastAPI and Pydantic. The theory is in the lesson <a href=\"types.html\">“Type hints”</a>."},
         "tasks": ["hint_vat", "hint_none", "dc_product", "dc_cart", "dc_playlist", "dc_version", "dc_validate", "dc_frozen", "dc_from_dict"],
     },
+    {
+        "id": "collections",
+        "title": {"ru": "Списки, словари и множества", "kk": "Тізімдер, сөздіктер және жиындар", "en": "Lists, dicts and sets"},
+        "lead": {"ru": "Склад, теги, оценки и изменения в списках: здесь важно не испортить исходные данные и выбрать подходящую коллекцию. Теория — в уроке <a href=\"lists.html\">«Списки и словари»</a>.",
+                 "kk": "Қойма, тегтер, бағалар және тізімдердегі өзгерістер: мұнда бастапқы деректерді бүлдірмеу және лайықты жинақты таңдау маңызды. Теориясы — <a href=\"lists.html\">«Тізімдер мен сөздіктер»</a> сабағында.",
+                 "en": "A warehouse, tags, grades and changes in lists: here it matters not to spoil the original data and to choose the right collection. The theory is in the lesson <a href=\"lists.html\">“Lists and dicts”</a>."},
+        "tasks": ["merge_stock", "first_repeat", "remove_zero", "make_grid", "top_prices", "common_tags", "list_changes", "by_value"],
+    },
+    {
+        "id": "settings",
+        "title": {"ru": "Настройки и секреты", "kk": "Баптаулар мен құпиялар", "en": "Settings and secrets"},
+        "lead": {"ru": "Программа получает настройки из переменных окружения и файла <code>.env</code> — строками. Здесь вместо <code>os.environ</code> обычный словарь, чтобы задачи проверялись в браузере. Теория — в уроке <a href=\"env.html\">«Переменные окружения»</a>.",
+                 "kk": "Бағдарлама баптауларды орта айнымалыларынан және <code>.env</code> файлынан — жол түрінде алады. Мұнда есептер браузерде тексерілуі үшін <code>os.environ</code> орнына қарапайым сөздік қолданылады. Теориясы — <a href=\"env.html\">«Орта айнымалылары»</a> сабағында.",
+                 "en": "A program gets its settings from environment variables and the <code>.env</code> file — as strings. Here a plain dictionary is used instead of <code>os.environ</code> so the tasks can be checked in the browser. The theory is in the lesson <a href=\"env.html\">“Environment variables”</a>."},
+        "tasks": ["env_bool", "missing_vars", "mask_secret", "parse_env"],
+    },
 ]
 
 TASKS = {
@@ -2810,6 +2826,150 @@ TASKS = {
                  "case('fill_template(\"{{ a }}{{ a }}\", {\"a\": \"x\"})', \"xx\", \"Заменить нужно каждое вхождение\")\n"
                  "case('fill_template(\"{ name }\", {\"name\": \"Али\"})', \"{ name }\", \"Одинарные скобки — не шаблон\")\n"
                  "case('raises(lambda: fill_template(\"Привет, {{ name }}\", {}))', \"KeyError\", \"Нет ключа — KeyError\")",
+    },
+    "merge_stock": {
+        "level": "easy",
+        "title": {"ru": "Два склада"},
+        "text": {"ru": "Напишите <code>merge_stock(a, b)</code>: сложите остатки двух складов. Верните новый словарь, исходные словари не меняйте. Товар, который есть только на одном складе, тоже попадает в ответ."},
+        "starter": "def merge_stock(a, b):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Начните с копии: <code>result = a.copy()</code>. Так <code>a</code> не изменится.",
+            "Для каждого товара из <code>b</code>: <code>result[name] = result.get(name, 0) + count</code>.",
+        ]},
+        "solution": "def merge_stock(a, b):\n    result = a.copy()\n    for name, count in b.items():\n        result[name] = result.get(name, 0) + count\n    return result",
+        "tests": "a = {\"tea\": 3, \"milk\": 1}\nb = {\"tea\": 2, \"bread\": 5}\ncase('merge_stock(a, b)', {\"tea\": 5, \"milk\": 1, \"bread\": 5})\ncase('a', {\"tea\": 3, \"milk\": 1})\ncase('merge_stock({}, {\"x\": 1})', {\"x\": 1})",
+    },
+    "remove_zero": {
+        "level": "medium",
+        "title": {"ru": "Убрать закончившееся"},
+        "text": {"ru": "Напишите <code>remove_zero(stock)</code>: удалите из словаря <code>stock</code> все товары с остатком <code>0</code>. Меняйте сам словарь, возвращать ничего не нужно."},
+        "starter": "def remove_zero(stock):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Удалять ключи прямо во время <code>for name in stock</code> нельзя — будет <code>RuntimeError</code>.",
+            "Обходите копию ключей: <code>for name in list(stock):</code> и удаляйте через <code>del stock[name]</code>.",
+        ]},
+        "solution": "def remove_zero(stock):\n    for name in list(stock):\n        if stock[name] == 0:\n            del stock[name]",
+        "tests": "stock = {\"tea\": 0, \"milk\": 2, \"bread\": 0, \"jam\": 1}\nresult = remove_zero(stock)\ncase('stock', {\"milk\": 2, \"jam\": 1})\ncase('result', None)\nempty = {\"a\": 0}\nremove_zero(empty)\ncase('empty', {})",
+    },
+    "make_grid": {
+        "level": "medium",
+        "title": {"ru": "Пустая таблица"},
+        "text": {"ru": "Напишите <code>make_grid(rows, cols)</code>: верните таблицу — список из <code>rows</code> списков по <code>cols</code> нулей. Ряды должны быть разными списками: изменение одного не должно менять другие."},
+        "starter": "def make_grid(rows, cols):\n    return [[0] * cols] * rows",
+        "hints": {"ru": [
+            "<code>[[0] * cols] * rows</code> повторяет ссылку на один и тот же ряд.",
+            "Создавайте новый ряд на каждом шаге: <code>[[0] * cols for _ in range(rows)]</code>.",
+        ]},
+        "solution": "def make_grid(rows, cols):\n    return [[0] * cols for _ in range(rows)]",
+        "tests": "grid = make_grid(2, 3)\ncase('grid', [[0, 0, 0], [0, 0, 0]])\ngrid[0][0] = 1\ncase('grid', [[1, 0, 0], [0, 0, 0]])\ncase('make_grid(0, 5)', [])",
+    },
+    "top_prices": {
+        "level": "medium",
+        "title": {"ru": "Самые дорогие"},
+        "text": {"ru": "Напишите <code>top_prices(prices, n)</code>: <code>prices</code> — словарь «товар — цена». Верните список из <code>n</code> самых дорогих товаров, от дорогого к дешёвому. При одинаковой цене товары идут по алфавиту."},
+        "starter": "def top_prices(prices, n):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>sorted(prices, key=...)</code> сортирует ключи словаря. Ключ сортировки может быть кортежем.",
+            "<code>key=lambda name: (-prices[name], name)</code>: минус ставит дорогие первыми, а имя решает при равной цене. Затем возьмите срез <code>[:n]</code>.",
+        ]},
+        "solution": "def top_prices(prices, n):\n    return sorted(prices, key=lambda name: (-prices[name], name))[:n]",
+        "tests": "prices = {\"tea\": 990, \"milk\": 450, \"cake\": 1200, \"jam\": 990}\ncase('top_prices(prices, 2)', [\"cake\", \"jam\"])\ncase('top_prices(prices, 3)', [\"cake\", \"jam\", \"tea\"])\ncase('top_prices(prices, 10)', [\"cake\", \"jam\", \"tea\", \"milk\"])\ncase('prices', {\"tea\": 990, \"milk\": 450, \"cake\": 1200, \"jam\": 990})",
+    },
+    "first_repeat": {
+        "level": "easy",
+        "title": {"ru": "Первый повтор"},
+        "text": {"ru": "Напишите <code>first_repeat(items)</code>: верните первый элемент, который встретился второй раз. Если повторов нет, верните <code>None</code>."},
+        "starter": "def first_repeat(items):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Заведите пустое множество <code>seen = set()</code> для уже встреченных элементов.",
+            "Если элемент уже <code>in seen</code> — это ответ. Иначе добавьте его: <code>seen.add(item)</code>.",
+        ]},
+        "solution": "def first_repeat(items):\n    seen = set()\n    for item in items:\n        if item in seen:\n            return item\n        seen.add(item)\n    return None",
+        "tests": "case('first_repeat([3, 1, 4, 1, 5, 3])', 1)\ncase('first_repeat([\"a\", \"b\", \"c\"])', None)\ncase('first_repeat([])', None)\ncase('first_repeat([7, 7])', 7)",
+    },
+    "common_tags": {
+        "level": "medium",
+        "title": {"ru": "Общие теги"},
+        "text": {"ru": "Напишите <code>common_tags(posts)</code>: <code>posts</code> — список списков тегов. Верните отсортированный список тегов, которые есть у всех постов. Для пустого списка постов верните <code>[]</code>."},
+        "starter": "def common_tags(posts):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Начните с множества тегов первого поста: <code>result = set(posts[0])</code>.",
+            "Пересекайте с остальными: <code>result &amp;= set(tags)</code>. В конце — <code>sorted(result)</code>.",
+        ]},
+        "solution": "def common_tags(posts):\n    if not posts:\n        return []\n    result = set(posts[0])\n    for tags in posts[1:]:\n        result &= set(tags)\n    return sorted(result)",
+        "tests": "case('common_tags([[\"python\", \"web\", \"django\"], [\"web\", \"python\"], [\"python\", \"web\", \"sql\"]])', [\"python\", \"web\"])\ncase('common_tags([[\"a\"], [\"b\"]])', [])\ncase('common_tags([[\"x\", \"y\", \"x\"]])', [\"x\", \"y\"])\ncase('common_tags([])', [])",
+    },
+    "list_changes": {
+        "level": "medium",
+        "title": {"ru": "Что изменилось"},
+        "text": {"ru": "Напишите <code>list_changes(old, new)</code>: сравните два списка и верните словарь <code>{\"added\": [...], \"removed\": [...]}</code> — что появилось в новом списке и что пропало из старого. Оба списка в ответе отсортированы, без повторов."},
+        "starter": "def list_changes(old, new):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Превратите списки в множества: <code>set(old)</code>, <code>set(new)</code>.",
+            "Разность множеств <code>set(new) - set(old)</code> — добавленные, наоборот — удалённые. Оберните в <code>sorted()</code>.",
+        ]},
+        "solution": "def list_changes(old, new):\n    old, new = set(old), set(new)\n    return {\"added\": sorted(new - old), \"removed\": sorted(old - new)}",
+        "tests": "case('list_changes([\"ann\", \"bob\", \"kim\"], [\"bob\", \"kim\", \"dan\", \"ann\", \"eve\"])', {\"added\": [\"dan\", \"eve\"], \"removed\": []})\ncase('list_changes([1, 2, 3], [3, 4])', {\"added\": [4], \"removed\": [1, 2]})\ncase('list_changes([\"a\", \"a\"], [])', {\"added\": [], \"removed\": [\"a\"]})",
+    },
+    "by_value": {
+        "level": "medium",
+        "title": {"ru": "Сгруппировать по значению"},
+        "text": {"ru": "Напишите <code>by_value(scores)</code>: <code>scores</code> — словарь «ученик — оценка». Верните словарь «оценка — список учеников» с именами по алфавиту."},
+        "starter": "def by_value(scores):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>result.setdefault(score, [])</code> вернёт список для оценки, создав пустой, если его ещё нет.",
+            "Добавьте имя через <code>.append(name)</code>, а в конце отсортируйте каждый список.",
+        ]},
+        "solution": "def by_value(scores):\n    result = {}\n    for name, score in scores.items():\n        result.setdefault(score, []).append(name)\n    for names in result.values():\n        names.sort()\n    return result",
+        "tests": "case('by_value({\"dana\": 5, \"ali\": 4, \"aru\": 5})', {5: [\"aru\", \"dana\"], 4: [\"ali\"]})\ncase('by_value({})', {})\ncase('by_value({\"kim\": 3})', {3: [\"kim\"]})",
+    },
+    "env_bool": {
+        "level": "easy",
+        "title": {"ru": "Да или нет из окружения"},
+        "text": {"ru": "Напишите <code>env_bool(env, name, default=False)</code>: <code>env</code> — словарь переменных окружения. Значения <code>1</code>, <code>true</code>, <code>yes</code>, <code>on</code> (в любом регистре) означают <code>True</code>, <code>0</code>, <code>false</code>, <code>no</code>, <code>off</code> — <code>False</code>. Если переменной нет или она пустая, верните <code>default</code>."},
+        "starter": "def env_bool(env, name, default=False):\n    return bool(env.get(name, default))",
+        "hints": {"ru": [
+            "<code>bool(\"False\")</code> — это <code>True</code>, поэтому сравнивайте текст: <code>value.strip().lower()</code>.",
+            "Сначала проверьте пустое значение и верните <code>default</code>, затем — входит ли текст в <code>(\"1\", \"true\", \"yes\", \"on\")</code>.",
+        ]},
+        "solution": "def env_bool(env, name, default=False):\n    value = env.get(name, \"\").strip().lower()\n    if not value:\n        return default\n    return value in (\"1\", \"true\", \"yes\", \"on\")",
+        "tests": "env = {\"DEBUG\": \"False\", \"CACHE\": \"YES\", \"LOG\": \"1\", \"EMPTY\": \"\"}\ncase('env_bool(env, \"DEBUG\")', False)\ncase('env_bool(env, \"CACHE\")', True)\ncase('env_bool(env, \"LOG\")', True)\ncase('env_bool(env, \"EMPTY\", True)', True)\ncase('env_bool(env, \"MISSING\")', False)\ncase('env_bool({\"X\": \"off\"}, \"X\", True)', False)",
+    },
+    "missing_vars": {
+        "level": "easy",
+        "title": {"ru": "Чего не хватает"},
+        "text": {"ru": "Напишите <code>missing_vars(env, required)</code>: верните отсортированный список имён из <code>required</code>, которых нет в словаре <code>env</code> или у которых пустое значение (пробелы тоже считаются пустым)."},
+        "starter": "def missing_vars(env, required):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>env.get(name, \"\")</code> не упадёт, если переменной нет.",
+            "Пустое после <code>.strip()</code> значение — тоже «нет». Соберите имена и верните <code>sorted(...)</code>.",
+        ]},
+        "solution": "def missing_vars(env, required):\n    return sorted(name for name in required if not env.get(name, \"\").strip())",
+        "tests": "env = {\"BOT_TOKEN\": \"123:abc\", \"DB_URL\": \"  \", \"MODE\": \"dev\"}\ncase('missing_vars(env, [\"MODE\", \"BOT_TOKEN\"])', [])\ncase('missing_vars(env, [\"SECRET_KEY\", \"DB_URL\", \"MODE\"])', [\"DB_URL\", \"SECRET_KEY\"])\ncase('missing_vars({}, [])', [])",
+    },
+    "mask_secret": {
+        "level": "easy",
+        "title": {"ru": "Скрыть секрет"},
+        "text": {"ru": "Напишите <code>mask_secret(value)</code> для логов: оставьте первые 4 символа, а остальные замените звёздочками <code>*</code>. Если в строке 8 символов или меньше, замените звёздочками все — по такому короткому началу секрет легко угадать."},
+        "starter": "def mask_secret(value):\n    return value",
+        "hints": {"ru": [
+            "Длина строки — <code>len(value)</code>, строку из звёздочек даёт <code>\"*\" * n</code>.",
+            "Для длинной строки: <code>value[:4] + \"*\" * (len(value) - 4)</code>.",
+        ]},
+        "solution": "def mask_secret(value):\n    if len(value) <= 8:\n        return \"*\" * len(value)\n    return value[:4] + \"*\" * (len(value) - 4)",
+        "tests": "case('mask_secret(\"7012345678:AAH\")', \"7012**********\")\ncase('mask_secret(\"abc\")', \"***\")\ncase('mask_secret(\"12345678\")', \"********\")\ncase('mask_secret(\"\")', \"\")\ncase('len(mask_secret(\"x\" * 40))', 40)",
+    },
+    "parse_env": {
+        "level": "hard",
+        "title": {"ru": "Прочитать .env"},
+        "text": {"ru": "Напишите <code>parse_env(text)</code>: разберите содержимое файла <code>.env</code> и верните словарь. Пустые строки и строки, которые начинаются с <code>#</code>, пропустите. Делите строку по первому <code>=</code>, пробелы вокруг имени и значения уберите. Если значение в одинаковых кавычках — <code>\"…\"</code> или <code>'…'</code>, — кавычки снимите."},
+        "starter": "def parse_env(text):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>text.splitlines()</code> даёт строки, <code>line.strip()</code> убирает пробелы по краям, <code>line.startswith(\"#\")</code> находит комментарии.",
+            "<code>name, value = line.split(\"=\", 1)</code> делит только по первому <code>=</code>. Кавычки: если <code>len(value) &gt;= 2</code>, <code>value[0] == value[-1]</code> и это <code>\"</code> или <code>'</code> — берите <code>value[1:-1]</code>.",
+        ]},
+        "solution": "def parse_env(text):\n    result = {}\n    for line in text.splitlines():\n        line = line.strip()\n        if not line or line.startswith(\"#\"):\n            continue\n        name, value = line.split(\"=\", 1)\n        value = value.strip()\n        if len(value) >= 2 and value[0] == value[-1] and value[0] in \"\\\"'\":\n            value = value[1:-1]\n        result[name.strip()] = value\n    return result",
+        "tests": "text = \"# settings\\nAPP_MODE=prod\\n\\nDB_URL = sqlite:///db.sqlite3\\nTOKEN=\\\"a=b c\\\"\\nNAME='Aru'\\nEMPTY=\\n\"\ncase('parse_env(text)', {\"APP_MODE\": \"prod\", \"DB_URL\": \"sqlite:///db.sqlite3\", \"TOKEN\": \"a=b c\", \"NAME\": \"Aru\", \"EMPTY\": \"\"})\ncase('parse_env(\"\")', {})\ncase('parse_env(\"X=\\\\\"1\\\\\"\")', {\"X\": \"1\"})",
     },
     "line_diff": {
         "level": "hard",

@@ -1488,6 +1488,102 @@
      "Түрді функция сияқты шақыруға болады: <code>int(\"3\")</code> — бұл <code>field.type(\"3\")</code> дегенмен бірдей.",
      "<code>{f.name: f.type(data[f.name]) for f in fields(cls)}</code> сөздігін құрастырып, оны <code>cls(**...)</code> ішіне беріңіз."
     ]
+   },
+   "merge_stock": {
+    "title": "Екі қойма",
+    "text": "<code>merge_stock(a, b)</code> функциясын жазыңыз: екі қойманың қалдықтарын қосыңыз. Жаңа сөздік қайтарыңыз, бастапқы сөздіктерді өзгертпеңіз. Тек бір қоймада бар тауар да жауапқа кіреді.",
+    "hints": [
+     "Көшірмеден бастаңыз: <code>result = a.copy()</code>. Сонда <code>a</code> өзгермейді.",
+     "<code>b</code> ішіндегі әр тауар үшін: <code>result[name] = result.get(name, 0) + count</code>."
+    ]
+   },
+   "remove_zero": {
+    "title": "Біткенін алып тастау",
+    "text": "<code>remove_zero(stock)</code> функциясын жазыңыз: <code>stock</code> сөздігінен қалдығы <code>0</code> болатын барлық тауарды жойыңыз. Сөздіктің өзін өзгертіңіз, ештеңе қайтарудың қажеті жоқ.",
+    "hints": [
+     "<code>for name in stock</code> аралап жатқанда кілттерді тікелей жоюға болмайды — <code>RuntimeError</code> шығады.",
+     "Кілттердің көшірмесін аралаңыз: <code>for name in list(stock):</code> және <code>del stock[name]</code> арқылы жойыңыз."
+    ]
+   },
+   "make_grid": {
+    "title": "Бос кесте",
+    "text": "<code>make_grid(rows, cols)</code> функциясын жазыңыз: кесте қайтарыңыз — әрқайсысында <code>cols</code> нөл бар <code>rows</code> тізімнен тұратын тізім. Қатарлар әртүрлі тізім болуы керек: біреуін өзгерту басқаларын өзгертпеуі тиіс.",
+    "hints": [
+     "<code>[[0] * cols] * rows</code> бір қатарға сілтемені қайталайды.",
+     "Әр қадамда жаңа қатар жасаңыз: <code>[[0] * cols for _ in range(rows)]</code>."
+    ]
+   },
+   "top_prices": {
+    "title": "Ең қымбаттары",
+    "text": "<code>top_prices(prices, n)</code> функциясын жазыңыз: <code>prices</code> — «тауар — баға» сөздігі. Ең қымбат <code>n</code> тауардың тізімін қымбаттан арзанға қарай қайтарыңыз. Бағасы бірдей тауарлар әліпби бойынша тұрады.",
+    "hints": [
+     "<code>sorted(prices, key=...)</code> сөздік кілттерін сұрыптайды. Сұрыптау кілті кортеж бола алады.",
+     "<code>key=lambda name: (-prices[name], name)</code>: минус қымбаттарды алға қояды, ал баға тең болса, атау шешеді. Содан кейін <code>[:n]</code> кесіндісін алыңыз."
+    ]
+   },
+   "first_repeat": {
+    "title": "Бірінші қайталау",
+    "text": "<code>first_repeat(items)</code> функциясын жазыңыз: екінші рет кездескен бірінші элементті қайтарыңыз. Қайталау болмаса, <code>None</code> қайтарыңыз.",
+    "hints": [
+     "Кездескен элементтер үшін бос жиын жасаңыз: <code>seen = set()</code>.",
+     "Элемент <code>in seen</code> болса — бұл жауап. Әйтпесе оны қосыңыз: <code>seen.add(item)</code>."
+    ]
+   },
+   "common_tags": {
+    "title": "Ортақ тегтер",
+    "text": "<code>common_tags(posts)</code> функциясын жазыңыз: <code>posts</code> — тегтер тізімдерінің тізімі. Барлық посттарда бар тегтердің сұрыпталған тізімін қайтарыңыз. Посттар тізімі бос болса, <code>[]</code> қайтарыңыз.",
+    "hints": [
+     "Бірінші посттың тегтер жиынынан бастаңыз: <code>result = set(posts[0])</code>.",
+     "Қалғандарымен қиылыстырыңыз: <code>result &amp;= set(tags)</code>. Соңында — <code>sorted(result)</code>."
+    ]
+   },
+   "list_changes": {
+    "title": "Не өзгерді",
+    "text": "<code>list_changes(old, new)</code> функциясын жазыңыз: екі тізімді салыстырып, <code>{\"added\": [...], \"removed\": [...]}</code> сөздігін қайтарыңыз — жаңа тізімде не пайда болды және ескісінен не жоғалды. Жауаптағы екі тізім де сұрыпталған, қайталаусыз.",
+    "hints": [
+     "Тізімдерді жиынға айналдырыңыз: <code>set(old)</code>, <code>set(new)</code>.",
+     "<code>set(new) - set(old)</code> жиындар айырмасы — қосылғандары, керісінше — жойылғандары. Оларды <code>sorted()</code> ішіне орап алыңыз."
+    ]
+   },
+   "by_value": {
+    "title": "Мән бойынша топтау",
+    "text": "<code>by_value(scores)</code> функциясын жазыңыз: <code>scores</code> — «оқушы — баға» сөздігі. Аттары әліпби бойынша тұрған «баға — оқушылар тізімі» сөздігін қайтарыңыз.",
+    "hints": [
+     "<code>result.setdefault(score, [])</code> баға үшін тізімді қайтарады, ол әлі жоқ болса, бос тізім жасайды.",
+     "Атты <code>.append(name)</code> арқылы қосып, соңында әр тізімді сұрыптаңыз."
+    ]
+   },
+   "env_bool": {
+    "title": "Ортадан иә немесе жоқ",
+    "text": "<code>env_bool(env, name, default=False)</code> функциясын жазыңыз: <code>env</code> — орта айнымалыларының сөздігі. <code>1</code>, <code>true</code>, <code>yes</code>, <code>on</code> мәндері (кез келген регистрде) <code>True</code>, ал <code>0</code>, <code>false</code>, <code>no</code>, <code>off</code> — <code>False</code> дегенді білдіреді. Айнымалы жоқ немесе бос болса, <code>default</code> қайтарыңыз.",
+    "hints": [
+     "<code>bool(\"False\")</code> — <code>True</code>, сондықтан мәтінді салыстырыңыз: <code>value.strip().lower()</code>.",
+     "Алдымен бос мәнді тексеріп, <code>default</code> қайтарыңыз, содан кейін мәтін <code>(\"1\", \"true\", \"yes\", \"on\")</code> ішінде бар-жоғын тексеріңіз."
+    ]
+   },
+   "missing_vars": {
+    "title": "Не жетпейді",
+    "text": "<code>missing_vars(env, required)</code> функциясын жазыңыз: <code>required</code> ішіндегі <code>env</code> сөздігінде жоқ немесе мәні бос атаулардың сұрыпталған тізімін қайтарыңыз (бос орындар да бос деп саналады).",
+    "hints": [
+     "<code>env.get(name, \"\")</code> айнымалы жоқ болса, қате бермейді.",
+     "<code>.strip()</code> кейін бос мән де — «жоқ». Атауларды жинап, <code>sorted(...)</code> қайтарыңыз."
+    ]
+   },
+   "mask_secret": {
+    "title": "Құпияны жасыру",
+    "text": "Логтар үшін <code>mask_secret(value)</code> функциясын жазыңыз: алғашқы 4 таңбаны қалдырып, қалғанын <code>*</code> жұлдызшаларымен ауыстырыңыз. Жолда 8 таңба немесе одан аз болса, бәрін жұлдызшамен ауыстырыңыз — мұндай қысқа құпияны басынан табу оңай.",
+    "hints": [
+     "Жолдың ұзындығы — <code>len(value)</code>, жұлдызшалар жолын <code>\"*\" * n</code> береді.",
+     "Ұзын жол үшін: <code>value[:4] + \"*\" * (len(value) - 4)</code>."
+    ]
+   },
+   "parse_env": {
+    "title": ".env оқу",
+    "text": "<code>parse_env(text)</code> функциясын жазыңыз: <code>.env</code> файлының мазмұнын талдап, сөздік қайтарыңыз. Бос жолдарды және <code>#</code> таңбасынан басталатын жолдарды өткізіп жіберіңіз. Жолды бірінші <code>=</code> бойынша бөліп, ат пен мәннің айналасындағы бос орындарды алып тастаңыз. Мән бірдей тырнақшада болса — <code>\"…\"</code> немесе <code>'…'</code> — тырнақшаларды алып тастаңыз.",
+    "hints": [
+     "<code>text.splitlines()</code> жолдарды береді, <code>line.strip()</code> шеттегі бос орындарды алып тастайды, <code>line.startswith(\"#\")</code> түсініктемелерді табады.",
+     "<code>name, value = line.split(\"=\", 1)</code> тек бірінші <code>=</code> бойынша бөледі. Тырнақшалар: егер <code>len(value) &gt;= 2</code>, <code>value[0] == value[-1]</code> және бұл <code>\"</code> немесе <code>'</code> болса, <code>value[1:-1]</code> алыңыз."
+    ]
    }
   },
   "code": [
@@ -4717,6 +4813,102 @@
      "<code>fields(cls)</code> returns the dataclass fields. Each has a <code>name</code> and a <code>type</code>; for <code>quantity</code> it is <code>int</code>.",
      "A type can be called like a function: <code>int(\"3\")</code> is the same as <code>field.type(\"3\")</code>.",
      "Build the dictionary <code>{f.name: f.type(data[f.name]) for f in fields(cls)}</code> and pass it to <code>cls(**...)</code>."
+    ]
+   },
+   "merge_stock": {
+    "title": "Two warehouses",
+    "text": "Write <code>merge_stock(a, b)</code>: add up the stock of two warehouses. Return a new dictionary and do not change the original ones. An item that is in only one warehouse also goes into the answer.",
+    "hints": [
+     "Start with a copy: <code>result = a.copy()</code>. That way <code>a</code> does not change.",
+     "For each item from <code>b</code>: <code>result[name] = result.get(name, 0) + count</code>."
+    ]
+   },
+   "remove_zero": {
+    "title": "Remove sold-out items",
+    "text": "Write <code>remove_zero(stock)</code>: delete all items with a stock of <code>0</code> from the <code>stock</code> dictionary. Change the dictionary itself; there is no need to return anything.",
+    "hints": [
+     "You cannot delete keys right while looping <code>for name in stock</code> — you get <code>RuntimeError</code>.",
+     "Loop over a copy of the keys: <code>for name in list(stock):</code> and delete with <code>del stock[name]</code>."
+    ]
+   },
+   "make_grid": {
+    "title": "Empty table",
+    "text": "Write <code>make_grid(rows, cols)</code>: return a table — a list of <code>rows</code> lists of <code>cols</code> zeros each. The rows must be different lists: changing one must not change the others.",
+    "hints": [
+     "<code>[[0] * cols] * rows</code> repeats a reference to the same row.",
+     "Create a new row on every step: <code>[[0] * cols for _ in range(rows)]</code>."
+    ]
+   },
+   "top_prices": {
+    "title": "The most expensive",
+    "text": "Write <code>top_prices(prices, n)</code>: <code>prices</code> is an “item — price” dictionary. Return a list of the <code>n</code> most expensive items, from the most expensive to the cheapest. Items with the same price go in alphabetical order.",
+    "hints": [
+     "<code>sorted(prices, key=...)</code> sorts the dictionary keys. The sort key can be a tuple.",
+     "<code>key=lambda name: (-prices[name], name)</code>: the minus puts expensive items first, and the name decides when prices are equal. Then take the slice <code>[:n]</code>."
+    ]
+   },
+   "first_repeat": {
+    "title": "First repeat",
+    "text": "Write <code>first_repeat(items)</code>: return the first element that appears for the second time. If there are no repeats, return <code>None</code>.",
+    "hints": [
+     "Create an empty set <code>seen = set()</code> for the elements already met.",
+     "If an element is already <code>in seen</code>, it is the answer. Otherwise add it: <code>seen.add(item)</code>."
+    ]
+   },
+   "common_tags": {
+    "title": "Common tags",
+    "text": "Write <code>common_tags(posts)</code>: <code>posts</code> is a list of tag lists. Return a sorted list of the tags that all posts have. For an empty list of posts return <code>[]</code>.",
+    "hints": [
+     "Start with the set of tags of the first post: <code>result = set(posts[0])</code>.",
+     "Intersect it with the rest: <code>result &amp;= set(tags)</code>. At the end, <code>sorted(result)</code>."
+    ]
+   },
+   "list_changes": {
+    "title": "What changed",
+    "text": "Write <code>list_changes(old, new)</code>: compare two lists and return a dictionary <code>{\"added\": [...], \"removed\": [...]}</code> — what appeared in the new list and what disappeared from the old one. Both lists in the answer are sorted, without duplicates.",
+    "hints": [
+     "Turn the lists into sets: <code>set(old)</code>, <code>set(new)</code>.",
+     "The set difference <code>set(new) - set(old)</code> gives the added ones, the other way round gives the removed ones. Wrap them in <code>sorted()</code>."
+    ]
+   },
+   "by_value": {
+    "title": "Group by value",
+    "text": "Write <code>by_value(scores)</code>: <code>scores</code> is a “student — grade” dictionary. Return a “grade — list of students” dictionary with the names in alphabetical order.",
+    "hints": [
+     "<code>result.setdefault(score, [])</code> returns the list for a grade, creating an empty one if it does not exist yet.",
+     "Add the name with <code>.append(name)</code>, and sort every list at the end."
+    ]
+   },
+   "env_bool": {
+    "title": "Yes or no from the environment",
+    "text": "Write <code>env_bool(env, name, default=False)</code>: <code>env</code> is a dictionary of environment variables. The values <code>1</code>, <code>true</code>, <code>yes</code>, <code>on</code> (in any case) mean <code>True</code>, and <code>0</code>, <code>false</code>, <code>no</code>, <code>off</code> mean <code>False</code>. If the variable is missing or empty, return <code>default</code>.",
+    "hints": [
+     "<code>bool(\"False\")</code> is <code>True</code>, so compare the text: <code>value.strip().lower()</code>.",
+     "First check for an empty value and return <code>default</code>, then check whether the text is in <code>(\"1\", \"true\", \"yes\", \"on\")</code>."
+    ]
+   },
+   "missing_vars": {
+    "title": "What is missing",
+    "text": "Write <code>missing_vars(env, required)</code>: return a sorted list of the names from <code>required</code> that are not in the <code>env</code> dictionary or have an empty value (spaces count as empty too).",
+    "hints": [
+     "<code>env.get(name, \"\")</code> does not fail if the variable is missing.",
+     "A value that is empty after <code>.strip()</code> also counts as missing. Collect the names and return <code>sorted(...)</code>."
+    ]
+   },
+   "mask_secret": {
+    "title": "Hide a secret",
+    "text": "Write <code>mask_secret(value)</code> for logs: keep the first 4 characters and replace the rest with asterisks <code>*</code>. If the string has 8 characters or fewer, replace all of them — such a short secret is easy to guess from its beginning.",
+    "hints": [
+     "The length of a string is <code>len(value)</code>, and <code>\"*\" * n</code> gives a string of asterisks.",
+     "For a long string: <code>value[:4] + \"*\" * (len(value) - 4)</code>."
+    ]
+   },
+   "parse_env": {
+    "title": "Read .env",
+    "text": "Write <code>parse_env(text)</code>: parse the contents of a <code>.env</code> file and return a dictionary. Skip empty lines and lines that start with <code>#</code>. Split a line at the first <code>=</code> and remove the spaces around the name and the value. If the value is in matching quotes — <code>\"…\"</code> or <code>'…'</code> — remove the quotes.",
+    "hints": [
+     "<code>text.splitlines()</code> gives the lines, <code>line.strip()</code> removes spaces at the edges, <code>line.startswith(\"#\")</code> finds comments.",
+     "<code>name, value = line.split(\"=\", 1)</code> splits only at the first <code>=</code>. Quotes: if <code>len(value) &gt;= 2</code>, <code>value[0] == value[-1]</code> and it is <code>\"</code> or <code>'</code>, take <code>value[1:-1]</code>."
     ]
    }
   },
