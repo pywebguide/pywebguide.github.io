@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JSON в Python: вложенные данные и ошибки — PyWeb Guide</title>
+  <meta name="description" content="JSON в Python после основ: во что превращаются типы, вложенные ответы API, даты через default, ошибки JSONDecodeError, ensure_ascii и indent, dataclass и JSON.">
+  <link rel="canonical" href="https://pywebguide.github.io/json.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/json.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/json.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/json.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/json.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="JSON в Python: вложенные данные и ошибки">
+  <meta property="og:description" content="JSON в Python после основ: во что превращаются типы, вложенные ответы API, даты через default, ошибки JSONDecodeError, ensure_ascii и indent, dataclass и JSON.">
+  <meta property="og:url" content="https://pywebguide.github.io/json.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/json.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="JSON подробнее — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/json.png">
+  <meta name="twitter:image:alt" content="JSON подробнее — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/json.html#resource",
+     "name": "JSON: вложенные данные, даты и ошибки",
+     "description": "JSON в Python после основ: во что превращаются типы, вложенные ответы API, даты через default, ошибки JSONDecodeError, ensure_ascii и indent, dataclass и JSON.",
+     "url": "https://pywebguide.github.io/json.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT20M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/ru/json.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/json.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "JSON подробнее",
+       "item": "https://pywebguide.github.io/json.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/json.html#faq",
+     "url": "https://pywebguide.github.io/json.html",
+     "inLanguage": "ru",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "TypeError: Object of type date is not JSON serializable",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "В данных есть значение, которое json не умеет записывать. Передайте default= с функцией-переводчиком, как в разделе «Даты, множества и default»."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "В файле вместо букв \\u0410\\u044f\\u043d",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Добавьте ensure_ascii=False в json.dump и откройте файл с encoding=\"utf-8\"."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Числа-ключи стали строками",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Это правило JSON, а не ошибка. После загрузки переведите ключи обратно: {int(key): value for key, value in data.items()}."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="orange" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="functions.html">Функции подробнее</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html">Классы подробнее</a></li>
+              <li><a href="exceptions.html">Исключения</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="json.html" aria-current="page">JSON подробнее</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="json.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/json.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/json.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Хлебные крошки">
+          <a href="index.html">Главная</a>
+          <span aria-hidden="true">/</span>
+          <span>JSON подробнее</span>
+        </nav>
+        <h1>JSON: вложенные данные, даты и ошибки</h1>
+        <p class="lead">
+          <code>json.dumps</code> и <code>json.loads</code> вы уже знаете. Здесь — то, с чем сталкиваются в каждом проекте с API: во что превращаются типы Python, как доставать данные из вложенного ответа, что делать с датами, как читать ошибки разбора и как перевести объект в JSON и обратно. Около 20 минут.
+        </p>
+        <p class="note">Сначала пройдите урок <a href="start-5.html#lesson-json">«JSON: данные, которые понимают все»</a>. Где JSON встречается на практике — в разделах <a href="requests.html">«Чужие API»</a> и <a href="api.html">«REST API»</a>.</p>
+
+        <nav class="page-toc" aria-label="Содержание страницы">
+          <a href="#types">Типы</a>
+          <a href="#nested">Вложенные данные</a>
+          <a href="#default">Даты и default</a>
+          <a href="#decode">Ошибки разбора</a>
+          <a href="#format">Формат вывода</a>
+          <a href="#objects">Объекты</a>
+          <a href="#errors">Частые ошибки</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="types" aria-labelledby="types-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="types-title">Что во что превращается</h2>
+            <p>В JSON меньше типов, чем в Python: объект, массив, строка, число, <code>true</code>/<code>false</code> и <code>null</code>. Поэтому после пути «туда и обратно» данные могут вернуться не такими, какими были.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Туда и обратно</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import json
+
+data = {"id": 7, "price": 1200.5, "tags": ("новинка", "чай"),
+        "in_stock": True, "discount": None, 2026: "год"}
+text = json.dumps(data, ensure_ascii=False)
+print(text)
+
+back = json.loads(text)
+print(back["tags"], type(back["tags"]).__name__)    # кортеж стал списком
+print(list(back))                                   # ключ 2026 стал строкой
+print(back == data)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>True</code> стал <code>true</code>, <code>None</code> — <code>null</code>: так эти значения пишутся в JSON.</li>
+            <li>Кортеж записался как массив и вернулся списком.</li>
+            <li>Ключи объекта в JSON — всегда строки: число <code>2026</code> вернулось строкой <code>"2026"</code>. Поэтому <code>back == data</code> — <code>False</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="nested" aria-labelledby="nested-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="nested-title">Вложенные данные</h2>
+            <p>Ответ API — это словари внутри словарей и списки словарей. Достают из них по шагам: ключ, ещё ключ, номер в списке.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Ответ с заказами</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import json
+
+response = """
+{
+  "user": {"name": "Аян", "city": {"name": "Алматы"}},
+  "orders": [
+    {"id": 1, "total": 1200, "items": ["чай"]},
+    {"id": 2, "total": 2500, "items": ["кофе", "печенье"]}
+  ]
+}
+"""
+data = json.loads(response)
+
+print(data["user"]["city"]["name"])                 # вглубь по ключам
+print(data["orders"][1]["items"][0])                # список — по номеру
+print(sum(order["total"] for order in data["orders"]))
+print(data.get("coupon"))                           # ключа нет — None
+print(data["user"].get("phone", "не указан"))       # или своё значение</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>data["user"]["city"]["name"]</code> читается слева направо: пользователь → город → название.</li>
+            <li>Сумма заказов собрана генератором прямо из списка словарей.</li>
+            <li>Если ключа может не быть, берите <code>.get()</code>: вместо <code>KeyError</code> получите <code>None</code> или значение по умолчанию.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="default" aria-labelledby="default-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="default-title">Даты, множества и default</h2>
+            <p>Модуль <code>json</code> умеет записывать только словари, списки, кортежи, строки, числа, <code>True</code>, <code>False</code> и <code>None</code>. Для остального нужна функция <code>default</code>: <code>json</code> вызывает её для каждого «непонятного» значения.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Заказ с датой</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import json
+from datetime import date
+
+order = {"id": 1, "created": date(2026, 12, 4), "tags": {"чай"}}
+
+try:
+    json.dumps(order)
+except TypeError as error:
+    print("Ошибка:", error)
+
+
+def convert(value):                     # вызывается для «непонятных» значений
+    if isinstance(value, date):
+        return value.isoformat()        # дату — строкой '2026-12-04'
+    if isinstance(value, set):
+        return sorted(value)            # множество — списком
+    raise TypeError(f"не умею: {type(value).__name__}")
+
+
+print(json.dumps(order, default=convert, ensure_ascii=False))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Без <code>default</code> дата вызвала <code>TypeError</code>.</li>
+            <li><code>convert</code> превратила дату в строку ISO, а множество — в отсортированный список.</li>
+            <li>Для незнакомых типов функция сама поднимает <code>TypeError</code>: лучше ошибка, чем молча испорченные данные. Подробнее о <code>raise</code> — на странице <a href="exceptions.html">«Исключения»</a>.</li>
+            <li>Обратно JSON даст строку <code>'2026-12-04'</code>, а не дату: превратить её в дату можно через <code>date.fromisoformat</code>, см. <a href="dates.html">«Даты и время»</a>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="decode" aria-labelledby="decode-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="decode-title">Ошибки разбора</h2>
+            <p>Если текст — не настоящий JSON, <code>json.loads</code> поднимает <code>json.JSONDecodeError</code>. У ошибки есть понятное сообщение и место: номер строки и символа.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Четыре плохих ответа</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import json
+
+bad_texts = [
+    "{'name': 'Аян'}",           # одинарные кавычки
+    '{"name": "Аян",}',          # лишняя запятая
+    '{"score": 87',              # нет закрывающей скобки
+    "",                          # пустой ответ
+]
+for text in bad_texts:
+    try:
+        json.loads(text)
+    except json.JSONDecodeError as error:
+        print(f"{error.msg} (строка {error.lineno}, символ {error.colno})")</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>В JSON строки и ключи — только в двойных кавычках.</li>
+            <li>Запятая после последнего элемента запрещена, хотя Python её разрешает. В Python 3.11 и 3.12 текст этой ошибки другой: <code>Expecting property name enclosed in double quotes (строка 1, символ 16)</code>.</li>
+            <li>Пустая строка — тоже не JSON. Так бывает, когда сервер ответил ошибкой без тела.</li>
+            <li><code>JSONDecodeError</code> — наследник <code>ValueError</code>, поэтому <code>except ValueError</code> её тоже поймает.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="format" aria-labelledby="format-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="format-title">Формат вывода</h2>
+            <p>У <code>json.dumps</code> есть настройки: с ними JSON получается читаемым для человека или, наоборот, самым коротким для передачи по сети.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Один словарь — четыре вида</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import json
+
+student = {"name": "Дана", "scores": [92, 88], "city": "Астана"}
+
+print(json.dumps(student))                          # по умолчанию \u-коды
+print(json.dumps(student, ensure_ascii=False))      # буквы как есть
+print(json.dumps(student, ensure_ascii=False, separators=(",", ":")))
+print(json.dumps(student, ensure_ascii=False, indent=2, sort_keys=True))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>По умолчанию русские и казахские буквы заменяются кодами <code>\u0414</code>. Это правильный JSON, но читать его трудно. <code>ensure_ascii=False</code> оставляет буквы как есть.</li>
+            <li><code>separators=(",", ":")</code> убирает пробелы — так JSON короче.</li>
+            <li><code>indent=2</code> делает отступы, <code>sort_keys=True</code> сортирует ключи: удобно для файлов настроек и для сравнения в Git.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="objects" aria-labelledby="objects-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="objects-title">Объекты и JSON</h2>
+            <p>Свой класс <code>json</code> записать не умеет. Проще всего описать данные через <code>dataclass</code>: <code>asdict</code> превратит объект в словарь, а словарь из JSON распакуется обратно в объект через <code>**</code>.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Товар туда и обратно</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import json
+from dataclasses import dataclass, asdict
+
+
+@dataclass
+class Product:
+    name: str
+    price: int
+    tags: list
+
+
+tea = Product("Чай", 1200, ["новинка"])
+text = json.dumps(asdict(tea), ensure_ascii=False)   # объект → словарь → JSON
+print(text)
+
+copy = Product(**json.loads(text))                    # JSON → словарь → объект
+print(copy)
+print(copy == tea)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>asdict(tea)</code> вернул обычный словарь, а его <code>json</code> уже умеет записывать.</li>
+            <li><code>Product(**словарь)</code> передал ключи как именованные аргументы — как в разделе <a href="functions.html#star">«*args и **kwargs»</a>.</li>
+            <li>Проверки типов здесь нет: если в JSON придёт <code>"price": "много"</code>, объект всё равно создастся. Проверять данные из API умеет Pydantic — его использует <a href="fastapi.html">FastAPI</a>. Про <code>dataclass</code> — на странице <a href="oop.html#dataclass">«Классы подробнее»</a>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Частые ошибки</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Три ошибки новичка</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import json
+
+try:
+    json.loads("data.json")             # имя файла вместо текста
+except json.JSONDecodeError as error:
+    print("1)", error)
+
+data = json.loads('{"name": "Аян"}')
+try:
+    json.loads(data)                    # это уже словарь, а не строка
+except TypeError as error:
+    print("2)", error)
+
+try:
+    print(data["user"]["name"])         # такого ключа нет
+except KeyError as error:
+    print("3) KeyError:", error)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>json.loads</code> разбирает текст, а не файл. Для файла — <code>json.load(file)</code> после <code>open</code>.</li>
+            <li>Повторный <code>json.loads</code> для того, что уже стало словарём, даёт <code>TypeError</code>. Так бывает с <code>response.json()</code> в requests: он уже вернул словарь.</li>
+            <li><code>KeyError: 'user'</code> — в ответе нет такого ключа. Напечатайте <code>list(data)</code> и посмотрите, какие ключи пришли на самом деле.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>TypeError: Object of type date is not JSON serializable</summary>
+              <p>В данных есть значение, которое <code>json</code> не умеет записывать. Передайте <code>default=</code> с функцией-переводчиком, как в разделе <a href="#default">«Даты, множества и default»</a>.</p>
+            </details>
+            <details>
+              <summary>В файле вместо букв \u0410\u044f\u043d</summary>
+              <p>Добавьте <code>ensure_ascii=False</code> в <code>json.dump</code> и откройте файл с <code>encoding="utf-8"</code>.</p>
+            </details>
+            <details>
+              <summary>Числа-ключи стали строками</summary>
+              <p>Это правило JSON, а не ошибка. После загрузки переведите ключи обратно: <code>{int(key): value for key, value in data.items()}</code>.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Источники</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/library/json.html" rel="noopener">json — JSON encoder and decoder</a> — документация модуля (на английском).</li>
+            <li><a href="https://docs.python.org/3/tutorial/inputoutput.html#saving-structured-data-with-json" rel="noopener">Saving structured data with json</a> — учебник Python (на английском).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Дальше: задачи на JSON</h2>
+              <p class="lead cta-lead">Девять задач с автопроверкой: оставить только разрешённые поля, разобрать JSON с понятной ошибкой, развернуть вложенные ключи, найти, что изменилось, и частично обновить данные, как в PATCH.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="practice.html#jsondata">Решать задачи</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="functions.html">Функции подробнее</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="json.html">JSON подробнее</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-04">04.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+</body>
+</html>

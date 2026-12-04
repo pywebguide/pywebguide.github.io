@@ -1,0 +1,543 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из json.html. Правьте tools/i18n/en.json, а не этот файл. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JSON in Python: nested data and errors — PyWeb Guide</title>
+  <meta name="description" content="JSON in Python after the basics: what types turn into, nested API responses, dates via default, JSONDecodeError, ensure_ascii and indent, dataclass and JSON.">
+  <link rel="canonical" href="https://pywebguide.github.io/en/json.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/json.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/json.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/json.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/json.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="JSON in Python: nested data and errors">
+  <meta property="og:description" content="JSON in Python after the basics: what types turn into, nested API responses, dates via default, JSONDecodeError, ensure_ascii and indent, dataclass and JSON.">
+  <meta property="og:url" content="https://pywebguide.github.io/en/json.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/json.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="JSON in depth — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/en/json.png">
+  <meta name="twitter:image:alt" content="JSON in depth — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/en/json.html#resource",
+     "name": "JSON: nested data, dates and errors",
+     "description": "JSON in Python after the basics: what types turn into, nested API responses, dates via default, JSONDecodeError, ensure_ascii and indent, dataclass and JSON.",
+     "url": "https://pywebguide.github.io/en/json.html",
+     "inLanguage": "en",
+     "educationalLevel": "Beginner",
+     "learningResourceType": "Lesson",
+     "timeRequired": "PT20M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/en/json.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/en/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "E. Zhanguzhin",
+      "url": "https://pywebguide.github.io/en/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/en/json.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Home",
+       "item": "https://pywebguide.github.io/en/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "JSON in depth",
+       "item": "https://pywebguide.github.io/en/json.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/en/json.html#faq",
+     "url": "https://pywebguide.github.io/en/json.html",
+     "inLanguage": "en",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "TypeError: Object of type date is not JSON serializable",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The data has a value that json cannot write. Pass default= with a converter function, as in the section “Dates, sets and default”."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "The file has \\u0410\\u044f\\u043d instead of letters",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Add ensure_ascii=False to json.dump and open the file with encoding=\"utf-8\"."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Number keys became strings",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "This is a JSON rule, not a bug. After loading, convert the keys back: {int(key): value for key, value in data.items()}."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="orange" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">From scratch</a></li>
+          <li><a class="nav-link" href="course.html">Full course</a></li>
+          <li><a class="nav-link" href="project.html">First project</a></li>
+          <li><a class="nav-link" href="playground.html">Sandbox</a></li>
+          <li><a class="nav-link" href="glossary.html">Glossary</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">More <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Understand</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">About Python</a></li>
+              <li><a href="idioms.html">Python idioms</a></li>
+              <li><a href="functions.html">Functions in depth</a></li>
+              <li><a href="generators.html">Generators</a></li>
+              <li><a href="oop.html">Classes in depth</a></li>
+              <li><a href="exceptions.html">Exceptions</a></li>
+              <li><a href="types.html">Type hints</a></li>
+              <li><a href="async.html">Async</a></li>
+              <li><a href="regex.html">Regular expressions</a></li>
+              <li><a href="files.html">Files and folders</a></li>
+              <li><a href="json.html" aria-current="page">JSON in depth</a></li>
+              <li><a href="dates.html">Dates and times</a></li>
+              <li><a href="csv.html">CSV and tables</a></li>
+              <li><a href="frameworks.html">Frameworks</a></li>
+              <li><a href="databases.html">Databases</a></li>
+              <li><a href="templates.html">Templates and forms</a></li>
+              <li><a href="auth.html">Authentication</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Debugging</a></li>
+              <li><a href="testing.html">Testing</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Build</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Setting up your computer</a></li>
+              <li><a href="django-next.html">Django next steps</a></li>
+              <li><a href="fastapi.html">API with FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram bot</a></li>
+              <li><a href="requests.html">External APIs</a></li>
+              <li><a href="parser.html">Web scraper</a></li>
+              <li><a href="project2.html">Second project</a></li>
+              <li><a href="deploy.html">Deployment</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Practice</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Exercises</a></li>
+              <li><a href="cheatsheet.html">Cheat sheet</a></li>
+              <li><a href="exam.html">Final test</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Site</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">My progress</a></li>
+              <li><a href="contacts.html">Contact</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Site language">
+            <a href="../json.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="../kk/json.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="json.html" hreflang="en" lang="en" aria-current="true">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Light theme">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a> <span aria-hidden="true">/</span> <span>JSON in depth</span>
+        </nav>
+        <h1>JSON: nested data, dates and errors</h1>
+        <p class="lead">
+          You already know <code>json.dumps</code> and <code>json.loads</code>. Here is what every project with an API runs into: what Python types turn into, how to get data out of a nested response, what to do with dates, how to read parsing errors and how to turn an object into JSON and back. About 20 minutes.
+        </p>
+        <p class="note">First go through the lesson <a href="start-5.html#lesson-json">“JSON: data everyone understands”</a>. Where JSON shows up in practice — in the sections <a href="requests.html">“External APIs”</a> and <a href="api.html">“REST API”</a>.</p>
+
+        <nav class="page-toc" aria-label="On this page">
+          <a href="#types">Types</a> <a href="#nested">Nested data</a> <a href="#default">Dates and default</a> <a href="#decode">Parsing errors</a> <a href="#format">Output format</a> <a href="#objects">Objects</a> <a href="#errors">Common mistakes</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="types" aria-labelledby="types-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="types-title">What turns into what</h2>
+            <p>JSON has fewer types than Python: object, array, string, number, <code>true</code>/<code>false</code> and <code>null</code>. So after a round trip the data may come back different from what it was.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>There and back</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>import json
+
+data = {"id": 7, "price": 1200.5, "tags": ("new", "tea"),
+        "in_stock": True, "discount": None, 2026: "year"}
+text = json.dumps(data, ensure_ascii=False)
+print(text)
+
+back = json.loads(text)
+print(back["tags"], type(back["tags"]).__name__)    # the tuple became a list
+print(list(back))                                   # the key 2026 became a string
+print(back == data)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>True</code> became <code>true</code>, <code>None</code> became <code>null</code>: this is how these values are written in JSON.</li>
+            <li>The tuple was written as an array and came back as a list.</li>
+            <li>Object keys in JSON are always strings: the number <code>2026</code> came back as the string <code>"2026"</code>. That is why <code>back == data</code> is <code>False</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="nested" aria-labelledby="nested-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="nested-title">Nested data</h2>
+            <p>An API response is dictionaries inside dictionaries and lists of dictionaries. You get data out of them step by step: a key, another key, an index in a list.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>A response with orders</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>import json
+
+response = """
+{
+  "user": {"name": "Ayan", "city": {"name": "Almaty"}},
+  "orders": [
+    {"id": 1, "total": 1200, "items": ["tea"]},
+    {"id": 2, "total": 2500, "items": ["coffee", "cookies"]}
+  ]
+}
+"""
+data = json.loads(response)
+
+print(data["user"]["city"]["name"])                 # deeper, key by key
+print(data["orders"][1]["items"][0])                # a list: by index
+print(sum(order["total"] for order in data["orders"]))
+print(data.get("coupon"))                           # no such key: None
+print(data["user"].get("phone", "not given"))       # or your own value</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>data["user"]["city"]["name"]</code> reads from left to right: user → city → name.</li>
+            <li>The order total is built with a generator straight from the list of dictionaries.</li>
+            <li>If a key may be missing, use <code>.get()</code>: instead of a <code>KeyError</code> you get <code>None</code> or a default value.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="default" aria-labelledby="default-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="default-title">Dates, sets and default</h2>
+            <p>The <code>json</code> module can only write dictionaries, lists, tuples, strings, numbers, <code>True</code>, <code>False</code> and <code>None</code>. Everything else needs a <code>default</code> function: <code>json</code> calls it for every “unknown” value.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>An order with a date</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>import json
+from datetime import date
+
+order = {"id": 1, "created": date(2026, 12, 4), "tags": {"tea"}}
+
+try:
+    json.dumps(order)
+except TypeError as error:
+    print("Error:", error)
+
+
+def convert(value):                     # called for “unknown” values
+    if isinstance(value, date):
+        return value.isoformat()        # a date as the string '2026-12-04'
+    if isinstance(value, set):
+        return sorted(value)            # a set as a list
+    raise TypeError(f"cannot convert: {type(value).__name__}")
+
+
+print(json.dumps(order, default=convert, ensure_ascii=False))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Without <code>default</code> the date caused a <code>TypeError</code>.</li>
+            <li><code>convert</code> turned the date into an ISO string and the set into a sorted list.</li>
+            <li>For unknown types the function raises a <code>TypeError</code> itself: an error is better than silently broken data. More about <code>raise</code> on the <a href="exceptions.html">Exceptions</a> page.</li>
+            <li>On the way back JSON gives the string <code>'2026-12-04'</code>, not a date: turn it into a date with <code>date.fromisoformat</code>, see <a href="dates.html">Dates and times</a>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="decode" aria-labelledby="decode-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="decode-title">Parsing errors</h2>
+            <p>If the text is not real JSON, <code>json.loads</code> raises <code>json.JSONDecodeError</code>. The error has a clear message and a position: the line and column number.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Four bad responses</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>import json
+
+bad_texts = [
+    "{'name': 'Ayan'}",          # single quotes
+    '{"name": "Ayan",}',         # an extra comma
+    '{"score": 87',              # no closing brace
+    "",                          # an empty response
+]
+for text in bad_texts:
+    try:
+        json.loads(text)
+    except json.JSONDecodeError as error:
+        print(f"{error.msg} (line {error.lineno}, column {error.colno})")</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>In JSON strings and keys use double quotes only.</li>
+            <li>A comma after the last element is not allowed, even though Python allows it. In Python 3.11 and 3.12 the text of this error is different: <code>Expecting property name enclosed in double quotes (line 1, column 17)</code>.</li>
+            <li>An empty string is not JSON either. This happens when the server answered with an error and no body.</li>
+            <li><code>JSONDecodeError</code> inherits from <code>ValueError</code>, so <code>except ValueError</code> catches it too.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="format" aria-labelledby="format-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="format-title">Output format</h2>
+            <p><code>json.dumps</code> has settings: with them JSON becomes readable for a person or, the other way round, as short as possible for sending over the network.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>One dictionary, four looks</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>import json
+
+student = {"name": "Dana", "scores": [92, 88], "hello": "Сәлем"}
+
+print(json.dumps(student))                          # \u codes by default
+print(json.dumps(student, ensure_ascii=False))      # letters as they are
+print(json.dumps(student, ensure_ascii=False, separators=(",", ":")))
+print(json.dumps(student, ensure_ascii=False, indent=2, sort_keys=True))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>By default letters outside ASCII, such as Kazakh and Russian ones, are replaced with codes like <code>\u0421</code>. This is valid JSON, but it is hard to read. <code>ensure_ascii=False</code> keeps the letters as they are.</li>
+            <li><code>separators=(",", ":")</code> removes the spaces, so the JSON is shorter.</li>
+            <li><code>indent=2</code> adds indentation, <code>sort_keys=True</code> sorts the keys: handy for settings files and for comparing in Git.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="objects" aria-labelledby="objects-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="objects-title">Objects and JSON</h2>
+            <p><code>json</code> cannot write your own class. The easiest way is to describe the data with a <code>dataclass</code>: <code>asdict</code> turns the object into a dictionary, and a dictionary from JSON is unpacked back into an object with <code>**</code>.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>A product there and back</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>import json
+from dataclasses import dataclass, asdict
+
+
+@dataclass
+class Product:
+    name: str
+    price: int
+    tags: list
+
+
+tea = Product("Tea", 1200, ["new"])
+text = json.dumps(asdict(tea), ensure_ascii=False)   # object → dict → JSON
+print(text)
+
+copy = Product(**json.loads(text))                    # JSON → dict → object
+print(copy)
+print(copy == tea)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>asdict(tea)</code> returned an ordinary dictionary, and <code>json</code> can already write that.</li>
+            <li><code>Product(**dictionary)</code> passed the keys as keyword arguments, as in the section <a href="functions.html#star">“*args and **kwargs”</a>.</li>
+            <li>There is no type checking here: if the JSON has <code>"price": "a lot"</code>, the object is still created. Pydantic can check data from an API — <a href="fastapi.html">FastAPI</a> uses it. About <code>dataclass</code> — on the <a href="oop.html#dataclass">Classes in depth</a> page.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Common mistakes</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Three beginner mistakes</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>import json
+
+try:
+    json.loads("data.json")             # a file name instead of text
+except json.JSONDecodeError as error:
+    print("1)", error)
+
+data = json.loads('{"name": "Ayan"}')
+try:
+    json.loads(data)                    # this is already a dict, not a string
+except TypeError as error:
+    print("2)", error)
+
+try:
+    print(data["user"]["name"])         # there is no such key
+except KeyError as error:
+    print("3) KeyError:", error)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>json.loads</code> parses text, not a file. For a file use <code>json.load(file)</code> after <code>open</code>.</li>
+            <li>Calling <code>json.loads</code> again on what has already become a dictionary gives a <code>TypeError</code>. This happens with <code>response.json()</code> in requests: it has already returned a dictionary.</li>
+            <li><code>KeyError: 'user'</code> means there is no such key in the response. Print <code>list(data)</code> and see which keys actually came.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>TypeError: Object of type date is not JSON serializable</summary>
+              <p>The data has a value that <code>json</code> cannot write. Pass <code>default=</code> with a converter function, as in the section <a href="#default">“Dates, sets and default”</a>.</p>
+            </details>
+            <details>
+              <summary>The file has \u0410\u044f\u043d instead of letters</summary>
+              <p>Add <code>ensure_ascii=False</code> to <code>json.dump</code> and open the file with <code>encoding="utf-8"</code>.</p>
+            </details>
+            <details>
+              <summary>Number keys became strings</summary>
+              <p>This is a JSON rule, not a bug. After loading, convert the keys back: <code>{int(key): value for key, value in data.items()}</code>.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Sources</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/library/json.html" rel="noopener">json — JSON encoder and decoder</a> — the module documentation.</li>
+            <li><a href="https://docs.python.org/3/tutorial/inputoutput.html#saving-structured-data-with-json" rel="noopener">Saving structured data with json</a> — the Python tutorial.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Next: tasks on JSON</h2>
+              <p class="lead cta-lead">Nine tasks with automatic checking: keep only allowed fields, parse JSON with a clear error, flatten nested keys, find what has changed and update data partially, as in PATCH.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="practice.html#jsondata">Solve the tasks</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Start</strong><ul><li><a href="start.html">Python from scratch</a></li><li><a href="html-css.html">HTML and CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="playground.html">Sandbox</a></li></ul></div>
+        <div><strong>Understand</strong><ul><li><a href="about.html">About Python</a></li><li><a href="idioms.html">Python idioms</a></li><li><a href="functions.html">Functions in depth</a></li><li><a href="generators.html">Generators</a></li><li><a href="oop.html">Classes in depth</a></li><li><a href="exceptions.html">Exceptions</a></li><li><a href="types.html">Type hints</a></li><li><a href="async.html">Async</a></li><li><a href="regex.html">Regular expressions</a></li><li><a href="files.html">Files and folders</a></li><li><a href="json.html">JSON in depth</a></li><li><a href="dates.html">Dates and times</a></li><li><a href="csv.html">CSV and tables</a></li><li><a href="frameworks.html">Frameworks</a></li><li><a href="databases.html">Databases</a></li><li><a href="templates.html">Templates and forms</a></li><li><a href="auth.html">Authentication</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Debugging</a></li><li><a href="testing.html">Testing</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Build</strong><ul><li><a href="setup.html">Setting up your computer</a></li><li><a href="project.html">First project</a></li><li><a href="django-next.html">Django next steps</a></li><li><a href="fastapi.html">API with FastAPI</a></li><li><a href="telegram-bot.html">Telegram bot</a></li><li><a href="requests.html">External APIs</a></li><li><a href="parser.html">Web scraper</a></li><li><a href="project2.html">Second project</a></li><li><a href="deploy.html">Deployment</a></li></ul></div>
+        <div><strong>Practice</strong><ul><li><a href="practice.html">Exercises</a></li><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="exam.html">Final test</a></li></ul></div>
+        <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, a learning project about Python in web development</p>
+      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-04">04.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
+      <p class="note footer-note">This is a learning site. Messages from the form are sent through the public Issues section on GitHub. No GitHub account? <a href="contacts.html#no-github">Write directly</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Back to top">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

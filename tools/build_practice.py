@@ -164,9 +164,9 @@ SECTIONS = [
     {
         "id": "jsondata",
         "title": {"ru": "JSON и данные API", "kk": "JSON және API деректері", "en": "JSON and API data"},
-        "lead": {"ru": "Ответ API редко приходит в том виде, который нужен: поля отбирают, ключи переименовывают, вложенность раскрывают и проверяют типы.",
-                 "kk": "API жауабы сирек қажетті түрде келеді: өрістерді іріктейді, кілттердің атын өзгертеді, ұя салуды ашады және түрлерін тексереді.",
-                 "en": "An API response rarely arrives in the shape you need: fields are picked, keys renamed, nesting unfolded and types checked."},
+        "lead": {"ru": "Ответ API редко приходит в том виде, который нужен: поля отбирают, ключи переименовывают, вложенность раскрывают и проверяют типы. Теория — в уроке <a href=\"json.html\">«JSON подробнее»</a>.",
+                 "kk": "API жауабы сирек қажетті түрде келеді: өрістерді іріктейді, кілттердің атын өзгертеді, ұя салуды ашады және түрлерін тексереді. Теориясы — <a href=\"json.html\">«JSON тереңірек»</a> сабағында.",
+                 "en": "An API response rarely arrives in the shape you need: fields are picked, keys renamed, nesting unfolded and types checked. Theory — in the lesson <a href=\"json.html\">“JSON in depth”</a>."},
         "tasks": ["pick", "safe_loads", "to_json", "flatten_keys", "unflatten", "snake_keys", "check_schema", "diff_keys", "merge_patch"],
     },
     {

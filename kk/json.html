@@ -1,0 +1,544 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из json.html. Правьте tools/i18n/kk.json, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python-дағы JSON: ұя салынған деректер — PyWeb Guide</title>
+  <meta name="description" content="Негіздерден кейінгі Python-дағы JSON: түрлер неге айналады, API жауаптары, default арқылы күндер, JSONDecodeError қателері, ensure_ascii, indent, dataclass.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/json.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/json.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/json.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/json.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/json.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python-дағы JSON: ұя салынған деректер">
+  <meta property="og:description" content="Негіздерден кейінгі Python-дағы JSON: түрлер неге айналады, API жауаптары, default арқылы күндер, JSONDecodeError қателері, ensure_ascii, indent, dataclass.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/json.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/json.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="JSON тереңірек — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/json.png">
+  <meta name="twitter:image:alt" content="JSON тереңірек — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/json.html#resource",
+     "name": "JSON: ұя салынған деректер, күндер және қателер",
+     "description": "Негіздерден кейінгі Python-дағы JSON: түрлер неге айналады, API жауаптары, default арқылы күндер, JSONDecodeError қателері, ensure_ascii, indent, dataclass.",
+     "url": "https://pywebguide.github.io/kk/json.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Сабақ",
+     "timeRequired": "PT20M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/kk/json.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/json.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "JSON тереңірек",
+       "item": "https://pywebguide.github.io/kk/json.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/kk/json.html#faq",
+     "url": "https://pywebguide.github.io/kk/json.html",
+     "inLanguage": "kk",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "TypeError: Object of type date is not JSON serializable",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Деректерде json жаза алмайтын мән бар. «Күндер, жиындар және default» бөліміндегідей, default= параметріне түрлендіргіш функцияны беріңіз."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Файлда әріптердің орнына \\u0410\\u044f\\u043d",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "json.dump-қа ensure_ascii=False қосып, файлды encoding=\"utf-8\" арқылы ашыңыз."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Сан-кілттер жолға айналды",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Бұл қате емес, JSON ережесі. Жүктегеннен кейін кілттерді кері айналдырыңыз: {int(key): value for key, value in data.items()}."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="orange" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="idioms.html">Python тәсілдері</a></li>
+              <li><a href="functions.html">Функциялар тереңірек</a></li>
+              <li><a href="generators.html">Генераторлар</a></li>
+              <li><a href="oop.html">Кластар тереңірек</a></li>
+              <li><a href="exceptions.html">Ерекше жағдайлар</a></li>
+              <li><a href="types.html">Түр аннотациялары</a></li>
+              <li><a href="async.html">Асинхрондылық</a></li>
+              <li><a href="regex.html">Тұрақты өрнектер</a></li>
+              <li><a href="files.html">Файлдар мен қалталар</a></li>
+              <li><a href="json.html" aria-current="page">JSON тереңірек</a></li>
+              <li><a href="dates.html">Күн мен уақыт</a></li>
+              <li><a href="csv.html">CSV және кестелер</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Қате іздеу</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Сыртқы API</a></li>
+              <li><a href="parser.html">Сайт парсері</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../json.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="json.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/json.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Навигациялық тізбек">
+          <a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <span>JSON тереңірек</span>
+        </nav>
+        <h1>JSON: ұя салынған деректер, күндер және қателер</h1>
+        <p class="lead">
+          <code>json.dumps</code> пен <code>json.loads</code>-ты сіз білесіз. Мұнда API бар әр жобада кездесетін нәрселер: Python түрлері неге айналады, ұя салынған жауаптан деректерді қалай алу керек, күндермен не істеу керек, талдау қателерін қалай оқу керек және нысанды JSON-ға және кері қалай айналдыру керек. Шамамен 20 минут.
+        </p>
+        <p class="note">Алдымен <a href="start-5.html#lesson-json">«JSON: бәрі түсінетін деректер»</a> сабағынан өтіңіз. JSON іс жүзінде қайда кездеседі — <a href="requests.html">«Сыртқы API»</a> және <a href="api.html">«REST API»</a> бөлімдерінде.</p>
+
+        <nav class="page-toc" aria-label="Бет мазмұны">
+          <a href="#types">Түрлер</a> <a href="#nested">Ұя салынған деректер</a> <a href="#default">Күндер және default</a> <a href="#decode">Талдау қателері</a> <a href="#format">Шығару пішімі</a> <a href="#objects">Нысандар</a> <a href="#errors">Жиі қателер</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="types" aria-labelledby="types-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="types-title">Не неге айналады</h2>
+            <p>JSON-да түрлер Python-ға қарағанда аз: объект, массив, жол, сан, <code>true</code>/<code>false</code> және <code>null</code>. Сондықтан «барып-қайту» жолынан кейін деректер бұрынғыдай болмай қайтуы мүмкін.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Барып-қайту</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import json
+
+data = {"id": 7, "price": 1200.5, "tags": ("жаңа", "шай"),
+        "in_stock": True, "discount": None, 2026: "жыл"}
+text = json.dumps(data, ensure_ascii=False)
+print(text)
+
+back = json.loads(text)
+print(back["tags"], type(back["tags"]).__name__)    # кортеж тізімге айналды
+print(list(back))                                   # 2026 кілті жолға айналды
+print(back == data)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>True</code> <code>true</code> болды, <code>None</code> — <code>null</code>: бұл мәндер JSON-да осылай жазылады.</li>
+            <li>Кортеж массив ретінде жазылып, тізім болып қайтты.</li>
+            <li>JSON-дағы объект кілттері әрқашан жол: <code>2026</code> саны <code>"2026"</code> жолы болып қайтты. Сондықтан <code>back == data</code> — <code>False</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="nested" aria-labelledby="nested-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="nested-title">Ұя салынған деректер</h2>
+            <p>API жауабы — сөздіктердің ішіндегі сөздіктер және сөздіктер тізімдері. Олардан деректі қадам-қадаммен алады: кілт, тағы кілт, тізімдегі нөмір.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Тапсырыстары бар жауап</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import json
+
+response = """
+{
+  "user": {"name": "Аян", "city": {"name": "Алматы"}},
+  "orders": [
+    {"id": 1, "total": 1200, "items": ["шай"]},
+    {"id": 2, "total": 2500, "items": ["кофе", "печенье"]}
+  ]
+}
+"""
+data = json.loads(response)
+
+print(data["user"]["city"]["name"])                 # кілттер бойынша тереңге
+print(data["orders"][1]["items"][0])                # тізім — нөмірі бойынша
+print(sum(order["total"] for order in data["orders"]))
+print(data.get("coupon"))                           # кілт жоқ — None
+print(data["user"].get("phone", "көрсетілмеген"))   # немесе өз мәніңіз</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>data["user"]["city"]["name"]</code> солдан оңға қарай оқылады: пайдаланушы → қала → атауы.</li>
+            <li>Тапсырыстар қосындысы сөздіктер тізімінен тікелей генератормен жиналды.</li>
+            <li>Кілт болмауы мүмкін болса, <code>.get()</code> алыңыз: <code>KeyError</code>-дың орнына <code>None</code> немесе әдепкі мән аласыз.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="default" aria-labelledby="default-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="default-title">Күндер, жиындар және default</h2>
+            <p><code>json</code> модулі тек сөздіктерді, тізімдерді, кортеждерді, жолдарды, сандарды, <code>True</code>, <code>False</code> және <code>None</code> мәндерін жаза алады. Қалғаны үшін <code>default</code> функциясы керек: <code>json</code> оны әр «түсініксіз» мән үшін шақырады.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Күні бар тапсырыс</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import json
+from datetime import date
+
+order = {"id": 1, "created": date(2026, 12, 4), "tags": {"шай"}}
+
+try:
+    json.dumps(order)
+except TypeError as error:
+    print("Қате:", error)
+
+
+def convert(value):                     # «түсініксіз» мәндер үшін шақырылады
+    if isinstance(value, date):
+        return value.isoformat()        # күнді — '2026-12-04' жолы ретінде
+    if isinstance(value, set):
+        return sorted(value)            # жиынды — тізім ретінде
+    raise TypeError(f"түрлендіре алмаймын: {type(value).__name__}")
+
+
+print(json.dumps(order, default=convert, ensure_ascii=False))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>default</code> болмағанда күн <code>TypeError</code> тудырды.</li>
+            <li><code>convert</code> күнді ISO жолына, ал жиынды сұрыпталған тізімге айналдырды.</li>
+            <li>Таныс емес түрлер үшін функция өзі <code>TypeError</code> көтереді: үнсіз бүлінген деректерден қате жақсы. <code>raise</code> туралы толығырақ — <a href="exceptions.html">«Ерекше жағдайлар»</a> бетінде.</li>
+            <li>Кері жолда JSON күнді емес, <code>'2026-12-04'</code> жолын береді: оны <code>date.fromisoformat</code> арқылы күнге айналдыруға болады, <a href="dates.html">«Күн мен уақыт»</a> бетін қараңыз.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="decode" aria-labelledby="decode-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="decode-title">Талдау қателері</h2>
+            <p>Мәтін нағыз JSON болмаса, <code>json.loads</code> <code>json.JSONDecodeError</code> көтереді. Қатенің түсінікті хабары және орны бар: жол мен таңбаның нөмірі.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Төрт нашар жауап</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import json
+
+bad_texts = [
+    "{'name': 'Аян'}",           # жалқы тырнақша
+    '{"name": "Аян",}',          # артық үтір
+    '{"score": 87',              # жабатын жақша жоқ
+    "",                          # бос жауап
+]
+for text in bad_texts:
+    try:
+        json.loads(text)
+    except json.JSONDecodeError as error:
+        print(f"{error.msg} ({error.lineno}-жол, {error.colno}-таңба)")</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>JSON-да жолдар мен кілттер тек қос тырнақшада жазылады.</li>
+            <li>Соңғы элементтен кейінгі үтірге тыйым салынған, ал Python оған рұқсат етеді. Python 3.11 және 3.12-де бұл қатенің мәтіні басқаша: <code>Expecting property name enclosed in double quotes (1-жол, 16-таңба)</code>.</li>
+            <li>Бос жол да JSON емес. Сервер денесі жоқ қатемен жауап бергенде осылай болады.</li>
+            <li><code>JSONDecodeError</code> — <code>ValueError</code> мұрагері, сондықтан <code>except ValueError</code> оны да ұстайды.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="format" aria-labelledby="format-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="format-title">Шығару пішімі</h2>
+            <p><code>json.dumps</code>-тың баптаулары бар: олармен JSON адамға оқуға ыңғайлы немесе, керісінше, желі арқылы жіберу үшін ең қысқа болады.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Бір сөздік — төрт түрі</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import json
+
+student = {"name": "Дана", "scores": [92, 88], "city": "Астана"}
+
+print(json.dumps(student))                          # әдепкіде \u кодтары
+print(json.dumps(student, ensure_ascii=False))      # әріптер сол күйінде
+print(json.dumps(student, ensure_ascii=False, separators=(",", ":")))
+print(json.dumps(student, ensure_ascii=False, indent=2, sort_keys=True))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Әдепкіде орыс және қазақ әріптері <code>\u0414</code> сияқты кодтармен ауыстырылады. Бұл дұрыс JSON, бірақ оны оқу қиын. <code>ensure_ascii=False</code> әріптерді сол күйінде қалдырады.</li>
+            <li><code>separators=(",", ":")</code> бос орындарды алып тастайды — JSON қысқарады.</li>
+            <li><code>indent=2</code> шегіністер жасайды, <code>sort_keys=True</code> кілттерді сұрыптайды: баптаулар файлдары үшін және Git-те салыстыру үшін ыңғайлы.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="objects" aria-labelledby="objects-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="objects-title">Нысандар және JSON</h2>
+            <p>Өз класыңызды <code>json</code> жаза алмайды. Ең оңайы — деректерді <code>dataclass</code> арқылы сипаттау: <code>asdict</code> нысанды сөздікке айналдырады, ал JSON-нан келген сөздік <code>**</code> арқылы қайтадан нысанға ашылады.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Тауар барып-қайтады</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import json
+from dataclasses import dataclass, asdict
+
+
+@dataclass
+class Product:
+    name: str
+    price: int
+    tags: list
+
+
+tea = Product("Шай", 1200, ["жаңа"])
+text = json.dumps(asdict(tea), ensure_ascii=False)   # нысан → сөздік → JSON
+print(text)
+
+copy = Product(**json.loads(text))                    # JSON → сөздік → нысан
+print(copy)
+print(copy == tea)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>asdict(tea)</code> кәдімгі сөздік қайтарды, ал оны <code>json</code> жаза алады.</li>
+            <li><code>Product(**сөздік)</code> кілттерді атаулы аргументтер ретінде берді — <a href="functions.html#star">«*args және **kwargs»</a> бөліміндегідей.</li>
+            <li>Мұнда түрлерді тексеру жоқ: JSON-да <code>"price": "көп"</code> келсе де, нысан бәрібір жасалады. API деректерін Pydantic тексере алады — оны <a href="fastapi.html">FastAPI</a> пайдаланады. <code>dataclass</code> туралы — <a href="oop.html#dataclass">«Кластар тереңірек»</a> бетінде.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Жиі қателер</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Жаңадан бастаушының үш қатесі</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import json
+
+try:
+    json.loads("data.json")             # мәтіннің орнына файл аты
+except json.JSONDecodeError as error:
+    print("1)", error)
+
+data = json.loads('{"name": "Аян"}')
+try:
+    json.loads(data)                    # бұл жол емес, сөздік
+except TypeError as error:
+    print("2)", error)
+
+try:
+    print(data["user"]["name"])         # мұндай кілт жоқ
+except KeyError as error:
+    print("3) KeyError:", error)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>json.loads</code> файлды емес, мәтінді талдайды. Файл үшін — <code>open</code>-нан кейін <code>json.load(file)</code>.</li>
+            <li>Сөздікке айналып қойған нәрсеге <code>json.loads</code>-ты қайта шақыру <code>TypeError</code> береді. requests-тегі <code>response.json()</code>-пен осылай болады: ол сөздікті қайтарып қойған.</li>
+            <li><code>KeyError: 'user'</code> — жауапта мұндай кілт жоқ. <code>list(data)</code> басып шығарып, шын мәнінде қандай кілттер келгенін қараңыз.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>TypeError: Object of type date is not JSON serializable</summary>
+              <p>Деректерде <code>json</code> жаза алмайтын мән бар. <a href="#default">«Күндер, жиындар және default»</a> бөліміндегідей, <code>default=</code> параметріне түрлендіргіш функцияны беріңіз.</p>
+            </details>
+            <details>
+              <summary>Файлда әріптердің орнына \u0410\u044f\u043d</summary>
+              <p><code>json.dump</code>-қа <code>ensure_ascii=False</code> қосып, файлды <code>encoding="utf-8"</code> арқылы ашыңыз.</p>
+            </details>
+            <details>
+              <summary>Сан-кілттер жолға айналды</summary>
+              <p>Бұл қате емес, JSON ережесі. Жүктегеннен кейін кілттерді кері айналдырыңыз: <code>{int(key): value for key, value in data.items()}</code>.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Дереккөздер</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/library/json.html" rel="noopener">json — JSON encoder and decoder</a> — модуль құжаттамасы (ағылшынша).</li>
+            <li><a href="https://docs.python.org/3/tutorial/inputoutput.html#saving-structured-data-with-json" rel="noopener">Saving structured data with json</a> — Python оқулығы (ағылшынша).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Әрі қарай: JSON-ға есептер</h2>
+              <p class="lead cta-lead">Автотексерісі бар тоғыз есеп: тек рұқсат етілген өрістерді қалдыру, түсінікті қатемен JSON талдау, ұя салынған кілттерді жаю, не өзгергенін табу және PATCH-тегідей деректерді ішінара жаңарту.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="practice.html#jsondata">Есептерді шешу</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="idioms.html">Python тәсілдері</a></li><li><a href="functions.html">Функциялар тереңірек</a></li><li><a href="generators.html">Генераторлар</a></li><li><a href="oop.html">Кластар тереңірек</a></li><li><a href="exceptions.html">Ерекше жағдайлар</a></li><li><a href="types.html">Түр аннотациялары</a></li><li><a href="async.html">Асинхрондылық</a></li><li><a href="regex.html">Тұрақты өрнектер</a></li><li><a href="files.html">Файлдар мен қалталар</a></li><li><a href="json.html">JSON тереңірек</a></li><li><a href="dates.html">Күн мен уақыт</a></li><li><a href="csv.html">CSV және кестелер</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Қате іздеу</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Сыртқы API</a></li><li><a href="parser.html">Сайт парсері</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-04">04.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>
