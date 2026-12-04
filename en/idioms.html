@@ -1,0 +1,551 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из idioms.html. Правьте tools/i18n/en.json, а не этот файл. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python idioms: comprehensions, zip, sorted — PyWeb Guide</title>
+  <meta name="description" content="Python idioms for beginners: list comprehensions, enumerate and zip, sorted with key and lambda, any and all, unpacking, Counter and formatting in f-strings.">
+  <link rel="canonical" href="https://pywebguide.github.io/en/idioms.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/idioms.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/idioms.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/idioms.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/idioms.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python idioms: comprehensions, zip, sorted">
+  <meta property="og:description" content="Python idioms for beginners: list comprehensions, enumerate and zip, sorted with key and lambda, any and all, unpacking, Counter and formatting in f-strings.">
+  <meta property="og:url" content="https://pywebguide.github.io/en/idioms.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/idioms.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Python idioms — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/en/idioms.png">
+  <meta name="twitter:image:alt" content="Python idioms — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/en/idioms.html#resource",
+     "name": "Python idioms: shorter and clearer",
+     "description": "Python idioms for beginners: list comprehensions, enumerate and zip, sorted with key and lambda, any and all, unpacking, Counter and formatting in f-strings.",
+     "url": "https://pywebguide.github.io/en/idioms.html",
+     "inLanguage": "en",
+     "educationalLevel": "Beginner",
+     "learningResourceType": "Lesson",
+     "timeRequired": "PT25M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/en/idioms.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/en/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "E. Zhanguzhin",
+      "url": "https://pywebguide.github.io/en/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/en/idioms.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Home",
+       "item": "https://pywebguide.github.io/en/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Python idioms",
+       "item": "https://pywebguide.github.io/en/idioms.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/en/idioms.html#faq",
+     "url": "https://pywebguide.github.io/en/idioms.html",
+     "inLanguage": "en",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "numbers = numbers.sort() — and the variable holds None",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": ".sort() changes the list in place and returns None. Write either numbers.sort() on its own line, or numbers = sorted(numbers)."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "A generator in round brackets “runs empty”",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "(x * 2 for x in data) is not a list but a generator: you can go through it only once. If you need it several times, make a list: [x * 2 for x in data]. More — in the exercises of the “Generators and iterators” section."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "TypeError: '<' not supported between instances of 'dict' and 'dict'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "sorted does not know how to compare dictionaries. Give it a key: sorted(students, key=lambda student: student[\"score\"])."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="cyan" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">From scratch</a></li>
+          <li><a class="nav-link" href="course.html">Full course</a></li>
+          <li><a class="nav-link" href="project.html">First project</a></li>
+          <li><a class="nav-link" href="playground.html">Sandbox</a></li>
+          <li><a class="nav-link" href="glossary.html">Glossary</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">More <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Understand</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">About Python</a></li>
+              <li><a href="idioms.html" aria-current="page">Python idioms</a></li>
+              <li><a href="types.html">Type hints</a></li>
+              <li><a href="async.html">Async</a></li>
+              <li><a href="regex.html">Regular expressions</a></li>
+              <li><a href="frameworks.html">Frameworks</a></li>
+              <li><a href="databases.html">Databases</a></li>
+              <li><a href="templates.html">Templates and forms</a></li>
+              <li><a href="auth.html">Authentication</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Debugging</a></li>
+              <li><a href="testing.html">Testing</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Build</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Setting up your computer</a></li>
+              <li><a href="django-next.html">Django next steps</a></li>
+              <li><a href="fastapi.html">API with FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram bot</a></li>
+              <li><a href="requests.html">External APIs</a></li>
+              <li><a href="parser.html">Web scraper</a></li>
+              <li><a href="project2.html">Second project</a></li>
+              <li><a href="deploy.html">Deployment</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Practice</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Exercises</a></li>
+              <li><a href="cheatsheet.html">Cheat sheet</a></li>
+              <li><a href="exam.html">Final test</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Site</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">My progress</a></li>
+              <li><a href="contacts.html">Contact</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Site language">
+            <a href="../idioms.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="../kk/idioms.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="idioms.html" hreflang="en" lang="en" aria-current="true">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Light theme">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a> <span aria-hidden="true">/</span> <span>Python idioms</span>
+        </nav>
+        <h1>Python idioms: shorter and clearer</h1>
+        <p class="lead">
+          List comprehensions, <code>enumerate</code> and <code>zip</code>, sorting by a key, <code>any</code> and <code>all</code>, unpacking, <code>Counter</code> and string formatting. Code works without them, but with them it is shorter and easier to read. You will meet these idioms in every project and in the exercises on this site. About 25 minutes.
+        </p>
+        <p class="note">The lessons <a href="start-2.html#lesson-4">“Lists”</a>, <a href="start-2.html#lesson-loops">“Loops”</a> and <a href="start-3.html#lesson-6">“Dictionaries”</a> will help. The examples run right on the page.</p>
+
+        <nav class="page-toc" aria-label="On this page">
+          <a href="#comprehensions">List comprehensions</a> <a href="#enumerate">enumerate and zip</a> <a href="#sorted">Sorting</a> <a href="#any">any and all</a> <a href="#unpacking">Unpacking</a> <a href="#collections">Counter and get</a> <a href="#format">Formatting</a> <a href="#errors">Common mistakes</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="comprehensions" aria-labelledby="comprehensions-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="comprehensions-title">List comprehensions</h2>
+            <p>A list comprehension builds a new list from an old one in a single line: <code>[expression for item in list]</code>. You can add an <code>if</code> condition. Dictionaries and sets are built the same way.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Prices with VAT: a loop and a comprehension</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>prices = [1200, 450, 3000, 800]
+
+# an ordinary loop
+with_vat = []
+for price in prices:
+    with_vat.append(round(price * 1.12))
+print(with_vat)
+
+# the same in one line: a list comprehension
+print([round(price * 1.12) for price in prices])
+print([price for price in prices if price &lt; 1000])  # with a condition
+
+names = ["Ayan", "Dana", "Yerlan"]
+print({name: len(name) for name in names})          # a dictionary
+
+unique = {word.lower() for word in ["Tea", "tea", "Coffee"]}  # a set
+print(sorted(unique))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>The loop and the comprehension give the same result: <code>[1344, 504, 3360, 896]</code>.</li>
+            <li>With a condition, only prices below 1000 get into the list: <code>[450, 800]</code>.</li>
+            <li>Curly brackets with a colon give a dictionary <code>{'Ayan': 4, 'Dana': 4, 'Yerlan': 6}</code>; without a colon, a set: the duplicates are gone and <code>['coffee', 'tea']</code> remains. The order of set elements is not guaranteed, so the example sorts it.</li>
+          </ul>
+          <p class="note stack-gap">If a comprehension does not fit on one line, or has two conditions and a nested loop, go back to an ordinary <code>for</code>: short code is good only while it is clear.</p>
+        </div>
+      </section>
+      <section class="section" id="enumerate" aria-labelledby="enumerate-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="enumerate-title">enumerate and zip</h2>
+            <p><code>enumerate</code> gives the number together with the item, so you do not need an <code>i += 1</code> counter. <code>zip</code> walks through two lists at once, pair by pair.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Numbers and pairs</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>names = ["Ayan", "Dana", "Yerlan"]
+scores = [87, 92, 78]
+
+for number, name in enumerate(names, start=1):
+    print(number, name)
+
+for name, score in zip(names, scores):
+    print(f"{name}: {score}")
+
+print(dict(zip(names, scores)))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>enumerate(names, start=1)</code> numbers from one: <code>1 Ayan</code>, <code>2 Dana</code>, <code>3 Yerlan</code>. Without <code>start</code> it counts from zero.</li>
+            <li><code>zip</code> joins a name with a score. If the lists have different lengths, <code>zip</code> stops at the shortest one.</li>
+            <li><code>dict(zip(names, scores))</code> turns two lists into a dictionary: <code>{'Ayan': 87, 'Dana': 92, 'Yerlan': 78}</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="sorted" aria-labelledby="sorted-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sorted-title">Sorting by a key</h2>
+            <p><code>sorted</code> returns a new sorted list. The <code>key</code> parameter says what to compare by. People often put a <code>lambda</code> there — a short function without a name. <code>max</code> and <code>min</code> understand <code>key</code> too.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Students by score</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>students = [
+    {"name": "Ayan", "score": 87},
+    {"name": "Dana", "score": 92},
+    {"name": "Yerlan", "score": 78},
+]
+
+by_score = sorted(students, key=lambda student: student["score"], reverse=True)
+print([student["name"] for student in by_score])
+
+best = max(students, key=lambda student: student["score"])
+print(best["name"])
+
+words = ["apple", "cat", "banana"]
+print(sorted(words), sorted(words, key=len))
+
+numbers = [3, 1, 2]
+print(numbers.sort())  # sorts the list itself and returns None
+print(numbers)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>key=lambda student: student["score"]</code> — compare students by score, <code>reverse=True</code> — from highest to lowest: <code>['Dana', 'Ayan', 'Yerlan']</code>.</li>
+            <li><code>max(..., key=...)</code> finds the best one at once, without sorting: <code>Dana</code>.</li>
+            <li>Without <code>key</code> strings are sorted alphabetically, with <code>key=len</code> — by length: <code>['cat', 'apple', 'banana']</code>.</li>
+            <li>The <code>.sort()</code> method sorts the list itself and returns <code>None</code> — hence the <code>None</code> in the output. If you need a new list, use <code>sorted()</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="any" aria-labelledby="any-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="any-title">any, all and sum</h2>
+            <p><code>any</code> — is it true for at least one item, <code>all</code> — is it true for all of them. It is handy to pass them an expression in round brackets, like a list comprehension without the square brackets.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Checks on a list of scores</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>scores = [87, 92, 78, 55]
+
+print(any(score &lt; 60 for score in scores))   # did anyone fail?
+print(all(score &gt;= 50 for score in scores))  # did everyone get 50?
+print(sum(score for score in scores if score &gt;= 60))
+print(len([score for score in scores if score &gt;= 80]))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>There is a score below 60, so <code>any(...)</code> gives <code>True</code>. All scores are at least 50, so <code>all(...)</code> is <code>True</code> as well.</li>
+            <li><code>sum</code> with a condition adds up only the scores from 60: <code>87 + 92 + 78 = 257</code>.</li>
+            <li>How many items match a condition: <code>len([...])</code> of a list comprehension — here <code>2</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="unpacking" aria-labelledby="unpacking-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="unpacking-title">Unpacking</h2>
+            <p>Values from a list, tuple or dictionary can be spread into variables in one line.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Swapping, the star and dictionaries</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>a, b = 1, 2
+a, b = b, a           # swap without a temporary variable
+print(a, b)
+
+first, *rest = [10, 20, 30, 40]
+print(first, rest)
+
+point = (3, 4)
+x, y = point
+print(x, y)
+
+defaults = {"theme": "light", "lang": "ru"}
+user = {"lang": "kk"}
+print(defaults | user)        # merge dictionaries, the right one wins
+print({**defaults, **user})   # the same, written differently</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>a, b = b, a</code> swaps the values: <code>2 1</code>.</li>
+            <li>The star collects “everything else” into a list: <code>first</code> is <code>10</code>, <code>rest</code> is <code>[20, 30, 40]</code>.</li>
+            <li><code>defaults | user</code> merges dictionaries. If a key is in both, the right one wins: the language became <code>'kk'</code>, the theme stayed <code>'light'</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="collections" aria-labelledby="collections-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="collections-title">Counter, get and defaultdict</h2>
+            <p>Counting how many times each word appears, or splitting data into groups, are common tasks. There are ready-made tools for them.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Counting and groups</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>from collections import Counter, defaultdict
+
+text = "tea coffee tea juice tea coffee"
+counts = Counter(text.split())
+print(counts)
+print(counts.most_common(2))
+
+stock = {"tea": 10}
+print(stock.get("coffee", 0))   # no key — returns 0, no KeyError
+
+groups = defaultdict(list)
+for name, city in [("Ayan", "Almaty"), ("Dana", "Astana"), ("Yerlan", "Almaty")]:
+    groups[city].append(name)
+print(dict(groups))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>Counter</code> from the <code>collections</code> module counts repeats: <code>Counter({'tea': 3, 'coffee': 2, 'juice': 1})</code>, and <code>most_common(2)</code> gives the top two.</li>
+            <li><code>stock.get("coffee", 0)</code> returns <code>0</code> if the key is missing, instead of a <code>KeyError</code>.</li>
+            <li><code>defaultdict(list)</code> creates an empty list for a new key by itself, so you can write <code>groups[city].append(name)</code> straight away.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="format" aria-labelledby="format-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="format-title">Formatting in f-strings</h2>
+            <p>After a colon inside the curly brackets of an f-string you write a format: how many digits after the point, width, alignment, thousands separator.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Numbers and text by format</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>price = 1234567.891
+name = "Tea"
+count = 3
+
+print(f"{price:.2f}")       # 2 digits after the point
+print(f"{price:,.0f}")      # thousands separator
+print(f"{name:&gt;8}|")        # align right in 8 characters
+print(f"{name:&lt;8}|")        # left
+print(f"{count:03}")        # pad with zeros
+print(f"{0.256:.1%}")       # percent
+print(f"{count=}")          # name and value — handy for debugging</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>:.2f</code> — two digits after the point: <code>1234567.89</code>. <code>:,.0f</code> — a whole number with commas between thousands: <code>1,234,568</code>.</li>
+            <li><code>:&gt;8</code> and <code>:&lt;8</code> align text right and left within a width of 8 — handy for tables in the terminal.</li>
+            <li><code>:03</code> pads a number with zeros to three digits (<code>003</code>), <code>:.1%</code> turns a fraction into percent (<code>25.6%</code>).</li>
+            <li><code>{count=}</code> prints the name and the value: <code>count=3</code>. This trick is also on the <a href="debugging.html">“Debugging”</a> page.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Common mistakes</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Removing from a list during a loop</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>numbers = [1, 2, 2, 3, 4]
+for number in numbers:
+    if number == 2:
+        numbers.remove(number)   # changing the list we are looping over
+print(numbers)                   # one 2 is left
+
+numbers = [1, 2, 2, 3, 4]
+numbers = [number for number in numbers if number != 2]
+print(numbers)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>We wanted to remove all the 2s, but one is left: <code>[1, 2, 3, 4]</code>. When an item is removed from a list, the next one moves into its place, and the loop skips it.</li>
+            <li>The reliable way is to build a new list with a comprehension: <code>[1, 3, 4]</code>.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>numbers = numbers.sort() — and the variable holds None</summary>
+              <p><code>.sort()</code> changes the list in place and returns <code>None</code>. Write either <code>numbers.sort()</code> on its own line, or <code>numbers = sorted(numbers)</code>.</p>
+            </details>
+            <details>
+              <summary>A generator in round brackets “runs empty”</summary>
+              <p><code>(x * 2 for x in data)</code> is not a list but a generator: you can go through it only once. If you need it several times, make a list: <code>[x * 2 for x in data]</code>. More — in the exercises of the <a href="practice.html#generators">“Generators and iterators”</a> section.</p>
+            </details>
+            <details>
+              <summary>TypeError: '&lt;' not supported between instances of 'dict' and 'dict'</summary>
+              <p><code>sorted</code> does not know how to compare dictionaries. Give it a key: <code>sorted(students, key=lambda student: student["score"])</code>.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Sources</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/tutorial/datastructures.html" rel="noopener">Data Structures</a> — lists, list comprehensions, dictionaries and ways to work with them.</li>
+            <li><a href="https://docs.python.org/3/howto/sorting.html" rel="noopener">Sorting Techniques</a> — sorting with key and lambda.</li>
+            <li><a href="https://docs.python.org/3/library/collections.html" rel="noopener">collections</a> — Counter, defaultdict and more.</li>
+            <li><a href="https://docs.python.org/3/library/string.html#formatspec" rel="noopener">Format Specification Mini-Language</a> — everything about formats in f-strings.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Next: data processing exercises</h2>
+              <p class="lead cta-lead">Nine exercises with automatic checking where these idioms come in handy: top results, groups by key, frequent words.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="practice.html#data">Solve exercises</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Start</strong><ul><li><a href="start.html">Python from scratch</a></li><li><a href="html-css.html">HTML and CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="playground.html">Sandbox</a></li></ul></div>
+        <div><strong>Understand</strong><ul><li><a href="about.html">About Python</a></li><li><a href="idioms.html">Python idioms</a></li><li><a href="types.html">Type hints</a></li><li><a href="async.html">Async</a></li><li><a href="regex.html">Regular expressions</a></li><li><a href="frameworks.html">Frameworks</a></li><li><a href="databases.html">Databases</a></li><li><a href="templates.html">Templates and forms</a></li><li><a href="auth.html">Authentication</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Debugging</a></li><li><a href="testing.html">Testing</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Build</strong><ul><li><a href="setup.html">Setting up your computer</a></li><li><a href="project.html">First project</a></li><li><a href="django-next.html">Django next steps</a></li><li><a href="fastapi.html">API with FastAPI</a></li><li><a href="telegram-bot.html">Telegram bot</a></li><li><a href="requests.html">External APIs</a></li><li><a href="parser.html">Web scraper</a></li><li><a href="project2.html">Second project</a></li><li><a href="deploy.html">Deployment</a></li></ul></div>
+        <div><strong>Practice</strong><ul><li><a href="practice.html">Exercises</a></li><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="exam.html">Final test</a></li></ul></div>
+        <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, a learning project about Python in web development</p>
+      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-04">04.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
+      <p class="note footer-note">This is a learning site. Messages from the form are sent through the public Issues section on GitHub. No GitHub account? <a href="contacts.html#no-github">Write directly</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Back to top">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

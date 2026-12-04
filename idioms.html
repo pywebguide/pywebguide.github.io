@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Приёмы Python: генераторы списков, zip, sorted — PyWeb Guide</title>
+  <meta name="description" content="Приёмы Python для начинающих: генераторы списков, enumerate и zip, sorted с key и lambda, any и all, распаковка, Counter и форматирование в f-строках.">
+  <link rel="canonical" href="https://pywebguide.github.io/idioms.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/idioms.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/idioms.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/idioms.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/idioms.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Приёмы Python: генераторы списков, zip, sorted">
+  <meta property="og:description" content="Приёмы Python для начинающих: генераторы списков, enumerate и zip, sorted с key и lambda, any и all, распаковка, Counter и форматирование в f-строках.">
+  <meta property="og:url" content="https://pywebguide.github.io/idioms.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/idioms.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Приёмы Python — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/idioms.png">
+  <meta name="twitter:image:alt" content="Приёмы Python — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/idioms.html#resource",
+     "name": "Приёмы Python: короче и понятнее",
+     "description": "Приёмы Python для начинающих: генераторы списков, enumerate и zip, sorted с key и lambda, any и all, распаковка, Counter и форматирование в f-строках.",
+     "url": "https://pywebguide.github.io/idioms.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT25M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/ru/idioms.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/idioms.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Приёмы Python",
+       "item": "https://pywebguide.github.io/idioms.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/idioms.html#faq",
+     "url": "https://pywebguide.github.io/idioms.html",
+     "inLanguage": "ru",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "numbers = numbers.sort() — и в переменной None",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": ".sort() меняет список на месте и возвращает None. Пишите либо numbers.sort() отдельной строкой, либо numbers = sorted(numbers)."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Генератор в круглых скобках «пустеет»",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "(x * 2 for x in data) — это не список, а генератор: по нему можно пройти только один раз. Нужно несколько раз — сделайте список: [x * 2 for x in data]. Подробнее — в задачах раздела «Генераторы и итераторы»."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "TypeError: '<' not supported between instances of 'dict' and 'dict'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "sorted не знает, как сравнивать словари. Укажите ключ: sorted(students, key=lambda student: student[\"score\"])."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="cyan" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html" aria-current="page">Приёмы Python</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="idioms.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/idioms.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/idioms.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Хлебные крошки">
+          <a href="index.html">Главная</a>
+          <span aria-hidden="true">/</span>
+          <span>Приёмы Python</span>
+        </nav>
+        <h1>Приёмы Python: короче и понятнее</h1>
+        <p class="lead">
+          Генераторы списков, <code>enumerate</code> и <code>zip</code>, сортировка по ключу, <code>any</code> и <code>all</code>, распаковка, <code>Counter</code> и форматирование строк. Без них код работает, с ними он короче и его легче читать. Такие приёмы встречаются в каждом проекте и в задачах на этом сайте. Около 25 минут.
+        </p>
+        <p class="note">Пригодятся уроки <a href="start-2.html#lesson-4">«Списки»</a>, <a href="start-2.html#lesson-loops">«Циклы»</a> и <a href="start-3.html#lesson-6">«Словари»</a>. Примеры запускаются прямо на странице.</p>
+
+        <nav class="page-toc" aria-label="Содержание страницы">
+          <a href="#comprehensions">Генераторы списков</a>
+          <a href="#enumerate">enumerate и zip</a>
+          <a href="#sorted">Сортировка</a>
+          <a href="#any">any и all</a>
+          <a href="#unpacking">Распаковка</a>
+          <a href="#collections">Counter и get</a>
+          <a href="#format">Форматирование</a>
+          <a href="#errors">Частые ошибки</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="comprehensions" aria-labelledby="comprehensions-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="comprehensions-title">Генераторы списков</h2>
+            <p>Генератор списка (list comprehension) собирает новый список из старого одной строкой: <code>[выражение for элемент in список]</code>. Можно добавить условие <code>if</code>. Так же собирают словари и множества.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Цены с НДС: цикл и генератор</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>prices = [1200, 450, 3000, 800]
+
+# обычный цикл
+with_vat = []
+for price in prices:
+    with_vat.append(round(price * 1.12))
+print(with_vat)
+
+# то же одной строкой: генератор списка
+print([round(price * 1.12) for price in prices])
+print([price for price in prices if price &lt; 1000])  # с условием
+
+names = ["Аян", "Дана", "Ерлан"]
+print({name: len(name) for name in names})          # словарь
+
+unique = {word.lower() for word in ["Чай", "чай", "Кофе"]}  # множество
+print(sorted(unique))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Цикл и генератор дают одно и то же: <code>[1344, 504, 3360, 896]</code>.</li>
+            <li>С условием в список попадают только цены меньше 1000: <code>[450, 800]</code>.</li>
+            <li>В фигурных скобках с двоеточием получается словарь <code>{'Аян': 3, 'Дана': 4, 'Ерлан': 5}</code>, без двоеточия — множество: повторы исчезли, осталось <code>['кофе', 'чай']</code>. Порядок элементов множества не гарантирован, поэтому в примере оно отсортировано.</li>
+          </ul>
+          <p class="note stack-gap">Если генератор не помещается в строку или в нём два условия и вложенный цикл, лучше вернуться к обычному <code>for</code>: короткий код хорош, только пока он понятен.</p>
+        </div>
+      </section>
+      <section class="section" id="enumerate" aria-labelledby="enumerate-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="enumerate-title">enumerate и zip</h2>
+            <p><code>enumerate</code> даёт номер вместе с элементом, и не нужен счётчик <code>i += 1</code>. <code>zip</code> идёт по двум спискам сразу, пара за парой.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Номера и пары</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>names = ["Аян", "Дана", "Ерлан"]
+scores = [87, 92, 78]
+
+for number, name in enumerate(names, start=1):
+    print(number, name)
+
+for name, score in zip(names, scores):
+    print(f"{name}: {score}")
+
+print(dict(zip(names, scores)))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>enumerate(names, start=1)</code> нумерует с единицы: <code>1 Аян</code>, <code>2 Дана</code>, <code>3 Ерлан</code>. Без <code>start</code> счёт идёт с нуля.</li>
+            <li><code>zip</code> соединяет имя с оценкой. Если списки разной длины, <code>zip</code> остановится на самом коротком.</li>
+            <li><code>dict(zip(names, scores))</code> превращает два списка в словарь: <code>{'Аян': 87, 'Дана': 92, 'Ерлан': 78}</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="sorted" aria-labelledby="sorted-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sorted-title">Сортировка по ключу</h2>
+            <p><code>sorted</code> возвращает новый отсортированный список. Параметр <code>key</code> говорит, по какому признаку сравнивать. Часто туда пишут <code>lambda</code> — короткую функцию без имени. <code>max</code> и <code>min</code> тоже понимают <code>key</code>.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Студенты по баллам</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>students = [
+    {"name": "Аян", "score": 87},
+    {"name": "Дана", "score": 92},
+    {"name": "Ерлан", "score": 78},
+]
+
+by_score = sorted(students, key=lambda student: student["score"], reverse=True)
+print([student["name"] for student in by_score])
+
+best = max(students, key=lambda student: student["score"])
+print(best["name"])
+
+words = ["яблоко", "кот", "банан"]
+print(sorted(words), sorted(words, key=len))
+
+numbers = [3, 1, 2]
+print(numbers.sort())  # сортирует сам список и возвращает None
+print(numbers)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>key=lambda student: student["score"]</code> — сравнивать студентов по баллу, <code>reverse=True</code> — от большего к меньшему: <code>['Дана', 'Аян', 'Ерлан']</code>.</li>
+            <li><code>max(..., key=...)</code> находит лучшего сразу, без сортировки: <code>Дана</code>.</li>
+            <li>Без <code>key</code> строки сортируются по алфавиту, с <code>key=len</code> — по длине: <code>['кот', 'банан', 'яблоко']</code>.</li>
+            <li>Метод <code>.sort()</code> сортирует сам список и возвращает <code>None</code> — отсюда <code>None</code> в выводе. Нужен новый список — берите <code>sorted()</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="any" aria-labelledby="any-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="any-title">any, all и sum</h2>
+            <p><code>any</code> — правда ли хотя бы для одного элемента, <code>all</code> — правда ли для всех. Внутрь им удобно передавать выражение в круглых скобках, как генератор списка без квадратных скобок.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Проверки по списку оценок</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>scores = [87, 92, 78, 55]
+
+print(any(score &lt; 60 for score in scores))   # хоть один не сдал?
+print(all(score &gt;= 50 for score in scores))  # все набрали 50?
+print(sum(score for score in scores if score &gt;= 60))
+print(len([score for score in scores if score &gt;= 80]))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Есть оценка ниже 60, поэтому <code>any(...)</code> даёт <code>True</code>. Все оценки не ниже 50, поэтому <code>all(...)</code> тоже <code>True</code>.</li>
+            <li><code>sum</code> с условием складывает только оценки от 60: <code>87 + 92 + 78 = 257</code>.</li>
+            <li>Сколько элементов подходит под условие: <code>len([...])</code> по генератору списка — здесь <code>2</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="unpacking" aria-labelledby="unpacking-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="unpacking-title">Распаковка</h2>
+            <p>Значения из списка, кортежа или словаря можно разложить по переменным одной строкой.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Обмен, звёздочка и словари</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>a, b = 1, 2
+a, b = b, a           # обмен без временной переменной
+print(a, b)
+
+first, *rest = [10, 20, 30, 40]
+print(first, rest)
+
+point = (3, 4)
+x, y = point
+print(x, y)
+
+defaults = {"theme": "светлая", "lang": "ru"}
+user = {"lang": "kk"}
+print(defaults | user)        # объединить словари, правый важнее
+print({**defaults, **user})   # то же самое другой записью</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>a, b = b, a</code> меняет значения местами: <code>2 1</code>.</li>
+            <li>Звёздочка собирает «всё остальное» в список: <code>first</code> — <code>10</code>, <code>rest</code> — <code>[20, 30, 40]</code>.</li>
+            <li><code>defaults | user</code> объединяет словари. Если ключ есть в обоих, побеждает правый: язык стал <code>'kk'</code>, тема осталась <code>'светлая'</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="collections" aria-labelledby="collections-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="collections-title">Counter, get и defaultdict</h2>
+            <p>Посчитать, сколько раз встречается каждое слово, или разложить данные по группам — частые задачи. Для них есть готовые инструменты.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Подсчёт и группы</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>from collections import Counter, defaultdict
+
+text = "чай кофе чай сок чай кофе"
+counts = Counter(text.split())
+print(counts)
+print(counts.most_common(2))
+
+stock = {"чай": 10}
+print(stock.get("кофе", 0))   # нет ключа — вернётся 0, без KeyError
+
+groups = defaultdict(list)
+for name, city in [("Аян", "Алматы"), ("Дана", "Астана"), ("Ерлан", "Алматы")]:
+    groups[city].append(name)
+print(dict(groups))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>Counter</code> из модуля <code>collections</code> считает повторы: <code>Counter({'чай': 3, 'кофе': 2, 'сок': 1})</code>, а <code>most_common(2)</code> выдаёт двух лидеров.</li>
+            <li><code>stock.get("кофе", 0)</code> возвращает <code>0</code>, если ключа нет, вместо ошибки <code>KeyError</code>.</li>
+            <li><code>defaultdict(list)</code> сам создаёт пустой список для нового ключа, поэтому сразу можно писать <code>groups[city].append(name)</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="format" aria-labelledby="format-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="format-title">Форматирование в f-строках</h2>
+            <p>После двоеточия внутри фигурных скобок f-строки пишут формат: сколько знаков после точки, ширина, выравнивание, разделитель тысяч.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Числа и текст по формату</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>price = 1234567.891
+name = "Чай"
+count = 3
+
+print(f"{price:.2f}")       # 2 знака после точки
+print(f"{price:,.0f}")      # разделитель тысяч
+print(f"{name:&gt;8}|")        # выровнять вправо на 8 символов
+print(f"{name:&lt;8}|")        # влево
+print(f"{count:03}")        # дополнить нулями
+print(f"{0.256:.1%}")       # проценты
+print(f"{count=}")          # имя и значение — удобно для отладки</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>:.2f</code> — два знака после точки: <code>1234567.89</code>. <code>:,.0f</code> — целое с запятыми между тысячами: <code>1,234,568</code>.</li>
+            <li><code>:&gt;8</code> и <code>:&lt;8</code> выравнивают текст вправо и влево по ширине 8 — удобно для таблиц в терминале.</li>
+            <li><code>:03</code> дополняет число нулями до трёх цифр (<code>003</code>), <code>:.1%</code> превращает долю в проценты (<code>25.6%</code>).</li>
+            <li><code>{count=}</code> печатает имя и значение: <code>count=3</code>. Этот приём есть и на странице <a href="debugging.html">«Отладка»</a>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Частые ошибки</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Удаление из списка во время цикла</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>numbers = [1, 2, 2, 3, 4]
+for number in numbers:
+    if number == 2:
+        numbers.remove(number)   # меняем список, по которому идём
+print(numbers)                   # одна двойка осталась
+
+numbers = [1, 2, 2, 3, 4]
+numbers = [number for number in numbers if number != 2]
+print(numbers)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Хотели убрать все двойки, а одна осталась: <code>[1, 2, 3, 4]</code>. Когда из списка удаляют элемент, следующий сдвигается на его место, и цикл его пропускает.</li>
+            <li>Надёжный способ — собрать новый список генератором: <code>[1, 3, 4]</code>.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>numbers = numbers.sort() — и в переменной None</summary>
+              <p><code>.sort()</code> меняет список на месте и возвращает <code>None</code>. Пишите либо <code>numbers.sort()</code> отдельной строкой, либо <code>numbers = sorted(numbers)</code>.</p>
+            </details>
+            <details>
+              <summary>Генератор в круглых скобках «пустеет»</summary>
+              <p><code>(x * 2 for x in data)</code> — это не список, а генератор: по нему можно пройти только один раз. Нужно несколько раз — сделайте список: <code>[x * 2 for x in data]</code>. Подробнее — в задачах раздела <a href="practice.html#generators">«Генераторы и итераторы»</a>.</p>
+            </details>
+            <details>
+              <summary>TypeError: '&lt;' not supported between instances of 'dict' and 'dict'</summary>
+              <p><code>sorted</code> не знает, как сравнивать словари. Укажите ключ: <code>sorted(students, key=lambda student: student["score"])</code>.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Источники</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/tutorial/datastructures.html" rel="noopener">Data Structures</a> — списки, генераторы списков, словари и приёмы работы с ними (на английском).</li>
+            <li><a href="https://docs.python.org/3/howto/sorting.html" rel="noopener">Sorting Techniques</a> — сортировка с key и lambda (на английском).</li>
+            <li><a href="https://docs.python.org/3/library/collections.html" rel="noopener">collections</a> — Counter, defaultdict и другие (на английском).</li>
+            <li><a href="https://docs.python.org/3/library/string.html#formatspec" rel="noopener">Format Specification Mini-Language</a> — всё о форматах в f-строках (на английском).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Дальше: задачи на обработку данных</h2>
+              <p class="lead cta-lead">Девять задач с автопроверкой, где эти приёмы пригодятся: лучшие результаты, группы по ключу, частые слова.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="practice.html#data">Решать задачи</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-04">04.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+</body>
+</html>

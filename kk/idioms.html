@@ -1,0 +1,552 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из idioms.html. Правьте tools/i18n/kk.json, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python тәсілдері: генераторлар, zip, sorted — PyWeb Guide</title>
+  <meta name="description" content="Жаңадан бастаушыларға Python тәсілдері: тізім генераторлары, enumerate және zip, key мен lambda бар sorted, any және all, ашу, Counter, f-жолдарды пішімдеу.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/idioms.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/idioms.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/idioms.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/idioms.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/idioms.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python тәсілдері: генераторлар, zip, sorted">
+  <meta property="og:description" content="Жаңадан бастаушыларға Python тәсілдері: тізім генераторлары, enumerate және zip, key мен lambda бар sorted, any және all, ашу, Counter, f-жолдарды пішімдеу.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/idioms.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/idioms.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Python тәсілдері — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/idioms.png">
+  <meta name="twitter:image:alt" content="Python тәсілдері — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/idioms.html#resource",
+     "name": "Python тәсілдері: қысқа әрі түсінікті",
+     "description": "Жаңадан бастаушыларға Python тәсілдері: тізім генераторлары, enumerate және zip, key мен lambda бар sorted, any және all, ашу, Counter, f-жолдарды пішімдеу.",
+     "url": "https://pywebguide.github.io/kk/idioms.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Сабақ",
+     "timeRequired": "PT25M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/kk/idioms.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/idioms.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Python тәсілдері",
+       "item": "https://pywebguide.github.io/kk/idioms.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/kk/idioms.html#faq",
+     "url": "https://pywebguide.github.io/kk/idioms.html",
+     "inLanguage": "kk",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "numbers = numbers.sort() — айнымалыда None",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": ".sort() тізімді орнында өзгертеді және None қайтарады. Не numbers.sort() деп бөлек жолға, не numbers = sorted(numbers) деп жазыңыз."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Дөңгелек жақшадағы генератор «босап қалады»",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "(x * 2 for x in data) — тізім емес, генератор: ол бойынша тек бір рет өтуге болады. Бірнеше рет керек болса, тізім жасаңыз: [x * 2 for x in data]. Толығырақ — «Генераторлар мен итераторлар» бөлімінің есептерінде."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "TypeError: '<' not supported between instances of 'dict' and 'dict'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "sorted сөздіктерді қалай салыстыруды білмейді. Кілтін көрсетіңіз: sorted(students, key=lambda student: student[\"score\"])."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="cyan" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="idioms.html" aria-current="page">Python тәсілдері</a></li>
+              <li><a href="types.html">Түр аннотациялары</a></li>
+              <li><a href="async.html">Асинхрондылық</a></li>
+              <li><a href="regex.html">Тұрақты өрнектер</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Қате іздеу</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Сыртқы API</a></li>
+              <li><a href="parser.html">Сайт парсері</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../idioms.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="idioms.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/idioms.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Навигациялық тізбек">
+          <a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <span>Python тәсілдері</span>
+        </nav>
+        <h1>Python тәсілдері: қысқа әрі түсінікті</h1>
+        <p class="lead">
+          Тізім генераторлары, <code>enumerate</code> және <code>zip</code>, кілт бойынша сұрыптау, <code>any</code> және <code>all</code>, ашу, <code>Counter</code> және жолдарды пішімдеу. Оларсыз да код жұмыс істейді, бірақ олармен қысқа әрі оқуға жеңіл болады. Мұндай тәсілдер әр жобада және осы сайттағы есептерде кездеседі. Шамамен 25 минут.
+        </p>
+        <p class="note"><a href="start-2.html#lesson-4">«Тізімдер»</a>, <a href="start-2.html#lesson-loops">«Циклдар»</a> және <a href="start-3.html#lesson-6">«Сөздіктер»</a> сабақтары көмектеседі. Мысалдар осы беттің өзінде іске қосылады.</p>
+
+        <nav class="page-toc" aria-label="Бет мазмұны">
+          <a href="#comprehensions">Тізім генераторлары</a> <a href="#enumerate">enumerate және zip</a> <a href="#sorted">Сұрыптау</a> <a href="#any">any және all</a> <a href="#unpacking">Ашу</a> <a href="#collections">Counter және get</a> <a href="#format">Пішімдеу</a> <a href="#errors">Жиі қателер</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="comprehensions" aria-labelledby="comprehensions-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="comprehensions-title">Тізім генераторлары</h2>
+            <p>Тізім генераторы (list comprehension) ескі тізімнен жаңасын бір жолмен құрастырады: <code>[өрнек for элемент in тізім]</code>. <code>if</code> шартын қосуға болады. Сөздіктер мен жиындар да осылай құрастырылады.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>ҚҚС қосылған бағалар: цикл және генератор</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>prices = [1200, 450, 3000, 800]
+
+# қарапайым цикл
+with_vat = []
+for price in prices:
+    with_vat.append(round(price * 1.12))
+print(with_vat)
+
+# бір жолмен дәл солай: тізім генераторы
+print([round(price * 1.12) for price in prices])
+print([price for price in prices if price &lt; 1000])  # шартпен
+
+names = ["Аян", "Дана", "Ерлан"]
+print({name: len(name) for name in names})          # сөздік
+
+unique = {word.lower() for word in ["Шай", "шай", "Кофе"]}  # жиын
+print(sorted(unique))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Цикл мен генератор бірдей нәтиже береді: <code>[1344, 504, 3360, 896]</code>.</li>
+            <li>Шартпен тізімге тек 1000-нан кіші бағалар түседі: <code>[450, 800]</code>.</li>
+            <li>Қос нүктесі бар фигуралы жақшада сөздік шығады: <code>{'Аян': 3, 'Дана': 4, 'Ерлан': 5}</code>, қос нүктесіз — жиын: қайталаулар жойылып, <code>['кофе', 'шай']</code> қалды. Жиын элементтерінің реті кепілдендірілмейді, сондықтан мысалда ол сұрыпталған.</li>
+          </ul>
+          <p class="note stack-gap">Генератор бір жолға сыймаса немесе онда екі шарт пен ішкі цикл болса, қарапайым <code>for</code>-ға оралған дұрыс: қысқа код түсінікті болғанда ғана жақсы.</p>
+        </div>
+      </section>
+      <section class="section" id="enumerate" aria-labelledby="enumerate-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="enumerate-title">enumerate және zip</h2>
+            <p><code>enumerate</code> элементпен бірге нөмірін береді, сондықтан <code>i += 1</code> санағышы керек емес. <code>zip</code> екі тізім бойынша бірден, жұп-жұбымен жүреді.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Нөмірлер мен жұптар</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>names = ["Аян", "Дана", "Ерлан"]
+scores = [87, 92, 78]
+
+for number, name in enumerate(names, start=1):
+    print(number, name)
+
+for name, score in zip(names, scores):
+    print(f"{name}: {score}")
+
+print(dict(zip(names, scores)))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>enumerate(names, start=1)</code> бірден бастап нөмірлейді: <code>1 Аян</code>, <code>2 Дана</code>, <code>3 Ерлан</code>. <code>start</code> болмаса, санау нөлден басталады.</li>
+            <li><code>zip</code> есімді бағамен біріктіреді. Тізімдердің ұзындығы әртүрлі болса, <code>zip</code> ең қысқасында тоқтайды.</li>
+            <li><code>dict(zip(names, scores))</code> екі тізімді сөздікке айналдырады: <code>{'Аян': 87, 'Дана': 92, 'Ерлан': 78}</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="sorted" aria-labelledby="sorted-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sorted-title">Кілт бойынша сұрыптау</h2>
+            <p><code>sorted</code> жаңа сұрыпталған тізім қайтарады. <code>key</code> параметрі неге қарап салыстыру керегін айтады. Оған көбіне <code>lambda</code> жазады — атауы жоқ қысқа функция. <code>max</code> және <code>min</code> да <code>key</code>-ді түсінеді.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Студенттер балы бойынша</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>students = [
+    {"name": "Аян", "score": 87},
+    {"name": "Дана", "score": 92},
+    {"name": "Ерлан", "score": 78},
+]
+
+by_score = sorted(students, key=lambda student: student["score"], reverse=True)
+print([student["name"] for student in by_score])
+
+best = max(students, key=lambda student: student["score"])
+print(best["name"])
+
+words = ["алма", "мысық", "банан"]
+print(sorted(words), sorted(words, key=len))
+
+numbers = [3, 1, 2]
+print(numbers.sort())  # тізімнің өзін сұрыптайды және None қайтарады
+print(numbers)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>key=lambda student: student["score"]</code> — студенттерді балы бойынша салыстыру, <code>reverse=True</code> — үлкенінен кішісіне қарай: <code>['Дана', 'Аян', 'Ерлан']</code>.</li>
+            <li><code>max(..., key=...)</code> үздігін сұрыптамай-ақ бірден табады: <code>Дана</code>.</li>
+            <li><code>key</code> болмаса, жолдар әліпби бойынша сұрыпталады, <code>key=len</code> болса — ұзындығы бойынша: <code>['алма', 'мысық', 'банан']</code>.</li>
+            <li><code>.sort()</code> әдісі тізімнің өзін сұрыптайды және <code>None</code> қайтарады — шығыстағы <code>None</code> содан. Жаңа тізім керек болса, <code>sorted()</code> алыңыз.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="any" aria-labelledby="any-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="any-title">any, all және sum</h2>
+            <p><code>any</code> — кем дегенде бір элемент үшін ақиқат па, <code>all</code> — бәрі үшін ақиқат па. Оларға дөңгелек жақшадағы өрнекті беру ыңғайлы, тік жақшасыз тізім генераторы сияқты.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Бағалар тізімі бойынша тексерулер</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>scores = [87, 92, 78, 55]
+
+print(any(score &lt; 60 for score in scores))   # біреу өтпей қалды ма?
+print(all(score &gt;= 50 for score in scores))  # бәрі 50 жинады ма?
+print(sum(score for score in scores if score &gt;= 60))
+print(len([score for score in scores if score &gt;= 80]))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>60-тан төмен баға бар, сондықтан <code>any(...)</code> <code>True</code> береді. Барлық баға 50-ден төмен емес, сондықтан <code>all(...)</code> да <code>True</code>.</li>
+            <li>Шарты бар <code>sum</code> тек 60-тан басталатын бағаларды қосады: <code>87 + 92 + 78 = 257</code>.</li>
+            <li>Шартқа сай келетін элементтер саны: тізім генераторы бойынша <code>len([...])</code> — мұнда <code>2</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="unpacking" aria-labelledby="unpacking-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="unpacking-title">Ашу</h2>
+            <p>Тізімнен, кортежден немесе сөздіктен мәндерді бір жолмен айнымалыларға таратуға болады.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Алмастыру, жұлдызша және сөздіктер</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>a, b = 1, 2
+a, b = b, a           # уақытша айнымалысыз алмастыру
+print(a, b)
+
+first, *rest = [10, 20, 30, 40]
+print(first, rest)
+
+point = (3, 4)
+x, y = point
+print(x, y)
+
+defaults = {"theme": "ашық", "lang": "ru"}
+user = {"lang": "kk"}
+print(defaults | user)        # сөздіктерді біріктіру, оңдағысы маңыздырақ
+print({**defaults, **user})   # басқаша жазылған дәл сол</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>a, b = b, a</code> мәндердің орнын ауыстырады: <code>2 1</code>.</li>
+            <li>Жұлдызша «қалғанының бәрін» тізімге жинайды: <code>first</code> — <code>10</code>, <code>rest</code> — <code>[20, 30, 40]</code>.</li>
+            <li><code>defaults | user</code> сөздіктерді біріктіреді. Кілт екеуінде де болса, оңдағысы жеңеді: тіл <code>'kk'</code> болды, тақырып <code>'ашық'</code> болып қалды.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="collections" aria-labelledby="collections-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="collections-title">Counter, get және defaultdict</h2>
+            <p>Әр сөздің неше рет кездесетінін санау немесе деректерді топтарға бөлу — жиі кездесетін міндеттер. Олар үшін дайын құралдар бар.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Санау және топтар</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from collections import Counter, defaultdict
+
+text = "шай кофе шай шырын шай кофе"
+counts = Counter(text.split())
+print(counts)
+print(counts.most_common(2))
+
+stock = {"шай": 10}
+print(stock.get("кофе", 0))   # кілт жоқ — KeyError-сыз 0 қайтады
+
+groups = defaultdict(list)
+for name, city in [("Аян", "Алматы"), ("Дана", "Астана"), ("Ерлан", "Алматы")]:
+    groups[city].append(name)
+print(dict(groups))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>collections</code> модуліндегі <code>Counter</code> қайталауларды санайды: <code>Counter({'шай': 3, 'кофе': 2, 'шырын': 1})</code>, ал <code>most_common(2)</code> екі көшбасшыны береді.</li>
+            <li><code>stock.get("кофе", 0)</code> кілт жоқ болса, <code>KeyError</code> қатесінің орнына <code>0</code> қайтарады.</li>
+            <li><code>defaultdict(list)</code> жаңа кілт үшін бос тізімді өзі жасайды, сондықтан бірден <code>groups[city].append(name)</code> деп жазуға болады.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="format" aria-labelledby="format-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="format-title">f-жолдарда пішімдеу</h2>
+            <p>f-жолдың фигуралы жақшасының ішінде қос нүктеден кейін пішім жазылады: нүктеден кейін неше таңба, ені, туралау, мыңдарды бөлгіш.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Пішім бойынша сандар мен мәтін</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>price = 1234567.891
+name = "Шай"
+count = 3
+
+print(f"{price:.2f}")       # нүктеден кейін 2 таңба
+print(f"{price:,.0f}")      # мыңдарды бөлгіш
+print(f"{name:&gt;8}|")        # 8 таңбаға оңға туралау
+print(f"{name:&lt;8}|")        # солға
+print(f"{count:03}")        # нөлдермен толтыру
+print(f"{0.256:.1%}")       # пайыз
+print(f"{count=}")          # аты мен мәні — қате іздеуге ыңғайлы</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>:.2f</code> — нүктеден кейін екі таңба: <code>1234567.89</code>. <code>:,.0f</code> — мыңдар арасы үтірмен бөлінген бүтін сан: <code>1,234,568</code>.</li>
+            <li><code>:&gt;8</code> және <code>:&lt;8</code> мәтінді 8 ені бойынша оңға және солға туралайды — терминалдағы кестелер үшін ыңғайлы.</li>
+            <li><code>:03</code> санды үш цифрға дейін нөлдермен толтырады (<code>003</code>), <code>:.1%</code> үлесті пайызға айналдырады (<code>25.6%</code>).</li>
+            <li><code>{count=}</code> атауы мен мәнін шығарады: <code>count=3</code>. Бұл тәсіл <a href="debugging.html">«Қате іздеу»</a> бетінде де бар.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Жиі қателер</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Цикл кезінде тізімнен өшіру</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>numbers = [1, 2, 2, 3, 4]
+for number in numbers:
+    if number == 2:
+        numbers.remove(number)   # өзіміз жүріп жатқан тізімді өзгертеміз
+print(numbers)                   # бір екілік қалып қойды
+
+numbers = [1, 2, 2, 3, 4]
+numbers = [number for number in numbers if number != 2]
+print(numbers)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Барлық екіліктерді алып тастағымыз келді, бірақ біреуі қалды: <code>[1, 2, 3, 4]</code>. Тізімнен элемент өшірілгенде, келесісі оның орнына жылжиды да, цикл оны өткізіп жібереді.</li>
+            <li>Сенімді жолы — жаңа тізімді генератормен жинау: <code>[1, 3, 4]</code>.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>numbers = numbers.sort() — айнымалыда None</summary>
+              <p><code>.sort()</code> тізімді орнында өзгертеді және <code>None</code> қайтарады. Не <code>numbers.sort()</code> деп бөлек жолға, не <code>numbers = sorted(numbers)</code> деп жазыңыз.</p>
+            </details>
+            <details>
+              <summary>Дөңгелек жақшадағы генератор «босап қалады»</summary>
+              <p><code>(x * 2 for x in data)</code> — тізім емес, генератор: ол бойынша тек бір рет өтуге болады. Бірнеше рет керек болса, тізім жасаңыз: <code>[x * 2 for x in data]</code>. Толығырақ — <a href="practice.html#generators">«Генераторлар мен итераторлар»</a> бөлімінің есептерінде.</p>
+            </details>
+            <details>
+              <summary>TypeError: '&lt;' not supported between instances of 'dict' and 'dict'</summary>
+              <p><code>sorted</code> сөздіктерді қалай салыстыруды білмейді. Кілтін көрсетіңіз: <code>sorted(students, key=lambda student: student["score"])</code>.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Дереккөздер</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/tutorial/datastructures.html" rel="noopener">Data Structures</a> — тізімдер, тізім генераторлары, сөздіктер және олармен жұмыс тәсілдері (ағылшын тілінде).</li>
+            <li><a href="https://docs.python.org/3/howto/sorting.html" rel="noopener">Sorting Techniques</a> — key және lambda арқылы сұрыптау (ағылшын тілінде).</li>
+            <li><a href="https://docs.python.org/3/library/collections.html" rel="noopener">collections</a> — Counter, defaultdict және басқалары (ағылшын тілінде).</li>
+            <li><a href="https://docs.python.org/3/library/string.html#formatspec" rel="noopener">Format Specification Mini-Language</a> — f-жолдардағы пішімдер туралы бәрі (ағылшын тілінде).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Келесі: деректерді өңдеуге есептер</h2>
+              <p class="lead cta-lead">Осы тәсілдер пайдалы болатын автотексерісі бар тоғыз есеп: үздік нәтижелер, кілт бойынша топтар, жиі сөздер.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="practice.html#data">Есептерді шешу</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="idioms.html">Python тәсілдері</a></li><li><a href="types.html">Түр аннотациялары</a></li><li><a href="async.html">Асинхрондылық</a></li><li><a href="regex.html">Тұрақты өрнектер</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Қате іздеу</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Сыртқы API</a></li><li><a href="parser.html">Сайт парсері</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-04">04.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>
