@@ -132,9 +132,11 @@
             <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
               <li><a href="about.html">Python туралы</a></li>
               <li><a href="idioms.html">Python тәсілдері</a></li>
+              <li><a href="generators.html">Генераторлар</a></li>
               <li><a href="types.html">Түр аннотациялары</a></li>
               <li><a href="async.html">Асинхрондылық</a></li>
               <li><a href="regex.html">Тұрақты өрнектер</a></li>
+              <li><a href="dates.html">Күн мен уақыт</a></li>
               <li><a href="csv.html">CSV және кестелер</a></li>
               <li><a href="frameworks.html">Фреймворктер</a></li>
               <li><a href="databases.html">Дерекқорлар</a></li>
@@ -423,6 +425,60 @@ asyncio.run(main())  # кіру нүктесі; Jupyter-де: await main()</code
 </div>
 </div>
 </section>
+<section class="section" id="dates" aria-labelledby="dates-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="dates-title">Күн мен уақыт</h2>
+<p>Толығырақ <a href="dates.html">«Күн мен уақыт»</a> бөлімінде. Рет әрқашан: жыл, ай, күн.</p>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>dates_demo.py</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from datetime import date, datetime, timedelta, timezone
+
+day = date(2026, 12, 4)                          # жыл, ай, күн
+moment = datetime(2026, 12, 4, 9, 5)             # қосымша сағат пен минут
+date.today(), datetime.now()                     # қазір
+
+day + timedelta(days=7)                          # бір аптадан кейін: 2026-12-11
+(date(2027, 1, 1) - day).days                    # Жаңа жылға дейін күн: 28
+moment.strftime("%d.%m.%Y %H:%M")                # күн → жол: '04.12.2026 09:05'
+datetime.strptime("25.12.2026", "%d.%m.%Y")      # жол → күн
+date.fromisoformat("2026-12-25")                 # ISO пішімі
+day.weekday()                                    # 0 — дс … 6 — жс: 4
+moment.replace(tzinfo=timezone(timedelta(hours=5)))  # UTC+5 белдеуі
+# %d күн  %m ай  %Y жыл  %H сағат  %M минут  %S секунд</code></pre>
+</div>
+</div>
+</section>
+<section class="section" id="csv" aria-labelledby="csv-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="csv-title">CSV</h2>
+<p>Толығырақ <a href="csv.html">«CSV және кестелер»</a> бөлімінде. Файлдарды <code>newline=""</code> параметрімен ашыңыз.</p>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>csv_demo.py</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import csv
+
+with open("data.csv", "w", encoding="utf-8", newline="") as file:
+    writer = csv.DictWriter(file, fieldnames=["name", "score"])
+    writer.writeheader()                          # тақырып жолы
+    writer.writerow({"name": "Аян", "score": 87})
+
+with open("data.csv", encoding="utf-8", newline="") as file:
+    for row in csv.DictReader(file):              # жол → сөздік
+        print(row["name"], int(row["score"]))     # мәндер — жолдар
+
+# Excel үшін: delimiter=";" және encoding="utf-8-sig"</code></pre>
+</div>
+</div>
+</section>
 <section class="section" id="git" aria-labelledby="git-title">
 <div class="container">
 <div class="section-head reveal">
@@ -457,7 +513,7 @@ git revert abc1234</code></pre>
       <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
       <div class="footer-links">
         <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
-        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="idioms.html">Python тәсілдері</a></li><li><a href="types.html">Түр аннотациялары</a></li><li><a href="async.html">Асинхрондылық</a></li><li><a href="regex.html">Тұрақты өрнектер</a></li><li><a href="csv.html">CSV және кестелер</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Қате іздеу</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="idioms.html">Python тәсілдері</a></li><li><a href="generators.html">Генераторлар</a></li><li><a href="types.html">Түр аннотациялары</a></li><li><a href="async.html">Асинхрондылық</a></li><li><a href="regex.html">Тұрақты өрнектер</a></li><li><a href="dates.html">Күн мен уақыт</a></li><li><a href="csv.html">CSV және кестелер</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Қате іздеу</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
         <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Сыртқы API</a></li><li><a href="parser.html">Сайт парсері</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
         <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li></ul></div>
         <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>

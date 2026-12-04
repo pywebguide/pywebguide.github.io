@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Генераторы и итераторы в Python: yield — PyWeb Guide</title>
+  <meta name="description" content="Генераторы в Python для начинающих: как for ходит по коллекции, iter и next, yield, генераторные выражения, конвейер для больших файлов и модуль itertools.">
+  <link rel="canonical" href="https://pywebguide.github.io/generators.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/generators.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/generators.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/generators.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/generators.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Генераторы и итераторы в Python: yield">
+  <meta property="og:description" content="Генераторы в Python для начинающих: как for ходит по коллекции, iter и next, yield, генераторные выражения, конвейер для больших файлов и модуль itertools.">
+  <meta property="og:url" content="https://pywebguide.github.io/generators.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/generators.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Генераторы — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/generators.png">
+  <meta name="twitter:image:alt" content="Генераторы — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/generators.html#resource",
+     "name": "Генераторы и итераторы",
+     "description": "Генераторы в Python для начинающих: как for ходит по коллекции, iter и next, yield, генераторные выражения, конвейер для больших файлов и модуль itertools.",
+     "url": "https://pywebguide.github.io/generators.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT20M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/ru/generators.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/generators.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Генераторы",
+       "item": "https://pywebguide.github.io/generators.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/generators.html#faq",
+     "url": "https://pywebguide.github.io/generators.html",
+     "inLanguage": "ru",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "Вызвал функцию с yield, а она ничего не делает",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Вызов генератора только создаёт объект. Код внутри начнёт работать, когда по генератору пойдут: for, next(), list()."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "TypeError: 'generator' object is not subscriptable",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "У генератора нет индексов: gen[0] не работает. Возьмите первый элемент через next(gen) или сделайте список."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "TypeError: object of type 'generator' has no len()",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Генератор не знает, сколько в нём значений, пока не пройдёт их все. Посчитать можно так: sum(1 for _ in gen) — но после этого генератор опустеет."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Вместо значения напечаталось <generator object ...>",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Печатается сам генератор, а не его значения. Пройдите по нему: print(list(gen))."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="generators.html" aria-current="page">Генераторы</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="generators.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/generators.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/generators.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Хлебные крошки">
+          <a href="index.html">Главная</a>
+          <span aria-hidden="true">/</span>
+          <span>Генераторы</span>
+        </nav>
+        <h1>Генераторы и итераторы</h1>
+        <p class="lead">
+          Цикл <code>for</code> умеет ходить по спискам, строкам, файлам и словарям. Здесь — как он устроен внутри и как написать свой «поток» значений через <code>yield</code>. Генераторы выдают данные по одному, поэтому большой файл или бесконечную последовательность можно обработать, не загружая всё в память. Около 20 минут.
+        </p>
+        <p class="note">Пригодятся функции и генераторы списков со страницы <a href="idioms.html">«Приёмы Python»</a>.</p>
+
+        <nav class="page-toc" aria-label="Содержание страницы">
+          <a href="#iter">Итераторы</a>
+          <a href="#yield">yield</a>
+          <a href="#expr">Генераторные выражения</a>
+          <a href="#pipeline">Конвейер</a>
+          <a href="#itertools">itertools</a>
+          <a href="#errors">Частые ошибки</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="iter" aria-labelledby="iter-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="iter-title">Как for ходит по коллекции</h2>
+            <p><code>iter()</code> даёт итератор — «закладку», которая помнит, где мы остановились. <code>next()</code> берёт следующий элемент. Цикл <code>for</code> делает то же самое за вас.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>iter и next</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>colors = ["красный", "зелёный", "синий"]
+
+it = iter(colors)        # итератор: «закладка» в списке
+print(next(it))
+print(next(it))
+print(next(it))
+
+try:
+    next(it)             # элементы кончились
+except StopIteration:
+    print("StopIteration — так for узнаёт, что пора остановиться")</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Каждый <code>next()</code> сдвигает закладку на один элемент.</li>
+            <li>Когда элементы кончились, итератор бросает <code>StopIteration</code>. <code>for</code> ловит его сам и тихо завершает цикл.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="yield" aria-labelledby="yield-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="yield-title">Свой генератор: yield</h2>
+            <p>Функция, в которой есть <code>yield</code>, — генератор. Её вызов ничего не выполняет, а возвращает объект-генератор. Код внутри идёт до ближайшего <code>yield</code>, отдаёт значение и замирает до следующего <code>next()</code>.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Обратный отсчёт</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>def countdown(n):
+    print("старт")
+    while n &gt; 0:
+        yield n          # отдать значение и замереть до следующего next()
+        n -= 1
+    print("финиш")
+
+
+gen = countdown(3)
+print(type(gen).__name__)    # функция ещё не начала работать
+print(next(gen))
+print(next(gen))
+for number in gen:           # for доберёт остальное
+    print(number)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>После вызова <code>countdown(3)</code> ещё ничего не напечатано: есть только объект <code>generator</code>.</li>
+            <li>«старт» появился при первом <code>next()</code>, а «финиш» — когда цикл закончился и функция дошла до конца.</li>
+            <li>Генератор помнит свои переменные между шагами: <code>n</code> уменьшается от вызова к вызову.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="expr" aria-labelledby="expr-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="expr-title">Генераторные выражения</h2>
+            <p>Генератор списка в квадратных скобках сразу строит весь список. Если поставить круглые скобки, получится генератор: значения считаются по одному, когда их попросят.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Список и генератор</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>squares_list = [x * x for x in range(5)]   # список: все значения сразу
+squares_gen = (x * x for x in range(5))    # генератор: по одному, когда попросят
+
+print(squares_list)
+print(sum(squares_gen))
+
+# миллион чисел без списка в памяти
+print(sum(x * x for x in range(1_000_000)))
+print(max(len(word) for word in ["кот", "собака", "ёж"]))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Сумма квадратов миллиона чисел посчиталась без списка из миллиона элементов: в памяти всегда одно число.</li>
+            <li>Если генератор — единственный аргумент функции, вторые скобки не нужны: <code>sum(x * x for x in ...)</code>.</li>
+            <li>Нужен результат один раз (<code>sum</code>, <code>max</code>, <code>any</code>) — подойдёт генератор. Нужно смотреть несколько раз или по индексу — список.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="pipeline" aria-labelledby="pipeline-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="pipeline-title">Конвейер из генераторов</h2>
+            <p>Генераторы удобно соединять в цепочку: один читает строки, второй отбирает нужные, третий вынимает данные. Каждая строка проходит весь путь, прежде чем начнётся следующая.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Ошибки из журнала</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>log = """INFO запуск
+ERROR нет файла config.toml
+INFO запрос /
+ERROR таймаут базы
+INFO запрос /about"""
+
+
+def read_lines(text):
+    for line in text.splitlines():   # с файлом: for line in file
+        yield line
+
+
+def only_errors(lines):
+    for line in lines:
+        if line.startswith("ERROR"):
+            yield line
+
+
+def messages(lines):
+    for line in lines:
+        yield line.split(" ", 1)[1]
+
+
+for message in messages(only_errors(read_lines(log))):
+    print(message)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Остались только строки с <code>ERROR</code>, а от каждой — текст после первого пробела.</li>
+            <li>С настоящим файлом <code>read_lines</code> не нужен: открытый файл сам отдаёт строки по одной — <code>for line in file</code>. Так читают журналы в гигабайты.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="itertools" aria-labelledby="itertools-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="itertools-title">Модуль itertools</h2>
+            <p>В <code>itertools</code> собраны готовые генераторы: бесконечный счётчик, «взять первые N», склейка коллекций и другие.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>count, islice, chain и пачки</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>from itertools import count, islice, chain
+
+
+def ids():
+    for number in count(1):          # бесконечный счётчик 1, 2, 3, ...
+        yield f"order-{number:03}"
+
+
+print(list(islice(ids(), 3)))        # взять первые 3 из бесконечного
+
+print(list(chain([1, 2], (3, 4), "аб")))   # склеить несколько коллекций
+
+
+def batched(items, size):            # в Python 3.12+ есть itertools.batched
+    batch = []
+    for item in items:
+        batch.append(item)
+        if len(batch) == size:
+            yield batch
+            batch = []
+    if batch:
+        yield batch
+
+
+print(list(batched(range(7), 3)))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>count(1)</code> считает без конца, а <code>islice</code> берёт из него только первые 3 значения.</li>
+            <li><code>chain</code> проходит по нескольким коллекциям подряд, как по одной.</li>
+            <li>Свой <code>batched</code> делит данные на пачки по 3 — так отправляют записи в базу или API порциями. В Python 3.12 появился готовый <code>itertools.batched</code>, он отдаёт кортежи: <code>(0, 1, 2)</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Частые ошибки</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Генератор проходится один раз</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>scores = (score for score in [87, 92, 78])
+
+print(max(scores))
+print(list(scores))          # пусто: генератор уже пройден
+
+scores = [87, 92, 78]        # нужно несколько раз — делайте список
+print(max(scores), sum(scores))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>max</code> прошёл генератор до конца, и для <code>list</code> ничего не осталось: <code>[]</code>.</li>
+            <li>Если значения нужны несколько раз, сохраните их в список.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>Вызвал функцию с yield, а она ничего не делает</summary>
+              <p>Вызов генератора только создаёт объект. Код внутри начнёт работать, когда по генератору пойдут: <code>for</code>, <code>next()</code>, <code>list()</code>.</p>
+            </details>
+            <details>
+              <summary>TypeError: 'generator' object is not subscriptable</summary>
+              <p>У генератора нет индексов: <code>gen[0]</code> не работает. Возьмите первый элемент через <code>next(gen)</code> или сделайте список.</p>
+            </details>
+            <details>
+              <summary>TypeError: object of type 'generator' has no len()</summary>
+              <p>Генератор не знает, сколько в нём значений, пока не пройдёт их все. Посчитать можно так: <code>sum(1 for _ in gen)</code> — но после этого генератор опустеет.</p>
+            </details>
+            <details>
+              <summary>Вместо значения напечаталось &lt;generator object ...&gt;</summary>
+              <p>Печатается сам генератор, а не его значения. Пройдите по нему: <code>print(list(gen))</code>.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Источники</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/tutorial/classes.html#iterators" rel="noopener">Iterators</a> и <a href="https://docs.python.org/3/tutorial/classes.html#generators" rel="noopener">Generators</a> — учебник Python (на английском).</li>
+            <li><a href="https://docs.python.org/3/library/itertools.html" rel="noopener">itertools — Functions creating iterators for efficient looping</a> — модуль itertools (на английском).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Дальше: задачи на генераторы</h2>
+              <p class="lead cta-lead">Девять задач с автопроверкой: обратный отсчёт, чистка строк, нарастающий итог, пачки и обход вложенных папок.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="practice.html#generators">Решать задачи</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-04">04.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+</body>
+</html>

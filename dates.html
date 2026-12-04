@@ -1,0 +1,519 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Даты и время в Python: модуль datetime — PyWeb Guide</title>
+  <meta name="description" content="Модуль datetime для начинающих: date и datetime, разница дат через timedelta, вывод через strftime, чтение из строки, возраст, сроки и часовые пояса.">
+  <link rel="canonical" href="https://pywebguide.github.io/dates.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/dates.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/dates.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/dates.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/dates.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Даты и время в Python: модуль datetime">
+  <meta property="og:description" content="Модуль datetime для начинающих: date и datetime, разница дат через timedelta, вывод через strftime, чтение из строки, возраст, сроки и часовые пояса.">
+  <meta property="og:url" content="https://pywebguide.github.io/dates.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/dates.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Даты и время — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/dates.png">
+  <meta name="twitter:image:alt" content="Даты и время — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/dates.html#resource",
+     "name": "Даты и время в Python",
+     "description": "Модуль datetime для начинающих: date и datetime, разница дат через timedelta, вывод через strftime, чтение из строки, возраст, сроки и часовые пояса.",
+     "url": "https://pywebguide.github.io/dates.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT20M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/ru/dates.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/dates.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Даты и время",
+       "item": "https://pywebguide.github.io/dates.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/dates.html#faq",
+     "url": "https://pywebguide.github.io/dates.html",
+     "inLanguage": "ru",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "TypeError: unsupported operand type(s) for -: 'str' and 'datetime.date'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Одна из «дат» на самом деле строка. Сначала превратите её в дату: date.fromisoformat(text) или datetime.strptime(text, \"%d.%m.%Y\")."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "ValueError: time data '25/12/2026' does not match format '%d.%m.%Y'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Шаблон не совпадает со строкой: в строке косые черты, а в шаблоне точки. Исправьте шаблон на \"%d/%m/%Y\"."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Перепутаны %m и %M",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "%m — месяц, %M — минуты. Шаблон \"%d.%M.%Y\" для 09:05 даст 04.05.2026: вместо месяца — минуты."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Дата 2026-01-05 вместо 2026-05-01",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "В date(год, месяц, день) порядок всегда такой. Запись date(2026, 1, 5) — это 5 января."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="pink" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="dates.html" aria-current="page">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="dates.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/dates.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/dates.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Хлебные крошки">
+          <a href="index.html">Главная</a>
+          <span aria-hidden="true">/</span>
+          <span>Даты и время</span>
+        </nav>
+        <h1>Даты и время в Python</h1>
+        <p class="lead">
+          Сроки сдачи, дни рождения, время заказа, «через 3 дня» и «осталось 266 дней» — всё это модуль <code>datetime</code>. Здесь: как создать дату, посчитать разницу, вывести в привычном виде <code>04.12.2026</code>, прочитать дату из строки и не запутаться в часовых поясах. Около 20 минут.
+        </p>
+        <p class="note">Пригодится урок <a href="start-4.html#lesson-modules">«Модули»</a>. В примерах даты заданы явно, чтобы вывод не менялся. Текущие дату и время дают <code>date.today()</code> и <code>datetime.now()</code>.</p>
+
+        <nav class="page-toc" aria-label="Содержание страницы">
+          <a href="#create">Создать дату</a>
+          <a href="#delta">Разница и сдвиг</a>
+          <a href="#format">Вывод</a>
+          <a href="#parse">Чтение из строки</a>
+          <a href="#practice">Возраст и сроки</a>
+          <a href="#tz">Часовые пояса</a>
+          <a href="#errors">Частые ошибки</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="create" aria-labelledby="create-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="create-title">date и datetime</h2>
+            <p><code>date</code> — только дата: год, месяц, день. <code>datetime</code> — дата и время вместе. Порядок аргументов всегда от большего к меньшему: год, месяц, день, часы, минуты.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Дата и момент времени</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>from datetime import date, datetime
+
+birthday = date(2008, 3, 21)
+print(birthday)                 # формат ГГГГ-ММ-ДД
+print(birthday.year, birthday.month, birthday.day)
+print(birthday.weekday())       # 0 — понедельник, 6 — воскресенье
+
+meeting = datetime(2026, 12, 25, 18, 30)
+print(meeting)
+print(meeting.date())            # только дата
+print(meeting.time())            # только время</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>print</code> показывает дату в формате ISO: <code>2008-03-21</code> — сначала год. Так даты удобно сортировать.</li>
+            <li><code>weekday()</code> считает дни недели с нуля: <code>4</code> — пятница.</li>
+            <li>Из <code>datetime</code> можно взять отдельно дату <code>.date()</code> и время <code>.time()</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="delta" aria-labelledby="delta-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="delta-title">Разница и сдвиг: timedelta</h2>
+            <p>Если вычесть одну дату из другой, получится <code>timedelta</code> — промежуток времени. Если прибавить <code>timedelta</code> к дате, получится новая дата.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Сколько дней до экзамена</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>from datetime import date, datetime, timedelta
+
+start = date(2026, 9, 1)
+print(start + timedelta(days=100))          # через 100 дней
+
+exam = date(2027, 5, 25)
+left = exam - start                         # разность дат — timedelta
+print(left, "|", left.days, "дней")
+
+lesson = datetime(2026, 12, 4, 9, 0)
+end = lesson + timedelta(minutes=45)
+print(end.time())
+print(timedelta(hours=1, minutes=30).total_seconds(), "секунд")</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Через 100 дней после 1 сентября — <code>2026-12-10</code>: Python сам учёл, сколько дней в каждом месяце.</li>
+            <li><code>timedelta</code> печатается по-английски: <code>266 days, 0:00:00</code>. Число дней — в <code>.days</code>.</li>
+            <li><code>total_seconds()</code> переводит промежуток в секунды: полтора часа — <code>5400.0</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="format" aria-labelledby="format-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="format-title">Вывод: strftime</h2>
+            <p><code>strftime</code> превращает дату в строку по шаблону. Буква после <code>%</code> означает часть даты: <code>%d</code> — день, <code>%m</code> — месяц, <code>%Y</code> — год из четырёх цифр, <code>%H</code> — часы, <code>%M</code> — минуты.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Дата в привычном виде</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>from datetime import datetime
+
+moment = datetime(2026, 12, 4, 9, 5)
+
+print(moment.strftime("%d.%m.%Y"))          # как у нас принято
+print(moment.strftime("%d.%m.%Y %H:%M"))
+print(moment.strftime("%Y-%m-%d"))          # для файлов и баз данных
+print(f"{moment:%H:%M}")                    # формат прямо в f-строке
+print(moment.isoformat())
+
+print(moment.strftime("%A, %B"))            # названия — на английском
+DAYS = ["пн", "вт", "ср", "чт", "пт", "сб", "вс"]
+print(DAYS[moment.weekday()])               # свой список для русских названий</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>День и месяц дополняются нулём: <code>04.12.2026</code>, <code>09:05</code>.</li>
+            <li>Тот же шаблон можно написать прямо в f-строке после двоеточия: <code>f"{moment:%H:%M}"</code>.</li>
+            <li><code>%A</code> и <code>%B</code> дают названия дня и месяца на английском. Для русских названий проще завести свой список, как <code>DAYS</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="parse" aria-labelledby="parse-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="parse-title">Чтение из строки: strptime</h2>
+            <p>Дата из формы, файла или API приходит строкой. <code>datetime.strptime</code> читает её по тому же шаблону, что и <code>strftime</code>. Для формата ISO (<code>2026-12-25</code>) есть короче: <code>fromisoformat</code>.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Строка → дата</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>from datetime import datetime, date
+
+text = "25.12.2026 18:30"
+moment = datetime.strptime(text, "%d.%m.%Y %H:%M")
+print(moment, type(moment).__name__)
+
+print(date.fromisoformat("2026-12-25"))     # строка из формы или API
+print(datetime.fromisoformat("2026-12-25T18:30:00"))
+
+try:
+    datetime.strptime("31.02.2026", "%d.%m.%Y")
+except ValueError as error:
+    print("Ошибка:", error)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Шаблон должен точно совпадать со строкой: точки, пробел, двоеточие.</li>
+            <li>Несуществующая дата (31 февраля) даёт <code>ValueError</code>. Поэтому даты от пользователя читают внутри <code>try</code>.</li>
+            <li>В Python 3.14 текст ошибки подробнее: <code>day 31 must be in range 1..28 for month 2 in year 2026</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="practice" aria-labelledby="practice-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="practice-title">Возраст и сроки</h2>
+            <p>Две частые задачи: посчитать полный возраст и показать, сколько дней осталось до каждого срока.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Возраст и список дедлайнов</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>from datetime import date
+
+def age(birthday, today):
+    years = today.year - birthday.year
+    if (today.month, today.day) &lt; (birthday.month, birthday.day):
+        years -= 1                          # день рождения ещё не наступил
+    return years
+
+today = date(2026, 12, 4)
+print(age(date(2008, 3, 21), today))
+print(age(date(2008, 12, 25), today))
+
+deadlines = {"Эссе": date(2026, 12, 10), "Проект": date(2026, 12, 1), "Тест": date(2026, 12, 4)}
+for name, day in sorted(deadlines.items(), key=lambda item: item[1]):
+    days = (day - today).days
+    status = "просрочено" if days &lt; 0 else "сегодня" if days == 0 else f"через {days} дн."
+    print(f"{name:&lt;8}{day:%d.%m}  {status}")</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Возраст — не просто разница годов: если день рождения в этом году ещё не наступил, вычитаем единицу. Кортежи <code>(месяц, день)</code> сравниваются по порядку.</li>
+            <li>Сроки отсортированы по дате с помощью <code>key</code>, как на странице <a href="idioms.html">«Приёмы Python»</a>.</li>
+            <li>Отрицательное число дней значит, что срок прошёл.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="tz" aria-labelledby="tz-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="tz-title">Часовые пояса</h2>
+            <p><code>datetime</code> без часового пояса называют «наивным»: Python не знает, в каком городе это время. Для сайта, где пользователи из разных городов, время хранят в UTC, а показывают в поясе пользователя.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>UTC+5 и UTC</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>from datetime import datetime, timedelta, timezone
+
+almaty = timezone(timedelta(hours=5))           # UTC+5
+moment = datetime(2026, 12, 4, 15, 0, tzinfo=almaty)
+print(moment)
+print(moment.astimezone(timezone.utc))          # то же время в UTC
+
+naive = datetime(2026, 12, 4, 15, 0)            # без часового пояса
+print(naive.tzinfo)
+try:
+    print(moment - naive)
+except TypeError as error:
+    print("Ошибка:", error)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>timezone(timedelta(hours=5))</code> — пояс UTC+5, в нём живёт весь Казахстан с марта 2024 года.</li>
+            <li><code>astimezone(timezone.utc)</code> переводит то же мгновение в UTC: 15:00 в Алматы — это 10:00 по UTC.</li>
+            <li>Наивное и «знающее пояс» время нельзя вычитать друг из друга: Python не угадывает пояс и выдаёт <code>TypeError</code>.</li>
+          </ul>
+          <p class="note stack-gap">Для поясов по названию города есть модуль <code>zoneinfo</code>: <code>ZoneInfo("Asia/Almaty")</code>. На Windows для него нужен пакет <code>tzdata</code>: <code>pip install tzdata</code>. Django хранит время в UTC, если включено <code>USE_TZ = True</code>.</p>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Частые ошибки</h2>
+          </div>
+          <div class="panel reveal">
+            <details>
+              <summary>TypeError: unsupported operand type(s) for -: 'str' and 'datetime.date'</summary>
+              <p>Одна из «дат» на самом деле строка. Сначала превратите её в дату: <code>date.fromisoformat(text)</code> или <code>datetime.strptime(text, "%d.%m.%Y")</code>.</p>
+            </details>
+            <details>
+              <summary>ValueError: time data '25/12/2026' does not match format '%d.%m.%Y'</summary>
+              <p>Шаблон не совпадает со строкой: в строке косые черты, а в шаблоне точки. Исправьте шаблон на <code>"%d/%m/%Y"</code>.</p>
+            </details>
+            <details>
+              <summary>Перепутаны %m и %M</summary>
+              <p><code>%m</code> — месяц, <code>%M</code> — минуты. Шаблон <code>"%d.%M.%Y"</code> для 09:05 даст <code>04.05.2026</code>: вместо месяца — минуты.</p>
+            </details>
+            <details>
+              <summary>Дата 2026-01-05 вместо 2026-05-01</summary>
+              <p>В <code>date(год, месяц, день)</code> порядок всегда такой. Запись <code>date(2026, 1, 5)</code> — это 5 января.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Источники</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/library/datetime.html" rel="noopener">datetime — Basic date and time types</a> — модуль datetime, таблица кодов для strftime (на английском).</li>
+            <li><a href="https://docs.python.org/3/library/zoneinfo.html" rel="noopener">zoneinfo — IANA time zone support</a> — часовые пояса по названию (на английском).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Дальше: CSV и таблицы</h2>
+              <p class="lead cta-lead">Прочитать выгрузку заказов из Excel и посчитать итоги — модулем csv.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="csv.html">Открыть раздел</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-04">04.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+</body>
+</html>

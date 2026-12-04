@@ -1,0 +1,513 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из generators.html. Правьте tools/i18n/kk.json, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python генераторлары мен итераторлары: yield — PyWeb Guide</title>
+  <meta name="description" content="Жаңадан бастаушыларға Python генераторлары: for қалай жұмыс істейді, iter және next, yield, генераторлық өрнектер, үлкен файлдарға конвейер, itertools.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/generators.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/generators.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/generators.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/generators.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/generators.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python генераторлары мен итераторлары: yield">
+  <meta property="og:description" content="Жаңадан бастаушыларға Python генераторлары: for қалай жұмыс істейді, iter және next, yield, генераторлық өрнектер, үлкен файлдарға конвейер, itertools.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/generators.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/generators.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Генераторлар — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/generators.png">
+  <meta name="twitter:image:alt" content="Генераторлар — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/generators.html#resource",
+     "name": "Генераторлар мен итераторлар",
+     "description": "Жаңадан бастаушыларға Python генераторлары: for қалай жұмыс істейді, iter және next, yield, генераторлық өрнектер, үлкен файлдарға конвейер, itertools.",
+     "url": "https://pywebguide.github.io/kk/generators.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Сабақ",
+     "timeRequired": "PT20M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/kk/generators.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/generators.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Генераторлар",
+       "item": "https://pywebguide.github.io/kk/generators.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/kk/generators.html#faq",
+     "url": "https://pywebguide.github.io/kk/generators.html",
+     "inLanguage": "kk",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "yield бар функцияны шақырдым, бірақ ол ештеңе істемейді",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Генераторды шақыру тек нысан жасайды. Ішіндегі код генератор бойынша жүре бастағанда іске қосылады: for, next(), list()."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "TypeError: 'generator' object is not subscriptable",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Генераторда индекстер жоқ: gen[0] жұмыс істемейді. Бірінші элементті next(gen) арқылы алыңыз немесе тізім жасаңыз."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "TypeError: object of type 'generator' has no len()",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Генератор барлық мәндерінен өтпейінше олардың санын білмейді. Былай санауға болады: sum(1 for _ in gen) — бірақ одан кейін генератор босап қалады."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Мәндердің орнына <generator object ...> басылды",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Мәндері емес, генератордың өзі басылып тұр. Ол бойынша жүріп өтіңіз: print(list(gen))."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="idioms.html">Python тәсілдері</a></li>
+              <li><a href="generators.html" aria-current="page">Генераторлар</a></li>
+              <li><a href="types.html">Түр аннотациялары</a></li>
+              <li><a href="async.html">Асинхрондылық</a></li>
+              <li><a href="regex.html">Тұрақты өрнектер</a></li>
+              <li><a href="dates.html">Күн мен уақыт</a></li>
+              <li><a href="csv.html">CSV және кестелер</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Қате іздеу</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Сыртқы API</a></li>
+              <li><a href="parser.html">Сайт парсері</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../generators.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="generators.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/generators.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Навигациялық тізбек">
+          <a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <span>Генераторлар</span>
+        </nav>
+        <h1>Генераторлар мен итераторлар</h1>
+        <p class="lead">
+          <code>for</code> циклі тізімдер, жолдар, файлдар және сөздіктер бойынша жүре алады. Мұнда — оның іштей қалай жұмыс істейтіні және <code>yield</code> арқылы өз мәндер «ағынын» қалай жазу керегі. Генераторлар деректерді бір-бірден береді, сондықтан үлкен файлды немесе шексіз тізбекті бәрін жадқа жүктемей өңдеуге болады. Шамамен 20 минут.
+        </p>
+        <p class="note"><a href="idioms.html">«Python тәсілдері»</a> бетіндегі функциялар мен тізім генераторлары пайдалы болады.</p>
+
+        <nav class="page-toc" aria-label="Бет мазмұны">
+          <a href="#iter">Итераторлар</a> <a href="#yield">yield</a> <a href="#expr">Генераторлық өрнектер</a> <a href="#pipeline">Конвейер</a> <a href="#itertools">itertools</a> <a href="#errors">Жиі қателер</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="iter" aria-labelledby="iter-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="iter-title">for коллекция бойынша қалай жүреді</h2>
+            <p><code>iter()</code> итератор береді — қай жерде тоқтағанымызды есте сақтайтын «бетбелгі». <code>next()</code> келесі элементті алады. <code>for</code> циклі сіз үшін дәл осыны істейді.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>iter және next</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>colors = ["қызыл", "жасыл", "көк"]
+
+it = iter(colors)        # итератор: тізімдегі «бетбелгі»
+print(next(it))
+print(next(it))
+print(next(it))
+
+try:
+    next(it)             # элементтер бітті
+except StopIteration:
+    print("StopIteration — for осылай тоқтайтын уақыт келгенін біледі")</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Әр <code>next()</code> бетбелгіні бір элементке жылжытады.</li>
+            <li>Элементтер біткенде итератор <code>StopIteration</code> лақтырады. <code>for</code> оны өзі ұстап, циклді үнсіз аяқтайды.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="yield" aria-labelledby="yield-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="yield-title">Өз генераторыңыз: yield</h2>
+            <p>Ішінде <code>yield</code> бар функция — генератор. Оны шақыру ештеңе орындамайды, генератор нысанын қайтарады. Ішіндегі код ең жақын <code>yield</code>-ке дейін жүреді, мәнді береді де, келесі <code>next()</code>-ке дейін тоқтап тұрады.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Кері санау</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>def countdown(n):
+    print("бастау")
+    while n &gt; 0:
+        yield n          # мәнді беріп, келесі next()-ке дейін тоқтап тұру
+        n -= 1
+    print("мәре")
+
+
+gen = countdown(3)
+print(type(gen).__name__)    # функция әлі жұмысын бастаған жоқ
+print(next(gen))
+print(next(gen))
+for number in gen:           # қалғанын for алады
+    print(number)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>countdown(3)</code> шақырылғаннан кейін әлі ештеңе басылған жоқ: тек <code>generator</code> нысаны бар.</li>
+            <li>«бастау» бірінші <code>next()</code> кезінде шықты, ал «мәре» — цикл аяқталып, функция соңына жеткенде.</li>
+            <li>Генератор қадамдар арасында өз айнымалыларын есте сақтайды: <code>n</code> шақырудан шақыруға азаяды.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="expr" aria-labelledby="expr-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="expr-title">Генераторлық өрнектер</h2>
+            <p>Шаршы жақшадағы тізім генераторы бүкіл тізімді бірден құрады. Дөңгелек жақша қойсаңыз, генератор шығады: мәндер сұралған кезде бір-бірден есептеледі.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Тізім және генератор</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>squares_list = [x * x for x in range(5)]   # тізім: барлық мән бірден
+squares_gen = (x * x for x in range(5))    # генератор: сұрағанда бір-бірден
+
+print(squares_list)
+print(sum(squares_gen))
+
+# жадта тізімсіз миллион сан
+print(sum(x * x for x in range(1_000_000)))
+print(max(len(word) for word in ["мысық", "жираф", "кірпі"]))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Миллион санның квадраттарының қосындысы миллион элементі бар тізімсіз есептелді: жадта әрқашан бір ғана сан.</li>
+            <li>Генератор функцияның жалғыз аргументі болса, екінші жақша керек емес: <code>sum(x * x for x in ...)</code>.</li>
+            <li>Нәтиже бір рет керек болса (<code>sum</code>, <code>max</code>, <code>any</code>), генератор жарайды. Бірнеше рет немесе индекс бойынша қарау керек болса — тізім.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="pipeline" aria-labelledby="pipeline-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="pipeline-title">Генераторлар конвейері</h2>
+            <p>Генераторларды тізбекке қосу ыңғайлы: біреуі жолдарды оқиды, екіншісі керектерін іріктейді, үшіншісі деректерді алып шығады. Әр жол келесісі басталмай тұрып бүкіл жолдан өтеді.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Журналдағы қателер</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>log = """INFO іске қосу
+ERROR config.toml файлы жоқ
+INFO сұрау /
+ERROR дерекқор тайм-ауты
+INFO сұрау /about"""
+
+
+def read_lines(text):
+    for line in text.splitlines():   # файлмен: for line in file
+        yield line
+
+
+def only_errors(lines):
+    for line in lines:
+        if line.startswith("ERROR"):
+            yield line
+
+
+def messages(lines):
+    for line in lines:
+        yield line.split(" ", 1)[1]
+
+
+for message in messages(only_errors(read_lines(log))):
+    print(message)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Тек <code>ERROR</code> бар жолдар қалды, әрқайсысынан — бірінші бос орыннан кейінгі мәтін.</li>
+            <li>Нағыз файлмен <code>read_lines</code> керек емес: ашық файл жолдарды өзі бір-бірден береді — <code>for line in file</code>. Гигабайттық журналдарды осылай оқиды.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="itertools" aria-labelledby="itertools-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="itertools-title">itertools модулі</h2>
+            <p><code>itertools</code> ішінде дайын генераторлар жиналған: шексіз санағыш, «алғашқы N-ді алу», коллекцияларды біріктіру және басқалар.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>count, islice, chain және топтамалар</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from itertools import count, islice, chain
+
+
+def ids():
+    for number in count(1):          # шексіз санағыш 1, 2, 3, ...
+        yield f"order-{number:03}"
+
+
+print(list(islice(ids(), 3)))        # шексізден алғашқы 3-ін алу
+
+print(list(chain([1, 2], (3, 4), "аб")))   # бірнеше коллекцияны біріктіру
+
+
+def batched(items, size):            # Python 3.12+ нұсқасында itertools.batched бар
+    batch = []
+    for item in items:
+        batch.append(item)
+        if len(batch) == size:
+            yield batch
+            batch = []
+    if batch:
+        yield batch
+
+
+print(list(batched(range(7), 3)))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>count(1)</code> шексіз санайды, ал <code>islice</code> одан тек алғашқы 3 мәнді алады.</li>
+            <li><code>chain</code> бірнеше коллекция бойынша бірінен кейін бірін бір коллекциядай жүріп өтеді.</li>
+            <li>Өзіміздің <code>batched</code> деректерді 3-тен топтамаға бөледі — жазбаларды дерекқорға немесе API-ге осылай бөліп жібереді. Python 3.12-де дайын <code>itertools.batched</code> пайда болды, ол кортеждер береді: <code>(0, 1, 2)</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Жиі қателер</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Генератордан бір-ақ рет өтуге болады</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>scores = (score for score in [87, 92, 78])
+
+print(max(scores))
+print(list(scores))          # бос: генератор өтіліп қойған
+
+scores = [87, 92, 78]        # бірнеше рет керек болса — тізім жасаңыз
+print(max(scores), sum(scores))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>max</code> генераторды соңына дейін өтіп шықты, ал <code>list</code> үшін ештеңе қалмады: <code>[]</code>.</li>
+            <li>Мәндер бірнеше рет керек болса, оларды тізімге сақтаңыз.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>yield бар функцияны шақырдым, бірақ ол ештеңе істемейді</summary>
+              <p>Генераторды шақыру тек нысан жасайды. Ішіндегі код генератор бойынша жүре бастағанда іске қосылады: <code>for</code>, <code>next()</code>, <code>list()</code>.</p>
+            </details>
+            <details>
+              <summary>TypeError: 'generator' object is not subscriptable</summary>
+              <p>Генераторда индекстер жоқ: <code>gen[0]</code> жұмыс істемейді. Бірінші элементті <code>next(gen)</code> арқылы алыңыз немесе тізім жасаңыз.</p>
+            </details>
+            <details>
+              <summary>TypeError: object of type 'generator' has no len()</summary>
+              <p>Генератор барлық мәндерінен өтпейінше олардың санын білмейді. Былай санауға болады: <code>sum(1 for _ in gen)</code> — бірақ одан кейін генератор босап қалады.</p>
+            </details>
+            <details>
+              <summary>Мәндердің орнына &lt;generator object ...&gt; басылды</summary>
+              <p>Мәндері емес, генератордың өзі басылып тұр. Ол бойынша жүріп өтіңіз: <code>print(list(gen))</code>.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Дереккөздер</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/tutorial/classes.html#iterators" rel="noopener">Iterators</a> және <a href="https://docs.python.org/3/tutorial/classes.html#generators" rel="noopener">Generators</a> — Python оқулығы (ағылшынша).</li>
+            <li><a href="https://docs.python.org/3/library/itertools.html" rel="noopener">itertools — Functions creating iterators for efficient looping</a> — itertools модулі (ағылшынша).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Әрі қарай: генераторларға есептер</h2>
+              <p class="lead cta-lead">Автотексерісі бар тоғыз есеп: кері санау, жолдарды тазалау, жинақталған қосынды, топтамалар және ішкі қалталарды аралау.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="practice.html#generators">Есептерді шешу</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="idioms.html">Python тәсілдері</a></li><li><a href="generators.html">Генераторлар</a></li><li><a href="types.html">Түр аннотациялары</a></li><li><a href="async.html">Асинхрондылық</a></li><li><a href="regex.html">Тұрақты өрнектер</a></li><li><a href="dates.html">Күн мен уақыт</a></li><li><a href="csv.html">CSV және кестелер</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Қате іздеу</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Сыртқы API</a></li><li><a href="parser.html">Сайт парсері</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-04">04.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

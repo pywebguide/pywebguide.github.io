@@ -131,9 +131,11 @@
             <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Understand</p><ul aria-labelledby="nav-group-1">
               <li><a href="about.html">About Python</a></li>
               <li><a href="idioms.html">Python idioms</a></li>
+              <li><a href="generators.html">Generators</a></li>
               <li><a href="types.html">Type hints</a></li>
               <li><a href="async.html">Async</a></li>
               <li><a href="regex.html">Regular expressions</a></li>
+              <li><a href="dates.html">Dates and times</a></li>
               <li><a href="csv.html">CSV and tables</a></li>
               <li><a href="frameworks.html">Frameworks</a></li>
               <li><a href="databases.html">Databases</a></li>
@@ -422,6 +424,60 @@ asyncio.run(main())  # entry point; in Jupyter: await main()</code></pre>
 </div>
 </div>
 </section>
+<section class="section" id="dates" aria-labelledby="dates-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="dates-title">Dates and times</h2>
+<p>More in the section <a href="dates.html">“Dates and times”</a>. The order is always: year, month, day.</p>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>dates_demo.py</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>from datetime import date, datetime, timedelta, timezone
+
+day = date(2026, 12, 4)                          # year, month, day
+moment = datetime(2026, 12, 4, 9, 5)             # plus hours and minutes
+date.today(), datetime.now()                     # now
+
+day + timedelta(days=7)                          # a week later: 2026-12-11
+(date(2027, 1, 1) - day).days                    # days until New Year: 28
+moment.strftime("%d.%m.%Y %H:%M")                # date → string: '04.12.2026 09:05'
+datetime.strptime("25.12.2026", "%d.%m.%Y")      # string → date
+date.fromisoformat("2026-12-25")                 # ISO format
+day.weekday()                                    # 0 is Mon … 6 is Sun: 4
+moment.replace(tzinfo=timezone(timedelta(hours=5)))  # UTC+5 zone
+# %d day  %m month  %Y year  %H hours  %M minutes  %S seconds</code></pre>
+</div>
+</div>
+</section>
+<section class="section" id="csv" aria-labelledby="csv-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="csv-title">CSV</h2>
+<p>More in the section <a href="csv.html">“CSV and tables”</a>. Open files with <code>newline=""</code>.</p>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>csv_demo.py</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>import csv
+
+with open("data.csv", "w", encoding="utf-8", newline="") as file:
+    writer = csv.DictWriter(file, fieldnames=["name", "score"])
+    writer.writeheader()                          # header row
+    writer.writerow({"name": "Ayan", "score": 87})
+
+with open("data.csv", encoding="utf-8", newline="") as file:
+    for row in csv.DictReader(file):              # row → dictionary
+        print(row["name"], int(row["score"]))     # values are strings
+
+# for Excel: delimiter=";" and encoding="utf-8-sig"</code></pre>
+</div>
+</div>
+</section>
 <section class="section" id="git" aria-labelledby="git-title">
 <div class="container">
 <div class="section-head reveal">
@@ -456,7 +512,7 @@ git revert abc1234</code></pre>
       <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
       <div class="footer-links">
         <div><strong>Start</strong><ul><li><a href="start.html">Python from scratch</a></li><li><a href="html-css.html">HTML and CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="playground.html">Sandbox</a></li></ul></div>
-        <div><strong>Understand</strong><ul><li><a href="about.html">About Python</a></li><li><a href="idioms.html">Python idioms</a></li><li><a href="types.html">Type hints</a></li><li><a href="async.html">Async</a></li><li><a href="regex.html">Regular expressions</a></li><li><a href="csv.html">CSV and tables</a></li><li><a href="frameworks.html">Frameworks</a></li><li><a href="databases.html">Databases</a></li><li><a href="templates.html">Templates and forms</a></li><li><a href="auth.html">Authentication</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Debugging</a></li><li><a href="testing.html">Testing</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Understand</strong><ul><li><a href="about.html">About Python</a></li><li><a href="idioms.html">Python idioms</a></li><li><a href="generators.html">Generators</a></li><li><a href="types.html">Type hints</a></li><li><a href="async.html">Async</a></li><li><a href="regex.html">Regular expressions</a></li><li><a href="dates.html">Dates and times</a></li><li><a href="csv.html">CSV and tables</a></li><li><a href="frameworks.html">Frameworks</a></li><li><a href="databases.html">Databases</a></li><li><a href="templates.html">Templates and forms</a></li><li><a href="auth.html">Authentication</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Debugging</a></li><li><a href="testing.html">Testing</a></li><li><a href="git.html">Git</a></li></ul></div>
         <div><strong>Build</strong><ul><li><a href="setup.html">Setting up your computer</a></li><li><a href="project.html">First project</a></li><li><a href="django-next.html">Django next steps</a></li><li><a href="fastapi.html">API with FastAPI</a></li><li><a href="telegram-bot.html">Telegram bot</a></li><li><a href="requests.html">External APIs</a></li><li><a href="parser.html">Web scraper</a></li><li><a href="project2.html">Second project</a></li><li><a href="deploy.html">Deployment</a></li></ul></div>
         <div><strong>Practice</strong><ul><li><a href="practice.html">Exercises</a></li><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="exam.html">Final test</a></li></ul></div>
         <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>

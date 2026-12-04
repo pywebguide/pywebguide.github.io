@@ -1,0 +1,514 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из dates.html. Правьте tools/i18n/kk.json, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python-дағы күн мен уақыт: datetime модулі — PyWeb Guide</title>
+  <meta name="description" content="Жаңадан бастаушыларға datetime модулі: date және datetime, timedelta арқылы айырма, strftime арқылы шығару, жолдан оқу, жас, мерзім және уақыт белдеулері.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/dates.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/dates.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/dates.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/dates.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/dates.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python-дағы күн мен уақыт: datetime модулі">
+  <meta property="og:description" content="Жаңадан бастаушыларға datetime модулі: date және datetime, timedelta арқылы айырма, strftime арқылы шығару, жолдан оқу, жас, мерзім және уақыт белдеулері.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/dates.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/dates.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Күн мен уақыт — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/dates.png">
+  <meta name="twitter:image:alt" content="Күн мен уақыт — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/dates.html#resource",
+     "name": "Python-дағы күн мен уақыт",
+     "description": "Жаңадан бастаушыларға datetime модулі: date және datetime, timedelta арқылы айырма, strftime арқылы шығару, жолдан оқу, жас, мерзім және уақыт белдеулері.",
+     "url": "https://pywebguide.github.io/kk/dates.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Сабақ",
+     "timeRequired": "PT20M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/kk/dates.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/dates.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Күн мен уақыт",
+       "item": "https://pywebguide.github.io/kk/dates.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/kk/dates.html#faq",
+     "url": "https://pywebguide.github.io/kk/dates.html",
+     "inLanguage": "kk",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "TypeError: unsupported operand type(s) for -: 'str' and 'datetime.date'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Бір «күн» шын мәнінде жол болып тұр. Алдымен оны күнге айналдырыңыз: date.fromisoformat(text) немесе datetime.strptime(text, \"%d.%m.%Y\")."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "ValueError: time data '25/12/2026' does not match format '%d.%m.%Y'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Үлгі жолға сәйкес келмейді: жолда қиғаш сызықтар, ал үлгіде нүктелер. Үлгіні \"%d/%m/%Y\" деп түзетіңіз."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "%m мен %M шатастырылған",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "%m — ай, %M — минут. \"%d.%M.%Y\" үлгісі 09:05 үшін 04.05.2026 береді: айдың орнына минут."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "2026-05-01 орнына 2026-01-05 күні",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "date(жыл, ай, күн) ішінде рет әрқашан осындай. date(2026, 1, 5) — бұл 5 қаңтар."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="pink" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="idioms.html">Python тәсілдері</a></li>
+              <li><a href="generators.html">Генераторлар</a></li>
+              <li><a href="types.html">Түр аннотациялары</a></li>
+              <li><a href="async.html">Асинхрондылық</a></li>
+              <li><a href="regex.html">Тұрақты өрнектер</a></li>
+              <li><a href="dates.html" aria-current="page">Күн мен уақыт</a></li>
+              <li><a href="csv.html">CSV және кестелер</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Қате іздеу</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Сыртқы API</a></li>
+              <li><a href="parser.html">Сайт парсері</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../dates.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="dates.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/dates.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Навигациялық тізбек">
+          <a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <span>Күн мен уақыт</span>
+        </nav>
+        <h1>Python-дағы күн мен уақыт</h1>
+        <p class="lead">
+          Тапсыру мерзімдері, туған күндер, тапсырыс уақыты, «3 күннен кейін» және «266 күн қалды» — мұның бәрі <code>datetime</code> модулі. Мұнда: күнді қалай жасау, айырманы есептеу, әдеттегі <code>04.12.2026</code> түрінде шығару, күнді жолдан оқу және уақыт белдеулерінде шатаспау. Шамамен 20 минут.
+        </p>
+        <p class="note"><a href="start-4.html#lesson-modules">«Модульдер»</a> сабағы көмектеседі. Шығыс өзгермеуі үшін мысалдарда күндер нақты берілген. Ағымдағы күн мен уақытты <code>date.today()</code> және <code>datetime.now()</code> береді.</p>
+
+        <nav class="page-toc" aria-label="Бет мазмұны">
+          <a href="#create">Күн жасау</a> <a href="#delta">Айырма және жылжыту</a> <a href="#format">Шығару</a> <a href="#parse">Жолдан оқу</a> <a href="#practice">Жас және мерзімдер</a> <a href="#tz">Уақыт белдеулері</a> <a href="#errors">Жиі қателер</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="create" aria-labelledby="create-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="create-title">date және datetime</h2>
+            <p><code>date</code> — тек күн: жыл, ай, күн. <code>datetime</code> — күн мен уақыт бірге. Аргументтер әрқашан үлкеннен кішіге қарай жүреді: жыл, ай, күн, сағат, минут.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Күн және уақыт сәті</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from datetime import date, datetime
+
+birthday = date(2008, 3, 21)
+print(birthday)                 # ЖЖЖЖ-АА-КК пішімі
+print(birthday.year, birthday.month, birthday.day)
+print(birthday.weekday())       # 0 — дүйсенбі, 6 — жексенбі
+
+meeting = datetime(2026, 12, 25, 18, 30)
+print(meeting)
+print(meeting.date())            # тек күні
+print(meeting.time())            # тек уақыты</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>print</code> күнді ISO пішімінде көрсетеді: <code>2008-03-21</code> — алдымен жыл. Мұндай күндерді сұрыптау ыңғайлы.</li>
+            <li><code>weekday()</code> апта күндерін нөлден санайды: <code>4</code> — жұма.</li>
+            <li><code>datetime</code>-тан күнді <code>.date()</code> және уақытты <code>.time()</code> бөлек алуға болады.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="delta" aria-labelledby="delta-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="delta-title">Айырма және жылжыту: timedelta</h2>
+            <p>Бір күннен екіншісін алсаңыз, <code>timedelta</code> — уақыт аралығы шығады. Күнге <code>timedelta</code> қоссаңыз, жаңа күн шығады.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Емтиханға дейін неше күн</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from datetime import date, datetime, timedelta
+
+start = date(2026, 9, 1)
+print(start + timedelta(days=100))          # 100 күннен кейін
+
+exam = date(2027, 5, 25)
+left = exam - start                         # күндер айырмасы — timedelta
+print(left, "|", left.days, "күн")
+
+lesson = datetime(2026, 12, 4, 9, 0)
+end = lesson + timedelta(minutes=45)
+print(end.time())
+print(timedelta(hours=1, minutes=30).total_seconds(), "секунд")</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>1 қыркүйектен 100 күн өткенде — <code>2026-12-10</code>: Python әр айда неше күн барын өзі ескерді.</li>
+            <li><code>timedelta</code> ағылшынша басылады: <code>266 days, 0:00:00</code>. Күндер саны — <code>.days</code> ішінде.</li>
+            <li><code>total_seconds()</code> аралықты секундқа айналдырады: бір жарым сағат — <code>5400.0</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="format" aria-labelledby="format-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="format-title">Шығару: strftime</h2>
+            <p><code>strftime</code> күнді үлгі бойынша жолға айналдырады. <code>%</code> белгісінен кейінгі әріп күннің бөлігін білдіреді: <code>%d</code> — күн, <code>%m</code> — ай, <code>%Y</code> — төрт цифрлы жыл, <code>%H</code> — сағат, <code>%M</code> — минут.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Әдеттегі түрдегі күн</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from datetime import datetime
+
+moment = datetime(2026, 12, 4, 9, 5)
+
+print(moment.strftime("%d.%m.%Y"))          # бізде қалай қабылданған
+print(moment.strftime("%d.%m.%Y %H:%M"))
+print(moment.strftime("%Y-%m-%d"))          # файлдар мен дерекқорлар үшін
+print(f"{moment:%H:%M}")                    # пішім тікелей f-жолда
+print(moment.isoformat())
+
+print(moment.strftime("%A, %B"))            # атаулары — ағылшынша
+DAYS = ["дс", "сс", "ср", "бс", "жм", "сб", "жс"]
+print(DAYS[moment.weekday()])               # қазақша атаулар үшін өз тізіміміз</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Күн мен ай нөлмен толықтырылады: <code>04.12.2026</code>, <code>09:05</code>.</li>
+            <li>Сол үлгіні f-жолдың ішінде қос нүктеден кейін тікелей жазуға болады: <code>f"{moment:%H:%M}"</code>.</li>
+            <li><code>%A</code> және <code>%B</code> күн мен айдың атауларын ағылшынша береді. Қазақша атаулар үшін <code>DAYS</code> сияқты өз тізіміңізді жасаған оңай.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="parse" aria-labelledby="parse-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="parse-title">Жолдан оқу: strptime</h2>
+            <p>Формадан, файлдан немесе API-дан күн жол болып келеді. <code>datetime.strptime</code> оны <code>strftime</code> қолданатын үлгімен оқиды. ISO пішімі (<code>2026-12-25</code>) үшін қысқа жолы бар: <code>fromisoformat</code>.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Жол → күн</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from datetime import datetime, date
+
+text = "25.12.2026 18:30"
+moment = datetime.strptime(text, "%d.%m.%Y %H:%M")
+print(moment, type(moment).__name__)
+
+print(date.fromisoformat("2026-12-25"))     # формадан немесе API-дан келген жол
+print(datetime.fromisoformat("2026-12-25T18:30:00"))
+
+try:
+    datetime.strptime("31.02.2026", "%d.%m.%Y")
+except ValueError as error:
+    print("Қате:", error)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Үлгі жолмен дәл сәйкес келуі керек: нүктелер, бос орын, қос нүкте.</li>
+            <li>Жоқ күн (31 ақпан) <code>ValueError</code> береді. Сондықтан пайдаланушыдан келген күндерді <code>try</code> ішінде оқиды.</li>
+            <li>Python 3.14-те қате мәтіні толығырақ: <code>day 31 must be in range 1..28 for month 2 in year 2026</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="practice" aria-labelledby="practice-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="practice-title">Жас және мерзімдер</h2>
+            <p>Екі жиі міндет: толық жасты есептеу және әр мерзімге дейін неше күн қалғанын көрсету.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Жас және мерзімдер тізімі</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from datetime import date
+
+def age(birthday, today):
+    years = today.year - birthday.year
+    if (today.month, today.day) &lt; (birthday.month, birthday.day):
+        years -= 1                          # туған күн әлі келмеді
+    return years
+
+today = date(2026, 12, 4)
+print(age(date(2008, 3, 21), today))
+print(age(date(2008, 12, 25), today))
+
+deadlines = {"Эссе": date(2026, 12, 10), "Жоба": date(2026, 12, 1), "Тест": date(2026, 12, 4)}
+for name, day in sorted(deadlines.items(), key=lambda item: item[1]):
+    days = (day - today).days
+    status = "мерзімі өтті" if days &lt; 0 else "бүгін" if days == 0 else f"{days} күннен кейін"
+    print(f"{name:&lt;8}{day:%d.%m}  {status}")</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Жас — жай ғана жылдар айырмасы емес: туған күн биыл әлі келмесе, бірді аламыз. <code>(ай, күн)</code> кортеждері ретімен салыстырылады.</li>
+            <li>Мерзімдер <a href="idioms.html">«Python тәсілдері»</a> бетіндегідей <code>key</code> арқылы күн бойынша сұрыпталған.</li>
+            <li>Күндер саны теріс болса, мерзім өтіп кеткен.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="tz" aria-labelledby="tz-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="tz-title">Уақыт белдеулері</h2>
+            <p>Уақыт белдеуі жоқ <code>datetime</code> «аңғал» деп аталады: Python бұл уақыттың қай қалаға қатысты екенін білмейді. Пайдаланушылары әр қаладан келетін сайтта уақытты UTC бойынша сақтап, пайдаланушының белдеуінде көрсетеді.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>UTC+5 және UTC</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from datetime import datetime, timedelta, timezone
+
+almaty = timezone(timedelta(hours=5))           # UTC+5
+moment = datetime(2026, 12, 4, 15, 0, tzinfo=almaty)
+print(moment)
+print(moment.astimezone(timezone.utc))          # UTC бойынша дәл сол сәт
+
+naive = datetime(2026, 12, 4, 15, 0)            # уақыт белдеуінсіз
+print(naive.tzinfo)
+try:
+    print(moment - naive)
+except TypeError as error:
+    print("Қате:", error)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>timezone(timedelta(hours=5))</code> — UTC+5 белдеуі, 2024 жылдың наурызынан бері бүкіл Қазақстан осы белдеуде.</li>
+            <li><code>astimezone(timezone.utc)</code> дәл сол сәтті UTC-ке ауыстырады: Алматыда 15:00 — UTC бойынша 10:00.</li>
+            <li>Аңғал уақыт пен белдеуі бар уақытты бір-бірінен алуға болмайды: Python белдеуді болжамайды және <code>TypeError</code> береді.</li>
+          </ul>
+          <p class="note stack-gap">Қала атауы бойынша белдеулер үшін <code>zoneinfo</code> модулі бар: <code>ZoneInfo("Asia/Almaty")</code>. Windows-та оған <code>tzdata</code> пакеті керек: <code>pip install tzdata</code>. <code>USE_TZ = True</code> қосулы болса, Django уақытты UTC бойынша сақтайды.</p>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Жиі қателер</h2>
+          </div>
+          <div class="panel reveal">
+            <details>
+              <summary>TypeError: unsupported operand type(s) for -: 'str' and 'datetime.date'</summary>
+              <p>Бір «күн» шын мәнінде жол болып тұр. Алдымен оны күнге айналдырыңыз: <code>date.fromisoformat(text)</code> немесе <code>datetime.strptime(text, "%d.%m.%Y")</code>.</p>
+            </details>
+            <details>
+              <summary>ValueError: time data '25/12/2026' does not match format '%d.%m.%Y'</summary>
+              <p>Үлгі жолға сәйкес келмейді: жолда қиғаш сызықтар, ал үлгіде нүктелер. Үлгіні <code>"%d/%m/%Y"</code> деп түзетіңіз.</p>
+            </details>
+            <details>
+              <summary>%m мен %M шатастырылған</summary>
+              <p><code>%m</code> — ай, <code>%M</code> — минут. <code>"%d.%M.%Y"</code> үлгісі 09:05 үшін <code>04.05.2026</code> береді: айдың орнына минут.</p>
+            </details>
+            <details>
+              <summary>2026-05-01 орнына 2026-01-05 күні</summary>
+              <p><code>date(жыл, ай, күн)</code> ішінде рет әрқашан осындай. <code>date(2026, 1, 5)</code> — бұл 5 қаңтар.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Дереккөздер</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/library/datetime.html" rel="noopener">datetime — Basic date and time types</a> — datetime модулі, strftime кодтарының кестесі (ағылшынша).</li>
+            <li><a href="https://docs.python.org/3/library/zoneinfo.html" rel="noopener">zoneinfo — IANA time zone support</a> — атауы бойынша уақыт белдеулері (ағылшынша).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Әрі қарай: CSV және кестелер</h2>
+              <p class="lead cta-lead">Excel-ден тапсырыстар жүктемесін оқып, csv модулімен қорытынды есептеу.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="csv.html">Бөлімді ашу</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="idioms.html">Python тәсілдері</a></li><li><a href="generators.html">Генераторлар</a></li><li><a href="types.html">Түр аннотациялары</a></li><li><a href="async.html">Асинхрондылық</a></li><li><a href="regex.html">Тұрақты өрнектер</a></li><li><a href="dates.html">Күн мен уақыт</a></li><li><a href="csv.html">CSV және кестелер</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Қате іздеу</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Сыртқы API</a></li><li><a href="parser.html">Сайт парсері</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-04">04.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

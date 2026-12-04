@@ -1,0 +1,513 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из dates.html. Правьте tools/i18n/en.json, а не этот файл. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dates and times in Python: the datetime module — PyWeb Guide</title>
+  <meta name="description" content="The datetime module for beginners: date and datetime, date differences with timedelta, formatting with strftime, parsing strings, age, deadlines and time zones.">
+  <link rel="canonical" href="https://pywebguide.github.io/en/dates.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/dates.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/dates.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/dates.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/dates.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Dates and times in Python: the datetime module">
+  <meta property="og:description" content="The datetime module for beginners: date and datetime, date differences with timedelta, formatting with strftime, parsing strings, age, deadlines and time zones.">
+  <meta property="og:url" content="https://pywebguide.github.io/en/dates.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/dates.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Dates and times — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/en/dates.png">
+  <meta name="twitter:image:alt" content="Dates and times — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/en/dates.html#resource",
+     "name": "Dates and times in Python",
+     "description": "The datetime module for beginners: date and datetime, date differences with timedelta, formatting with strftime, parsing strings, age, deadlines and time zones.",
+     "url": "https://pywebguide.github.io/en/dates.html",
+     "inLanguage": "en",
+     "educationalLevel": "Beginner",
+     "learningResourceType": "Lesson",
+     "timeRequired": "PT20M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/en/dates.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/en/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "E. Zhanguzhin",
+      "url": "https://pywebguide.github.io/en/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/en/dates.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Home",
+       "item": "https://pywebguide.github.io/en/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Dates and times",
+       "item": "https://pywebguide.github.io/en/dates.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/en/dates.html#faq",
+     "url": "https://pywebguide.github.io/en/dates.html",
+     "inLanguage": "en",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "TypeError: unsupported operand type(s) for -: 'str' and 'datetime.date'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "One of the “dates” is actually a string. Turn it into a date first: date.fromisoformat(text) or datetime.strptime(text, \"%d.%m.%Y\")."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "ValueError: time data '25/12/2026' does not match format '%d.%m.%Y'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The pattern does not match the string: the string has slashes and the pattern has dots. Change the pattern to \"%d/%m/%Y\"."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "%m and %M mixed up",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "%m is the month, %M is the minutes. The pattern \"%d.%M.%Y\" gives 04.05.2026 for 09:05: minutes instead of the month."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Date 2026-01-05 instead of 2026-05-01",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "In date(year, month, day) the order is always the same. date(2026, 1, 5) is January 5."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="pink" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">From scratch</a></li>
+          <li><a class="nav-link" href="course.html">Full course</a></li>
+          <li><a class="nav-link" href="project.html">First project</a></li>
+          <li><a class="nav-link" href="playground.html">Sandbox</a></li>
+          <li><a class="nav-link" href="glossary.html">Glossary</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">More <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Understand</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">About Python</a></li>
+              <li><a href="idioms.html">Python idioms</a></li>
+              <li><a href="generators.html">Generators</a></li>
+              <li><a href="types.html">Type hints</a></li>
+              <li><a href="async.html">Async</a></li>
+              <li><a href="regex.html">Regular expressions</a></li>
+              <li><a href="dates.html" aria-current="page">Dates and times</a></li>
+              <li><a href="csv.html">CSV and tables</a></li>
+              <li><a href="frameworks.html">Frameworks</a></li>
+              <li><a href="databases.html">Databases</a></li>
+              <li><a href="templates.html">Templates and forms</a></li>
+              <li><a href="auth.html">Authentication</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Debugging</a></li>
+              <li><a href="testing.html">Testing</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Build</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Setting up your computer</a></li>
+              <li><a href="django-next.html">Django next steps</a></li>
+              <li><a href="fastapi.html">API with FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram bot</a></li>
+              <li><a href="requests.html">External APIs</a></li>
+              <li><a href="parser.html">Web scraper</a></li>
+              <li><a href="project2.html">Second project</a></li>
+              <li><a href="deploy.html">Deployment</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Practice</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Exercises</a></li>
+              <li><a href="cheatsheet.html">Cheat sheet</a></li>
+              <li><a href="exam.html">Final test</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Site</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">My progress</a></li>
+              <li><a href="contacts.html">Contact</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Site language">
+            <a href="../dates.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="../kk/dates.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="dates.html" hreflang="en" lang="en" aria-current="true">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Light theme">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a> <span aria-hidden="true">/</span> <span>Dates and times</span>
+        </nav>
+        <h1>Dates and times in Python</h1>
+        <p class="lead">
+          Deadlines, birthdays, order times, “in 3 days” and “266 days left” — all of this is the <code>datetime</code> module. Here you will learn how to create a date, count the difference, print it in the familiar <code>04.12.2026</code> style, read a date from a string and not get lost in time zones. About 20 minutes.
+        </p>
+        <p class="note">The lesson <a href="start-4.html#lesson-modules">“Modules”</a> will help. In the examples the dates are set explicitly so that the output does not change. The current date and time come from <code>date.today()</code> and <code>datetime.now()</code>.</p>
+
+        <nav class="page-toc" aria-label="On this page">
+          <a href="#create">Create a date</a> <a href="#delta">Difference and shift</a> <a href="#format">Output</a> <a href="#parse">Reading from a string</a> <a href="#practice">Age and deadlines</a> <a href="#tz">Time zones</a> <a href="#errors">Common mistakes</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="create" aria-labelledby="create-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="create-title">date and datetime</h2>
+            <p><code>date</code> is only a date: year, month, day. <code>datetime</code> is a date and a time together. The arguments always go from larger to smaller: year, month, day, hours, minutes.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>A date and a moment in time</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>from datetime import date, datetime
+
+birthday = date(2008, 3, 21)
+print(birthday)                 # YYYY-MM-DD format
+print(birthday.year, birthday.month, birthday.day)
+print(birthday.weekday())       # 0 is Monday, 6 is Sunday
+
+meeting = datetime(2026, 12, 25, 18, 30)
+print(meeting)
+print(meeting.date())            # date only
+print(meeting.time())            # time only</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>print</code> shows the date in ISO format: <code>2008-03-21</code>, year first. Dates like this are easy to sort.</li>
+            <li><code>weekday()</code> counts the days of the week from zero: <code>4</code> is Friday.</li>
+            <li>From a <code>datetime</code> you can take the date <code>.date()</code> and the time <code>.time()</code> separately.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="delta" aria-labelledby="delta-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="delta-title">Difference and shift: timedelta</h2>
+            <p>If you subtract one date from another, you get a <code>timedelta</code>, a span of time. If you add a <code>timedelta</code> to a date, you get a new date.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>How many days until the exam</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>from datetime import date, datetime, timedelta
+
+start = date(2026, 9, 1)
+print(start + timedelta(days=100))          # 100 days later
+
+exam = date(2027, 5, 25)
+left = exam - start                         # the difference of dates is a timedelta
+print(left, "|", left.days, "days")
+
+lesson = datetime(2026, 12, 4, 9, 0)
+end = lesson + timedelta(minutes=45)
+print(end.time())
+print(timedelta(hours=1, minutes=30).total_seconds(), "seconds")</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>100 days after September 1 is <code>2026-12-10</code>: Python itself took into account how many days each month has.</li>
+            <li>A <code>timedelta</code> is printed like this: <code>266 days, 0:00:00</code>. The number of days is in <code>.days</code>.</li>
+            <li><code>total_seconds()</code> converts the span to seconds: an hour and a half is <code>5400.0</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="format" aria-labelledby="format-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="format-title">Output: strftime</h2>
+            <p><code>strftime</code> turns a date into a string using a pattern. The letter after <code>%</code> stands for a part of the date: <code>%d</code> is the day, <code>%m</code> the month, <code>%Y</code> the four-digit year, <code>%H</code> the hours, <code>%M</code> the minutes.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>A date in the familiar format</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>from datetime import datetime
+
+moment = datetime(2026, 12, 4, 9, 5)
+
+print(moment.strftime("%d.%m.%Y"))          # the usual local style
+print(moment.strftime("%d.%m.%Y %H:%M"))
+print(moment.strftime("%Y-%m-%d"))          # for files and databases
+print(f"{moment:%H:%M}")                    # format right inside an f-string
+print(moment.isoformat())
+
+print(moment.strftime("%A, %B"))            # names are in English
+DAYS = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"]
+print(DAYS[moment.weekday()])               # your own list of names</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>The day and the month are padded with zero: <code>04.12.2026</code>, <code>09:05</code>.</li>
+            <li>The same pattern can be written right inside an f-string after the colon: <code>f"{moment:%H:%M}"</code>.</li>
+            <li><code>%A</code> and <code>%B</code> give the names of the day and the month in English. For your own names, such as short ones, it is easier to keep a list like <code>DAYS</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="parse" aria-labelledby="parse-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="parse-title">Reading from a string: strptime</h2>
+            <p>A date from a form, a file or an API comes as a string. <code>datetime.strptime</code> reads it using the same pattern as <code>strftime</code>. For the ISO format (<code>2026-12-25</code>) there is a shorter way: <code>fromisoformat</code>.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>String → date</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>from datetime import datetime, date
+
+text = "25.12.2026 18:30"
+moment = datetime.strptime(text, "%d.%m.%Y %H:%M")
+print(moment, type(moment).__name__)
+
+print(date.fromisoformat("2026-12-25"))     # a string from a form or an API
+print(datetime.fromisoformat("2026-12-25T18:30:00"))
+
+try:
+    datetime.strptime("31.02.2026", "%d.%m.%Y")
+except ValueError as error:
+    print("Error:", error)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>The pattern must match the string exactly: dots, space, colon.</li>
+            <li>A date that does not exist (February 31) raises <code>ValueError</code>. That is why dates from users are read inside <code>try</code>.</li>
+            <li>In Python 3.14 the error text is more detailed: <code>day 31 must be in range 1..28 for month 2 in year 2026</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="practice" aria-labelledby="practice-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="practice-title">Age and deadlines</h2>
+            <p>Two common tasks: count a person’s full age and show how many days are left until each deadline.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Age and a list of deadlines</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>from datetime import date
+
+def age(birthday, today):
+    years = today.year - birthday.year
+    if (today.month, today.day) &lt; (birthday.month, birthday.day):
+        years -= 1                          # the birthday has not come yet
+    return years
+
+today = date(2026, 12, 4)
+print(age(date(2008, 3, 21), today))
+print(age(date(2008, 12, 25), today))
+
+deadlines = {"Essay": date(2026, 12, 10), "Project": date(2026, 12, 1), "Test": date(2026, 12, 4)}
+for name, day in sorted(deadlines.items(), key=lambda item: item[1]):
+    days = (day - today).days
+    status = "overdue" if days &lt; 0 else "today" if days == 0 else f"in {days} days"
+    print(f"{name:&lt;8}{day:%d.%m}  {status}")</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Age is not just the difference of years: if the birthday has not come yet this year, subtract one. Tuples <code>(month, day)</code> are compared in order.</li>
+            <li>The deadlines are sorted by date with <code>key</code>, as on the <a href="idioms.html">Python idioms</a> page.</li>
+            <li>A negative number of days means the deadline has passed.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="tz" aria-labelledby="tz-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="tz-title">Time zones</h2>
+            <p>A <code>datetime</code> without a time zone is called “naive”: Python does not know which city the time is for. On a website with users from different cities, time is stored in UTC and shown in the user’s time zone.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>UTC+5 and UTC</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>from datetime import datetime, timedelta, timezone
+
+almaty = timezone(timedelta(hours=5))           # UTC+5
+moment = datetime(2026, 12, 4, 15, 0, tzinfo=almaty)
+print(moment)
+print(moment.astimezone(timezone.utc))          # the same moment in UTC
+
+naive = datetime(2026, 12, 4, 15, 0)            # without a time zone
+print(naive.tzinfo)
+try:
+    print(moment - naive)
+except TypeError as error:
+    print("Error:", error)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>timezone(timedelta(hours=5))</code> is the UTC+5 zone; all of Kazakhstan has lived in it since March 2024.</li>
+            <li><code>astimezone(timezone.utc)</code> converts the same instant to UTC: 15:00 in Almaty is 10:00 UTC.</li>
+            <li>Naive and time-zone-aware times cannot be subtracted from each other: Python does not guess the zone and raises <code>TypeError</code>.</li>
+          </ul>
+          <p class="note stack-gap">For time zones by city name there is the <code>zoneinfo</code> module: <code>ZoneInfo("Asia/Almaty")</code>. On Windows it needs the <code>tzdata</code> package: <code>pip install tzdata</code>. Django stores time in UTC when <code>USE_TZ = True</code> is set.</p>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Common mistakes</h2>
+          </div>
+          <div class="panel reveal">
+            <details>
+              <summary>TypeError: unsupported operand type(s) for -: 'str' and 'datetime.date'</summary>
+              <p>One of the “dates” is actually a string. Turn it into a date first: <code>date.fromisoformat(text)</code> or <code>datetime.strptime(text, "%d.%m.%Y")</code>.</p>
+            </details>
+            <details>
+              <summary>ValueError: time data '25/12/2026' does not match format '%d.%m.%Y'</summary>
+              <p>The pattern does not match the string: the string has slashes and the pattern has dots. Change the pattern to <code>"%d/%m/%Y"</code>.</p>
+            </details>
+            <details>
+              <summary>%m and %M mixed up</summary>
+              <p><code>%m</code> is the month, <code>%M</code> is the minutes. The pattern <code>"%d.%M.%Y"</code> gives <code>04.05.2026</code> for 09:05: minutes instead of the month.</p>
+            </details>
+            <details>
+              <summary>Date 2026-01-05 instead of 2026-05-01</summary>
+              <p>In <code>date(year, month, day)</code> the order is always the same. <code>date(2026, 1, 5)</code> is January 5.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Sources</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/library/datetime.html" rel="noopener">datetime — Basic date and time types</a> — the datetime module and the table of strftime codes.</li>
+            <li><a href="https://docs.python.org/3/library/zoneinfo.html" rel="noopener">zoneinfo — IANA time zone support</a> — time zones by name.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Next: CSV and tables</h2>
+              <p class="lead cta-lead">Read an export of orders from Excel and count the totals with the csv module.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="csv.html">Open the section</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Start</strong><ul><li><a href="start.html">Python from scratch</a></li><li><a href="html-css.html">HTML and CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="playground.html">Sandbox</a></li></ul></div>
+        <div><strong>Understand</strong><ul><li><a href="about.html">About Python</a></li><li><a href="idioms.html">Python idioms</a></li><li><a href="generators.html">Generators</a></li><li><a href="types.html">Type hints</a></li><li><a href="async.html">Async</a></li><li><a href="regex.html">Regular expressions</a></li><li><a href="dates.html">Dates and times</a></li><li><a href="csv.html">CSV and tables</a></li><li><a href="frameworks.html">Frameworks</a></li><li><a href="databases.html">Databases</a></li><li><a href="templates.html">Templates and forms</a></li><li><a href="auth.html">Authentication</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Debugging</a></li><li><a href="testing.html">Testing</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Build</strong><ul><li><a href="setup.html">Setting up your computer</a></li><li><a href="project.html">First project</a></li><li><a href="django-next.html">Django next steps</a></li><li><a href="fastapi.html">API with FastAPI</a></li><li><a href="telegram-bot.html">Telegram bot</a></li><li><a href="requests.html">External APIs</a></li><li><a href="parser.html">Web scraper</a></li><li><a href="project2.html">Second project</a></li><li><a href="deploy.html">Deployment</a></li></ul></div>
+        <div><strong>Practice</strong><ul><li><a href="practice.html">Exercises</a></li><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="exam.html">Final test</a></li></ul></div>
+        <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, a learning project about Python in web development</p>
+      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-04">04.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
+      <p class="note footer-note">This is a learning site. Messages from the form are sent through the public Issues section on GitHub. No GitHub account? <a href="contacts.html#no-github">Write directly</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Back to top">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

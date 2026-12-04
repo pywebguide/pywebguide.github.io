@@ -132,9 +132,9 @@ SECTIONS = [
     {
         "id": "generators",
         "title": {"ru": "Генераторы и итераторы", "kk": "Генераторлар мен итераторлар", "en": "Generators and iterators"},
-        "lead": {"ru": "yield выдаёт данные по одному: так читают большие файлы, постраничные API и длинные потоки, не загружая всё в память.",
-                 "kk": "yield деректерді бір-бірден береді: үлкен файлдарды, бет-беттік API-ді және ұзын ағындарды бәрін жадқа жүктемей осылай оқиды.",
-                 "en": "yield hands out data one piece at a time: this is how big files, paged APIs and long streams are read without loading everything into memory."},
+        "lead": {"ru": "yield выдаёт данные по одному: так читают большие файлы, постраничные API и длинные потоки, не загружая всё в память. Теория — в уроке <a href=\"generators.html\">«Генераторы и итераторы»</a>.",
+                 "kk": "yield деректерді бір-бірден береді: үлкен файлдарды, бет-беттік API-ді және ұзын ағындарды бәрін жадқа жүктемей осылай оқиды. Теориясы — <a href=\"generators.html\">«Генераторлар мен итераторлар»</a> сабағында.",
+                 "en": "yield hands out data one piece at a time: this is how big files, paged APIs and long streams are read without loading everything into memory. Theory — in the lesson <a href=\"generators.html\">“Generators and iterators”</a>."},
         "tasks": ["countdown", "clean_lines", "first_match", "running_total", "batches", "deltas", "all_items", "merge_streams", "walk"],
     },
     {
@@ -148,9 +148,9 @@ SECTIONS = [
     {
         "id": "dates",
         "title": {"ru": "Даты и время", "kk": "Күндер мен уақыт", "en": "Dates and time"},
-        "lead": {"ru": "Возраст, «5 минут назад», часовые пояса и рабочие дни: модуль datetime в задачах, которые есть почти на каждом сайте.",
-                 "kk": "Жас, «5 минут бұрын», уақыт белдеулері және жұмыс күндері: datetime модулі әр сайтта дерлік кездесетін есептерде.",
-                 "en": "Age, “5 minutes ago”, time zones and working days: the datetime module in tasks that almost every site has."},
+        "lead": {"ru": "Возраст, «5 минут назад», часовые пояса и рабочие дни: модуль datetime в задачах, которые есть почти на каждом сайте. Теория — в уроке <a href=\"dates.html\">«Даты и время»</a>.",
+                 "kk": "Жас, «5 минут бұрын», уақыт белдеулері және жұмыс күндері: datetime модулі әр сайтта дерлік кездесетін есептерде. Теориясы — <a href=\"dates.html\">«Күн мен уақыт»</a> сабағында.",
+                 "en": "Age, “5 minutes ago”, time zones and working days: the datetime module in tasks that almost every site has. Theory — in the lesson <a href=\"dates.html\">“Dates and times”</a>."},
         "tasks": ["is_weekend", "human_date", "duration", "age", "time_ago", "to_local", "month_end", "add_workdays", "free_slots"],
     },
     {
