@@ -80,6 +80,14 @@ SECTIONS = [
                  "en": "API responses, links and tables — without the internet: the data is already in a string or a dictionary."},
         "tasks": ["open_titles", "retry", "price", "dig", "collect", "abs_links", "to_csv", "robots", "find_links"],
     },
+    {
+        "id": "classes",
+        "title": {"ru": "Классы и декораторы", "kk": "Кластар және декораторлар", "en": "Classes and decorators"},
+        "lead": {"ru": "Объекты со своими данными и методами, наследование и функции-обёртки — на них построены фреймворки.",
+                 "kk": "Өз деректері мен әдістері бар объектілер, мұрагерлік және орауыш функциялар — фреймворктер солардан құралған.",
+                 "en": "Objects with their own data and methods, inheritance and wrapper functions — frameworks are built on them."},
+        "tasks": ["counter", "task_str", "cart", "account", "shapes", "book", "temperature", "count_calls", "retry_deco"],
+    },
 ]
 
 TASKS = {
@@ -782,6 +790,196 @@ TASKS = {
         "tests": "case('find_links(\\'<p><a href=\"/a\">A</a> <a name=\"b\">B</a> <A HREF=\"/c\">C</A></p>\\')', [\"/a\", \"/c\"], \"Тег без href пропустите; большие буквы в тегах HTMLParser приводит к маленьким\")\n"
                  "case('find_links(\"<p>No links</p>\")', [])\n"
                  "case('find_links(\\'<a href=\"x.html\"><img src=\"i.png\"></a>\\')', [\"x.html\"], \"Нужны только href тегов a, не src картинок\")",
+    },
+    "counter": {
+        "level": "easy",
+        "title": {"ru": "Счётчик посещений"},
+        "text": {"ru": "Напишите класс <code>Counter</code>. У нового объекта атрибут <code>count</code> равен 0. Метод <code>hit()</code> увеличивает счётчик на 1 и возвращает новое значение, метод <code>reset()</code> обнуляет счётчик."},
+        "starter": "class Counter:\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Начальное значение задаётся в <code>__init__(self)</code>: <code>self.count = 0</code>.",
+            "В методе меняйте атрибут через <code>self</code>: <code>self.count += 1</code>, потом <code>return self.count</code>.",
+        ]},
+        "solution": "class Counter:\n    def __init__(self):\n        self.count = 0\n\n    def hit(self):\n        self.count += 1\n        return self.count\n\n    def reset(self):\n        self.count = 0",
+        "tests": "case('(c := Counter()).count', 0, \"В __init__ задайте self.count = 0\")\n"
+                 "case('c.hit()', 1)\n"
+                 "case('c.hit()', 2, \"hit() увеличивает счётчик и возвращает новое значение\")\n"
+                 "case('(c.reset(), c.count)[1]', 0, \"reset() обнуляет счётчик\")\n"
+                 "case('Counter().count', 0, \"У каждого объекта свой счётчик\")",
+    },
+    "task_str": {
+        "level": "easy",
+        "title": {"ru": "Задача в списке"},
+        "text": {"ru": "Напишите класс <code>Task</code>: объект создаётся с названием, <code>done</code> сначала равно <code>False</code>. Метод <code>finish()</code> отмечает задачу выполненной. <code>str(задача)</code> возвращает <code>[ ] Название</code> или <code>[x] Название</code>."},
+        "starter": "class Task:\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "В <code>__init__(self, title)</code> сохраните <code>self.title</code> и <code>self.done = False</code>.",
+            "Что вернёт <code>str(объект)</code>, решает метод <code>__str__(self)</code>.",
+            "Отметку выберите условием: <code>mark = \"x\" if self.done else \" \"</code>.",
+        ]},
+        "solution": "class Task:\n    def __init__(self, title):\n        self.title = title\n        self.done = False\n\n    def finish(self):\n        self.done = True\n\n    def __str__(self):\n        mark = \"x\" if self.done else \" \"\n        return f\"[{mark}] {self.title}\"",
+        "tests": "case('str(Task(\"Flask\"))', \"[ ] Flask\", \"Метод __str__ возвращает строку вида [ ] Название\")\n"
+                 "case('Task(\"SQL\").done', False)\n"
+                 "case('(t := Task(\"Git\"), t.finish(), str(t))[2]', \"[x] Git\", \"finish() ставит done = True\")",
+    },
+    "cart": {
+        "level": "medium",
+        "title": {"ru": "Корзина"},
+        "text": {"ru": "Напишите класс <code>Cart</code>. Метод <code>add(name, price, qty=1)</code> кладёт товар в корзину; если такой товар уже есть, количество складывается. <code>total()</code> возвращает стоимость всей корзины, <code>count()</code> — сколько всего штук в ней."},
+        "starter": "class Cart:\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Храните товары в словаре: <code>self.items = {}</code>, ключ — название, значение — <code>[цена, количество]</code>.",
+            "Если товар уже есть, увеличьте его количество, иначе добавьте новую запись.",
+            "<code>total()</code> — сумма <code>цена * количество</code> по всем товарам, <code>count()</code> — сумма количеств.",
+        ]},
+        "solution": "class Cart:\n    def __init__(self):\n        self.items = {}\n\n    def add(self, name, price, qty=1):\n        if name in self.items:\n            self.items[name][1] += qty\n        else:\n            self.items[name] = [price, qty]\n\n    def total(self):\n        return sum(price * qty for price, qty in self.items.values())\n\n    def count(self):\n        return sum(qty for price, qty in self.items.values())",
+        "tests": "case('(cart := Cart()).total()', 0, \"Пустая корзина стоит 0\")\n"
+                 "case('(cart.add(\"Хлеб\", 200), cart.total())[1]', 200)\n"
+                 "case('(cart.add(\"Молоко\", 450, 2), cart.total())[1]', 1100, \"Цена умножается на количество\")\n"
+                 "case('(cart.add(\"Хлеб\", 200), cart.count())[1]', 4, \"Тот же товар второй раз увеличивает количество\")\n"
+                 "case('cart.total()', 1300)",
+    },
+    "account": {
+        "level": "medium",
+        "title": {"ru": "Счёт без минуса"},
+        "text": {"ru": "Напишите класс <code>Account</code> с атрибутом <code>balance</code> (сначала 0). <code>deposit(amount)</code> пополняет счёт, <code>withdraw(amount)</code> снимает деньги; оба метода возвращают новый баланс. Если сумма не больше нуля или снять нужно больше, чем есть, бросьте <code>ValueError</code>, а баланс не меняйте."},
+        "starter": "class Account:\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Ошибку бросает <code>raise ValueError(\"текст\")</code>. Проверку делайте до изменения баланса.",
+            "В <code>withdraw</code> две проверки: <code>amount &lt;= 0</code> и <code>amount &gt; self.balance</code>.",
+        ]},
+        "solution": "class Account:\n    def __init__(self):\n        self.balance = 0\n\n    def deposit(self, amount):\n        if amount <= 0:\n            raise ValueError(\"amount\")\n        self.balance += amount\n        return self.balance\n\n    def withdraw(self, amount):\n        if amount <= 0 or amount > self.balance:\n            raise ValueError(\"amount\")\n        self.balance -= amount\n        return self.balance",
+        "tests": "def raises(fn):\n"
+                 "    try:\n"
+                 "        fn()\n"
+                 "    except Exception as error:\n"
+                 "        return type(error).__name__\n"
+                 "    return \"no error\"\n"
+                 "case('(a := Account()).balance', 0)\n"
+                 "case('a.deposit(1000)', 1000, \"deposit возвращает новый баланс\")\n"
+                 "case('a.withdraw(300)', 700)\n"
+                 "case('raises(lambda: a.withdraw(5000))', \"ValueError\", \"Снять больше, чем есть, нельзя: raise ValueError(...)\")\n"
+                 "case('raises(lambda: a.deposit(0))', \"ValueError\", \"Сумма должна быть больше нуля\")\n"
+                 "case('a.balance', 700, \"После ошибки баланс не меняется\")",
+    },
+    "shapes": {
+        "level": "medium",
+        "title": {"ru": "Фигуры и наследование"},
+        "text": {"ru": "Класс <code>Shape</code> уже готов. Допишите <code>Rect(width, height)</code> — наследника <code>Shape</code> с названием <code>прямоугольник</code> и площадью <code>width * height</code>, и <code>Square(side)</code> — наследника <code>Rect</code> с названием <code>квадрат</code>. Метод <code>describe()</code> переписывать не нужно."},
+        "starter": "class Shape:\n    name = \"фигура\"\n\n    def area(self):\n        return 0\n\n    def describe(self):\n        return f\"{self.name}, площадь {self.area()}\"\n\n\n# ваш код: классы Rect и Square",
+        "hints": {"ru": [
+            "Наследника объявляют так: <code>class Rect(Shape):</code>. Название — атрибут класса: <code>name = \"прямоугольник\"</code>.",
+            "Свой <code>area(self)</code> в <code>Rect</code> заменит метод из <code>Shape</code>.",
+            "Квадрат — прямоугольник с равными сторонами: в <code>Square.__init__</code> вызовите <code>super().__init__(side, side)</code>.",
+        ]},
+        "solution": "class Shape:\n    name = \"фигура\"\n\n    def area(self):\n        return 0\n\n    def describe(self):\n        return f\"{self.name}, площадь {self.area()}\"\n\n\nclass Rect(Shape):\n    name = \"прямоугольник\"\n\n    def __init__(self, width, height):\n        self.width = width\n        self.height = height\n\n    def area(self):\n        return self.width * self.height\n\n\nclass Square(Rect):\n    name = \"квадрат\"\n\n    def __init__(self, side):\n        super().__init__(side, side)",
+        "tests": "case('Rect(2, 3).area()', 6)\n"
+                 "case('Rect(2, 3).describe()', \"прямоугольник, площадь 6\", \"describe() возьмёт name и area() из вашего класса\")\n"
+                 "case('Square(4).area()', 16, \"Square(4) — прямоугольник 4 на 4\")\n"
+                 "case('isinstance(Square(1), Rect)', True, \"Square наследует Rect: class Square(Rect)\")\n"
+                 "case('Square(3).describe()', \"квадрат, площадь 9\")",
+    },
+    "book": {
+        "level": "medium",
+        "title": {"ru": "Карточка книги"},
+        "text": {"ru": "Сделайте <code>Book</code> датаклассом с полями <code>title</code>, <code>price</code> и <code>tags</code> (по умолчанию пустой список, у каждой книги свой). Добавьте метод <code>discounted(percent)</code>: цена со скидкой, целое число."},
+        "starter": "from dataclasses import dataclass, field\n\n# ваш код: класс Book",
+        "hints": {"ru": [
+            "Над классом поставьте <code>@dataclass</code> и перечислите поля с типами: <code>title: str</code>, <code>price: int</code>.",
+            "Список по умолчанию задают так: <code>tags: list = field(default_factory=list)</code> — иначе он будет общий у всех книг.",
+            "Скидка: <code>self.price * (100 - percent) // 100</code>.",
+        ]},
+        "solution": "from dataclasses import dataclass, field\n\n\n@dataclass\nclass Book:\n    title: str\n    price: int\n    tags: list = field(default_factory=list)\n\n    def discounted(self, percent):\n        return self.price * (100 - percent) // 100",
+        "tests": "case('Book(\"Python\", 4500) == Book(\"Python\", 4500)', True, \"Датакласс сам сравнивает объекты по полям\")\n"
+                 "case('repr(Book(\"Git\", 2100))', \"Book(title='Git', price=2100, tags=[])\")\n"
+                 "case('(b := Book(\"SQL\", 2800), b.tags.append(\"db\"), Book(\"Flask\", 3900).tags)[2]', [], \"У каждой книги свой список: field(default_factory=list)\")\n"
+                 "case('Book(\"Python\", 4500).discounted(10)', 4050)",
+    },
+    "temperature": {
+        "level": "medium",
+        "title": {"ru": "Свойство с проверкой"},
+        "text": {"ru": "Напишите класс <code>Temperature(celsius)</code>. Свойство <code>celsius</code> можно читать и менять, но значение ниже <code>-273.15</code> вызывает <code>ValueError</code>. Свойство <code>fahrenheit</code> только читается: <code>celsius * 9 / 5 + 32</code>."},
+        "starter": "class Temperature:\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Значение храните в «внутреннем» атрибуте <code>self._celsius</code>, а читайте через <code>@property def celsius(self)</code>.",
+            "Изменение перехватывает <code>@celsius.setter</code>: в нём проверка и <code>raise ValueError</code>. В <code>__init__</code> пишите <code>self.celsius = celsius</code> — тогда проверка сработает и при создании.",
+            "<code>fahrenheit</code> — второй <code>@property</code> без setter.",
+        ]},
+        "solution": "class Temperature:\n    def __init__(self, celsius):\n        self.celsius = celsius\n\n    @property\n    def celsius(self):\n        return self._celsius\n\n    @celsius.setter\n    def celsius(self, value):\n        if value < -273.15:\n            raise ValueError(\"below absolute zero\")\n        self._celsius = value\n\n    @property\n    def fahrenheit(self):\n        return self.celsius * 9 / 5 + 32",
+        "tests": "def raises(fn):\n"
+                 "    try:\n"
+                 "        fn()\n"
+                 "    except Exception as error:\n"
+                 "        return type(error).__name__\n"
+                 "    return \"no error\"\n"
+                 "case('Temperature(100).fahrenheit', 212.0)\n"
+                 "case('(t := Temperature(0)).celsius', 0)\n"
+                 "case('(setattr(t, \"celsius\", 25), t.fahrenheit)[1]', 77.0, \"После изменения celsius fahrenheit считается заново\")\n"
+                 "case('raises(lambda: Temperature(-300))', \"ValueError\", \"Проверка нужна и при создании объекта\")\n"
+                 "case('raises(lambda: setattr(t, \"celsius\", -500))', \"ValueError\", \"Проверку делает setter свойства\")\n"
+                 "case('t.celsius', 25, \"После ошибки значение не меняется\")",
+    },
+    "count_calls": {
+        "level": "hard",
+        "title": {"ru": "Сколько раз вызвали"},
+        "text": {"ru": "Напишите декоратор <code>count_calls</code>. Обёрнутая функция работает как раньше, но у неё есть атрибут <code>calls</code> — сколько раз её вызвали. Имя функции (<code>__name__</code>) должно сохраниться."},
+        "starter": "import functools\n\ndef count_calls(func):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Внутри декоратора объявите <code>wrapper(*args, **kwargs)</code>: она увеличивает счётчик и возвращает <code>func(*args, **kwargs)</code>.",
+            "Атрибут можно повесить прямо на функцию: <code>wrapper.calls = 0</code> до <code>return wrapper</code>, а внутри — <code>wrapper.calls += 1</code>.",
+            "Имя сохраняет <code>@functools.wraps(func)</code> над <code>def wrapper</code>.",
+        ]},
+        "solution": "import functools\n\ndef count_calls(func):\n    @functools.wraps(func)\n    def wrapper(*args, **kwargs):\n        wrapper.calls += 1\n        return func(*args, **kwargs)\n\n    wrapper.calls = 0\n    return wrapper",
+        "tests": "@count_calls\n"
+                 "def shout(word):\n"
+                 "    return word.upper()\n"
+                 "\n"
+                 "case('shout.calls', 0, \"Счётчик начинается с нуля: wrapper.calls = 0\")\n"
+                 "case('shout(\"hi\")', \"HI\", \"Обёртка должна вернуть результат функции\")\n"
+                 "case('(shout(\"ok\"), shout.calls)[1]', 2)\n"
+                 "case('shout.__name__', \"shout\", \"Имя функции сохраняет @functools.wraps(func)\")",
+    },
+    "retry_deco": {
+        "level": "hard",
+        "title": {"ru": "Повтор при сбое сети"},
+        "text": {"ru": "Напишите декоратор с параметром <code>retry(times)</code>. Если функция бросила <code>ConnectionError</code>, её нужно вызвать снова, всего не больше <code>times</code> раз. Если все попытки неудачны, пробросьте последнюю ошибку. Другие ошибки не повторяйте."},
+        "starter": "import functools\n\ndef retry(times):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Декоратор с параметром — три вложенные функции: <code>retry(times)</code> возвращает <code>decorator(func)</code>, а тот — <code>wrapper(*args, **kwargs)</code>.",
+            "В <code>wrapper</code> цикл <code>for attempt in range(times):</code>, внутри <code>try: return func(*args, **kwargs)</code> и <code>except ConnectionError</code>.",
+            "На последней попытке ошибку не глотайте: <code>if attempt == times - 1: raise</code>.",
+        ]},
+        "solution": "import functools\n\ndef retry(times):\n    def decorator(func):\n        @functools.wraps(func)\n        def wrapper(*args, **kwargs):\n            for attempt in range(times):\n                try:\n                    return func(*args, **kwargs)\n                except ConnectionError:\n                    if attempt == times - 1:\n                        raise\n        return wrapper\n    return decorator",
+        "tests": "def raises(fn):\n"
+                 "    try:\n"
+                 "        fn()\n"
+                 "    except Exception as error:\n"
+                 "        return type(error).__name__\n"
+                 "    return \"no error\"\n"
+                 "attempts = []\n"
+                 "\n"
+                 "@retry(3)\n"
+                 "def flaky():\n"
+                 "    attempts.append(1)\n"
+                 "    if len(attempts) < 3:\n"
+                 "        raise ConnectionError(\"offline\")\n"
+                 "    return \"ok\"\n"
+                 "\n"
+                 "calls = []\n"
+                 "\n"
+                 "@retry(5)\n"
+                 "def bad():\n"
+                 "    calls.append(1)\n"
+                 "    raise ValueError(\"bad data\")\n"
+                 "\n"
+                 "@retry(2)\n"
+                 "def down():\n"
+                 "    raise ConnectionError(\"offline\")\n"
+                 "\n"
+                 "case('flaky()', \"ok\", \"Функция упала два раза, третья попытка удачна\")\n"
+                 "case('len(attempts)', 3)\n"
+                 "case('raises(down)', \"ConnectionError\", \"Когда попытки кончились, пробросьте ошибку дальше: raise\")\n"
+                 "case('(raises(bad), len(calls))', (\"ValueError\", 1), \"Другие ошибки повторять не нужно — ловите только ConnectionError\")",
     },
 }
 

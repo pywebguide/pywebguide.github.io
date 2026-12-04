@@ -412,6 +412,85 @@
      "<code>attrs</code> — <code>(атау, мән)</code> жұптарының тізімі, одан сөздікті <code>dict(attrs)</code> жасайды. Тегтер мен атрибуттардың атаулары кіші әріппен келеді.",
      "Сілтемелерді объект ішіндегі тізімге жинаңыз: <code>__init__</code> ішінде <code>self.links = []</code> (<code>super().__init__()</code> ұмытпаңыз), содан кейін <code>parser.feed(html)</code>."
     ]
+   },
+   "counter": {
+    "title": "Кірулер санауышы",
+    "text": "<code>Counter</code> класын жазыңыз. Жаңа объектінің <code>count</code> атрибуты 0-ге тең. <code>hit()</code> әдісі санауышты 1-ге арттырып, жаңа мәнді қайтарады, <code>reset()</code> әдісі санауышты нөлге түсіреді.",
+    "hints": [
+     "Бастапқы мән <code>__init__(self)</code> ішінде беріледі: <code>self.count = 0</code>.",
+     "Әдісте атрибутты <code>self</code> арқылы өзгертіңіз: <code>self.count += 1</code>, содан кейін <code>return self.count</code>."
+    ]
+   },
+   "task_str": {
+    "title": "Тізімдегі тапсырма",
+    "text": "<code>Task</code> класын жазыңыз: объект атаумен жасалады, <code>done</code> басында <code>False</code>. <code>finish()</code> әдісі тапсырманы орындалды деп белгілейді. <code>str(тапсырма)</code> <code>[ ] Атауы</code> немесе <code>[x] Атауы</code> қайтарады.",
+    "hints": [
+     "<code>__init__(self, title)</code> ішінде <code>self.title</code> және <code>self.done = False</code> сақтаңыз.",
+     "<code>str(объект)</code> нені қайтаратынын <code>__str__(self)</code> әдісі шешеді.",
+     "Белгіні шартпен таңдаңыз: <code>mark = \"x\" if self.done else \" \"</code>."
+    ]
+   },
+   "cart": {
+    "title": "Себет",
+    "text": "<code>Cart</code> класын жазыңыз. <code>add(name, price, qty=1)</code> әдісі тауарды себетке салады; мұндай тауар бұрыннан болса, саны қосылады. <code>total()</code> бүкіл себеттің құнын, <code>count()</code> — ондағы барлық дана санын қайтарады.",
+    "hints": [
+     "Тауарларды сөздікте сақтаңыз: <code>self.items = {}</code>, кілт — атауы, мән — <code>[баға, саны]</code>.",
+     "Тауар бұрыннан болса, оның санын арттырыңыз, әйтпесе жаңа жазба қосыңыз.",
+     "<code>total()</code> — барлық тауар бойынша <code>баға * саны</code> қосындысы, <code>count()</code> — сандардың қосындысы."
+    ]
+   },
+   "account": {
+    "title": "Минусқа түспейтін шот",
+    "text": "<code>balance</code> атрибуты бар (басында 0) <code>Account</code> класын жазыңыз. <code>deposit(amount)</code> шотты толтырады, <code>withdraw(amount)</code> ақша алады; екі әдіс те жаңа балансты қайтарады. Сома нөлден үлкен болмаса немесе бар ақшадан көп алу керек болса, <code>ValueError</code> лақтырыңыз, ал балансты өзгертпеңіз.",
+    "hints": [
+     "Қатені <code>raise ValueError(\"мәтін\")</code> лақтырады. Тексеруді баланс өзгермей тұрып жасаңыз.",
+     "<code>withdraw</code> ішінде екі тексеру бар: <code>amount &lt;= 0</code> және <code>amount &gt; self.balance</code>."
+    ]
+   },
+   "shapes": {
+    "title": "Пішіндер және мұрагерлік",
+    "text": "<code>Shape</code> класы дайын. <code>Rect(width, height)</code> — <code>тіктөртбұрыш</code> атауы бар және ауданы <code>width * height</code> болатын <code>Shape</code> мұрагерін, және <code>Square(side)</code> — <code>шаршы</code> атауы бар <code>Rect</code> мұрагерін жазыңыз. <code>describe()</code> әдісін қайта жазудың керегі жоқ.",
+    "hints": [
+     "Мұрагер былай жарияланады: <code>class Rect(Shape):</code>. Атауы — класс атрибуты: <code>name = \"тіктөртбұрыш\"</code>.",
+     "<code>Rect</code> ішіндегі өз <code>area(self)</code> әдісіңіз <code>Shape</code> әдісін алмастырады.",
+     "Шаршы — қабырғалары тең тіктөртбұрыш: <code>Square.__init__</code> ішінде <code>super().__init__(side, side)</code> шақырыңыз."
+    ]
+   },
+   "book": {
+    "title": "Кітап карточкасы",
+    "text": "<code>Book</code> класын <code>title</code>, <code>price</code> және <code>tags</code> өрістері бар датакласс етіңіз (<code>tags</code> әдепкіде бос тізім, әр кітапта өзінікі). <code>discounted(percent)</code> әдісін қосыңыз: жеңілдіктен кейінгі баға, бүтін сан.",
+    "hints": [
+     "Класс үстіне <code>@dataclass</code> қойып, өрістерді түрлерімен жазыңыз: <code>title: str</code>, <code>price: int</code>.",
+     "Әдепкі тізім былай беріледі: <code>tags: list = field(default_factory=list)</code> — әйтпесе ол барлық кітапқа ортақ болады.",
+     "Жеңілдік: <code>self.price * (100 - percent) // 100</code>."
+    ]
+   },
+   "temperature": {
+    "title": "Тексерісі бар қасиет",
+    "text": "<code>Temperature(celsius)</code> класын жазыңыз. <code>celsius</code> қасиетін оқуға және өзгертуге болады, бірақ <code>-273.15</code>-тен төмен мән <code>ValueError</code> тудырады. <code>fahrenheit</code> қасиеті тек оқылады: <code>celsius * 9 / 5 + 32</code>.",
+    "hints": [
+     "Мәнді «ішкі» <code>self._celsius</code> атрибутында сақтап, <code>@property def celsius(self)</code> арқылы оқыңыз.",
+     "Өзгертуді <code>@celsius.setter</code> ұстайды: тексеру мен <code>raise ValueError</code> соның ішінде. <code>__init__</code> ішінде <code>self.celsius = celsius</code> деп жазыңыз — сонда тексеру объект жасалғанда да істейді.",
+     "<code>fahrenheit</code> — setter-і жоқ екінші <code>@property</code>."
+    ]
+   },
+   "count_calls": {
+    "title": "Неше рет шақырылды",
+    "text": "<code>count_calls</code> декораторын жазыңыз. Оралған функция бұрынғыдай жұмыс істейді, бірақ оның <code>calls</code> атрибуты бар — ол неше рет шақырылғаны. Функция аты (<code>__name__</code>) сақталуы керек.",
+    "hints": [
+     "Декоратор ішінде <code>wrapper(*args, **kwargs)</code> жариялаңыз: ол санауышты арттырып, <code>func(*args, **kwargs)</code> қайтарады.",
+     "Атрибутты тікелей функцияға қоюға болады: <code>return wrapper</code> алдында <code>wrapper.calls = 0</code>, ал ішінде — <code>wrapper.calls += 1</code>.",
+     "Атты <code>def wrapper</code> үстіндегі <code>@functools.wraps(func)</code> сақтайды."
+    ]
+   },
+   "retry_deco": {
+    "title": "Желі ақауында қайталау",
+    "text": "<code>retry(times)</code> параметрі бар декораторды жазыңыз. Функция <code>ConnectionError</code> лақтырса, оны қайта шақыру керек, барлығы <code>times</code> реттен аспай. Барлық әрекет сәтсіз болса, соңғы қатені әрі қарай жіберіңіз. Басқа қателерді қайталамаңыз.",
+    "hints": [
+     "Параметрі бар декоратор — үш кірістірілген функция: <code>retry(times)</code> <code>decorator(func)</code> қайтарады, ал ол — <code>wrapper(*args, **kwargs)</code>.",
+     "<code>wrapper</code> ішінде <code>for attempt in range(times):</code> циклі, оның ішінде <code>try: return func(*args, **kwargs)</code> және <code>except ConnectionError</code>.",
+     "Соңғы әрекетте қатені жұтпаңыз: <code>if attempt == times - 1: raise</code>."
+    ]
    }
   },
   "code": [
@@ -770,6 +849,158 @@
    [
     "\"Якоря, почту и пустые ссылки нужно пропустить\"",
     "\"Якорьлерді, поштаны және бос сілтемелерді өткізіп жіберу керек\""
+   ],
+   [
+    "\"В __init__ задайте self.count = 0\"",
+    "\"__init__ ішінде self.count = 0 деп қойыңыз\""
+   ],
+   [
+    "\"hit() увеличивает счётчик и возвращает новое значение\"",
+    "\"hit() санауышты арттырып, жаңа мәнді қайтарады\""
+   ],
+   [
+    "\"reset() обнуляет счётчик\"",
+    "\"reset() санауышты нөлге түсіреді\""
+   ],
+   [
+    "\"У каждого объекта свой счётчик\"",
+    "\"Әр объектінің өз санауышы бар\""
+   ],
+   [
+    "\"Метод __str__ возвращает строку вида [ ] Название\"",
+    "\"__str__ әдісі [ ] Атауы түріндегі жолды қайтарады\""
+   ],
+   [
+    "\"finish() ставит done = True\"",
+    "\"finish() done = True деп қояды\""
+   ],
+   [
+    "\"Пустая корзина стоит 0\"",
+    "\"Бос себеттің құны 0\""
+   ],
+   [
+    "\"Хлеб\"",
+    "\"Нан\""
+   ],
+   [
+    "\"Молоко\"",
+    "\"Сүт\""
+   ],
+   [
+    "\"Цена умножается на количество\"",
+    "\"Баға санға көбейтіледі\""
+   ],
+   [
+    "\"Тот же товар второй раз увеличивает количество\"",
+    "\"Сол тауар екінші рет қосылса, саны артады\""
+   ],
+   [
+    "\"deposit возвращает новый баланс\"",
+    "\"deposit жаңа балансты қайтарады\""
+   ],
+   [
+    "\"Снять больше, чем есть, нельзя: raise ValueError(...)\"",
+    "\"Бар ақшадан көп алуға болмайды: raise ValueError(...)\""
+   ],
+   [
+    "\"Сумма должна быть больше нуля\"",
+    "\"Сома нөлден үлкен болуы керек\""
+   ],
+   [
+    "\"После ошибки баланс не меняется\"",
+    "\"Қатеден кейін баланс өзгермейді\""
+   ],
+   [
+    "\"фигура\"",
+    "\"пішін\""
+   ],
+   [
+    "\"{self.name}, площадь {self.area()}\"",
+    "\"{self.name}, ауданы {self.area()}\""
+   ],
+   [
+    ": классы Rect и Square",
+    ": Rect және Square кластары"
+   ],
+   [
+    "\"прямоугольник\"",
+    "\"тіктөртбұрыш\""
+   ],
+   [
+    "\"квадрат\"",
+    "\"шаршы\""
+   ],
+   [
+    "\"прямоугольник, площадь 6\"",
+    "\"тіктөртбұрыш, ауданы 6\""
+   ],
+   [
+    "\"describe() возьмёт name и area() из вашего класса\"",
+    "\"describe() name мен area() мәндерін сіздің класыңыздан алады\""
+   ],
+   [
+    "\"Square(4) — прямоугольник 4 на 4\"",
+    "\"Square(4) — 4-ке 4 тіктөртбұрыш\""
+   ],
+   [
+    "\"Square наследует Rect: class Square(Rect)\"",
+    "\"Square Rect-тен мұра алады: class Square(Rect)\""
+   ],
+   [
+    "\"квадрат, площадь 9\"",
+    "\"шаршы, ауданы 9\""
+   ],
+   [
+    ": класс Book",
+    ": Book класы"
+   ],
+   [
+    "\"Датакласс сам сравнивает объекты по полям\"",
+    "\"Датакласс объектілерді өрістері бойынша өзі салыстырады\""
+   ],
+   [
+    "\"У каждой книги свой список: field(default_factory=list)\"",
+    "\"Әр кітаптың өз тізімі бар: field(default_factory=list)\""
+   ],
+   [
+    "\"После изменения celsius fahrenheit считается заново\"",
+    "\"celsius өзгергеннен кейін fahrenheit қайта есептеледі\""
+   ],
+   [
+    "\"Проверка нужна и при создании объекта\"",
+    "\"Тексеру объект жасалғанда да керек\""
+   ],
+   [
+    "\"Проверку делает setter свойства\"",
+    "\"Тексеруді қасиеттің setter-і жасайды\""
+   ],
+   [
+    "\"После ошибки значение не меняется\"",
+    "\"Қатеден кейін мән өзгермейді\""
+   ],
+   [
+    "\"Счётчик начинается с нуля: wrapper.calls = 0\"",
+    "\"Санауыш нөлден басталады: wrapper.calls = 0\""
+   ],
+   [
+    "\"Обёртка должна вернуть результат функции\"",
+    "\"Орауыш функцияның нәтижесін қайтаруы керек\""
+   ],
+   [
+    "\"Имя функции сохраняет @functools.wraps(func)\"",
+    "\"Функция атын @functools.wraps(func) сақтайды\""
+   ],
+   [
+    "\"Функция упала два раза, третья попытка удачна\"",
+    "\"Функция екі рет құлады, үшінші әрекет сәтті\""
+   ],
+   [
+    "\"Когда попытки кончились, пробросьте ошибку дальше: raise\"",
+    "\"Әрекеттер біткенде қатені әрі қарай жіберіңіз: raise\""
+   ],
+   [
+    "\"Другие ошибки повторять не нужно — ловите только ConnectionError\"",
+    "\"Басқа қателерді қайталаудың керегі жоқ — тек ConnectionError ұстаңыз\""
    ]
   ]
  },
@@ -1186,6 +1417,85 @@
      "<code>attrs</code> is a list of <code>(name, value)</code> pairs, <code>dict(attrs)</code> makes a dictionary from it. Tag and attribute names are already in lower case.",
      "Collect the links in a list inside the object: <code>self.links = []</code> in <code>__init__</code> (do not forget <code>super().__init__()</code>), then <code>parser.feed(html)</code>."
     ]
+   },
+   "counter": {
+    "title": "A visit counter",
+    "text": "Write a <code>Counter</code> class. A new object has a <code>count</code> attribute equal to 0. The <code>hit()</code> method increases the counter by 1 and returns the new value, the <code>reset()</code> method sets the counter back to zero.",
+    "hints": [
+     "The starting value is set in <code>__init__(self)</code>: <code>self.count = 0</code>.",
+     "In a method, change the attribute through <code>self</code>: <code>self.count += 1</code>, then <code>return self.count</code>."
+    ]
+   },
+   "task_str": {
+    "title": "A task in a list",
+    "text": "Write a <code>Task</code> class: an object is created with a title, and <code>done</code> is <code>False</code> at first. The <code>finish()</code> method marks the task as finished. <code>str(task)</code> returns <code>[ ] Title</code> or <code>[x] Title</code>.",
+    "hints": [
+     "In <code>__init__(self, title)</code> save <code>self.title</code> and <code>self.done = False</code>.",
+     "What <code>str(obj)</code> returns is decided by the <code>__str__(self)</code> method.",
+     "Choose the mark with a condition: <code>mark = \"x\" if self.done else \" \"</code>."
+    ]
+   },
+   "cart": {
+    "title": "A cart",
+    "text": "Write a <code>Cart</code> class. The <code>add(name, price, qty=1)</code> method puts an item in the cart; if the item is already there, the quantities add up. <code>total()</code> returns the cost of the whole cart, <code>count()</code> — how many pieces it holds in total.",
+    "hints": [
+     "Keep the items in a dictionary: <code>self.items = {}</code>, the key is the name, the value is <code>[price, quantity]</code>.",
+     "If the item is already there, increase its quantity, otherwise add a new entry.",
+     "<code>total()</code> is the sum of <code>price * quantity</code> over all items, <code>count()</code> is the sum of quantities."
+    ]
+   },
+   "account": {
+    "title": "An account that never goes negative",
+    "text": "Write an <code>Account</code> class with a <code>balance</code> attribute (0 at first). <code>deposit(amount)</code> adds money, <code>withdraw(amount)</code> takes money out; both methods return the new balance. If the amount is not greater than zero or you need to take out more than there is, raise <code>ValueError</code> and leave the balance as it is.",
+    "hints": [
+     "<code>raise ValueError(\"text\")</code> raises an error. Do the check before changing the balance.",
+     "<code>withdraw</code> has two checks: <code>amount &lt;= 0</code> and <code>amount &gt; self.balance</code>."
+    ]
+   },
+   "shapes": {
+    "title": "Shapes and inheritance",
+    "text": "The <code>Shape</code> class is ready. Add <code>Rect(width, height)</code> — a child of <code>Shape</code> named <code>rectangle</code> with the area <code>width * height</code>, and <code>Square(side)</code> — a child of <code>Rect</code> named <code>square</code>. There is no need to rewrite the <code>describe()</code> method.",
+    "hints": [
+     "A child class is declared like this: <code>class Rect(Shape):</code>. The name is a class attribute: <code>name = \"rectangle\"</code>.",
+     "Your own <code>area(self)</code> in <code>Rect</code> replaces the method from <code>Shape</code>.",
+     "A square is a rectangle with equal sides: in <code>Square.__init__</code> call <code>super().__init__(side, side)</code>."
+    ]
+   },
+   "book": {
+    "title": "A book card",
+    "text": "Make <code>Book</code> a dataclass with the fields <code>title</code>, <code>price</code> and <code>tags</code> (an empty list by default, each book with its own). Add a <code>discounted(percent)</code> method: the price after the discount, as a whole number.",
+    "hints": [
+     "Put <code>@dataclass</code> above the class and list the fields with types: <code>title: str</code>, <code>price: int</code>.",
+     "A default list is set like this: <code>tags: list = field(default_factory=list)</code> — otherwise all books share one list.",
+     "The discount: <code>self.price * (100 - percent) // 100</code>."
+    ]
+   },
+   "temperature": {
+    "title": "A property with a check",
+    "text": "Write a <code>Temperature(celsius)</code> class. The <code>celsius</code> property can be read and changed, but a value below <code>-273.15</code> raises <code>ValueError</code>. The <code>fahrenheit</code> property is read-only: <code>celsius * 9 / 5 + 32</code>.",
+    "hints": [
+     "Keep the value in an “internal” attribute <code>self._celsius</code> and read it through <code>@property def celsius(self)</code>.",
+     "<code>@celsius.setter</code> intercepts changes: put the check and <code>raise ValueError</code> in it. In <code>__init__</code> write <code>self.celsius = celsius</code> — then the check also works on creation.",
+     "<code>fahrenheit</code> is a second <code>@property</code> without a setter."
+    ]
+   },
+   "count_calls": {
+    "title": "How many times it was called",
+    "text": "Write a <code>count_calls</code> decorator. The wrapped function works as before, but it has a <code>calls</code> attribute — how many times it has been called. The function’s name (<code>__name__</code>) must be kept.",
+    "hints": [
+     "Inside the decorator declare <code>wrapper(*args, **kwargs)</code>: it increases the counter and returns <code>func(*args, **kwargs)</code>.",
+     "An attribute can be put right on the function: <code>wrapper.calls = 0</code> before <code>return wrapper</code>, and <code>wrapper.calls += 1</code> inside.",
+     "<code>@functools.wraps(func)</code> above <code>def wrapper</code> keeps the name."
+    ]
+   },
+   "retry_deco": {
+    "title": "Retry when the network fails",
+    "text": "Write a decorator with a parameter, <code>retry(times)</code>. If the function raised <code>ConnectionError</code>, call it again, no more than <code>times</code> times in total. If all attempts fail, pass the last error on. Do not retry other errors.",
+    "hints": [
+     "A decorator with a parameter is three nested functions: <code>retry(times)</code> returns <code>decorator(func)</code>, which returns <code>wrapper(*args, **kwargs)</code>.",
+     "In <code>wrapper</code> a <code>for attempt in range(times):</code> loop, inside it <code>try: return func(*args, **kwargs)</code> and <code>except ConnectionError</code>.",
+     "Do not swallow the error on the last attempt: <code>if attempt == times - 1: raise</code>."
+    ]
    }
   },
   "code": [
@@ -1576,6 +1886,158 @@
    [
     "\"Якоря, почту и пустые ссылки нужно пропустить\"",
     "\"Anchors, email links and empty links must be skipped\""
+   ],
+   [
+    "\"В __init__ задайте self.count = 0\"",
+    "\"Set self.count = 0 in __init__\""
+   ],
+   [
+    "\"hit() увеличивает счётчик и возвращает новое значение\"",
+    "\"hit() increases the counter and returns the new value\""
+   ],
+   [
+    "\"reset() обнуляет счётчик\"",
+    "\"reset() sets the counter back to zero\""
+   ],
+   [
+    "\"У каждого объекта свой счётчик\"",
+    "\"Every object has its own counter\""
+   ],
+   [
+    "\"Метод __str__ возвращает строку вида [ ] Название\"",
+    "\"The __str__ method returns a string like [ ] Title\""
+   ],
+   [
+    "\"finish() ставит done = True\"",
+    "\"finish() sets done = True\""
+   ],
+   [
+    "\"Пустая корзина стоит 0\"",
+    "\"An empty cart costs 0\""
+   ],
+   [
+    "\"Хлеб\"",
+    "\"Bread\""
+   ],
+   [
+    "\"Молоко\"",
+    "\"Milk\""
+   ],
+   [
+    "\"Цена умножается на количество\"",
+    "\"The price is multiplied by the quantity\""
+   ],
+   [
+    "\"Тот же товар второй раз увеличивает количество\"",
+    "\"The same item a second time increases the quantity\""
+   ],
+   [
+    "\"deposit возвращает новый баланс\"",
+    "\"deposit returns the new balance\""
+   ],
+   [
+    "\"Снять больше, чем есть, нельзя: raise ValueError(...)\"",
+    "\"You cannot withdraw more than there is: raise ValueError(...)\""
+   ],
+   [
+    "\"Сумма должна быть больше нуля\"",
+    "\"The amount must be greater than zero\""
+   ],
+   [
+    "\"После ошибки баланс не меняется\"",
+    "\"After an error the balance does not change\""
+   ],
+   [
+    "\"фигура\"",
+    "\"shape\""
+   ],
+   [
+    "\"{self.name}, площадь {self.area()}\"",
+    "\"{self.name}, area {self.area()}\""
+   ],
+   [
+    ": классы Rect и Square",
+    ": the Rect and Square classes"
+   ],
+   [
+    "\"прямоугольник\"",
+    "\"rectangle\""
+   ],
+   [
+    "\"квадрат\"",
+    "\"square\""
+   ],
+   [
+    "\"прямоугольник, площадь 6\"",
+    "\"rectangle, area 6\""
+   ],
+   [
+    "\"describe() возьмёт name и area() из вашего класса\"",
+    "\"describe() takes name and area() from your class\""
+   ],
+   [
+    "\"Square(4) — прямоугольник 4 на 4\"",
+    "\"Square(4) is a 4 by 4 rectangle\""
+   ],
+   [
+    "\"Square наследует Rect: class Square(Rect)\"",
+    "\"Square inherits from Rect: class Square(Rect)\""
+   ],
+   [
+    "\"квадрат, площадь 9\"",
+    "\"square, area 9\""
+   ],
+   [
+    ": класс Book",
+    ": the Book class"
+   ],
+   [
+    "\"Датакласс сам сравнивает объекты по полям\"",
+    "\"A dataclass compares objects by their fields by itself\""
+   ],
+   [
+    "\"У каждой книги свой список: field(default_factory=list)\"",
+    "\"Every book has its own list: field(default_factory=list)\""
+   ],
+   [
+    "\"После изменения celsius fahrenheit считается заново\"",
+    "\"After celsius changes, fahrenheit is calculated again\""
+   ],
+   [
+    "\"Проверка нужна и при создании объекта\"",
+    "\"The check is needed when the object is created too\""
+   ],
+   [
+    "\"Проверку делает setter свойства\"",
+    "\"The property setter does the check\""
+   ],
+   [
+    "\"После ошибки значение не меняется\"",
+    "\"After an error the value does not change\""
+   ],
+   [
+    "\"Счётчик начинается с нуля: wrapper.calls = 0\"",
+    "\"The counter starts at zero: wrapper.calls = 0\""
+   ],
+   [
+    "\"Обёртка должна вернуть результат функции\"",
+    "\"The wrapper must return the function’s result\""
+   ],
+   [
+    "\"Имя функции сохраняет @functools.wraps(func)\"",
+    "\"@functools.wraps(func) keeps the function’s name\""
+   ],
+   [
+    "\"Функция упала два раза, третья попытка удачна\"",
+    "\"The function failed twice, the third attempt succeeds\""
+   ],
+   [
+    "\"Когда попытки кончились, пробросьте ошибку дальше: raise\"",
+    "\"When the attempts run out, pass the error on: raise\""
+   ],
+   [
+    "\"Другие ошибки повторять не нужно — ловите только ConnectionError\"",
+    "\"Other errors should not be retried — catch only ConnectionError\""
    ]
   ]
  }

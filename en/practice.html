@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Python exercises with auto-checking: 49 tasks — PyWeb Guide</title>
-  <meta name="description" content="49 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
+  <title>Python exercises with auto-checking: 58 tasks — PyWeb Guide</title>
+  <meta name="description" content="58 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <link rel="canonical" href="https://pywebguide.github.io/en/practice.html">
   <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/practice.html">
@@ -16,8 +16,8 @@
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:locale:alternate" content="kk_KZ">
   <meta property="og:site_name" content="PyWeb Guide">
-  <meta property="og:title" content="Python exercises with auto-checking: 49 tasks">
-  <meta property="og:description" content="49 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
+  <meta property="og:title" content="Python exercises with auto-checking: 58 tasks">
+  <meta property="og:description" content="58 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <meta property="og:url" content="https://pywebguide.github.io/en/practice.html">
   <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/practice.png">
   <meta property="og:image:type" content="image/png">
@@ -59,7 +59,7 @@
      "@type": "LearningResource",
      "@id": "https://pywebguide.github.io/en/practice.html#resource",
      "name": "Exercises with automatic checking",
-     "description": "49 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.",
+     "description": "58 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.",
      "url": "https://pywebguide.github.io/en/practice.html",
      "inLanguage": "en",
      "educationalLevel": "Beginner",
@@ -191,7 +191,7 @@
 <p>The first check loads Python: about 5 MB, which takes a few seconds.</p>
 </div>
 <div class="progress-box reveal">
-<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="49">49</span> exercises solved</p>
+<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="58">58</span> exercises solved</p>
 <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-tasks-fill></div></div>
 </div>
 </div>
@@ -1673,6 +1673,390 @@ def find_links(html):
 <template data-kind="tests">case('find_links(\'&lt;p&gt;&lt;a href="/a"&gt;A&lt;/a&gt; &lt;a name="b"&gt;B&lt;/a&gt; &lt;A HREF="/c"&gt;C&lt;/A&gt;&lt;/p&gt;\')', ["/a", "/c"], "Skip a tag without href; HTMLParser turns capital letters in tags into small ones")
 case('find_links("&lt;p&gt;No links&lt;/p&gt;")', [])
 case('find_links(\'&lt;a href="x.html"&gt;&lt;img src="i.png"&gt;&lt;/a&gt;\')', ["x.html"], "Only the href of a tags is needed, not the src of images")</template>
+</article>
+</div>
+</section>
+<section class="section" id="classes" aria-labelledby="classes-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="classes-title">Classes and decorators</h2>
+<p>Objects with their own data and methods, inheritance and wrapper functions — frameworks are built on them.</p>
+</div>
+<article class="task reveal" data-task="counter" data-level="easy">
+<div class="task-head"><h3>50. A visit counter</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Write a <code>Counter</code> class. A new object has a <code>count</code> attribute equal to 0. The <code>hit()</code> method increases the counter by 1 and returns the new value, the <code>reset()</code> method sets the counter back to zero.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 50. A visit counter">class Counter:
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> The starting value is set in <code>__init__(self)</code>: <code>self.count = 0</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> In a method, change the attribute through <code>self</code>: <code>self.count += 1</code>, then <code>return self.count</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>class Counter:
+    def __init__(self):
+        self.count = 0
+
+    def hit(self):
+        self.count += 1
+        return self.count
+
+    def reset(self):
+        self.count = 0</code></pre></details>
+<template data-kind="tests">case('(c := Counter()).count', 0, "Set self.count = 0 in __init__")
+case('c.hit()', 1)
+case('c.hit()', 2, "hit() increases the counter and returns the new value")
+case('(c.reset(), c.count)[1]', 0, "reset() sets the counter back to zero")
+case('Counter().count', 0, "Every object has its own counter")</template>
+</article>
+<article class="task reveal" data-task="task_str" data-level="easy">
+<div class="task-head"><h3>51. A task in a list</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Write a <code>Task</code> class: an object is created with a title, and <code>done</code> is <code>False</code> at first. The <code>finish()</code> method marks the task as finished. <code>str(task)</code> returns <code>[ ] Title</code> or <code>[x] Title</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 51. A task in a list">class Task:
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> In <code>__init__(self, title)</code> save <code>self.title</code> and <code>self.done = False</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> What <code>str(obj)</code> returns is decided by the <code>__str__(self)</code> method.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Choose the mark with a condition: <code>mark = "x" if self.done else " "</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>class Task:
+    def __init__(self, title):
+        self.title = title
+        self.done = False
+
+    def finish(self):
+        self.done = True
+
+    def __str__(self):
+        mark = "x" if self.done else " "
+        return f"[{mark}] {self.title}"</code></pre></details>
+<template data-kind="tests">case('str(Task("Flask"))', "[ ] Flask", "The __str__ method returns a string like [ ] Title")
+case('Task("SQL").done', False)
+case('(t := Task("Git"), t.finish(), str(t))[2]', "[x] Git", "finish() sets done = True")</template>
+</article>
+<article class="task reveal" data-task="cart" data-level="medium">
+<div class="task-head"><h3>52. A cart</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Write a <code>Cart</code> class. The <code>add(name, price, qty=1)</code> method puts an item in the cart; if the item is already there, the quantities add up. <code>total()</code> returns the cost of the whole cart, <code>count()</code> — how many pieces it holds in total.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 52. A cart">class Cart:
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Keep the items in a dictionary: <code>self.items = {}</code>, the key is the name, the value is <code>[price, quantity]</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> If the item is already there, increase its quantity, otherwise add a new entry.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> <code>total()</code> is the sum of <code>price * quantity</code> over all items, <code>count()</code> is the sum of quantities.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>class Cart:
+    def __init__(self):
+        self.items = {}
+
+    def add(self, name, price, qty=1):
+        if name in self.items:
+            self.items[name][1] += qty
+        else:
+            self.items[name] = [price, qty]
+
+    def total(self):
+        return sum(price * qty for price, qty in self.items.values())
+
+    def count(self):
+        return sum(qty for price, qty in self.items.values())</code></pre></details>
+<template data-kind="tests">case('(cart := Cart()).total()', 0, "An empty cart costs 0")
+case('(cart.add("Bread", 200), cart.total())[1]', 200)
+case('(cart.add("Milk", 450, 2), cart.total())[1]', 1100, "The price is multiplied by the quantity")
+case('(cart.add("Bread", 200), cart.count())[1]', 4, "The same item a second time increases the quantity")
+case('cart.total()', 1300)</template>
+</article>
+<article class="task reveal" data-task="account" data-level="medium">
+<div class="task-head"><h3>53. An account that never goes negative</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Write an <code>Account</code> class with a <code>balance</code> attribute (0 at first). <code>deposit(amount)</code> adds money, <code>withdraw(amount)</code> takes money out; both methods return the new balance. If the amount is not greater than zero or you need to take out more than there is, raise <code>ValueError</code> and leave the balance as it is.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 53. An account that never goes negative">class Account:
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>raise ValueError("text")</code> raises an error. Do the check before changing the balance.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>withdraw</code> has two checks: <code>amount &lt;= 0</code> and <code>amount &gt; self.balance</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>class Account:
+    def __init__(self):
+        self.balance = 0
+
+    def deposit(self, amount):
+        if amount &lt;= 0:
+            raise ValueError("amount")
+        self.balance += amount
+        return self.balance
+
+    def withdraw(self, amount):
+        if amount &lt;= 0 or amount &gt; self.balance:
+            raise ValueError("amount")
+        self.balance -= amount
+        return self.balance</code></pre></details>
+<template data-kind="tests">def raises(fn):
+    try:
+        fn()
+    except Exception as error:
+        return type(error).__name__
+    return "no error"
+case('(a := Account()).balance', 0)
+case('a.deposit(1000)', 1000, "deposit returns the new balance")
+case('a.withdraw(300)', 700)
+case('raises(lambda: a.withdraw(5000))', "ValueError", "You cannot withdraw more than there is: raise ValueError(...)")
+case('raises(lambda: a.deposit(0))', "ValueError", "The amount must be greater than zero")
+case('a.balance', 700, "After an error the balance does not change")</template>
+</article>
+<article class="task reveal" data-task="shapes" data-level="medium">
+<div class="task-head"><h3>54. Shapes and inheritance</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>The <code>Shape</code> class is ready. Add <code>Rect(width, height)</code> — a child of <code>Shape</code> named <code>rectangle</code> with the area <code>width * height</code>, and <code>Square(side)</code> — a child of <code>Rect</code> named <code>square</code>. There is no need to rewrite the <code>describe()</code> method.</p>
+<textarea class="editor-area" rows="13" spellcheck="false" aria-label="Solution: 54. Shapes and inheritance">class Shape:
+    name = "shape"
+
+    def area(self):
+        return 0
+
+    def describe(self):
+        return f"{self.name}, area {self.area()}"
+
+
+# your code: the Rect and Square classes</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> A child class is declared like this: <code>class Rect(Shape):</code>. The name is a class attribute: <code>name = "rectangle"</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Your own <code>area(self)</code> in <code>Rect</code> replaces the method from <code>Shape</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> A square is a rectangle with equal sides: in <code>Square.__init__</code> call <code>super().__init__(side, side)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>class Shape:
+    name = "shape"
+
+    def area(self):
+        return 0
+
+    def describe(self):
+        return f"{self.name}, area {self.area()}"
+
+
+class Rect(Shape):
+    name = "rectangle"
+
+    def __init__(self, width, height):
+        self.width = width
+        self.height = height
+
+    def area(self):
+        return self.width * self.height
+
+
+class Square(Rect):
+    name = "square"
+
+    def __init__(self, side):
+        super().__init__(side, side)</code></pre></details>
+<template data-kind="tests">case('Rect(2, 3).area()', 6)
+case('Rect(2, 3).describe()', "rectangle, area 6", "describe() takes name and area() from your class")
+case('Square(4).area()', 16, "Square(4) is a 4 by 4 rectangle")
+case('isinstance(Square(1), Rect)', True, "Square inherits from Rect: class Square(Rect)")
+case('Square(3).describe()', "square, area 9")</template>
+</article>
+<article class="task reveal" data-task="book" data-level="medium">
+<div class="task-head"><h3>55. A book card</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Make <code>Book</code> a dataclass with the fields <code>title</code>, <code>price</code> and <code>tags</code> (an empty list by default, each book with its own). Add a <code>discounted(percent)</code> method: the price after the discount, as a whole number.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 55. A book card">from dataclasses import dataclass, field
+
+# your code: the Book class</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Put <code>@dataclass</code> above the class and list the fields with types: <code>title: str</code>, <code>price: int</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> A default list is set like this: <code>tags: list = field(default_factory=list)</code> — otherwise all books share one list.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> The discount: <code>self.price * (100 - percent) // 100</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>from dataclasses import dataclass, field
+
+
+@dataclass
+class Book:
+    title: str
+    price: int
+    tags: list = field(default_factory=list)
+
+    def discounted(self, percent):
+        return self.price * (100 - percent) // 100</code></pre></details>
+<template data-kind="tests">case('Book("Python", 4500) == Book("Python", 4500)', True, "A dataclass compares objects by their fields by itself")
+case('repr(Book("Git", 2100))', "Book(title='Git', price=2100, tags=[])")
+case('(b := Book("SQL", 2800), b.tags.append("db"), Book("Flask", 3900).tags)[2]', [], "Every book has its own list: field(default_factory=list)")
+case('Book("Python", 4500).discounted(10)', 4050)</template>
+</article>
+<article class="task reveal" data-task="temperature" data-level="medium">
+<div class="task-head"><h3>56. A property with a check</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Write a <code>Temperature(celsius)</code> class. The <code>celsius</code> property can be read and changed, but a value below <code>-273.15</code> raises <code>ValueError</code>. The <code>fahrenheit</code> property is read-only: <code>celsius * 9 / 5 + 32</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 56. A property with a check">class Temperature:
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Keep the value in an “internal” attribute <code>self._celsius</code> and read it through <code>@property def celsius(self)</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>@celsius.setter</code> intercepts changes: put the check and <code>raise ValueError</code> in it. In <code>__init__</code> write <code>self.celsius = celsius</code> — then the check also works on creation.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> <code>fahrenheit</code> is a second <code>@property</code> without a setter.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>class Temperature:
+    def __init__(self, celsius):
+        self.celsius = celsius
+
+    @property
+    def celsius(self):
+        return self._celsius
+
+    @celsius.setter
+    def celsius(self, value):
+        if value &lt; -273.15:
+            raise ValueError("below absolute zero")
+        self._celsius = value
+
+    @property
+    def fahrenheit(self):
+        return self.celsius * 9 / 5 + 32</code></pre></details>
+<template data-kind="tests">def raises(fn):
+    try:
+        fn()
+    except Exception as error:
+        return type(error).__name__
+    return "no error"
+case('Temperature(100).fahrenheit', 212.0)
+case('(t := Temperature(0)).celsius', 0)
+case('(setattr(t, "celsius", 25), t.fahrenheit)[1]', 77.0, "After celsius changes, fahrenheit is calculated again")
+case('raises(lambda: Temperature(-300))', "ValueError", "The check is needed when the object is created too")
+case('raises(lambda: setattr(t, "celsius", -500))', "ValueError", "The property setter does the check")
+case('t.celsius', 25, "After an error the value does not change")</template>
+</article>
+<article class="task reveal" data-task="count_calls" data-level="hard">
+<div class="task-head"><h3>57. How many times it was called</h3><span class="level level-hard"><span class="visually-hidden">Level: </span>Hard</span></div>
+<p>Write a <code>count_calls</code> decorator. The wrapped function works as before, but it has a <code>calls</code> attribute — how many times it has been called. The function’s name (<code>__name__</code>) must be kept.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 57. How many times it was called">import functools
+
+def count_calls(func):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Inside the decorator declare <code>wrapper(*args, **kwargs)</code>: it increases the counter and returns <code>func(*args, **kwargs)</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> An attribute can be put right on the function: <code>wrapper.calls = 0</code> before <code>return wrapper</code>, and <code>wrapper.calls += 1</code> inside.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> <code>@functools.wraps(func)</code> above <code>def wrapper</code> keeps the name.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import functools
+
+def count_calls(func):
+    @functools.wraps(func)
+    def wrapper(*args, **kwargs):
+        wrapper.calls += 1
+        return func(*args, **kwargs)
+
+    wrapper.calls = 0
+    return wrapper</code></pre></details>
+<template data-kind="tests">@count_calls
+def shout(word):
+    return word.upper()
+
+case('shout.calls', 0, "The counter starts at zero: wrapper.calls = 0")
+case('shout("hi")', "HI", "The wrapper must return the function’s result")
+case('(shout("ok"), shout.calls)[1]', 2)
+case('shout.__name__', "shout", "@functools.wraps(func) keeps the function’s name")</template>
+</article>
+<article class="task reveal" data-task="retry_deco" data-level="hard">
+<div class="task-head"><h3>58. Retry when the network fails</h3><span class="level level-hard"><span class="visually-hidden">Level: </span>Hard</span></div>
+<p>Write a decorator with a parameter, <code>retry(times)</code>. If the function raised <code>ConnectionError</code>, call it again, no more than <code>times</code> times in total. If all attempts fail, pass the last error on. Do not retry other errors.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 58. Retry when the network fails">import functools
+
+def retry(times):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> A decorator with a parameter is three nested functions: <code>retry(times)</code> returns <code>decorator(func)</code>, which returns <code>wrapper(*args, **kwargs)</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> In <code>wrapper</code> a <code>for attempt in range(times):</code> loop, inside it <code>try: return func(*args, **kwargs)</code> and <code>except ConnectionError</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Do not swallow the error on the last attempt: <code>if attempt == times - 1: raise</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import functools
+
+def retry(times):
+    def decorator(func):
+        @functools.wraps(func)
+        def wrapper(*args, **kwargs):
+            for attempt in range(times):
+                try:
+                    return func(*args, **kwargs)
+                except ConnectionError:
+                    if attempt == times - 1:
+                        raise
+        return wrapper
+    return decorator</code></pre></details>
+<template data-kind="tests">def raises(fn):
+    try:
+        fn()
+    except Exception as error:
+        return type(error).__name__
+    return "no error"
+attempts = []
+
+@retry(3)
+def flaky():
+    attempts.append(1)
+    if len(attempts) &lt; 3:
+        raise ConnectionError("offline")
+    return "ok"
+
+calls = []
+
+@retry(5)
+def bad():
+    calls.append(1)
+    raise ValueError("bad data")
+
+@retry(2)
+def down():
+    raise ConnectionError("offline")
+
+case('flaky()', "ok", "The function failed twice, the third attempt succeeds")
+case('len(attempts)', 3)
+case('raises(down)', "ConnectionError", "When the attempts run out, pass the error on: raise")
+case('(raises(bad), len(calls))', ("ValueError", 1), "Other errors should not be retried — catch only ConnectionError")</template>
 </article>
 </div>
 </section>
