@@ -121,6 +121,14 @@ SECTIONS = [
                  "en": "A stack, a queue, a dictionary and recursion: caches, rate limits and walking a site’s links rest on them."},
         "tasks": ["brackets", "tail", "versions", "compress", "find_pair", "comments", "rate_limit", "shortest_path", "lru"],
     },
+    {
+        "id": "security",
+        "title": {"ru": "Безопасность", "kk": "Қауіпсіздік", "en": "Security"},
+        "lead": {"ru": "Хеши, подписи, токены и проверка путей: маленькие функции, которые не дают подделать сессию и утащить файлы с сервера.",
+                 "kk": "Хештер, қолтаңбалар, токендер және жолдарды тексеру: сессияны жасауға және серверден файлдарды ұрлауға жол бермейтін шағын функциялар.",
+                 "en": "Hashes, signatures, tokens and path checks: small functions that stop people from forging a session or stealing files from the server."},
+        "tasks": ["checksum", "new_token", "csrf", "redact", "safe_filename", "safe_join", "signed", "login_guard", "verify_token"],
+    },
 ]
 
 TASKS = {
@@ -1691,6 +1699,166 @@ TASKS = {
                  "case('c.get(\"c\")', 3)\n"
                  "case('(c.put(\"a\", 10), c.put(\"d\", 4), c.get(\"c\"))[2]', None, \"put для существующего ключа тоже делает его свежим\")\n"
                  "case('c.get(\"a\")', 10)",
+    },
+    "checksum": {
+        "level": "easy",
+        "title": {"ru": "Контрольная сумма"},
+        "text": {"ru": "Чтобы убедиться, что файл скачался целым, сравнивают его хеш с опубликованным. Напишите <code>checksum(text)</code>: верните SHA-256 от строки в кодировке UTF-8 в виде шестнадцатеричной строки из 64 символов."},
+        "starter": "import hashlib\n\ndef checksum(text):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Хеш-функции работают с байтами, а не со строками: <code>text.encode(\"utf-8\")</code>.",
+            "<code>hashlib.sha256(байты)</code> создаёт объект хеша, <code>.hexdigest()</code> возвращает его строкой.",
+        ]},
+        "solution": "import hashlib\n\ndef checksum(text):\n    return hashlib.sha256(text.encode(\"utf-8\")).hexdigest()",
+        "tests": "case('len(checksum(\"hello\"))', 64)\n"
+                 "case('checksum(\"hello\")', \"2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824\")\n"
+                 "case('checksum(\"\")', \"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\", \"У пустой строки тоже есть хеш\")\n"
+                 "case('checksum(\"café\")', \"850f7dc43910ff890f8879c0ed26fe697c93a067ad93a7d50f466a7028a9bf4e\", \"Строку сначала превращают в байты UTF-8: text.encode()\")",
+    },
+    "new_token": {
+        "level": "easy",
+        "title": {"ru": "Токен, который не угадать"},
+        "text": {"ru": "Для ссылки сброса пароля нужен токен, который нельзя подобрать. Напишите <code>new_token()</code>: верните строку из 32 случайных байтов в URL-безопасном base64 — это 43 символа. Модуль <code>random</code> для этого не годится: его числа можно предсказать."},
+        "starter": "import secrets\n\ndef new_token():\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Модуль <code>secrets</code> берёт случайность у операционной системы. Он для паролей и токенов.",
+            "<code>secrets.token_urlsafe(32)</code> делает ровно то, что нужно: 32 байта в base64 без знаков <code>+</code>, <code>/</code> и <code>=</code>.",
+        ]},
+        "solution": "import secrets\n\ndef new_token():\n    return secrets.token_urlsafe(32)",
+        "tests": "import re\n"
+                 "T = [new_token() for _ in range(20)]\n"
+                 "case('len(set(T))', 20, \"Каждый вызов даёт новый токен\")\n"
+                 "case('all(len(t) == 43 for t in T)', True, \"32 байта в base64 — это 43 символа: secrets.token_urlsafe(32)\")\n"
+                 "case('all(re.fullmatch(r\"[A-Za-z0-9_-]+\", t) for t in T)', True, \"В URL-безопасном base64 только латиница, цифры, - и _\")",
+    },
+    "csrf": {
+        "level": "easy",
+        "title": {"ru": "CSRF-токен"},
+        "text": {"ru": "Чужой сайт может отправить форму от имени вошедшего пользователя. Поэтому в форму кладут токен из сессии и сверяют его при отправке. Напишите <code>check_csrf(form, session)</code>: верните <code>True</code>, только если в <code>form[\"csrf_token\"]</code> и <code>session[\"csrf\"]</code> есть непустые строки и они совпадают."},
+        "starter": "import hmac\n\ndef check_csrf(form, session):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Ключа может не быть: <code>form.get(\"csrf_token\")</code> вернёт <code>None</code> вместо ошибки.",
+            "Если хоть одного токена нет или он пустой, сразу возвращайте <code>False</code>: <code>None == None</code> — не совпадение токенов.",
+            "Секреты сравнивают <code>hmac.compare_digest(a, b)</code>: она тратит одинаковое время при любой разнице, и по времени ответа токен не подобрать.",
+        ]},
+        "solution": "import hmac\n\ndef check_csrf(form, session):\n    sent = form.get(\"csrf_token\")\n    expected = session.get(\"csrf\")\n    if not sent or not expected:\n        return False\n    return hmac.compare_digest(sent, expected)",
+        "tests": "case('check_csrf({\"csrf_token\": \"abc123\"}, {\"csrf\": \"abc123\"})', True)\n"
+                 "case('check_csrf({\"csrf_token\": \"abc124\"}, {\"csrf\": \"abc123\"})', False)\n"
+                 "case('check_csrf({}, {\"csrf\": \"abc123\"})', False, \"Нет токена в форме — запрос отклоняют\")\n"
+                 "case('check_csrf({}, {})', False, \"Если токена нет ни в форме, ни в сессии, это не совпадение\")\n"
+                 "case('check_csrf({\"csrf_token\": \"\"}, {\"csrf\": \"\"})', False, \"Пустой токен ничего не доказывает\")",
+    },
+    "redact": {
+        "level": "medium",
+        "title": {"ru": "Секреты не для лога"},
+        "text": {"ru": "Адреса запросов попадают в лог, а в них бывают пароли и ключи. Напишите <code>redact(text)</code>: замените значения параметров <code>password</code>, <code>token</code> и <code>api_key</code> на <code>***</code>. Значение — всё до <code>&amp;</code>, пробела или конца строки. Регистр в названии параметра не важен."},
+        "starter": "import re\n\ndef redact(text):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Шаблон: название в группе, знак <code>=</code> и всё, что не <code>&amp;</code> и не пробел: <code>r\"(password|token|api_key)=[^&amp;\\s]*\"</code>.",
+            "В замене название возвращают через <code>\\1</code>: <code>r\"\\1=***\"</code>.",
+            "Регистр отключает <code>flags=re.IGNORECASE</code> в <code>re.sub</code>.",
+        ]},
+        "solution": "import re\n\ndef redact(text):\n    return re.sub(r\"(password|token|api_key)=[^&\\s]*\", r\"\\1=***\", text, flags=re.IGNORECASE)",
+        "tests": "case('redact(\"GET /login?user=ali&password=qwerty123\")', \"GET /login?user=ali&password=***\")\n"
+                 "case('redact(\"token=abc&page=2 api_key=XYZ\")', \"token=***&page=2 api_key=***\", \"Значение кончается на & или пробеле\")\n"
+                 "case('redact(\"PASSWORD=Secret\")', \"PASSWORD=***\", \"Регистр не важен: flags=re.IGNORECASE\")\n"
+                 "case('redact(\"user=ali&page=2\")', \"user=ali&page=2\", \"Остальные параметры не трогайте\")",
+    },
+    "safe_filename": {
+        "level": "medium",
+        "title": {"ru": "Безопасное имя файла"},
+        "text": {"ru": "Имя загруженного файла задаёт пользователь, и в нём может прятаться путь вроде <code>../../app.py</code>. Напишите <code>safe_filename(name)</code>: оставьте только часть после последней <code>/</code> или <code>\\</code>, замените каждый символ, кроме латинских букв, цифр, точки, <code>_</code> и <code>-</code>, на <code>_</code>, уберите точки в начале. Если ничего не осталось, верните <code>file</code>."},
+        "starter": "import re\n\ndef safe_filename(name):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Разбить по обоим разделителям сразу: <code>re.split(r\"[/\\\\]\", name)[-1]</code>.",
+            "Лишние символы заменяет <code>re.sub(r\"[^A-Za-z0-9._-]\", \"_\", name)</code>.",
+            "Точки в начале убирает <code>lstrip(\".\")</code>. Пустая строка ложна, поэтому ответ можно записать как <code>name or \"file\"</code>.",
+        ]},
+        "solution": "import re\n\ndef safe_filename(name):\n    name = re.split(r\"[/\\\\]\", name)[-1]\n    name = re.sub(r\"[^A-Za-z0-9._-]\", \"_\", name)\n    name = name.lstrip(\".\")\n    return name or \"file\"",
+        "tests": "WIN = r\"C:\\Users\\aru\\cv.pdf\"\n"
+                 "case('safe_filename(\"../../app.py\")', \"app.py\", \"Путь отбрасывается: остаётся часть после последней /\")\n"
+                 "case('safe_filename(WIN)', \"cv.pdf\", \"В Windows путь разделяют обратной косой чертой\")\n"
+                 "case('safe_filename(\"my photo (1).jpg\")', \"my_photo__1_.jpg\", \"Пробелы и скобки заменяются на _\")\n"
+                 "case('safe_filename(\"naïve.txt\")', \"na_ve.txt\", \"Только латиница: ï тоже заменяется\")\n"
+                 "case('safe_filename(\".env\")', \"env\", \"Точки в начале убирайте: такие файлы скрытые\")\n"
+                 "case('safe_filename(\"..\")', \"file\", \"Если ничего не осталось — file\")",
+    },
+    "safe_join": {
+        "level": "medium",
+        "title": {"ru": "Путь не выходит из папки"},
+        "text": {"ru": "Сервер отдаёт файлы из папки <code>base</code>, а путь к файлу приходит из адреса. Напишите <code>safe_join(base, path)</code>: соедините их через <code>posixpath.join</code>, нормализуйте <code>posixpath.normpath</code> и верните результат, только если он лежит внутри <code>base</code>. Иначе верните <code>None</code>. <code>base</code> передаётся без косой черты в конце."},
+        "starter": "import posixpath\n\ndef safe_join(base, path):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>posixpath.normpath(\"/srv/static/img/../../app.py\")</code> даёт <code>/srv/app.py</code>: все <code>..</code> раскрываются.",
+            "Абсолютный <code>path</code> не приклеивается к <code>base</code>, а заменяет его: <code>posixpath.join(\"/srv/static\", \"/etc/passwd\")</code> — это <code>/etc/passwd</code>.",
+            "Проверка <code>full.startswith(base)</code> пропустит <code>/srv/static2</code>. Сравнивайте с <code>base + \"/\"</code>.",
+        ]},
+        "solution": "import posixpath\n\ndef safe_join(base, path):\n    full = posixpath.normpath(posixpath.join(base, path))\n    if full.startswith(base + \"/\"):\n        return full\n    return None",
+        "tests": "B = \"/srv/static\"\n"
+                 "case('safe_join(B, \"css/site.css\")', \"/srv/static/css/site.css\")\n"
+                 "case('safe_join(B, \"img/../css/site.css\")', \"/srv/static/css/site.css\", \"normpath раскрывает .. внутри пути\")\n"
+                 "case('safe_join(B, \"../app.py\")', None, \"../ выводит из папки — такой путь не отдают\")\n"
+                 "case('safe_join(B, \"/etc/passwd\")', None, \"Абсолютный путь заменяет base целиком\")\n"
+                 "case('safe_join(B, \"../static2/key.pem\")', None, \"/srv/static2 начинается с /srv/static, но это другая папка: сравнивайте с base и косой чертой\")",
+    },
+    "signed": {
+        "level": "medium",
+        "title": {"ru": "Подписанное значение"},
+        "text": {"ru": "Flask хранит сессию в cookie и подписывает её, чтобы её нельзя было подделать. Напишите <code>sign(value, secret)</code>: верните <code>value</code>, точку и подпись — HMAC-SHA256 от <code>value</code> с ключом <code>secret</code> в шестнадцатеричном виде. И <code>unsign(signed, secret)</code>: если подпись верна, верните <code>value</code>, иначе <code>None</code>. В самом <code>value</code> тоже бывают точки."},
+        "starter": "import hmac\n\ndef sign(value, secret):\n    # ваш код\n    pass\n\n\ndef unsign(signed, secret):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Подпись: <code>hmac.new(secret.encode(), value.encode(), \"sha256\").hexdigest()</code>. Без ключа такую же не посчитать.",
+            "Подпись идёт после последней точки: <code>value, _, signature = signed.rpartition(\".\")</code>.",
+            "В <code>unsign</code> посчитайте подпись заново и сравните через <code>hmac.compare_digest</code>.",
+        ]},
+        "solution": "import hmac\n\n\ndef signature(value, secret):\n    return hmac.new(secret.encode(), value.encode(), \"sha256\").hexdigest()\n\n\ndef sign(value, secret):\n    return value + \".\" + signature(value, secret)\n\n\ndef unsign(signed, secret):\n    value, _, sent = signed.rpartition(\".\")\n    if hmac.compare_digest(sent, signature(value, secret)):\n        return value\n    return None",
+        "tests": "S = sign(\"user=7\", \"k3y\")\n"
+                 "case('S', \"user=7.b1fc817de3453a5f943f0f0b5e18b4c9a98854fe89ae4a984ae9203903e57a24\")\n"
+                 "case('unsign(S, \"k3y\")', \"user=7\")\n"
+                 "case('unsign(S.replace(\"user=7\", \"user=1\"), \"k3y\")', None, \"Значение подменили — подпись не сходится\")\n"
+                 "case('unsign(S, \"other\")', None, \"С чужим ключом подпись другая\")\n"
+                 "case('unsign(sign(\"a.b.c\", \"k3y\"), \"k3y\")', \"a.b.c\", \"Подпись — после последней точки: rpartition\")",
+    },
+    "login_guard": {
+        "level": "medium",
+        "title": {"ru": "Защита от перебора паролей"},
+        "text": {"ru": "Чтобы пароль не подбирали перебором, после нескольких неудачных попыток вход блокируют. Допишите класс <code>LoginGuard(max_fails)</code>: <code>fail(user)</code> отмечает неудачную попытку, <code>success(user)</code> обнуляет счётчик, <code>is_locked(user)</code> возвращает <code>True</code>, если неудач подряд уже <code>max_fails</code> или больше. У каждого пользователя счётчик свой."},
+        "starter": "class LoginGuard:\n    def __init__(self, max_fails=3):\n        self.max_fails = max_fails\n        self.fails = {}\n\n    def fail(self, user):\n        # ваш код\n        pass\n\n    def success(self, user):\n        # ваш код\n        pass\n\n    def is_locked(self, user):\n        # ваш код\n        pass",
+        "hints": {"ru": [
+            "Счётчики храните в словаре <code>self.fails</code>: пользователь → число неудач подряд.",
+            "Прибавить, даже если ключа ещё нет: <code>self.fails[user] = self.fails.get(user, 0) + 1</code>.",
+            "Обнулить: <code>self.fails.pop(user, None)</code> — без ошибки, если пользователя там нет.",
+        ]},
+        "solution": "class LoginGuard:\n    def __init__(self, max_fails=3):\n        self.max_fails = max_fails\n        self.fails = {}\n\n    def fail(self, user):\n        self.fails[user] = self.fails.get(user, 0) + 1\n\n    def success(self, user):\n        self.fails.pop(user, None)\n\n    def is_locked(self, user):\n        return self.fails.get(user, 0) >= self.max_fails",
+        "tests": "g = LoginGuard(3)\n"
+                 "g.fail(\"ali\")\n"
+                 "g.fail(\"ali\")\n"
+                 "case('g.is_locked(\"ali\")', False, \"Две неудачи из трёх — ещё можно\")\n"
+                 "case('(g.fail(\"ali\"), g.is_locked(\"ali\"))[1]', True, \"Третья неудача блокирует вход\")\n"
+                 "case('g.is_locked(\"dana\")', False, \"Счётчик у каждого пользователя свой\")\n"
+                 "case('(g.fail(\"dana\"), g.success(\"dana\"), g.fail(\"dana\"), g.fail(\"dana\"), g.is_locked(\"dana\"))[4]', False, \"Успешный вход обнуляет счётчик\")",
+    },
+    "verify_token": {
+        "level": "hard",
+        "title": {"ru": "Проверка токена"},
+        "text": {"ru": "Токен устроен так: данные в JSON, закодированные URL-безопасным base64 без знаков <code>=</code> в конце, затем точка и подпись — HMAC-SHA256 от этой закодированной части в шестнадцатеричном виде. В данных есть поле <code>exp</code> — время, до которого токен действует. Напишите <code>verify_token(token, secret, now)</code>: верните словарь с данными, если подпись верна и <code>now &lt; exp</code>. Иначе верните <code>None</code>."},
+        "starter": "import base64\nimport hmac\nimport json\n\ndef verify_token(token, secret, now):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Сначала проверьте подпись, и только потом разбирайте данные: подделку не нужно даже читать. <code>body, _, sent = token.rpartition(\".\")</code>.",
+            "Подпись считается от <code>body</code>, сравнивайте через <code>hmac.compare_digest(sent.encode(), expected.encode())</code>: байты сравниваются без ошибок при любых символах.",
+            "<code>base64.urlsafe_b64decode</code> требует длину, кратную 4. Верните отрезанные <code>=</code>: <code>body + \"=\" * (-len(body) % 4)</code>, а результат разберите <code>json.loads</code>.",
+        ]},
+        "solution": "import base64\nimport hmac\nimport json\n\ndef verify_token(token, secret, now):\n    body, _, sent = token.rpartition(\".\")\n    expected = hmac.new(secret.encode(), body.encode(), \"sha256\").hexdigest()\n    if not hmac.compare_digest(sent.encode(), expected.encode()):\n        return None\n    padded = body + \"=\" * (-len(body) % 4)\n    payload = json.loads(base64.urlsafe_b64decode(padded))\n    if now >= payload[\"exp\"]:\n        return None\n    return payload",
+        "tests": "def make(payload, secret):\n"
+                 "    body = base64.urlsafe_b64encode(json.dumps(payload).encode()).decode().rstrip(\"=\")\n"
+                 "    return body + \".\" + hmac.new(secret.encode(), body.encode(), \"sha256\").hexdigest()\n"
+                 "T = make({\"user\": 7, \"exp\": 1000}, \"k3y\")\n"
+                 "FAKE = make({\"user\": 1, \"exp\": 1000}, \"k3y\").split(\".\")[0] + \".\" + T.split(\".\")[1]\n"
+                 "case('verify_token(T, \"k3y\", 999)', {\"user\": 7, \"exp\": 1000})\n"
+                 "case('verify_token(T, \"k3y\", 1000)', None, \"Срок вышел: now >= exp\")\n"
+                 "case('verify_token(T, \"other\", 999)', None, \"С чужим ключом подпись не сходится\")\n"
+                 "case('verify_token(FAKE, \"k3y\", 999)', None, \"Данные подменили, а подпись осталась от старых\")\n"
+                 "case('verify_token(\"garbage\", \"k3y\", 999)', None, \"Строка без подписи — None, а не ошибка\")",
     },
 }
 

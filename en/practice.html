@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Python exercises with auto-checking: 94 tasks — PyWeb Guide</title>
-  <meta name="description" content="94 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
+  <title>Python exercises with auto-checking: 103 tasks — PyWeb Guide</title>
+  <meta name="description" content="103 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <link rel="canonical" href="https://pywebguide.github.io/en/practice.html">
   <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/practice.html">
@@ -16,8 +16,8 @@
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:locale:alternate" content="kk_KZ">
   <meta property="og:site_name" content="PyWeb Guide">
-  <meta property="og:title" content="Python exercises with auto-checking: 94 tasks">
-  <meta property="og:description" content="94 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
+  <meta property="og:title" content="Python exercises with auto-checking: 103 tasks">
+  <meta property="og:description" content="103 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <meta property="og:url" content="https://pywebguide.github.io/en/practice.html">
   <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/practice.png">
   <meta property="og:image:type" content="image/png">
@@ -59,7 +59,7 @@
      "@type": "LearningResource",
      "@id": "https://pywebguide.github.io/en/practice.html#resource",
      "name": "Exercises with automatic checking",
-     "description": "94 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.",
+     "description": "103 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.",
      "url": "https://pywebguide.github.io/en/practice.html",
      "inLanguage": "en",
      "educationalLevel": "Beginner",
@@ -191,7 +191,7 @@
 <p>The first check loads Python: about 5 MB, which takes a few seconds.</p>
 </div>
 <div class="progress-box reveal">
-<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="94">94</span> exercises solved</p>
+<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="103">103</span> exercises solved</p>
 <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-tasks-fill></div></div>
 </div>
 </div>
@@ -209,6 +209,7 @@
 <a href="#regex">Regular expressions (9)</a>
 <a href="#exceptions">Errors and exceptions (9)</a>
 <a href="#algo">Algorithms and data structures (9)</a>
+<a href="#security">Security (9)</a>
 </nav></div>
 <section class="section task-section" id="basics" aria-labelledby="basics-title">
 <div class="container">
@@ -3315,6 +3316,332 @@ case('c.get("a")', 1)
 case('c.get("c")', 3)
 case('(c.put("a", 10), c.put("d", 4), c.get("c"))[2]', None, "put for an existing key also makes it fresh")
 case('c.get("a")', 10)</template>
+</article>
+</div>
+</section>
+<section class="section task-section" id="security" aria-labelledby="security-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="security-title">Security</h2>
+<p>Hashes, signatures, tokens and path checks: small functions that stop people from forging a session or stealing files from the server.</p>
+</div>
+<article class="task reveal" data-task="checksum" data-level="easy">
+<div class="task-head"><h3>95. A checksum</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>To make sure a file downloaded in one piece, its hash is compared with the published one. Write <code>checksum(text)</code>: return the SHA-256 of the string in UTF-8 as a hexadecimal string of 64 characters.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 95. A checksum">import hashlib
+
+def checksum(text):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Hash functions work with bytes, not strings: <code>text.encode("utf-8")</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>hashlib.sha256(bytes)</code> creates a hash object, <code>.hexdigest()</code> returns it as a string.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import hashlib
+
+def checksum(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()</code></pre></details>
+<template data-kind="tests">case('len(checksum("hello"))', 64)
+case('checksum("hello")', "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824")
+case('checksum("")', "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "An empty string has a hash too")
+case('checksum("café")', "850f7dc43910ff890f8879c0ed26fe697c93a067ad93a7d50f466a7028a9bf4e", "First the string is turned into UTF-8 bytes: text.encode()")</template>
+</article>
+<article class="task reveal" data-task="new_token" data-level="easy">
+<div class="task-head"><h3>96. A token nobody can guess</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>A password reset link needs a token that cannot be guessed. Write <code>new_token()</code>: return a string of 32 random bytes in URL-safe base64 — that is 43 characters. The <code>random</code> module is no good for this: its numbers can be predicted.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 96. A token nobody can guess">import secrets
+
+def new_token():
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> The <code>secrets</code> module takes randomness from the operating system. It is meant for passwords and tokens.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>secrets.token_urlsafe(32)</code> does exactly what is needed: 32 bytes in base64 without the signs <code>+</code>, <code>/</code> and <code>=</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import secrets
+
+def new_token():
+    return secrets.token_urlsafe(32)</code></pre></details>
+<template data-kind="tests">import re
+T = [new_token() for _ in range(20)]
+case('len(set(T))', 20, "Every call gives a new token")
+case('all(len(t) == 43 for t in T)', True, "32 bytes in base64 are 43 characters: secrets.token_urlsafe(32)")
+case('all(re.fullmatch(r"[A-Za-z0-9_-]+", t) for t in T)', True, "URL-safe base64 has only Latin letters, digits, - and _")</template>
+</article>
+<article class="task reveal" data-task="csrf" data-level="easy">
+<div class="task-head"><h3>97. A CSRF token</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Another site can send a form on behalf of a logged-in user. That is why a token from the session goes into the form and is checked on submit. Write <code>check_csrf(form, session)</code>: return <code>True</code> only if <code>form["csrf_token"]</code> and <code>session["csrf"]</code> hold non-empty strings and they are equal.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 97. A CSRF token">import hmac
+
+def check_csrf(form, session):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> A key may be missing: <code>form.get("csrf_token")</code> returns <code>None</code> instead of an error.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> If either token is missing or empty, return <code>False</code> right away: <code>None == None</code> is not a token match.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Secrets are compared with <code>hmac.compare_digest(a, b)</code>: it takes the same time whatever the difference, so the token cannot be guessed from the response time.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import hmac
+
+def check_csrf(form, session):
+    sent = form.get("csrf_token")
+    expected = session.get("csrf")
+    if not sent or not expected:
+        return False
+    return hmac.compare_digest(sent, expected)</code></pre></details>
+<template data-kind="tests">case('check_csrf({"csrf_token": "abc123"}, {"csrf": "abc123"})', True)
+case('check_csrf({"csrf_token": "abc124"}, {"csrf": "abc123"})', False)
+case('check_csrf({}, {"csrf": "abc123"})', False, "No token in the form — the request is rejected")
+case('check_csrf({}, {})', False, "If there is no token in the form or in the session, that is not a match")
+case('check_csrf({"csrf_token": ""}, {"csrf": ""})', False, "An empty token proves nothing")</template>
+</article>
+<article class="task reveal" data-task="redact" data-level="medium">
+<div class="task-head"><h3>98. Secrets stay out of the log</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Request addresses end up in the log, and they may contain passwords and keys. Write <code>redact(text)</code>: replace the values of the <code>password</code>, <code>token</code> and <code>api_key</code> parameters with <code>***</code>. A value is everything up to <code>&amp;</code>, a space or the end of the string. The case of the parameter name does not matter.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 98. Secrets stay out of the log">import re
+
+def redact(text):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> The pattern: the name in a group, the <code>=</code> sign and everything that is not <code>&amp;</code> or a space: <code>r"(password|token|api_key)=[^&amp;\s]*"</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> In the replacement the name is put back with <code>\1</code>: <code>r"\1=***"</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> <code>flags=re.IGNORECASE</code> in <code>re.sub</code> turns off case sensitivity.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import re
+
+def redact(text):
+    return re.sub(r"(password|token|api_key)=[^&amp;\s]*", r"\1=***", text, flags=re.IGNORECASE)</code></pre></details>
+<template data-kind="tests">case('redact("GET /login?user=ali&amp;password=qwerty123")', "GET /login?user=ali&amp;password=***")
+case('redact("token=abc&amp;page=2 api_key=XYZ")', "token=***&amp;page=2 api_key=***", "A value ends at &amp; or a space")
+case('redact("PASSWORD=Secret")', "PASSWORD=***", "Case does not matter: flags=re.IGNORECASE")
+case('redact("user=ali&amp;page=2")', "user=ali&amp;page=2", "Leave the other parameters alone")</template>
+</article>
+<article class="task reveal" data-task="safe_filename" data-level="medium">
+<div class="task-head"><h3>99. A safe file name</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>The name of an uploaded file is set by the user, and it may hide a path like <code>../../app.py</code>. Write <code>safe_filename(name)</code>: keep only the part after the last <code>/</code> or <code>\</code>, replace every character except Latin letters, digits, the dot, <code>_</code> and <code>-</code> with <code>_</code>, and remove dots at the start. If nothing is left, return <code>file</code>.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 99. A safe file name">import re
+
+def safe_filename(name):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Split on both separators at once: <code>re.split(r"[/\\]", name)[-1]</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>re.sub(r"[^A-Za-z0-9._-]", "_", name)</code> replaces the extra characters.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> <code>lstrip(".")</code> removes the dots at the start. An empty string is falsy, so the answer can be written as <code>name or "file"</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import re
+
+def safe_filename(name):
+    name = re.split(r"[/\\]", name)[-1]
+    name = re.sub(r"[^A-Za-z0-9._-]", "_", name)
+    name = name.lstrip(".")
+    return name or "file"</code></pre></details>
+<template data-kind="tests">WIN = r"C:\Users\aru\cv.pdf"
+case('safe_filename("../../app.py")', "app.py", "The path is dropped: the part after the last / stays")
+case('safe_filename(WIN)', "cv.pdf", "Windows paths are separated with a backslash")
+case('safe_filename("my photo (1).jpg")', "my_photo__1_.jpg", "Spaces and parentheses become _")
+case('safe_filename("naïve.txt")', "na_ve.txt", "Latin letters only: ï is replaced too")
+case('safe_filename(".env")', "env", "Remove the dots at the start: such files are hidden")
+case('safe_filename("..")', "file", "If nothing is left — file")</template>
+</article>
+<article class="task reveal" data-task="safe_join" data-level="medium">
+<div class="task-head"><h3>100. The path stays inside the folder</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>The server serves files from the <code>base</code> folder, and the path to a file comes from the address. Write <code>safe_join(base, path)</code>: join them with <code>posixpath.join</code>, normalize with <code>posixpath.normpath</code> and return the result only if it lies inside <code>base</code>. Otherwise return <code>None</code>. <code>base</code> is passed without a trailing slash.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 100. The path stays inside the folder">import posixpath
+
+def safe_join(base, path):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>posixpath.normpath("/srv/static/img/../../app.py")</code> gives <code>/srv/app.py</code>: every <code>..</code> is resolved.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> An absolute <code>path</code> is not glued to <code>base</code> but replaces it: <code>posixpath.join("/srv/static", "/etc/passwd")</code> is <code>/etc/passwd</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> The check <code>full.startswith(base)</code> lets <code>/srv/static2</code> through. Compare with <code>base + "/"</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import posixpath
+
+def safe_join(base, path):
+    full = posixpath.normpath(posixpath.join(base, path))
+    if full.startswith(base + "/"):
+        return full
+    return None</code></pre></details>
+<template data-kind="tests">B = "/srv/static"
+case('safe_join(B, "css/site.css")', "/srv/static/css/site.css")
+case('safe_join(B, "img/../css/site.css")', "/srv/static/css/site.css", "normpath resolves .. inside the path")
+case('safe_join(B, "../app.py")', None, "../ leads out of the folder — such a path is not served")
+case('safe_join(B, "/etc/passwd")', None, "An absolute path replaces base entirely")
+case('safe_join(B, "../static2/key.pem")', None, "/srv/static2 starts with /srv/static, but it is another folder: compare with base plus a slash")</template>
+</article>
+<article class="task reveal" data-task="signed" data-level="medium">
+<div class="task-head"><h3>101. A signed value</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Flask keeps the session in a cookie and signs it so that it cannot be forged. Write <code>sign(value, secret)</code>: return <code>value</code>, a dot and the signature — the HMAC-SHA256 of <code>value</code> with the key <code>secret</code> in hexadecimal form. And <code>unsign(signed, secret)</code>: if the signature is valid, return <code>value</code>, otherwise <code>None</code>. <code>value</code> itself may contain dots.</p>
+<textarea class="editor-area" rows="12" spellcheck="false" aria-label="Solution: 101. A signed value">import hmac
+
+def sign(value, secret):
+    # your code
+    pass
+
+
+def unsign(signed, secret):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> The signature: <code>hmac.new(secret.encode(), value.encode(), "sha256").hexdigest()</code>. Without the key nobody can compute the same one.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> The signature comes after the last dot: <code>value, _, signature = signed.rpartition(".")</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> In <code>unsign</code> compute the signature again and compare with <code>hmac.compare_digest</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import hmac
+
+
+def signature(value, secret):
+    return hmac.new(secret.encode(), value.encode(), "sha256").hexdigest()
+
+
+def sign(value, secret):
+    return value + "." + signature(value, secret)
+
+
+def unsign(signed, secret):
+    value, _, sent = signed.rpartition(".")
+    if hmac.compare_digest(sent, signature(value, secret)):
+        return value
+    return None</code></pre></details>
+<template data-kind="tests">S = sign("user=7", "k3y")
+case('S', "user=7.b1fc817de3453a5f943f0f0b5e18b4c9a98854fe89ae4a984ae9203903e57a24")
+case('unsign(S, "k3y")', "user=7")
+case('unsign(S.replace("user=7", "user=1"), "k3y")', None, "The value was swapped — the signature does not match")
+case('unsign(S, "other")', None, "With another key the signature is different")
+case('unsign(sign("a.b.c", "k3y"), "k3y")', "a.b.c", "The signature is after the last dot: rpartition")</template>
+</article>
+<article class="task reveal" data-task="login_guard" data-level="medium">
+<div class="task-head"><h3>102. Protection against password guessing</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>To stop people from guessing a password by brute force, the login is locked after several failed attempts. Finish the <code>LoginGuard(max_fails)</code> class: <code>fail(user)</code> records a failed attempt, <code>success(user)</code> resets the counter, <code>is_locked(user)</code> returns <code>True</code> if there are already <code>max_fails</code> or more failures in a row. Each user has their own counter.</p>
+<textarea class="editor-area" rows="18" spellcheck="false" aria-label="Solution: 102. Protection against password guessing">class LoginGuard:
+    def __init__(self, max_fails=3):
+        self.max_fails = max_fails
+        self.fails = {}
+
+    def fail(self, user):
+        # your code
+        pass
+
+    def success(self, user):
+        # your code
+        pass
+
+    def is_locked(self, user):
+        # your code
+        pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Keep the counters in the <code>self.fails</code> dictionary: user → number of failures in a row.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Add one even if the key is not there yet: <code>self.fails[user] = self.fails.get(user, 0) + 1</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Reset: <code>self.fails.pop(user, None)</code> — no error if the user is not there.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>class LoginGuard:
+    def __init__(self, max_fails=3):
+        self.max_fails = max_fails
+        self.fails = {}
+
+    def fail(self, user):
+        self.fails[user] = self.fails.get(user, 0) + 1
+
+    def success(self, user):
+        self.fails.pop(user, None)
+
+    def is_locked(self, user):
+        return self.fails.get(user, 0) &gt;= self.max_fails</code></pre></details>
+<template data-kind="tests">g = LoginGuard(3)
+g.fail("ali")
+g.fail("ali")
+case('g.is_locked("ali")', False, "Two failures out of three — still allowed")
+case('(g.fail("ali"), g.is_locked("ali"))[1]', True, "The third failure locks the login")
+case('g.is_locked("dana")', False, "Each user has their own counter")
+case('(g.fail("dana"), g.success("dana"), g.fail("dana"), g.fail("dana"), g.is_locked("dana"))[4]', False, "A successful login resets the counter")</template>
+</article>
+<article class="task reveal" data-task="verify_token" data-level="hard">
+<div class="task-head"><h3>103. Checking a token</h3><span class="level level-hard"><span class="visually-hidden">Level: </span>Hard</span></div>
+<p>A token is built like this: data in JSON, encoded with URL-safe base64 without the <code>=</code> signs at the end, then a dot and the signature — the HMAC-SHA256 of that encoded part in hexadecimal form. The data has an <code>exp</code> field: the time until which the token is valid. Write <code>verify_token(token, secret, now)</code>: return the data dictionary if the signature is valid and <code>now &lt; exp</code>. Otherwise return <code>None</code>.</p>
+<textarea class="editor-area" rows="9" spellcheck="false" aria-label="Solution: 103. Checking a token">import base64
+import hmac
+import json
+
+def verify_token(token, secret, now):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Check the signature first, and only then parse the data: a forgery does not even need to be read. <code>body, _, sent = token.rpartition(".")</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> The signature is computed from <code>body</code>; compare with <code>hmac.compare_digest(sent.encode(), expected.encode())</code>: bytes compare without errors whatever the characters.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> <code>base64.urlsafe_b64decode</code> needs a length that is a multiple of 4. Put back the cut-off <code>=</code>: <code>body + "=" * (-len(body) % 4)</code>, and parse the result with <code>json.loads</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import base64
+import hmac
+import json
+
+def verify_token(token, secret, now):
+    body, _, sent = token.rpartition(".")
+    expected = hmac.new(secret.encode(), body.encode(), "sha256").hexdigest()
+    if not hmac.compare_digest(sent.encode(), expected.encode()):
+        return None
+    padded = body + "=" * (-len(body) % 4)
+    payload = json.loads(base64.urlsafe_b64decode(padded))
+    if now &gt;= payload["exp"]:
+        return None
+    return payload</code></pre></details>
+<template data-kind="tests">def make(payload, secret):
+    body = base64.urlsafe_b64encode(json.dumps(payload).encode()).decode().rstrip("=")
+    return body + "." + hmac.new(secret.encode(), body.encode(), "sha256").hexdigest()
+T = make({"user": 7, "exp": 1000}, "k3y")
+FAKE = make({"user": 1, "exp": 1000}, "k3y").split(".")[0] + "." + T.split(".")[1]
+case('verify_token(T, "k3y", 999)', {"user": 7, "exp": 1000})
+case('verify_token(T, "k3y", 1000)', None, "Expired: now &gt;= exp")
+case('verify_token(T, "other", 999)', None, "With another key the signature does not match")
+case('verify_token(FAKE, "k3y", 999)', None, "The data was swapped, but the signature is from the old data")
+case('verify_token("garbage", "k3y", 999)', None, "A string without a signature gives None, not an error")</template>
 </article>
 </div>
 </section>

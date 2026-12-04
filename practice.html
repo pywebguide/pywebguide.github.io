@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Задачи по Python с автопроверкой: 94 заданий — PyWeb Guide</title>
-  <meta name="description" content="94 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.">
+  <title>Задачи по Python с автопроверкой: 103 заданий — PyWeb Guide</title>
+  <meta name="description" content="103 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.">
   <link rel="canonical" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/practice.html">
@@ -15,8 +15,8 @@
   <meta property="og:locale:alternate" content="kk_KZ">
   <meta property="og:locale:alternate" content="en_GB">
   <meta property="og:site_name" content="PyWeb Guide">
-  <meta property="og:title" content="Задачи по Python с автопроверкой: 94 заданий">
-  <meta property="og:description" content="94 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.">
+  <meta property="og:title" content="Задачи по Python с автопроверкой: 103 заданий">
+  <meta property="og:description" content="103 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.">
   <meta property="og:url" content="https://pywebguide.github.io/practice.html">
   <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/practice.png">
   <meta property="og:image:type" content="image/png">
@@ -58,7 +58,7 @@
      "@type": "LearningResource",
      "@id": "https://pywebguide.github.io/practice.html#resource",
      "name": "Задачи с автопроверкой",
-     "description": "94 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.",
+     "description": "103 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.",
      "url": "https://pywebguide.github.io/practice.html",
      "inLanguage": "ru",
      "educationalLevel": "Начальный",
@@ -192,7 +192,7 @@
 <p>Первая проверка загрузит Python: около 5 МБ, это занимает несколько секунд.</p>
 </div>
 <div class="progress-box reveal">
-<p class="progress-label" role="status"><span data-tasks-count>0</span> из <span data-tasks-total="94">94</span> задач решено</p>
+<p class="progress-label" role="status"><span data-tasks-count>0</span> из <span data-tasks-total="103">103</span> задач решено</p>
 <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-tasks-fill></div></div>
 </div>
 </div>
@@ -210,6 +210,7 @@
 <a href="#regex">Регулярные выражения (9)</a>
 <a href="#exceptions">Ошибки и исключения (9)</a>
 <a href="#algo">Алгоритмы и структуры данных (9)</a>
+<a href="#security">Безопасность (9)</a>
 </nav></div>
 <section class="section task-section" id="basics" aria-labelledby="basics-title">
 <div class="container">
@@ -3316,6 +3317,332 @@ case('c.get("a")', 1)
 case('c.get("c")', 3)
 case('(c.put("a", 10), c.put("d", 4), c.get("c"))[2]', None, "put для существующего ключа тоже делает его свежим")
 case('c.get("a")', 10)</template>
+</article>
+</div>
+</section>
+<section class="section task-section" id="security" aria-labelledby="security-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="security-title">Безопасность</h2>
+<p>Хеши, подписи, токены и проверка путей: маленькие функции, которые не дают подделать сессию и утащить файлы с сервера.</p>
+</div>
+<article class="task reveal" data-task="checksum" data-level="easy">
+<div class="task-head"><h3>95. Контрольная сумма</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Чтобы убедиться, что файл скачался целым, сравнивают его хеш с опубликованным. Напишите <code>checksum(text)</code>: верните SHA-256 от строки в кодировке UTF-8 в виде шестнадцатеричной строки из 64 символов.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Решение: 95. Контрольная сумма">import hashlib
+
+def checksum(text):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Хеш-функции работают с байтами, а не со строками: <code>text.encode("utf-8")</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> <code>hashlib.sha256(байты)</code> создаёт объект хеша, <code>.hexdigest()</code> возвращает его строкой.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>import hashlib
+
+def checksum(text):
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()</code></pre></details>
+<template data-kind="tests">case('len(checksum("hello"))', 64)
+case('checksum("hello")', "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824")
+case('checksum("")', "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "У пустой строки тоже есть хеш")
+case('checksum("café")', "850f7dc43910ff890f8879c0ed26fe697c93a067ad93a7d50f466a7028a9bf4e", "Строку сначала превращают в байты UTF-8: text.encode()")</template>
+</article>
+<article class="task reveal" data-task="new_token" data-level="easy">
+<div class="task-head"><h3>96. Токен, который не угадать</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Для ссылки сброса пароля нужен токен, который нельзя подобрать. Напишите <code>new_token()</code>: верните строку из 32 случайных байтов в URL-безопасном base64 — это 43 символа. Модуль <code>random</code> для этого не годится: его числа можно предсказать.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Решение: 96. Токен, который не угадать">import secrets
+
+def new_token():
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Модуль <code>secrets</code> берёт случайность у операционной системы. Он для паролей и токенов.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> <code>secrets.token_urlsafe(32)</code> делает ровно то, что нужно: 32 байта в base64 без знаков <code>+</code>, <code>/</code> и <code>=</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>import secrets
+
+def new_token():
+    return secrets.token_urlsafe(32)</code></pre></details>
+<template data-kind="tests">import re
+T = [new_token() for _ in range(20)]
+case('len(set(T))', 20, "Каждый вызов даёт новый токен")
+case('all(len(t) == 43 for t in T)', True, "32 байта в base64 — это 43 символа: secrets.token_urlsafe(32)")
+case('all(re.fullmatch(r"[A-Za-z0-9_-]+", t) for t in T)', True, "В URL-безопасном base64 только латиница, цифры, - и _")</template>
+</article>
+<article class="task reveal" data-task="csrf" data-level="easy">
+<div class="task-head"><h3>97. CSRF-токен</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Чужой сайт может отправить форму от имени вошедшего пользователя. Поэтому в форму кладут токен из сессии и сверяют его при отправке. Напишите <code>check_csrf(form, session)</code>: верните <code>True</code>, только если в <code>form["csrf_token"]</code> и <code>session["csrf"]</code> есть непустые строки и они совпадают.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Решение: 97. CSRF-токен">import hmac
+
+def check_csrf(form, session):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Ключа может не быть: <code>form.get("csrf_token")</code> вернёт <code>None</code> вместо ошибки.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Если хоть одного токена нет или он пустой, сразу возвращайте <code>False</code>: <code>None == None</code> — не совпадение токенов.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Секреты сравнивают <code>hmac.compare_digest(a, b)</code>: она тратит одинаковое время при любой разнице, и по времени ответа токен не подобрать.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>import hmac
+
+def check_csrf(form, session):
+    sent = form.get("csrf_token")
+    expected = session.get("csrf")
+    if not sent or not expected:
+        return False
+    return hmac.compare_digest(sent, expected)</code></pre></details>
+<template data-kind="tests">case('check_csrf({"csrf_token": "abc123"}, {"csrf": "abc123"})', True)
+case('check_csrf({"csrf_token": "abc124"}, {"csrf": "abc123"})', False)
+case('check_csrf({}, {"csrf": "abc123"})', False, "Нет токена в форме — запрос отклоняют")
+case('check_csrf({}, {})', False, "Если токена нет ни в форме, ни в сессии, это не совпадение")
+case('check_csrf({"csrf_token": ""}, {"csrf": ""})', False, "Пустой токен ничего не доказывает")</template>
+</article>
+<article class="task reveal" data-task="redact" data-level="medium">
+<div class="task-head"><h3>98. Секреты не для лога</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Адреса запросов попадают в лог, а в них бывают пароли и ключи. Напишите <code>redact(text)</code>: замените значения параметров <code>password</code>, <code>token</code> и <code>api_key</code> на <code>***</code>. Значение — всё до <code>&amp;</code>, пробела или конца строки. Регистр в названии параметра не важен.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Решение: 98. Секреты не для лога">import re
+
+def redact(text):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Шаблон: название в группе, знак <code>=</code> и всё, что не <code>&amp;</code> и не пробел: <code>r"(password|token|api_key)=[^&amp;\s]*"</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> В замене название возвращают через <code>\1</code>: <code>r"\1=***"</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Регистр отключает <code>flags=re.IGNORECASE</code> в <code>re.sub</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>import re
+
+def redact(text):
+    return re.sub(r"(password|token|api_key)=[^&amp;\s]*", r"\1=***", text, flags=re.IGNORECASE)</code></pre></details>
+<template data-kind="tests">case('redact("GET /login?user=ali&amp;password=qwerty123")', "GET /login?user=ali&amp;password=***")
+case('redact("token=abc&amp;page=2 api_key=XYZ")', "token=***&amp;page=2 api_key=***", "Значение кончается на &amp; или пробеле")
+case('redact("PASSWORD=Secret")', "PASSWORD=***", "Регистр не важен: flags=re.IGNORECASE")
+case('redact("user=ali&amp;page=2")', "user=ali&amp;page=2", "Остальные параметры не трогайте")</template>
+</article>
+<article class="task reveal" data-task="safe_filename" data-level="medium">
+<div class="task-head"><h3>99. Безопасное имя файла</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Имя загруженного файла задаёт пользователь, и в нём может прятаться путь вроде <code>../../app.py</code>. Напишите <code>safe_filename(name)</code>: оставьте только часть после последней <code>/</code> или <code>\</code>, замените каждый символ, кроме латинских букв, цифр, точки, <code>_</code> и <code>-</code>, на <code>_</code>, уберите точки в начале. Если ничего не осталось, верните <code>file</code>.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Решение: 99. Безопасное имя файла">import re
+
+def safe_filename(name):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Разбить по обоим разделителям сразу: <code>re.split(r"[/\\]", name)[-1]</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Лишние символы заменяет <code>re.sub(r"[^A-Za-z0-9._-]", "_", name)</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Точки в начале убирает <code>lstrip(".")</code>. Пустая строка ложна, поэтому ответ можно записать как <code>name or "file"</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>import re
+
+def safe_filename(name):
+    name = re.split(r"[/\\]", name)[-1]
+    name = re.sub(r"[^A-Za-z0-9._-]", "_", name)
+    name = name.lstrip(".")
+    return name or "file"</code></pre></details>
+<template data-kind="tests">WIN = r"C:\Users\aru\cv.pdf"
+case('safe_filename("../../app.py")', "app.py", "Путь отбрасывается: остаётся часть после последней /")
+case('safe_filename(WIN)', "cv.pdf", "В Windows путь разделяют обратной косой чертой")
+case('safe_filename("my photo (1).jpg")', "my_photo__1_.jpg", "Пробелы и скобки заменяются на _")
+case('safe_filename("naïve.txt")', "na_ve.txt", "Только латиница: ï тоже заменяется")
+case('safe_filename(".env")', "env", "Точки в начале убирайте: такие файлы скрытые")
+case('safe_filename("..")', "file", "Если ничего не осталось — file")</template>
+</article>
+<article class="task reveal" data-task="safe_join" data-level="medium">
+<div class="task-head"><h3>100. Путь не выходит из папки</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Сервер отдаёт файлы из папки <code>base</code>, а путь к файлу приходит из адреса. Напишите <code>safe_join(base, path)</code>: соедините их через <code>posixpath.join</code>, нормализуйте <code>posixpath.normpath</code> и верните результат, только если он лежит внутри <code>base</code>. Иначе верните <code>None</code>. <code>base</code> передаётся без косой черты в конце.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Решение: 100. Путь не выходит из папки">import posixpath
+
+def safe_join(base, path):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> <code>posixpath.normpath("/srv/static/img/../../app.py")</code> даёт <code>/srv/app.py</code>: все <code>..</code> раскрываются.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Абсолютный <code>path</code> не приклеивается к <code>base</code>, а заменяет его: <code>posixpath.join("/srv/static", "/etc/passwd")</code> — это <code>/etc/passwd</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Проверка <code>full.startswith(base)</code> пропустит <code>/srv/static2</code>. Сравнивайте с <code>base + "/"</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>import posixpath
+
+def safe_join(base, path):
+    full = posixpath.normpath(posixpath.join(base, path))
+    if full.startswith(base + "/"):
+        return full
+    return None</code></pre></details>
+<template data-kind="tests">B = "/srv/static"
+case('safe_join(B, "css/site.css")', "/srv/static/css/site.css")
+case('safe_join(B, "img/../css/site.css")', "/srv/static/css/site.css", "normpath раскрывает .. внутри пути")
+case('safe_join(B, "../app.py")', None, "../ выводит из папки — такой путь не отдают")
+case('safe_join(B, "/etc/passwd")', None, "Абсолютный путь заменяет base целиком")
+case('safe_join(B, "../static2/key.pem")', None, "/srv/static2 начинается с /srv/static, но это другая папка: сравнивайте с base и косой чертой")</template>
+</article>
+<article class="task reveal" data-task="signed" data-level="medium">
+<div class="task-head"><h3>101. Подписанное значение</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Flask хранит сессию в cookie и подписывает её, чтобы её нельзя было подделать. Напишите <code>sign(value, secret)</code>: верните <code>value</code>, точку и подпись — HMAC-SHA256 от <code>value</code> с ключом <code>secret</code> в шестнадцатеричном виде. И <code>unsign(signed, secret)</code>: если подпись верна, верните <code>value</code>, иначе <code>None</code>. В самом <code>value</code> тоже бывают точки.</p>
+<textarea class="editor-area" rows="12" spellcheck="false" aria-label="Решение: 101. Подписанное значение">import hmac
+
+def sign(value, secret):
+    # ваш код
+    pass
+
+
+def unsign(signed, secret):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Подпись: <code>hmac.new(secret.encode(), value.encode(), "sha256").hexdigest()</code>. Без ключа такую же не посчитать.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Подпись идёт после последней точки: <code>value, _, signature = signed.rpartition(".")</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> В <code>unsign</code> посчитайте подпись заново и сравните через <code>hmac.compare_digest</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>import hmac
+
+
+def signature(value, secret):
+    return hmac.new(secret.encode(), value.encode(), "sha256").hexdigest()
+
+
+def sign(value, secret):
+    return value + "." + signature(value, secret)
+
+
+def unsign(signed, secret):
+    value, _, sent = signed.rpartition(".")
+    if hmac.compare_digest(sent, signature(value, secret)):
+        return value
+    return None</code></pre></details>
+<template data-kind="tests">S = sign("user=7", "k3y")
+case('S', "user=7.b1fc817de3453a5f943f0f0b5e18b4c9a98854fe89ae4a984ae9203903e57a24")
+case('unsign(S, "k3y")', "user=7")
+case('unsign(S.replace("user=7", "user=1"), "k3y")', None, "Значение подменили — подпись не сходится")
+case('unsign(S, "other")', None, "С чужим ключом подпись другая")
+case('unsign(sign("a.b.c", "k3y"), "k3y")', "a.b.c", "Подпись — после последней точки: rpartition")</template>
+</article>
+<article class="task reveal" data-task="login_guard" data-level="medium">
+<div class="task-head"><h3>102. Защита от перебора паролей</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Чтобы пароль не подбирали перебором, после нескольких неудачных попыток вход блокируют. Допишите класс <code>LoginGuard(max_fails)</code>: <code>fail(user)</code> отмечает неудачную попытку, <code>success(user)</code> обнуляет счётчик, <code>is_locked(user)</code> возвращает <code>True</code>, если неудач подряд уже <code>max_fails</code> или больше. У каждого пользователя счётчик свой.</p>
+<textarea class="editor-area" rows="18" spellcheck="false" aria-label="Решение: 102. Защита от перебора паролей">class LoginGuard:
+    def __init__(self, max_fails=3):
+        self.max_fails = max_fails
+        self.fails = {}
+
+    def fail(self, user):
+        # ваш код
+        pass
+
+    def success(self, user):
+        # ваш код
+        pass
+
+    def is_locked(self, user):
+        # ваш код
+        pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Счётчики храните в словаре <code>self.fails</code>: пользователь → число неудач подряд.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Прибавить, даже если ключа ещё нет: <code>self.fails[user] = self.fails.get(user, 0) + 1</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Обнулить: <code>self.fails.pop(user, None)</code> — без ошибки, если пользователя там нет.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>class LoginGuard:
+    def __init__(self, max_fails=3):
+        self.max_fails = max_fails
+        self.fails = {}
+
+    def fail(self, user):
+        self.fails[user] = self.fails.get(user, 0) + 1
+
+    def success(self, user):
+        self.fails.pop(user, None)
+
+    def is_locked(self, user):
+        return self.fails.get(user, 0) &gt;= self.max_fails</code></pre></details>
+<template data-kind="tests">g = LoginGuard(3)
+g.fail("ali")
+g.fail("ali")
+case('g.is_locked("ali")', False, "Две неудачи из трёх — ещё можно")
+case('(g.fail("ali"), g.is_locked("ali"))[1]', True, "Третья неудача блокирует вход")
+case('g.is_locked("dana")', False, "Счётчик у каждого пользователя свой")
+case('(g.fail("dana"), g.success("dana"), g.fail("dana"), g.fail("dana"), g.is_locked("dana"))[4]', False, "Успешный вход обнуляет счётчик")</template>
+</article>
+<article class="task reveal" data-task="verify_token" data-level="hard">
+<div class="task-head"><h3>103. Проверка токена</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p>Токен устроен так: данные в JSON, закодированные URL-безопасным base64 без знаков <code>=</code> в конце, затем точка и подпись — HMAC-SHA256 от этой закодированной части в шестнадцатеричном виде. В данных есть поле <code>exp</code> — время, до которого токен действует. Напишите <code>verify_token(token, secret, now)</code>: верните словарь с данными, если подпись верна и <code>now &lt; exp</code>. Иначе верните <code>None</code>.</p>
+<textarea class="editor-area" rows="9" spellcheck="false" aria-label="Решение: 103. Проверка токена">import base64
+import hmac
+import json
+
+def verify_token(token, secret, now):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Сначала проверьте подпись, и только потом разбирайте данные: подделку не нужно даже читать. <code>body, _, sent = token.rpartition(".")</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Подпись считается от <code>body</code>, сравнивайте через <code>hmac.compare_digest(sent.encode(), expected.encode())</code>: байты сравниваются без ошибок при любых символах.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> <code>base64.urlsafe_b64decode</code> требует длину, кратную 4. Верните отрезанные <code>=</code>: <code>body + "=" * (-len(body) % 4)</code>, а результат разберите <code>json.loads</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>import base64
+import hmac
+import json
+
+def verify_token(token, secret, now):
+    body, _, sent = token.rpartition(".")
+    expected = hmac.new(secret.encode(), body.encode(), "sha256").hexdigest()
+    if not hmac.compare_digest(sent.encode(), expected.encode()):
+        return None
+    padded = body + "=" * (-len(body) % 4)
+    payload = json.loads(base64.urlsafe_b64decode(padded))
+    if now &gt;= payload["exp"]:
+        return None
+    return payload</code></pre></details>
+<template data-kind="tests">def make(payload, secret):
+    body = base64.urlsafe_b64encode(json.dumps(payload).encode()).decode().rstrip("=")
+    return body + "." + hmac.new(secret.encode(), body.encode(), "sha256").hexdigest()
+T = make({"user": 7, "exp": 1000}, "k3y")
+FAKE = make({"user": 1, "exp": 1000}, "k3y").split(".")[0] + "." + T.split(".")[1]
+case('verify_token(T, "k3y", 999)', {"user": 7, "exp": 1000})
+case('verify_token(T, "k3y", 1000)', None, "Срок вышел: now &gt;= exp")
+case('verify_token(T, "other", 999)', None, "С чужим ключом подпись не сходится")
+case('verify_token(FAKE, "k3y", 999)', None, "Данные подменили, а подпись осталась от старых")
+case('verify_token("garbage", "k3y", 999)', None, "Строка без подписи — None, а не ошибка")</template>
 </article>
 </div>
 </section>
