@@ -1,0 +1,508 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из types.html. Правьте tools/i18n/kk.json, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python-дағы түр аннотациялары: mypy, Pydantic — PyWeb Guide</title>
+  <meta name="description" content="Жаңадан бастаушыларға Python түр аннотациялары: int, list[str] және str | None жазу, кодты mypy арқылы тексеру, dataclass және Pydantic-те деректерді тексеру.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/types.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/types.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/types.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/types.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/types.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python-дағы түр аннотациялары: mypy, Pydantic">
+  <meta property="og:description" content="Жаңадан бастаушыларға Python түр аннотациялары: int, list[str] және str | None жазу, кодты mypy арқылы тексеру, dataclass және Pydantic-те деректерді тексеру.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/types.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/types.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Түр аннотациялары — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/types.png">
+  <meta name="twitter:image:alt" content="Түр аннотациялары — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/types.html#resource",
+     "name": "Түр аннотациялары",
+     "description": "Жаңадан бастаушыларға Python түр аннотациялары: int, list[str] және str | None жазу, кодты mypy арқылы тексеру, dataclass және Pydantic-те деректерді тексеру.",
+     "url": "https://pywebguide.github.io/kk/types.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Сабақ",
+     "timeRequired": "PT25M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/kk/types.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/types.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Түр аннотациялары",
+       "item": "https://pywebguide.github.io/kk/types.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/kk/types.html#faq",
+     "url": "https://pywebguide.github.io/kk/types.html",
+     "inLanguage": "kk",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "age: int деп жаздым, ал жол келді",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Аннотация мәнді түрлендірмейді: age: int = input(\"Жасыңыз: \") бәрібір age ішіне жол салады. mypy мұны байқайды: Incompatible types in assignment (expression has type \"str\", variable has type \"int\"). Анық түрлендіріңіз: age = int(input(\"Жасыңыз: \"))."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Incompatible default for parameter",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "int түрінде None әдепкі мәні: def top(items: list[str], limit: int = None). None рұқсат болса, солай жазыңыз: limit: int | None = None."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "has no attribute … of \"str | None\"",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Мән None болуы мүмкін, ал сіз бірден әдісті шақырасыз. Алдымен тексеріңіз: if name is not None: немесе if name:. Мұндай тексерудің ішінде mypy онда жол екенін біледі."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Аннотациялары бар код баяу жұмыс істей ме?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Жоқ. Іске қосқанда Python аннотацияларды тек __annotations__ ішіне сақтайды және оларды тексермейді, сондықтан олар жылдамдыққа әсер етпейді десе болады."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="cyan" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="types.html" aria-current="page">Түр аннотациялары</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Қате іздеу</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Сыртқы API</a></li>
+              <li><a href="parser.html">Сайт парсері</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../types.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="types.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/types.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Навигациялық тізбек">
+          <a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <span>Түр аннотациялары</span>
+        </nav>
+        <h1>Түр аннотациялары</h1>
+        <p class="lead">
+          <code>def add_vat(price: float) -&gt; float</code> жазбасы функция қандай деректерді қабылдайтынын және не қайтаратынын көрсетеді. Python іске қосқанда мұндай кеңестерді тексермейді, бірақ код редакторы, mypy, Pydantic және FastAPI солар бойынша жұмыс істейді. Шамамен 25 минут.
+        </p>
+        <p class="note"><a href="start-3.html">«Функциялар»</a> және <a href="start-5.html">«Кластар»</a> сабақтары көмектеседі.</p>
+
+        <nav class="page-toc" aria-label="Бет мазмұны">
+          <a href="#why">Бұл не</a> <a href="#syntax">Қалай жазу керек</a> <a href="#mypy">mypy</a> <a href="#dataclass">dataclass</a> <a href="#pydantic">Pydantic</a> <a href="#errors">Жиі қателер</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="why" aria-labelledby="why-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="why-title">Аннотация деген не</h2>
+            <p>Аннотация — параметрде қос нүктеден кейін, ал нәтижеде <code>-&gt;</code> нұсқарынан кейін жазылған түр. Бұл тексеру емес, кеңес: кеңес бұзылса да, бағдарлама орындалады.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Аннотациялар іске қосуға кедергі емес</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>def add(a: int, b: int) -&gt; int:
+    return a + b
+
+
+print(add(2, 3))
+print(add("2", "3"))  # аннотациялар кедергі емес: "23" шығады
+print(add.__annotations__)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><strong>Адамға</strong> аннотация не беру керектігін бірден айтады: функцияның денесін оқудың қажеті жоқ.</li>
+            <li><strong>Код редакторы</strong> ол арқылы әдістерді ұсынады: <code>name: str</code> кейін ол <code>name</code> айнымалысында <code>.upper()</code> бар екенін біледі.</li>
+            <li><strong>Тексеру бағдарламалары</strong>, мысалы mypy, қателерді іске қоспай-ақ табады.</li>
+            <li><strong>Pydantic пен FastAPI</strong> аннотациялар бойынша пайдаланушы жіберген деректерді тексеріп, түрлендіреді.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="syntax" aria-labelledby="syntax-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="syntax-title">Түрлерді қалай жазу керек</h2>
+            <p>Аннотацияларды функция параметрлеріне, нәтижеге және кодты түсінуге көмектессе, айнымалыларға қояды.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Түрлері бар функциялар мен айнымалылар</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>def greet(name: str, times: int = 1) -&gt; str:
+    return ", ".join([f"Сәлем, {name}"] * times)
+
+
+def log(message: str) -&gt; None:
+    print("LOG:", message)
+
+
+prices: list[float] = [450.0, 1200.0]
+stock: dict[str, int] = {"шай": 10, "кофе": 0}
+point: tuple[int, int] = (3, 4)
+nickname: str | None = None
+
+log(greet("Әли", 2))
+print(prices, stock, point, nickname)</code></pre>
+</div>
+          <div class="table-wrap reveal stack-gap" tabindex="0" role="region" aria-label="Жиі кездесетін түрлер">
+<table>
+<caption>Жиі кездесетін түрлер</caption>
+<thead><tr><th scope="col">Жазба</th><th scope="col">Нені білдіреді</th></tr></thead>
+<tbody>
+<tr><td><code>int</code>, <code>float</code>, <code>str</code>, <code>bool</code></td><td>Бүтін сан, бөлшек сан, жол, <code>True</code> немесе <code>False</code></td></tr>
+<tr><td><code>list[str]</code></td><td>Жолдар тізімі</td></tr>
+<tr><td><code>dict[str, int]</code></td><td>Сөздік: кілттері — жолдар, мәндері — бүтін сандар</td></tr>
+<tr><td><code>tuple[int, int]</code></td><td>Дәл екі бүтін саннан тұратын кортеж</td></tr>
+<tr><td><code>str | None</code></td><td>Жол немесе мән болмаса, <code>None</code></td></tr>
+<tr><td><code>-&gt; None</code></td><td>Функция ештеңе қайтармайды, тек бір нәрсе істейді: басып шығарады, сақтайды</td></tr>
+</tbody>
+</table>
+          </div>
+          <p class="note stack-gap"><code>str | None</code> жазбасы Python 3.10 нұсқасынан, ал <code>list[str]</code> мен <code>dict[str, int]</code> — Python 3.9 нұсқасынан бастап жұмыс істейді. Ескі кодта олардың орнына <code>typing</code> модулінен <code>Optional[str]</code> және <code>List[str]</code> кездеседі.</p>
+        </div>
+      </section>
+
+      <section class="section" id="mypy" aria-labelledby="mypy-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="mypy-title">mypy: іске қоспай тұрып қателерді табу</h2>
+            <p>mypy кодты және аннотацияларды оқып, олардың қай жерде сәйкес келмейтінін хабарлайды. Бағдарламаны ол іске қоспайды. Бұл файлда екі қате бар.</p>
+          </div>
+          <div class="code-grid">
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>prices.py</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>def add_vat(price: float, rate: float = 0.12) -&gt; float:
+    return round(price * (1 + rate), 2)
+
+
+def find_user(users: dict[int, str], user_id: int) -&gt; str | None:
+    return users.get(user_id)
+
+
+total = add_vat("1200")
+name = find_user({1: "Ali"}, 2)
+print(name.upper())</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>$ pip install mypy
+$ mypy prices.py
+prices.py:9: error: Argument 1 to "add_vat" has incompatible type "str"; expected "float"  [arg-type]
+prices.py:11: error: Item "None" of "str | None" has no attribute "upper"  [union-attr]
+Found 2 errors in 1 file (checked 1 source file)</code></pre>
+</div>
+          </div>
+          <ul class="list stack-gap">
+            <li><strong>9-жол:</strong> бағаны <code>"1200"</code> жолы етіп берді, ал функция сан күтеді.</li>
+            <li><strong>11-жол:</strong> пайдаланушы болмаса, <code>find_user</code> <code>None</code> қайтаруы мүмкін, ал <code>None</code> мәнінде <code>.upper()</code> әдісі жоқ. <code>if name is not None:</code> тексеруі керек.</li>
+          </ul>
+          <p class="note stack-gap"><code>python prices.py</code> жай іске қоссаңыз, бағдарлама 9-жолда <code>TypeError: can't multiply sequence by non-int of type 'float'</code> қатесімен құлайды да, екінші қатеге жетпейді. mypy екеуін бірден көрсетті. Жоғарыдағы шығыс — mypy 2.4.1. VS Code-та ұқсас тексеруді Pylance кеңейтімі жасайды, егер баптауларда <code>python.analysis.typeCheckingMode</code> мәнін <code>basic</code> етіп қойсаңыз: қателердің асты тікелей кодта сызылады.</p>
+        </div>
+      </section>
+
+      <section class="section" id="dataclass" aria-labelledby="dataclass-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="dataclass-title">dataclass: аннотациялардан жасалған класс</h2>
+            <p><code>@dataclass</code> декораторы түрлері бар өрістер тізімі бойынша класс құрастырады: <code>__init__</code>, <code>print</code> үшін түсінікті шығыс және <code>==</code> арқылы салыстыруды өзі жазады.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Тапсырма dataclass ретінде</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from dataclasses import dataclass, field
+
+
+@dataclass
+class Task:
+    title: str
+    done: bool = False
+    tags: list[str] = field(default_factory=list)
+
+
+task = Task("Түрлерді үйрену")
+task.tags.append("python")
+print(task)
+print(Task("Жобаны тапсыру", done=True) == Task("Жобаны тапсыру", True))</code></pre>
+</div>
+          <p class="note stack-gap">Әдепкі тізім <code>field(default_factory=list)</code> арқылы беріледі: сонда әр тапсырмада бір ортақ тізім емес, өз тізімі болады (бұл неге маңызды — <a href="debugging.html#bugs">«Traceback-сіз қателер»</a> бөлімінде).</p>
+        </div>
+      </section>
+
+      <section class="section" id="pydantic" aria-labelledby="pydantic-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="pydantic-title">Pydantic: түрлер деректерді тексереді</h2>
+            <p>Pydantic аннотацияларды шынымен пайдаланады: деректерді керекті түрге келтіреді, ал болмаса, қай өріс қате екенін хабарлайды. FastAPI API сұрауларын осылай тексереді.</p>
+          </div>
+          <div class="code-grid">
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>order.py</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from pydantic import BaseModel, ValidationError
+
+
+class Order(BaseModel):
+    product: str
+    quantity: int
+    comment: str | None = None
+
+
+print(Order(product="Шай", quantity="3"))
+
+try:
+    Order(product="Шай", quantity="үш")
+except ValidationError as error:
+    for problem in error.errors():
+        print(problem["loc"], problem["msg"])</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Терминал</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>$ pip install pydantic
+$ python order.py
+product='Шай' quantity=3 comment=None
+('quantity',) Input should be a valid integer, unable to parse string as an integer</code></pre>
+</div>
+          </div>
+          <p class="note stack-gap">Pydantic <code>"3"</code> жолын 3 санына айналдырды, ал <code>"үш"</code> жолын қабылдамады. Жоғарыдағы шығыс — Pydantic 2.14. API-да дәл солай қалай жұмыс істейтіні <a href="fastapi.html">«FastAPI-дағы API»</a> жобасында көрсетілген.</p>
+        </div>
+      </section>
+
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Жиі қателер</h2>
+          </div>
+          <div class="panel reveal">
+            <details>
+              <summary>age: int деп жаздым, ал жол келді</summary>
+              <p>Аннотация мәнді түрлендірмейді: <code>age: int = input("Жасыңыз: ")</code> бәрібір <code>age</code> ішіне жол салады. mypy мұны байқайды: <code>Incompatible types in assignment (expression has type "str", variable has type "int")</code>. Анық түрлендіріңіз: <code>age = int(input("Жасыңыз: "))</code>.</p>
+            </details>
+            <details>
+              <summary>Incompatible default for parameter</summary>
+              <p><code>int</code> түрінде <code>None</code> әдепкі мәні: <code>def top(items: list[str], limit: int = None)</code>. <code>None</code> рұқсат болса, солай жазыңыз: <code>limit: int | None = None</code>.</p>
+            </details>
+            <details>
+              <summary>has no attribute … of "str | None"</summary>
+              <p>Мән <code>None</code> болуы мүмкін, ал сіз бірден әдісті шақырасыз. Алдымен тексеріңіз: <code>if name is not None:</code> немесе <code>if name:</code>. Мұндай тексерудің ішінде mypy онда жол екенін біледі.</p>
+            </details>
+            <details>
+              <summary>Аннотациялары бар код баяу жұмыс істей ме?</summary>
+              <p>Жоқ. Іске қосқанда Python аннотацияларды тек <code>__annotations__</code> ішіне сақтайды және оларды тексермейді, сондықтан олар жылдамдыққа әсер етпейді десе болады.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Дереккөздер</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/library/typing.html" rel="noopener">typing — Support for type hints</a> — typing модулі және аннотациялардың барлық түрлері (ағылшын тілінде).</li>
+            <li><a href="https://mypy.readthedocs.io/en/stable/getting_started.html" rel="noopener">mypy: Getting started</a> — орнату және алғашқы тексерулер (ағылшын тілінде).</li>
+            <li><a href="https://docs.python.org/3/library/dataclasses.html" rel="noopener">dataclasses — Data Classes</a> — деректер кластары (ағылшын тілінде).</li>
+            <li><a href="https://docs.pydantic.dev/latest/concepts/models/" rel="noopener">Pydantic: Models</a> — модельдер және деректерді тексеру (ағылшын тілінде).</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Әрі қарай: FastAPI-дағы API</h2>
+              <p class="lead cta-lead">Түр аннотациялары іс жүзінде: FastAPI солар бойынша сұрауларды тексереді және API құжаттамасын өзі жазады.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="fastapi.html">Бөлімді ашу</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="types.html">Түр аннотациялары</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Қате іздеу</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Сыртқы API</a></li><li><a href="parser.html">Сайт парсері</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-04">04.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

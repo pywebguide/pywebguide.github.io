@@ -1,0 +1,507 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из types.html. Правьте tools/i18n/en.json, а не этот файл. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python type hints: mypy and Pydantic — PyWeb Guide</title>
+  <meta name="description" content="Python type hints for beginners: how to write int, list[str] and str | None, check code with mypy, build a dataclass and validate data with Pydantic.">
+  <link rel="canonical" href="https://pywebguide.github.io/en/types.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/types.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/types.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/types.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/types.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python type hints: mypy and Pydantic">
+  <meta property="og:description" content="Python type hints for beginners: how to write int, list[str] and str | None, check code with mypy, build a dataclass and validate data with Pydantic.">
+  <meta property="og:url" content="https://pywebguide.github.io/en/types.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/types.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Type hints — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/en/types.png">
+  <meta name="twitter:image:alt" content="Type hints — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/en/types.html#resource",
+     "name": "Type hints",
+     "description": "Python type hints for beginners: how to write int, list[str] and str | None, check code with mypy, build a dataclass and validate data with Pydantic.",
+     "url": "https://pywebguide.github.io/en/types.html",
+     "inLanguage": "en",
+     "educationalLevel": "Beginner",
+     "learningResourceType": "Lesson",
+     "timeRequired": "PT25M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/en/types.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/en/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "E. Zhanguzhin",
+      "url": "https://pywebguide.github.io/en/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/en/types.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Home",
+       "item": "https://pywebguide.github.io/en/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Type hints",
+       "item": "https://pywebguide.github.io/en/types.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/en/types.html#faq",
+     "url": "https://pywebguide.github.io/en/types.html",
+     "inLanguage": "en",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "I wrote age: int, but a string came in",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A hint does not convert a value: age: int = input(\"Age: \") still puts a string into age. mypy will notice: Incompatible types in assignment (expression has type \"str\", variable has type \"int\"). Convert explicitly: age = int(input(\"Age: \"))."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Incompatible default for parameter",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A default value of None with the type int: def top(items: list[str], limit: int = None). If None is allowed, say so: limit: int | None = None."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "has no attribute … of \"str | None\"",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The value may be None, and you call a method on it right away. Check first: if name is not None: or if name:. Inside such a check mypy already knows it is a string."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Does code with type hints run slower?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. When the program runs, Python only stores the hints in __annotations__ and does not check them, so they have almost no effect on speed."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="cyan" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">From scratch</a></li>
+          <li><a class="nav-link" href="course.html">Full course</a></li>
+          <li><a class="nav-link" href="project.html">First project</a></li>
+          <li><a class="nav-link" href="playground.html">Sandbox</a></li>
+          <li><a class="nav-link" href="glossary.html">Glossary</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">More <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Understand</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">About Python</a></li>
+              <li><a href="types.html" aria-current="page">Type hints</a></li>
+              <li><a href="frameworks.html">Frameworks</a></li>
+              <li><a href="databases.html">Databases</a></li>
+              <li><a href="templates.html">Templates and forms</a></li>
+              <li><a href="auth.html">Authentication</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Debugging</a></li>
+              <li><a href="testing.html">Testing</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Build</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Setting up your computer</a></li>
+              <li><a href="django-next.html">Django next steps</a></li>
+              <li><a href="fastapi.html">API with FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram bot</a></li>
+              <li><a href="requests.html">External APIs</a></li>
+              <li><a href="parser.html">Web scraper</a></li>
+              <li><a href="project2.html">Second project</a></li>
+              <li><a href="deploy.html">Deployment</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Practice</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Exercises</a></li>
+              <li><a href="cheatsheet.html">Cheat sheet</a></li>
+              <li><a href="exam.html">Final test</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Site</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">My progress</a></li>
+              <li><a href="contacts.html">Contact</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Site language">
+            <a href="../types.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="../kk/types.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="types.html" hreflang="en" lang="en" aria-current="true">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Light theme">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a> <span aria-hidden="true">/</span> <span>Type hints</span>
+        </nav>
+        <h1>Type hints</h1>
+        <p class="lead">
+          The line <code>def add_vat(price: float) -&gt; float</code> tells you what data the function takes and what it returns. Python does not check these hints when it runs, but your code editor, mypy, Pydantic and FastAPI rely on them. About 25 minutes.
+        </p>
+        <p class="note">The lessons <a href="start-3.html">“Functions”</a> and <a href="start-5.html">“Classes”</a> will help.</p>
+
+        <nav class="page-toc" aria-label="On this page">
+          <a href="#why">What it is</a> <a href="#syntax">How to write them</a> <a href="#mypy">mypy</a> <a href="#dataclass">dataclass</a> <a href="#pydantic">Pydantic</a> <a href="#errors">Common mistakes</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="why" aria-labelledby="why-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="why-title">What a type hint is</h2>
+            <p>A type hint is a type written after a colon for a parameter and after the arrow <code>-&gt;</code> for the result. It is a hint, not a check: the program runs even if the hint is broken.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Hints do not stop the program from running</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>def add(a: int, b: int) -&gt; int:
+    return a + b
+
+
+print(add(2, 3))
+print(add("2", "3"))  # the hints do not get in the way: the result is "23"
+print(add.__annotations__)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><strong>To a person</strong> a hint says right away what to pass: no need to read the function body.</li>
+            <li><strong>A code editor</strong> uses it to suggest methods: after <code>name: str</code> it knows that <code>name</code> has <code>.upper()</code>.</li>
+            <li><strong>Checkers</strong> such as mypy find bugs before the program runs.</li>
+            <li><strong>Pydantic and FastAPI</strong> use the hints to check and convert the data a user has sent.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" id="syntax" aria-labelledby="syntax-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="syntax-title">How to write types</h2>
+            <p>Hints are put on function parameters, on the result and, when it helps to understand the code, on variables.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Functions and variables with types</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>def greet(name: str, times: int = 1) -&gt; str:
+    return ", ".join([f"Hello, {name}"] * times)
+
+
+def log(message: str) -&gt; None:
+    print("LOG:", message)
+
+
+prices: list[float] = [450.0, 1200.0]
+stock: dict[str, int] = {"tea": 10, "coffee": 0}
+point: tuple[int, int] = (3, 4)
+nickname: str | None = None
+
+log(greet("Ali", 2))
+print(prices, stock, point, nickname)</code></pre>
+</div>
+          <div class="table-wrap reveal stack-gap" tabindex="0" role="region" aria-label="Common types">
+<table>
+<caption>Common types</caption>
+<thead><tr><th scope="col">Hint</th><th scope="col">What it means</th></tr></thead>
+<tbody>
+<tr><td><code>int</code>, <code>float</code>, <code>str</code>, <code>bool</code></td><td>An integer, a fractional number, a string, <code>True</code> or <code>False</code></td></tr>
+<tr><td><code>list[str]</code></td><td>A list of strings</td></tr>
+<tr><td><code>dict[str, int]</code></td><td>A dictionary: keys are strings, values are integers</td></tr>
+<tr><td><code>tuple[int, int]</code></td><td>A tuple of exactly two integers</td></tr>
+<tr><td><code>str | None</code></td><td>A string, or <code>None</code> if there is no value</td></tr>
+<tr><td><code>-&gt; None</code></td><td>The function returns nothing, it only does something: prints, saves</td></tr>
+</tbody>
+</table>
+          </div>
+          <p class="note stack-gap"><code>str | None</code> works from Python 3.10, and <code>list[str]</code> and <code>dict[str, int]</code> from Python 3.9. In older code you will see <code>Optional[str]</code> and <code>List[str]</code> from the <code>typing</code> module instead.</p>
+        </div>
+      </section>
+
+      <section class="section" id="mypy" aria-labelledby="mypy-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="mypy-title">mypy: bugs before running</h2>
+            <p>mypy reads the code and the hints and reports where they do not match. It does not run the program. This file has two bugs.</p>
+          </div>
+          <div class="code-grid">
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>prices.py</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>def add_vat(price: float, rate: float = 0.12) -&gt; float:
+    return round(price * (1 + rate), 2)
+
+
+def find_user(users: dict[int, str], user_id: int) -&gt; str | None:
+    return users.get(user_id)
+
+
+total = add_vat("1200")
+name = find_user({1: "Ali"}, 2)
+print(name.upper())</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Terminal</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>$ pip install mypy
+$ mypy prices.py
+prices.py:9: error: Argument 1 to "add_vat" has incompatible type "str"; expected "float"  [arg-type]
+prices.py:11: error: Item "None" of "str | None" has no attribute "upper"  [union-attr]
+Found 2 errors in 1 file (checked 1 source file)</code></pre>
+</div>
+          </div>
+          <ul class="list stack-gap">
+            <li><strong>Line 9:</strong> the price was passed as the string <code>"1200"</code>, while the function expects a number.</li>
+            <li><strong>Line 11:</strong> <code>find_user</code> may return <code>None</code> if there is no such user, and <code>None</code> has no <code>.upper()</code> method. A check <code>if name is not None:</code> is needed.</li>
+          </ul>
+          <p class="note stack-gap">If you simply run <code>python prices.py</code>, the program crashes on line 9 with <code>TypeError: can't multiply sequence by non-int of type 'float'</code> and never reaches the second bug. mypy showed both at once. The output above is from mypy 2.4.1. In VS Code a similar check is done by the Pylance extension if you set <code>python.analysis.typeCheckingMode</code> to <code>basic</code> in the settings: errors are underlined right in the code.</p>
+        </div>
+      </section>
+
+      <section class="section" id="dataclass" aria-labelledby="dataclass-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="dataclass-title">dataclass: a class from type hints</h2>
+            <p>The <code>@dataclass</code> decorator builds a class from a list of typed fields: it writes <code>__init__</code>, readable output for <code>print</code> and comparison with <code>==</code> for you.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>A task as a dataclass</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>from dataclasses import dataclass, field
+
+
+@dataclass
+class Task:
+    title: str
+    done: bool = False
+    tags: list[str] = field(default_factory=list)
+
+
+task = Task("Learn type hints")
+task.tags.append("python")
+print(task)
+print(Task("Hand in the project", done=True) == Task("Hand in the project", True))</code></pre>
+</div>
+          <p class="note stack-gap">A default list is set with <code>field(default_factory=list)</code>: that way every task gets its own list instead of one shared list (why this matters is in the section <a href="debugging.html#bugs">“Bugs without a Traceback”</a>).</p>
+        </div>
+      </section>
+
+      <section class="section" id="pydantic" aria-labelledby="pydantic-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="pydantic-title">Pydantic: types check the data</h2>
+            <p>Pydantic takes type hints seriously: it converts data to the required type, and if that fails, it reports which field is wrong. This is how FastAPI checks requests to an API.</p>
+          </div>
+          <div class="code-grid">
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>order.py</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>from pydantic import BaseModel, ValidationError
+
+
+class Order(BaseModel):
+    product: str
+    quantity: int
+    comment: str | None = None
+
+
+print(Order(product="Tea", quantity="3"))
+
+try:
+    Order(product="Tea", quantity="three")
+except ValidationError as error:
+    for problem in error.errors():
+        print(problem["loc"], problem["msg"])</code></pre>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>Terminal</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>$ pip install pydantic
+$ python order.py
+product='Tea' quantity=3 comment=None
+('quantity',) Input should be a valid integer, unable to parse string as an integer</code></pre>
+</div>
+          </div>
+          <p class="note stack-gap">Pydantic turned the string <code>"3"</code> into the number 3 and rejected the string <code>"three"</code>. The output above is from Pydantic 2.14. How the same thing works in an API is shown in the project <a href="fastapi.html">“API with FastAPI”</a>.</p>
+        </div>
+      </section>
+
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Common mistakes</h2>
+          </div>
+          <div class="panel reveal">
+            <details>
+              <summary>I wrote age: int, but a string came in</summary>
+              <p>A hint does not convert a value: <code>age: int = input("Age: ")</code> still puts a string into <code>age</code>. mypy will notice: <code>Incompatible types in assignment (expression has type "str", variable has type "int")</code>. Convert explicitly: <code>age = int(input("Age: "))</code>.</p>
+            </details>
+            <details>
+              <summary>Incompatible default for parameter</summary>
+              <p>A default value of <code>None</code> with the type <code>int</code>: <code>def top(items: list[str], limit: int = None)</code>. If <code>None</code> is allowed, say so: <code>limit: int | None = None</code>.</p>
+            </details>
+            <details>
+              <summary>has no attribute … of "str | None"</summary>
+              <p>The value may be <code>None</code>, and you call a method on it right away. Check first: <code>if name is not None:</code> or <code>if name:</code>. Inside such a check mypy already knows it is a string.</p>
+            </details>
+            <details>
+              <summary>Does code with type hints run slower?</summary>
+              <p>No. When the program runs, Python only stores the hints in <code>__annotations__</code> and does not check them, so they have almost no effect on speed.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Sources</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/library/typing.html" rel="noopener">typing — Support for type hints</a> — the typing module and all kinds of hints.</li>
+            <li><a href="https://mypy.readthedocs.io/en/stable/getting_started.html" rel="noopener">mypy: Getting started</a> — installation and first checks.</li>
+            <li><a href="https://docs.python.org/3/library/dataclasses.html" rel="noopener">dataclasses — Data Classes</a> — data classes.</li>
+            <li><a href="https://docs.pydantic.dev/latest/concepts/models/" rel="noopener">Pydantic: Models</a> — models and data validation.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Next: API with FastAPI</h2>
+              <p class="lead cta-lead">Type hints at work: FastAPI uses them to check requests and writes the API documentation by itself.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="fastapi.html">Open the section</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Start</strong><ul><li><a href="start.html">Python from scratch</a></li><li><a href="html-css.html">HTML and CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="playground.html">Sandbox</a></li></ul></div>
+        <div><strong>Understand</strong><ul><li><a href="about.html">About Python</a></li><li><a href="types.html">Type hints</a></li><li><a href="frameworks.html">Frameworks</a></li><li><a href="databases.html">Databases</a></li><li><a href="templates.html">Templates and forms</a></li><li><a href="auth.html">Authentication</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Debugging</a></li><li><a href="testing.html">Testing</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Build</strong><ul><li><a href="setup.html">Setting up your computer</a></li><li><a href="project.html">First project</a></li><li><a href="django-next.html">Django next steps</a></li><li><a href="fastapi.html">API with FastAPI</a></li><li><a href="telegram-bot.html">Telegram bot</a></li><li><a href="requests.html">External APIs</a></li><li><a href="parser.html">Web scraper</a></li><li><a href="project2.html">Second project</a></li><li><a href="deploy.html">Deployment</a></li></ul></div>
+        <div><strong>Practice</strong><ul><li><a href="practice.html">Exercises</a></li><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="exam.html">Final test</a></li></ul></div>
+        <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, a learning project about Python in web development</p>
+      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-04">04.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
+      <p class="note footer-note">This is a learning site. Messages from the form are sent through the public Issues section on GitHub. No GitHub account? <a href="contacts.html#no-github">Write directly</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Back to top">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>
