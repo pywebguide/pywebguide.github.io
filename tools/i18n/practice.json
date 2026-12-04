@@ -1265,9 +1265,97 @@
      "<code>result = dict(target)</code> көшірмесін жасап, <code>patch.items()</code> бойынша жүріңіз: <code>None</code> болса — <code>result.pop(key, None)</code>.",
      "Әйтпесе <code>result[key] = merge_patch(result.get(key), value)</code>: сөздіктерді біріктіру керек пе, мәнді ауыстыру керек пе — рекурсия өзі шешеді."
     ]
+   },
+   "wrap_text": {
+    "title": "Ұзын жолдарды тасымалдау",
+    "text": "Қарапайым мәтіндегі хатты жолдар берілген еннен ұзын болмағанда оқу ыңғайлы. <code>wrap_text(text, width)</code> функциясын жазыңыз: әрқайсысы <code>width</code> таңбадан аспайтын жолдар тізімін қайтарыңыз, сөздер бөлінбейді. Бос мәтін үшін — бос тізім.",
+    "hints": [
+     "Стандартты кітапханада бұл үшін <code>textwrap</code> модулі бар.",
+     "<code>textwrap.wrap(text, width)</code> дәл жолдар тізімін қайтарады."
+    ]
+   },
+   "money": {
+    "title": "Разрядтары бос орынмен бөлінген баға",
+    "text": "<code>money(amount)</code> функциясын жазыңыз: соманы нүктеден кейін екі таңбасы бар және мыңдар арасында бос орыны бар жол етіп қайтарыңыз: <code>1234567.5</code> → <code>\"1 234 567.50\"</code>.",
+    "hints": [
+     "<code>f\"{amount:,.2f}\"</code> пішімі <code>1,234,567.50</code> береді: мыңдар арасында үтір және нүктеден кейін екі таңба.",
+     "Үтірлерді бос орынға ауыстыру ғана қалды: <code>.replace(\",\", \" \")</code>."
+    ]
+   },
+   "palindrome": {
+    "title": "Палиндромды тексеру",
+    "text": "Палиндром солдан оңға да, оңнан солға да бірдей оқылады. <code>palindrome(text)</code> функциясын жазыңыз: мәтін палиндром болса, <code>True</code> қайтарыңыз. Регистрді, бос орындарды және тыныс белгілерін ескермеңіз.",
+    "hints": [
+     "Алдымен кіші регистрдегі әріптер мен цифрларды ғана қалдырыңыз: <code>ch.isalnum()</code> және <code>ch.lower()</code>.",
+     "Тізбекті кері ретпен <code>[::-1]</code> кесіндісі береді."
+    ]
+   },
+   "excerpt": {
+    "title": "Іздеу нәтижесіне арналған үзінді",
+    "text": "Іздеу нәтижелерінде бүкіл мақала емес, табылған сөздің айналасындағы бөлік көрсетіледі. <code>excerpt(text, query, radius)</code> функциясын жазыңыз: <code>query</code> сөзін регистрді ескермей табыңыз және табылған сөзге дейінгі <code>radius</code> таңбадан одан кейінгі <code>radius</code> таңбаға дейінгі мәтін бөлігін шеттеріндегі бос орындарсыз қайтарыңыз. Бөлік мәтіннің басынан басталмаса, басына <code>…</code> қойыңыз, соңына жетпей үзілсе — соңына <code>…</code> қойыңыз. Сөз табылмаса, алғашқы <code>radius * 2</code> таңбаны қайтарыңыз (бұл да шеттеріндегі бос орындарсыз, ал мәтін ұзынырақ болса — <code>…</code> қосып).",
+    "hints": [
+     "Регистрді ескермейтін орынды <code>text.lower().find(query.lower())</code> береді; <code>-1</code> — табылмады.",
+     "Бөліктің шекаралары: <code>start = max(0, pos - radius)</code> және <code>end = min(len(text), pos + len(query) + radius)</code>.",
+     "Басындағы көп нүкте <code>start > 0</code> болғанда, соңындағысы <code>end < len(text)</code> болғанда керек."
+    ]
+   },
+   "highlight": {
+    "title": "Табылған сөзді бөлектеу",
+    "text": "<code>highlight(text, word)</code> функциясын жазыңыз: <code>word</code> сөзінің әр кездесуін (регистрді ескермей) мәтіндегі регистрін сақтап, <code>&lt;mark&gt;…&lt;/mark&gt;</code> ішіне орап қойыңыз. Сұраудағы <code>&lt;b&gt;</code> тегке айналмауы үшін қалған мәтінді HTML үшін экрандаңыз.",
+    "hints": [
+     "Жақшадағы тобы бар <code>re.split</code> табылған бөліктерді тізімде қалдырады: <code>re.split(f\"({re.escape(word)})\", text, flags=re.IGNORECASE)</code>.",
+     "Мұндай тізімде табылған бөліктер тақ орындарда тұрады: 1, 3, 5…",
+     "Әр бөлікті <code>html.escape</code> арқылы өткізіңіз, ал табылғандарын тағы <code>&lt;mark&gt;</code> ішіне ораңыз."
+    ]
+   },
+   "did_you_mean": {
+    "title": "«Мүмкін, сіз … деп айтқыңыз келді ме»",
+    "text": "Пайдаланушы команданы қате жазғанда, жақсы бағдарлама ұқсасын ұсынады. <code>did_you_mean(word, commands)</code> функциясын жазыңыз: тізімнен <code>word</code> сөзіне ең ұқсас команданы немесе ұқсасы болмаса, <code>None</code> қайтарыңыз.",
+    "hints": [
+     "<code>difflib</code> модулінде <code>get_close_matches(word, possibilities, n=1)</code> бар: <code>n</code> ұқсас сөзден аспайтын тізім.",
+     "Тізім бос болуы мүмкін — онда <code>None</code> қайтарыңыз."
+    ]
+   },
+   "text_table": {
+    "title": "Терминалдағы кесте",
+    "text": "<code>text_table(rows)</code> функциясын жазыңыз: кесте жолдарының тізімінен бағандары тураланған және <code>\" | \"</code> арқылы бөлінген мәтін құрастырыңыз. Бағанның ені — ең ұзын мәні бойынша. Сандарды оңға, қалғанын солға туралаңыз. Жол соңындағы бос орындарды алып тастап, жолдарды <code>\\n</code> арқылы біріктіріңіз.",
+    "hints": [
+     "Жолдардан бағандар былай алынады: <code>zip(*rows)</code>.",
+     "Бағанның ені: <code>max(len(str(value)) for value in column)</code>.",
+     "Туралау: сандар үшін <code>str(value).rjust(width)</code>, қалғаны үшін <code>.ljust(width)</code>; санды <code>isinstance(value, (int, float))</code> анықтайды."
+    ]
+   },
+   "fill_template": {
+    "title": "Үлгі бойынша хат",
+    "text": "<code>fill_template(text, data)</code> функциясын жазыңыз: әр <code>{{ атау }}</code> (жақша ішінде бос орындар болуы да, болмауы да мүмкін) <code>data</code> сөздігіндегі жолға айналдырылған мәнмен ауыстырыңыз. Кілт сөздікте болмаса, <code>KeyError</code> лақтырыңыз — «Сәлем, {{ name }}» деген хаттан гөрі қате жақсы.",
+    "hints": [
+     "Іздеу үлгісі: <code>r\"\\{\\{\\s*(\\w+)\\s*\\}\\}\"</code> — фигуралық жақшалар экрандалған, атау топта.",
+     "<code>re.sub</code> жолдың орнына функция қабылдай алады: ол табылған <code>match</code> алады және ауыстыруды қайтарады.",
+     "Кілт жоқ болса, <code>data[match.group(1)]</code> өзі <code>KeyError</code> лақтырады."
+    ]
+   },
+   "line_diff": {
+    "title": "Файлда не өзгерді",
+    "text": "<code>line_diff(old, new)</code> функциясын жазыңыз: екі мәтінді жол бойынша салыстырып, өзгерістер тізімін қайтарыңыз: өшірілген жолдар басында <code>\"- \"</code>, қосылғандары <code>\"+ \"</code> белгісімен, салыстыру беретін ретпен. Бірдей жолдар жауапқа кірмейді.",
+    "hints": [
+     "<code>difflib.ndiff(old.splitlines(), new.splitlines())</code> белгілері бар жолдарды береді: <code>\"  \"</code> — өзгеріссіз, <code>\"- \"</code>, <code>\"+ \"</code> және <code>\"? \"</code>.",
+     "<code>\"? \"</code> бар жолдар — жолдың ішінде айырмашылық қай жерде екенін көрсететін кеңестер. Оларды алмаңыз."
+    ]
    }
   },
   "code": [
+   [
+    "\"Привет, {{ name }}! Заказ №{{id}}.\"",
+    "\"Сәлем, {{ name }}! Тапсырыс №{{id}}.\""
+   ],
+   [
+    "\"Привет, Али! Заказ №7.\"",
+    "\"Сәлем, Али! Тапсырыс №7.\""
+   ],
+   [
+    "\"Привет, {{ name }}\"",
+    "\"Сәлем, {{ name }}\""
+   ],
    [
     "# ваш код",
     "# сіздің кодыңыз"
@@ -2691,6 +2779,142 @@
    [
     "\"Исходный словарь менять нельзя: работайте с копиями\"",
     "\"Бастапқы сөздікті өзгертуге болмайды: көшірмелермен жұмыс істеңіз\""
+   ],
+   [
+    "\"Каждая строка не длиннее 20 символов, слова целые\"",
+    "\"Әр жол 20 таңбадан аспайды, сөздер бөлінбейді\""
+   ],
+   [
+    "\"Для пустого текста — пустой список\"",
+    "\"Бос мәтін үшін — бос тізім\""
+   ],
+   [
+    "\"Ноль тоже с двумя знаками\"",
+    "\"Нөлде де үтірден кейін екі таңба бар\""
+   ],
+   [
+    "\"После округления появилась тысяча — нужен пробел\"",
+    "\"Дөңгелектегеннен кейін мың шықты — бос орын керек\""
+   ],
+   [
+    "\"А роза упала на лапу Азора\"",
+    "\"Never odd or even\""
+   ],
+   [
+    "\"Пробелы и регистр не учитываются\"",
+    "\"Бос орындар мен регистр ескерілмейді\""
+   ],
+   [
+    "\"Знаки препинания тоже не учитываются\"",
+    "\"Тыныс белгілері де ескерілмейді\""
+   ],
+   [
+    "\"Flask — это небольшой веб-фреймворк. С ним сайт на Python пишется за вечер.\"",
+    "\"Flask — шағын веб-фреймворк. Онымен Python тілінде сайтты бір кеште жазуға болады.\""
+   ],
+   [
+    "excerpt(T, \"сайт\", 10)",
+    "excerpt(T, \"сайт\", 10)"
+   ],
+   [
+    "\"…рк. С ним сайт на Python…\"",
+    "\"…n тілінде сайтты бір кеш…\""
+   ],
+   [
+    "\"По 10 символов до и после слова, многоточия с обеих сторон\"",
+    "\"Сөзге дейін және одан кейін 10 таңбадан, көп нүкте екі жақта да\""
+   ],
+   [
+    "\"Flask — это неб…\"",
+    "\"Flask — шағын в…\""
+   ],
+   [
+    "\"Слово в самом начале: многоточие только в конце, регистр не важен\"",
+    "\"Сөз ең басында: көп нүкте тек соңында, регистр маңызды емес\""
+   ],
+   [
+    "\"Flask — это небольшо…\"",
+    "\"Flask — шағын веб-фр…\""
+   ],
+   [
+    "\"Не нашли — первые radius * 2 символов\"",
+    "\"Табылмады — алғашқы radius * 2 таңба\""
+   ],
+   [
+    "\"Текст короче отрывка — без многоточий\"",
+    "\"Мәтін үзіндіден қысқа — көп нүктесіз\""
+   ],
+   [
+    "\"Python и python\"",
+    "\"Python және python\""
+   ],
+   [
+    "\"<mark>Python</mark> и <mark>python</mark>\"",
+    "\"<mark>Python</mark> және <mark>python</mark>\""
+   ],
+   [
+    "\"Регистр в ответе — как в тексте\"",
+    "\"Жауаптағы регистр — мәтіндегідей\""
+   ],
+   [
+    "\"Остальной текст экранируйте: < → &lt;\"",
+    "\"Қалған мәтінді экрандаңыз: < → &lt;\""
+   ],
+   [
+    "\"Плюс в слове — обычный символ, а не знак регулярного выражения: re.escape\"",
+    "\"Сөздегі қосу белгісі — тұрақты өрнек белгісі емес, қарапайым таңба: re.escape\""
+   ],
+   [
+    "\"нет совпадений\"",
+    "\"сәйкестік жоқ\""
+   ],
+   [
+    "\"Ничего похожего — None\"",
+    "\"Ұқсас ештеңе жоқ — None\""
+   ],
+   [
+    "[[\"Товар\", \"Цена\"], [\"Чай\", 450], [\"Кофе\", 1200]]",
+    "[[\"Тауар\", \"Баға\"], [\"Шай\", 450], [\"Кофе\", 1200]]"
+   ],
+   [
+    "[\"Товар | Цена\", \"Чай   |  450\", \"Кофе  | 1200\"]",
+    "[\"Тауар | Баға\", \"Шай   |  450\", \"Кофе  | 1200\"]"
+   ],
+   [
+    "\"Числа прижаты вправо, текст — влево\"",
+    "\"Сандар оңға, мәтін солға тураланған\""
+   ],
+   [
+    "\"Пробелы в конце строк уберите: rstrip\"",
+    "\"Жол соңындағы бос орындарды алып тастаңыз: rstrip\""
+   ],
+   [
+    "\"Али\"",
+    "\"Али\""
+   ],
+   [
+    "\"Пробелы внутри скобок необязательны, число приводится к строке\"",
+    "\"Жақша ішіндегі бос орындар міндетті емес, сан жолға айналады\""
+   ],
+   [
+    "\"Заменить нужно каждое вхождение\"",
+    "\"Әр кездесуді ауыстыру керек\""
+   ],
+   [
+    "\"Одинарные скобки — не шаблон\"",
+    "\"Жалғыз жақшалар — үлгі емес\""
+   ],
+   [
+    "\"Нет ключа — KeyError\"",
+    "\"Кілт жоқ — KeyError\""
+   ],
+   [
+    "\"Строки с «? » — подсказки ndiff, их в ответ не берите\"",
+    "\"«? » бар жолдар — ndiff кеңестері, оларды жауапқа алмаңыз\""
+   ],
+   [
+    "\"Без изменений — пустой список\"",
+    "\"Өзгеріс жоқ — бос тізім\""
    ]
   ]
  },
@@ -3960,9 +4184,97 @@
      "Make a copy <code>result = dict(target)</code> and go through <code>patch.items()</code>: <code>None</code> means <code>result.pop(key, None)</code>.",
      "Otherwise <code>result[key] = merge_patch(result.get(key), value)</code>: the recursion itself decides whether to merge dictionaries or replace the value."
     ]
+   },
+   "wrap_text": {
+    "title": "Wrapping long lines",
+    "text": "A plain-text email is easy to read when lines are no longer than a given width. Write <code>wrap_text(text, width)</code>: return a list of lines, each at most <code>width</code> characters, without breaking words. For empty text, return an empty list.",
+    "hints": [
+     "The standard library has the <code>textwrap</code> module for this.",
+     "<code>textwrap.wrap(text, width)</code> returns exactly a list of lines."
+    ]
+   },
+   "money": {
+    "title": "A price with spaces between digit groups",
+    "text": "Write <code>money(amount)</code>: return the amount as a string with two digits after the point and spaces between thousands: <code>1234567.5</code> → <code>\"1 234 567.50\"</code>.",
+    "hints": [
+     "The format <code>f\"{amount:,.2f}\"</code> gives <code>1,234,567.50</code>: commas between thousands and two digits after the point.",
+     "All that is left is to replace the commas with spaces: <code>.replace(\",\", \" \")</code>."
+    ]
+   },
+   "palindrome": {
+    "title": "Palindrome",
+    "text": "A palindrome reads the same from left to right and from right to left. Write <code>palindrome(text)</code>: return <code>True</code> if the text is a palindrome. Ignore case, spaces and punctuation.",
+    "hints": [
+     "First keep only letters and digits in lowercase: <code>ch.isalnum()</code> and <code>ch.lower()</code>.",
+     "A sequence in reverse is given by the slice <code>[::-1]</code>."
+    ]
+   },
+   "excerpt": {
+    "title": "A snippet for search results",
+    "text": "Search results show not the whole article but a piece around the found word. Write <code>excerpt(text, query, radius)</code>: find <code>query</code> ignoring case and return the piece of text from <code>radius</code> characters before the match to <code>radius</code> characters after it, without spaces at the edges. If the piece does not start at the beginning of the text, put <code>…</code> at the start; if it ends before the end, put <code>…</code> at the end. If the word is not found, return the first <code>radius * 2</code> characters (also without spaces at the edges and with <code>…</code> if the text is longer).",
+    "hints": [
+     "The position ignoring case is given by <code>text.lower().find(query.lower())</code>; <code>-1</code> means not found.",
+     "The piece boundaries: <code>start = max(0, pos - radius)</code> and <code>end = min(len(text), pos + len(query) + radius)</code>.",
+     "An ellipsis at the start is needed if <code>start > 0</code>, at the end if <code>end < len(text)</code>."
+    ]
+   },
+   "highlight": {
+    "title": "Highlighting the found word",
+    "text": "Write <code>highlight(text, word)</code>: wrap every occurrence of <code>word</code> (ignoring case) in <code>&lt;mark&gt;…&lt;/mark&gt;</code>, keeping the case from the text. Escape the rest of the text for HTML so that a <code>&lt;b&gt;</code> from the query does not become a tag.",
+    "hints": [
+     "<code>re.split</code> with a group in parentheses keeps the found pieces in the list: <code>re.split(f\"({re.escape(word)})\", text, flags=re.IGNORECASE)</code>.",
+     "In such a list the found pieces are at odd positions: 1, 3, 5…",
+     "Pass every piece through <code>html.escape</code>, and also wrap the found ones in <code>&lt;mark&gt;</code>."
+    ]
+   },
+   "did_you_mean": {
+    "title": "“Did you mean…”",
+    "text": "When a user mistypes a command, a good program suggests a similar one. Write <code>did_you_mean(word, commands)</code>: return the command from the list most similar to <code>word</code>, or <code>None</code> if there are no similar ones.",
+    "hints": [
+     "The <code>difflib</code> module has <code>get_close_matches(word, possibilities, n=1)</code>: a list of at most <code>n</code> similar words.",
+     "The list may turn out empty — then return <code>None</code>."
+    ]
+   },
+   "text_table": {
+    "title": "A table in the terminal",
+    "text": "Write <code>text_table(rows)</code>: build text from a list of table rows where the columns are aligned and separated by <code>\" | \"</code>. A column's width is that of its longest value. Align numbers to the right and everything else to the left. Remove spaces at the end of lines and join the lines with <code>\\n</code>.",
+    "hints": [
+     "Columns are made from rows like this: <code>zip(*rows)</code>.",
+     "A column's width: <code>max(len(str(value)) for value in column)</code>.",
+     "Alignment: <code>str(value).rjust(width)</code> for numbers and <code>.ljust(width)</code> for the rest; <code>isinstance(value, (int, float))</code> tells a number."
+    ]
+   },
+   "fill_template": {
+    "title": "An email from a template",
+    "text": "Write <code>fill_template(text, data)</code>: replace every <code>{{ name }}</code> (there may or may not be spaces inside the braces) with the value from the dictionary <code>data</code>, converted to a string. If the key is not in the dictionary, raise <code>KeyError</code> — an error is better than an email saying “Hello, {{ name }}”.",
+    "hints": [
+     "The search pattern: <code>r\"\\{\\{\\s*(\\w+)\\s*\\}\\}\"</code> — the braces are escaped, the name is in a group.",
+     "<code>re.sub</code> can take a function instead of a string: it receives the found <code>match</code> and returns the replacement.",
+     "<code>data[match.group(1)]</code> raises <code>KeyError</code> by itself if the key is missing."
+    ]
+   },
+   "line_diff": {
+    "title": "What changed in the file",
+    "text": "Write <code>line_diff(old, new)</code>: compare two texts line by line and return a list of changes: removed lines with <code>\"- \"</code> at the start, added ones with <code>\"+ \"</code>, in the order the comparison gives them. Identical lines are not included in the answer.",
+    "hints": [
+     "<code>difflib.ndiff(old.splitlines(), new.splitlines())</code> gives lines with marks: <code>\"  \"</code> — unchanged, <code>\"- \"</code>, <code>\"+ \"</code> and <code>\"? \"</code>.",
+     "Lines with <code>\"? \"</code> are hints showing where exactly a line differs. Do not take them."
+    ]
    }
   },
   "code": [
+   [
+    "\"Привет, {{ name }}! Заказ №{{id}}.\"",
+    "\"Hello, {{ name }}! Order #{{id}}.\""
+   ],
+   [
+    "\"Привет, Али! Заказ №7.\"",
+    "\"Hello, Ali! Order #7.\""
+   ],
+   [
+    "\"Привет, {{ name }}\"",
+    "\"Hello, {{ name }}\""
+   ],
    [
     "# ваш код",
     "# your code"
@@ -5418,6 +5730,142 @@
    [
     "\"Исходный словарь менять нельзя: работайте с копиями\"",
     "\"The original dictionary must not change: work with copies\""
+   ],
+   [
+    "\"Каждая строка не длиннее 20 символов, слова целые\"",
+    "\"Each line is at most 20 characters, words stay whole\""
+   ],
+   [
+    "\"Для пустого текста — пустой список\"",
+    "\"Empty text gives an empty list\""
+   ],
+   [
+    "\"Ноль тоже с двумя знаками\"",
+    "\"Zero has two decimal places too\""
+   ],
+   [
+    "\"После округления появилась тысяча — нужен пробел\"",
+    "\"Rounding produced a thousand — a space is needed\""
+   ],
+   [
+    "\"А роза упала на лапу Азора\"",
+    "\"Never odd or even\""
+   ],
+   [
+    "\"Пробелы и регистр не учитываются\"",
+    "\"Spaces and case are ignored\""
+   ],
+   [
+    "\"Знаки препинания тоже не учитываются\"",
+    "\"Punctuation is ignored too\""
+   ],
+   [
+    "\"Flask — это небольшой веб-фреймворк. С ним сайт на Python пишется за вечер.\"",
+    "\"Flask is a small web framework. With it, you can write a website in Python in one evening.\""
+   ],
+   [
+    "excerpt(T, \"сайт\", 10)",
+    "excerpt(T, \"website\", 10)"
+   ],
+   [
+    "\"…рк. С ним сайт на Python…\"",
+    "\"…n write a website in Python…\""
+   ],
+   [
+    "\"По 10 символов до и после слова, многоточия с обеих сторон\"",
+    "\"10 characters before and after the word, ellipses on both sides\""
+   ],
+   [
+    "\"Flask — это неб…\"",
+    "\"Flask is a smal…\""
+   ],
+   [
+    "\"Слово в самом начале: многоточие только в конце, регистр не важен\"",
+    "\"The word is at the very start: an ellipsis only at the end, case does not matter\""
+   ],
+   [
+    "\"Flask — это небольшо…\"",
+    "\"Flask is a small web…\""
+   ],
+   [
+    "\"Не нашли — первые radius * 2 символов\"",
+    "\"Not found — the first radius * 2 characters\""
+   ],
+   [
+    "\"Текст короче отрывка — без многоточий\"",
+    "\"The text is shorter than the snippet — no ellipses\""
+   ],
+   [
+    "\"Python и python\"",
+    "\"Python and python\""
+   ],
+   [
+    "\"<mark>Python</mark> и <mark>python</mark>\"",
+    "\"<mark>Python</mark> and <mark>python</mark>\""
+   ],
+   [
+    "\"Регистр в ответе — как в тексте\"",
+    "\"The case in the answer is as in the text\""
+   ],
+   [
+    "\"Остальной текст экранируйте: < → &lt;\"",
+    "\"Escape the rest of the text: < → &lt;\""
+   ],
+   [
+    "\"Плюс в слове — обычный символ, а не знак регулярного выражения: re.escape\"",
+    "\"The plus in the word is a plain character, not a regular expression sign: re.escape\""
+   ],
+   [
+    "\"нет совпадений\"",
+    "\"no matches\""
+   ],
+   [
+    "\"Ничего похожего — None\"",
+    "\"Nothing similar — None\""
+   ],
+   [
+    "[[\"Товар\", \"Цена\"], [\"Чай\", 450], [\"Кофе\", 1200]]",
+    "[[\"Item\", \"Price\"], [\"Tea\", 450], [\"Coffee\", 1200]]"
+   ],
+   [
+    "[\"Товар | Цена\", \"Чай   |  450\", \"Кофе  | 1200\"]",
+    "[\"Item   | Price\", \"Tea    |   450\", \"Coffee |  1200\"]"
+   ],
+   [
+    "\"Числа прижаты вправо, текст — влево\"",
+    "\"Numbers are aligned right, text left\""
+   ],
+   [
+    "\"Пробелы в конце строк уберите: rstrip\"",
+    "\"Remove the spaces at the end of lines: rstrip\""
+   ],
+   [
+    "\"Али\"",
+    "\"Ali\""
+   ],
+   [
+    "\"Пробелы внутри скобок необязательны, число приводится к строке\"",
+    "\"Spaces inside the braces are optional, a number is turned into a string\""
+   ],
+   [
+    "\"Заменить нужно каждое вхождение\"",
+    "\"Every occurrence must be replaced\""
+   ],
+   [
+    "\"Одинарные скобки — не шаблон\"",
+    "\"Single braces are not a template\""
+   ],
+   [
+    "\"Нет ключа — KeyError\"",
+    "\"No key — KeyError\""
+   ],
+   [
+    "\"Строки с «? » — подсказки ndiff, их в ответ не берите\"",
+    "\"Lines with “? ” are ndiff hints, do not put them in the answer\""
+   ],
+   [
+    "\"Без изменений — пустой список\"",
+    "\"No changes — an empty list\""
    ]
   ]
  }

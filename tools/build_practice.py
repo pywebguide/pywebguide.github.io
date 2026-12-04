@@ -169,6 +169,14 @@ SECTIONS = [
                  "en": "An API response rarely arrives in the shape you need: fields are picked, keys renamed, nesting unfolded and types checked."},
         "tasks": ["pick", "safe_loads", "to_json", "flatten_keys", "unflatten", "snake_keys", "check_schema", "diff_keys", "merge_patch"],
     },
+    {
+        "id": "text",
+        "title": {"ru": "Строки и текст", "kk": "Жолдар мен мәтін", "en": "Strings and text"},
+        "lead": {"ru": "Сайт — это в основном текст: цены, отрывки в поиске, подсветка найденного, письма по шаблону и подсказка «Вы имели в виду…».",
+                 "kk": "Сайт — негізінен мәтін: бағалар, іздеудегі үзінділер, табылған сөзді бөлектеу, үлгі бойынша хаттар және «Мүмкін, сіз … деп айтқыңыз келді ме» кеңесі.",
+                 "en": "A website is mostly text: prices, search snippets, highlighted matches, template emails and the “Did you mean…” hint."},
+        "tasks": ["wrap_text", "money", "palindrome", "excerpt", "highlight", "did_you_mean", "text_table", "fill_template", "line_diff"],
+    },
 ]
 
 TASKS = {
@@ -2654,6 +2662,154 @@ TASKS = {
                  "case('merge_patch(DOC, {\"author\": \"Dana\"})', {\"title\": \"Post\", \"author\": \"Dana\", \"tags\": [\"a\", \"b\"]})\n"
                  "case('merge_patch({\"a\": 1}, {\"b\": {\"c\": None, \"d\": 2}})', {\"a\": 1, \"b\": {\"d\": 2}}, \"Нового словаря ещё нет — его создают\")\n"
                  "case('DOC[\"author\"]', {\"name\": \"Ali\", \"email\": \"a@x.kz\"}, \"Исходный словарь менять нельзя: работайте с копиями\")",
+    },
+    "wrap_text": {
+        "level": "easy",
+        "title": {"ru": "Перенос длинных строк"},
+        "text": {"ru": "Письмо в простом тексте читать удобно, когда строки не длиннее заданной ширины. Напишите <code>wrap_text(text, width)</code>: верните список строк, каждая не длиннее <code>width</code> символов, слова не разрываются. Для пустого текста — пустой список."},
+        "starter": "import textwrap\n\ndef wrap_text(text, width):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "В стандартной библиотеке для этого есть модуль <code>textwrap</code>.",
+            "<code>textwrap.wrap(text, width)</code> возвращает как раз список строк.",
+        ]},
+        "solution": "import textwrap\n\ndef wrap_text(text, width):\n    return textwrap.wrap(text, width)",
+        "tests": "LONG = \"Python is a programming language that lets you work quickly\"\n"
+                 "case('wrap_text(LONG, 20)', [\"Python is a\", \"programming language\", \"that lets you work\", \"quickly\"], \"Каждая строка не длиннее 20 символов, слова целые\")\n"
+                 "case('wrap_text(\"short\", 20)', [\"short\"])\n"
+                 "case('wrap_text(\"\", 10)', [], \"Для пустого текста — пустой список\")",
+    },
+    "money": {
+        "level": "easy",
+        "title": {"ru": "Цена с пробелами между разрядами"},
+        "text": {"ru": "Напишите <code>money(amount)</code>: верните сумму строкой с двумя знаками после точки и пробелами между тысячами: <code>1234567.5</code> → <code>\"1 234 567.50\"</code>."},
+        "starter": "def money(amount):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Формат <code>f\"{amount:,.2f}\"</code> даёт <code>1,234,567.50</code>: запятые между тысячами и два знака после точки.",
+            "Осталось заменить запятые на пробелы: <code>.replace(\",\", \" \")</code>.",
+        ]},
+        "solution": "def money(amount):\n    return f\"{amount:,.2f}\".replace(\",\", \" \")",
+        "tests": "case('money(1234567.5)', \"1 234 567.50\")\n"
+                 "case('money(0)', \"0.00\", \"Ноль тоже с двумя знаками\")\n"
+                 "case('money(999.999)', \"1 000.00\", \"После округления появилась тысяча — нужен пробел\")\n"
+                 "case('money(-1500)', \"-1 500.00\")",
+    },
+    "palindrome": {
+        "level": "easy",
+        "title": {"ru": "Палиндром"},
+        "text": {"ru": "Палиндром читается одинаково слева направо и справа налево. Напишите <code>palindrome(text)</code>: верните <code>True</code>, если текст — палиндром. Регистр, пробелы и знаки препинания не учитывайте."},
+        "starter": "def palindrome(text):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Сначала оставьте только буквы и цифры в нижнем регистре: <code>ch.isalnum()</code> и <code>ch.lower()</code>.",
+            "Последовательность наоборот даёт срез <code>[::-1]</code>.",
+        ]},
+        "solution": "def palindrome(text):\n    letters = [ch.lower() for ch in text if ch.isalnum()]\n    return letters == letters[::-1]",
+        "tests": "case('palindrome(\"А роза упала на лапу Азора\")', True, \"Пробелы и регистр не учитываются\")\n"
+                 "case('palindrome(\"Was it a car or a cat I saw?\")', True, \"Знаки препинания тоже не учитываются\")\n"
+                 "case('palindrome(\"Hello\")', False)\n"
+                 "case('palindrome(\"12321\")', True)",
+    },
+    "excerpt": {
+        "level": "medium",
+        "title": {"ru": "Отрывок для выдачи поиска"},
+        "text": {"ru": "В результатах поиска показывают не всю статью, а кусок вокруг найденного слова. Напишите <code>excerpt(text, query, radius)</code>: найдите <code>query</code> без учёта регистра и верните кусок текста от <code>radius</code> символов до найденного до <code>radius</code> символов после него, без пробелов по краям. Если кусок начинается не с начала текста, поставьте в начало <code>…</code>, если обрывается раньше конца — <code>…</code> в конец. Если слово не найдено, верните первые <code>radius * 2</code> символов (тоже без пробелов по краям и с <code>…</code>, если текст длиннее)."},
+        "starter": "def excerpt(text, query, radius):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Позицию без учёта регистра даёт <code>text.lower().find(query.lower())</code>; <code>-1</code> — не найдено.",
+            "Границы куска: <code>start = max(0, pos - radius)</code> и <code>end = min(len(text), pos + len(query) + radius)</code>.",
+            "Многоточие в начале нужно, если <code>start > 0</code>, в конце — если <code>end < len(text)</code>.",
+        ]},
+        "solution": "def excerpt(text, query, radius):\n    pos = text.lower().find(query.lower())\n    if pos == -1:\n        result = text[:radius * 2].strip()\n        return result + \"…\" if len(text) > radius * 2 else result\n    start = max(0, pos - radius)\n    end = min(len(text), pos + len(query) + radius)\n    result = text[start:end].strip()\n    if start > 0:\n        result = \"…\" + result\n    if end < len(text):\n        result += \"…\"\n    return result",
+        "tests": "T = \"Flask — это небольшой веб-фреймворк. С ним сайт на Python пишется за вечер.\"\n"
+                 "case('excerpt(T, \"сайт\", 10)', \"…рк. С ним сайт на Python…\", \"По 10 символов до и после слова, многоточия с обеих сторон\")\n"
+                 "case('excerpt(T, \"flask\", 10)', \"Flask — это неб…\", \"Слово в самом начале: многоточие только в конце, регистр не важен\")\n"
+                 "case('excerpt(T, \"Django\", 10)', \"Flask — это небольшо…\", \"Не нашли — первые radius * 2 символов\")\n"
+                 "case('excerpt(\"Hi there\", \"there\", 10)', \"Hi there\", \"Текст короче отрывка — без многоточий\")",
+    },
+    "highlight": {
+        "level": "medium",
+        "title": {"ru": "Подсветка найденного слова"},
+        "text": {"ru": "Напишите <code>highlight(text, word)</code>: оберните каждое вхождение <code>word</code> (без учёта регистра) в <code>&lt;mark&gt;…&lt;/mark&gt;</code>, сохранив регистр из текста. Остальной текст экранируйте для HTML, чтобы <code>&lt;b&gt;</code> из запроса не стал тегом."},
+        "starter": "import html\nimport re\n\ndef highlight(text, word):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>re.split</code> с группой в скобках оставляет найденные куски в списке: <code>re.split(f\"({re.escape(word)})\", text, flags=re.IGNORECASE)</code>.",
+            "В таком списке найденные куски стоят на нечётных местах: 1, 3, 5…",
+            "Каждый кусок пропустите через <code>html.escape</code>, а найденные ещё оберните в <code>&lt;mark&gt;</code>.",
+        ]},
+        "solution": "import html\nimport re\n\ndef highlight(text, word):\n    parts = re.split(f\"({re.escape(word)})\", text, flags=re.IGNORECASE)\n    result = []\n    for i, part in enumerate(parts):\n        if i % 2 == 1:\n            result.append(f\"<mark>{html.escape(part)}</mark>\")\n        else:\n            result.append(html.escape(part))\n    return \"\".join(result)",
+        "tests": "case('highlight(\"Python и python\", \"python\")', \"<mark>Python</mark> и <mark>python</mark>\", \"Регистр в ответе — как в тексте\")\n"
+                 "case('highlight(\"a<b> Python\", \"py\")', \"a&lt;b&gt; <mark>Py</mark>thon\", \"Остальной текст экранируйте: < → &lt;\")\n"
+                 "case('highlight(\"1+1=2\", \"1+1\")', \"<mark>1+1</mark>=2\", \"Плюс в слове — обычный символ, а не знак регулярного выражения: re.escape\")\n"
+                 "case('highlight(\"нет совпадений\", \"xyz\")', \"нет совпадений\")",
+    },
+    "did_you_mean": {
+        "level": "medium",
+        "title": {"ru": "«Вы имели в виду…»"},
+        "text": {"ru": "Когда пользователь ошибся в команде, хорошая программа подсказывает похожую. Напишите <code>did_you_mean(word, commands)</code>: верните самую похожую на <code>word</code> команду из списка или <code>None</code>, если похожих нет."},
+        "starter": "import difflib\n\ndef did_you_mean(word, commands):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "В модуле <code>difflib</code> есть <code>get_close_matches(word, possibilities, n=1)</code>: список не больше чем из <code>n</code> похожих слов.",
+            "Список может оказаться пустым — тогда верните <code>None</code>.",
+        ]},
+        "solution": "import difflib\n\ndef did_you_mean(word, commands):\n    found = difflib.get_close_matches(word, commands, n=1)\n    return found[0] if found else None",
+        "tests": "COMMANDS = [\"commit\", \"push\", \"pull\", \"status\"]\n"
+                 "case('did_you_mean(\"comit\", COMMANDS)', \"commit\")\n"
+                 "case('did_you_mean(\"pul\", COMMANDS)', \"pull\")\n"
+                 "case('did_you_mean(\"xyz\", COMMANDS)', None, \"Ничего похожего — None\")\n"
+                 "case('did_you_mean(\"push\", COMMANDS)', \"push\")",
+    },
+    "text_table": {
+        "level": "hard",
+        "title": {"ru": "Таблица в терминале"},
+        "text": {"ru": "Напишите <code>text_table(rows)</code>: соберите из списка строк таблицы текст, где столбцы выровнены и разделены <code>\" | \"</code>. Ширина столбца — по самому длинному значению. Числа прижимайте вправо, остальное — влево. Пробелы в конце строк уберите, строки соедините через <code>\\n</code>."},
+        "starter": "def text_table(rows):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Столбцы из строк получаются так: <code>zip(*rows)</code>.",
+            "Ширина столбца: <code>max(len(str(value)) for value in column)</code>.",
+            "Выравнивание: <code>str(value).rjust(width)</code> для чисел и <code>.ljust(width)</code> для остального; число узнаёт <code>isinstance(value, (int, float))</code>.",
+        ]},
+        "solution": "def text_table(rows):\n    widths = [max(len(str(value)) for value in column) for column in zip(*rows)]\n    lines = []\n    for row in rows:\n        cells = []\n        for value, width in zip(row, widths):\n            if isinstance(value, (int, float)):\n                cells.append(str(value).rjust(width))\n            else:\n                cells.append(str(value).ljust(width))\n        lines.append(\" | \".join(cells).rstrip())\n    return \"\\n\".join(lines)",
+        "tests": "ROWS = [[\"Товар\", \"Цена\"], [\"Чай\", 450], [\"Кофе\", 1200]]\n"
+                 "case('text_table(ROWS).splitlines()', [\"Товар | Цена\", \"Чай   |  450\", \"Кофе  | 1200\"], \"Числа прижаты вправо, текст — влево\")\n"
+                 "case('text_table([[\"id\", \"name\"], [7, \"Ali\"]]).splitlines()', [\"id | name\", \" 7 | Ali\"], \"Пробелы в конце строк уберите: rstrip\")\n"
+                 "case('text_table([[\"a\"]])', \"a\")",
+    },
+    "fill_template": {
+        "level": "hard",
+        "title": {"ru": "Письмо по шаблону"},
+        "text": {"ru": "Напишите <code>fill_template(text, data)</code>: замените каждое <code>{{ имя }}</code> (пробелы внутри скобок могут быть, а могут не быть) на значение из словаря <code>data</code>, приведённое к строке. Если ключа нет в словаре, бросьте <code>KeyError</code> — лучше ошибка, чем письмо «Привет, {{ name }}»."},
+        "starter": "import re\n\ndef fill_template(text, data):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Шаблон для поиска: <code>r\"\\{\\{\\s*(\\w+)\\s*\\}\\}\"</code> — фигурные скобки экранированы, имя в группе.",
+            "<code>re.sub</code> может принять вместо строки функцию: она получает найденное <code>match</code> и возвращает замену.",
+            "<code>data[match.group(1)]</code> сам бросит <code>KeyError</code>, если ключа нет.",
+        ]},
+        "solution": "import re\n\ndef fill_template(text, data):\n    def replace(match):\n        return str(data[match.group(1)])\n    return re.sub(r\"\\{\\{\\s*(\\w+)\\s*\\}\\}\", replace, text)",
+        "tests": "def raises(fn):\n"
+                 "    try:\n"
+                 "        fn()\n"
+                 "    except Exception as error:\n"
+                 "        return type(error).__name__\n"
+                 "    return \"no error\"\n"
+                 "case('fill_template(\"Привет, {{ name }}! Заказ №{{id}}.\", {\"name\": \"Али\", \"id\": 7})', \"Привет, Али! Заказ №7.\", \"Пробелы внутри скобок необязательны, число приводится к строке\")\n"
+                 "case('fill_template(\"{{ a }}{{ a }}\", {\"a\": \"x\"})', \"xx\", \"Заменить нужно каждое вхождение\")\n"
+                 "case('fill_template(\"{ name }\", {\"name\": \"Али\"})', \"{ name }\", \"Одинарные скобки — не шаблон\")\n"
+                 "case('raises(lambda: fill_template(\"Привет, {{ name }}\", {}))', \"KeyError\", \"Нет ключа — KeyError\")",
+    },
+    "line_diff": {
+        "level": "hard",
+        "title": {"ru": "Что изменилось в файле"},
+        "text": {"ru": "Напишите <code>line_diff(old, new)</code>: сравните два текста построчно и верните список изменений: удалённые строки — с <code>\"- \"</code> в начале, добавленные — с <code>\"+ \"</code>, в том порядке, в каком их выдаёт сравнение. Одинаковые строки в ответ не входят."},
+        "starter": "import difflib\n\ndef line_diff(old, new):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>difflib.ndiff(old.splitlines(), new.splitlines())</code> выдаёт строки с пометками: <code>\"  \"</code> — без изменений, <code>\"- \"</code>, <code>\"+ \"</code> и <code>\"? \"</code>.",
+            "Строки с <code>\"? \"</code> — подсказки, где именно отличие внутри строки. Их не берите.",
+        ]},
+        "solution": "import difflib\n\ndef line_diff(old, new):\n    return [line for line in difflib.ndiff(old.splitlines(), new.splitlines())\n            if line.startswith((\"- \", \"+ \"))]",
+        "tests": "OLD = \"a\\nb\\nc\"\n"
+                 "NEW = \"a\\nB\\nc\\nd\"\n"
+                 "case('line_diff(OLD, NEW)', [\"- b\", \"+ B\", \"+ d\"])\n"
+                 "case('line_diff(\"hello world\\\\nok\", \"hello World\\\\nok\")', [\"- hello world\", \"+ hello World\"], \"Строки с «? » — подсказки ndiff, их в ответ не берите\")\n"
+                 "case('line_diff(\"same\", \"same\")', [], \"Без изменений — пустой список\")",
     },
 }
 

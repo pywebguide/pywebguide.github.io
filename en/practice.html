@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Python exercises with auto-checking: 148 tasks — PyWeb Guide</title>
-  <meta name="description" content="148 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
+  <title>Python exercises with auto-checking: 157 tasks — PyWeb Guide</title>
+  <meta name="description" content="157 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <link rel="canonical" href="https://pywebguide.github.io/en/practice.html">
   <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/practice.html">
@@ -16,8 +16,8 @@
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:locale:alternate" content="kk_KZ">
   <meta property="og:site_name" content="PyWeb Guide">
-  <meta property="og:title" content="Python exercises with auto-checking: 148 tasks">
-  <meta property="og:description" content="148 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
+  <meta property="og:title" content="Python exercises with auto-checking: 157 tasks">
+  <meta property="og:description" content="157 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <meta property="og:url" content="https://pywebguide.github.io/en/practice.html">
   <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/practice.png">
   <meta property="og:image:type" content="image/png">
@@ -59,7 +59,7 @@
      "@type": "LearningResource",
      "@id": "https://pywebguide.github.io/en/practice.html#resource",
      "name": "Exercises with automatic checking",
-     "description": "148 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.",
+     "description": "157 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.",
      "url": "https://pywebguide.github.io/en/practice.html",
      "inLanguage": "en",
      "educationalLevel": "Beginner",
@@ -191,7 +191,7 @@
 <p>The first check loads Python: about 5 MB, which takes a few seconds.</p>
 </div>
 <div class="progress-box reveal">
-<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="148">148</span> exercises solved</p>
+<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="157">157</span> exercises solved</p>
 <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-tasks-fill></div></div>
 </div>
 </div>
@@ -215,6 +215,7 @@
 <a href="#dates">Dates and time (9)</a>
 <a href="#functions">Functions: arguments and closures (9)</a>
 <a href="#jsondata">JSON and API data (9)</a>
+<a href="#text">Strings and text (9)</a>
 </nav></div>
 <section class="section task-section" id="basics" aria-labelledby="basics-title">
 <div class="container">
@@ -5226,6 +5227,280 @@ case('merge_patch(DOC, {"tags": ["c"]})', {"title": "Post", "author": {"name": "
 case('merge_patch(DOC, {"author": "Dana"})', {"title": "Post", "author": "Dana", "tags": ["a", "b"]})
 case('merge_patch({"a": 1}, {"b": {"c": None, "d": 2}})', {"a": 1, "b": {"d": 2}}, "The new dictionary does not exist yet — it is created")
 case('DOC["author"]', {"name": "Ali", "email": "a@x.kz"}, "The original dictionary must not change: work with copies")</template>
+</article>
+</div>
+</section>
+<section class="section task-section" id="text" aria-labelledby="text-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="text-title">Strings and text</h2>
+<p>A website is mostly text: prices, search snippets, highlighted matches, template emails and the “Did you mean…” hint.</p>
+</div>
+<article class="task reveal" data-task="wrap_text" data-level="easy">
+<div class="task-head"><h3>149. Wrapping long lines</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>A plain-text email is easy to read when lines are no longer than a given width. Write <code>wrap_text(text, width)</code>: return a list of lines, each at most <code>width</code> characters, without breaking words. For empty text, return an empty list.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 149. Wrapping long lines">import textwrap
+
+def wrap_text(text, width):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> The standard library has the <code>textwrap</code> module for this.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>textwrap.wrap(text, width)</code> returns exactly a list of lines.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import textwrap
+
+def wrap_text(text, width):
+    return textwrap.wrap(text, width)</code></pre></details>
+<template data-kind="tests">LONG = "Python is a programming language that lets you work quickly"
+case('wrap_text(LONG, 20)', ["Python is a", "programming language", "that lets you work", "quickly"], "Each line is at most 20 characters, words stay whole")
+case('wrap_text("short", 20)', ["short"])
+case('wrap_text("", 10)', [], "Empty text gives an empty list")</template>
+</article>
+<article class="task reveal" data-task="money" data-level="easy">
+<div class="task-head"><h3>150. A price with spaces between digit groups</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Write <code>money(amount)</code>: return the amount as a string with two digits after the point and spaces between thousands: <code>1234567.5</code> → <code>"1 234 567.50"</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 150. A price with spaces between digit groups">def money(amount):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> The format <code>f"{amount:,.2f}"</code> gives <code>1,234,567.50</code>: commas between thousands and two digits after the point.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> All that is left is to replace the commas with spaces: <code>.replace(",", " ")</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def money(amount):
+    return f"{amount:,.2f}".replace(",", " ")</code></pre></details>
+<template data-kind="tests">case('money(1234567.5)', "1 234 567.50")
+case('money(0)', "0.00", "Zero has two decimal places too")
+case('money(999.999)', "1 000.00", "Rounding produced a thousand — a space is needed")
+case('money(-1500)', "-1 500.00")</template>
+</article>
+<article class="task reveal" data-task="palindrome" data-level="easy">
+<div class="task-head"><h3>151. Palindrome</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>A palindrome reads the same from left to right and from right to left. Write <code>palindrome(text)</code>: return <code>True</code> if the text is a palindrome. Ignore case, spaces and punctuation.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 151. Palindrome">def palindrome(text):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> First keep only letters and digits in lowercase: <code>ch.isalnum()</code> and <code>ch.lower()</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> A sequence in reverse is given by the slice <code>[::-1]</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def palindrome(text):
+    letters = [ch.lower() for ch in text if ch.isalnum()]
+    return letters == letters[::-1]</code></pre></details>
+<template data-kind="tests">case('palindrome("Never odd or even")', True, "Spaces and case are ignored")
+case('palindrome("Was it a car or a cat I saw?")', True, "Punctuation is ignored too")
+case('palindrome("Hello")', False)
+case('palindrome("12321")', True)</template>
+</article>
+<article class="task reveal" data-task="excerpt" data-level="medium">
+<div class="task-head"><h3>152. A snippet for search results</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Search results show not the whole article but a piece around the found word. Write <code>excerpt(text, query, radius)</code>: find <code>query</code> ignoring case and return the piece of text from <code>radius</code> characters before the match to <code>radius</code> characters after it, without spaces at the edges. If the piece does not start at the beginning of the text, put <code>…</code> at the start; if it ends before the end, put <code>…</code> at the end. If the word is not found, return the first <code>radius * 2</code> characters (also without spaces at the edges and with <code>…</code> if the text is longer).</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 152. A snippet for search results">def excerpt(text, query, radius):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> The position ignoring case is given by <code>text.lower().find(query.lower())</code>; <code>-1</code> means not found.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> The piece boundaries: <code>start = max(0, pos - radius)</code> and <code>end = min(len(text), pos + len(query) + radius)</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> An ellipsis at the start is needed if <code>start > 0</code>, at the end if <code>end < len(text)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def excerpt(text, query, radius):
+    pos = text.lower().find(query.lower())
+    if pos == -1:
+        result = text[:radius * 2].strip()
+        return result + "…" if len(text) &gt; radius * 2 else result
+    start = max(0, pos - radius)
+    end = min(len(text), pos + len(query) + radius)
+    result = text[start:end].strip()
+    if start &gt; 0:
+        result = "…" + result
+    if end &lt; len(text):
+        result += "…"
+    return result</code></pre></details>
+<template data-kind="tests">T = "Flask is a small web framework. With it, you can write a website in Python in one evening."
+case('excerpt(T, "website", 10)', "…n write a website in Python…", "10 characters before and after the word, ellipses on both sides")
+case('excerpt(T, "flask", 10)', "Flask is a smal…", "The word is at the very start: an ellipsis only at the end, case does not matter")
+case('excerpt(T, "Django", 10)', "Flask is a small web…", "Not found — the first radius * 2 characters")
+case('excerpt("Hi there", "there", 10)', "Hi there", "The text is shorter than the snippet — no ellipses")</template>
+</article>
+<article class="task reveal" data-task="highlight" data-level="medium">
+<div class="task-head"><h3>153. Highlighting the found word</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Write <code>highlight(text, word)</code>: wrap every occurrence of <code>word</code> (ignoring case) in <code>&lt;mark&gt;…&lt;/mark&gt;</code>, keeping the case from the text. Escape the rest of the text for HTML so that a <code>&lt;b&gt;</code> from the query does not become a tag.</p>
+<textarea class="editor-area" rows="8" spellcheck="false" aria-label="Solution: 153. Highlighting the found word">import html
+import re
+
+def highlight(text, word):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>re.split</code> with a group in parentheses keeps the found pieces in the list: <code>re.split(f"({re.escape(word)})", text, flags=re.IGNORECASE)</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> In such a list the found pieces are at odd positions: 1, 3, 5…</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Pass every piece through <code>html.escape</code>, and also wrap the found ones in <code>&lt;mark&gt;</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import html
+import re
+
+def highlight(text, word):
+    parts = re.split(f"({re.escape(word)})", text, flags=re.IGNORECASE)
+    result = []
+    for i, part in enumerate(parts):
+        if i % 2 == 1:
+            result.append(f"&lt;mark&gt;{html.escape(part)}&lt;/mark&gt;")
+        else:
+            result.append(html.escape(part))
+    return "".join(result)</code></pre></details>
+<template data-kind="tests">case('highlight("Python and python", "python")', "&lt;mark&gt;Python&lt;/mark&gt; and &lt;mark&gt;python&lt;/mark&gt;", "The case in the answer is as in the text")
+case('highlight("a&lt;b&gt; Python", "py")', "a&amp;lt;b&amp;gt; &lt;mark&gt;Py&lt;/mark&gt;thon", "Escape the rest of the text: &lt; → &amp;lt;")
+case('highlight("1+1=2", "1+1")', "&lt;mark&gt;1+1&lt;/mark&gt;=2", "The plus in the word is a plain character, not a regular expression sign: re.escape")
+case('highlight("no matches", "xyz")', "no matches")</template>
+</article>
+<article class="task reveal" data-task="did_you_mean" data-level="medium">
+<div class="task-head"><h3>154. “Did you mean…”</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>When a user mistypes a command, a good program suggests a similar one. Write <code>did_you_mean(word, commands)</code>: return the command from the list most similar to <code>word</code>, or <code>None</code> if there are no similar ones.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 154. “Did you mean…”">import difflib
+
+def did_you_mean(word, commands):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> The <code>difflib</code> module has <code>get_close_matches(word, possibilities, n=1)</code>: a list of at most <code>n</code> similar words.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> The list may turn out empty — then return <code>None</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import difflib
+
+def did_you_mean(word, commands):
+    found = difflib.get_close_matches(word, commands, n=1)
+    return found[0] if found else None</code></pre></details>
+<template data-kind="tests">COMMANDS = ["commit", "push", "pull", "status"]
+case('did_you_mean("comit", COMMANDS)', "commit")
+case('did_you_mean("pul", COMMANDS)', "pull")
+case('did_you_mean("xyz", COMMANDS)', None, "Nothing similar — None")
+case('did_you_mean("push", COMMANDS)', "push")</template>
+</article>
+<article class="task reveal" data-task="text_table" data-level="hard">
+<div class="task-head"><h3>155. A table in the terminal</h3><span class="level level-hard"><span class="visually-hidden">Level: </span>Hard</span></div>
+<p>Write <code>text_table(rows)</code>: build text from a list of table rows where the columns are aligned and separated by <code>" | "</code>. A column's width is that of its longest value. Align numbers to the right and everything else to the left. Remove spaces at the end of lines and join the lines with <code>\n</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 155. A table in the terminal">def text_table(rows):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Columns are made from rows like this: <code>zip(*rows)</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> A column's width: <code>max(len(str(value)) for value in column)</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Alignment: <code>str(value).rjust(width)</code> for numbers and <code>.ljust(width)</code> for the rest; <code>isinstance(value, (int, float))</code> tells a number.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def text_table(rows):
+    widths = [max(len(str(value)) for value in column) for column in zip(*rows)]
+    lines = []
+    for row in rows:
+        cells = []
+        for value, width in zip(row, widths):
+            if isinstance(value, (int, float)):
+                cells.append(str(value).rjust(width))
+            else:
+                cells.append(str(value).ljust(width))
+        lines.append(" | ".join(cells).rstrip())
+    return "\n".join(lines)</code></pre></details>
+<template data-kind="tests">ROWS = [["Item", "Price"], ["Tea", 450], ["Coffee", 1200]]
+case('text_table(ROWS).splitlines()', ["Item   | Price", "Tea    |   450", "Coffee |  1200"], "Numbers are aligned right, text left")
+case('text_table([["id", "name"], [7, "Ali"]]).splitlines()', ["id | name", " 7 | Ali"], "Remove the spaces at the end of lines: rstrip")
+case('text_table([["a"]])', "a")</template>
+</article>
+<article class="task reveal" data-task="fill_template" data-level="hard">
+<div class="task-head"><h3>156. An email from a template</h3><span class="level level-hard"><span class="visually-hidden">Level: </span>Hard</span></div>
+<p>Write <code>fill_template(text, data)</code>: replace every <code>{{ name }}</code> (there may or may not be spaces inside the braces) with the value from the dictionary <code>data</code>, converted to a string. If the key is not in the dictionary, raise <code>KeyError</code> — an error is better than an email saying “Hello, {{ name }}”.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 156. An email from a template">import re
+
+def fill_template(text, data):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> The search pattern: <code>r"\{\{\s*(\w+)\s*\}\}"</code> — the braces are escaped, the name is in a group.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>re.sub</code> can take a function instead of a string: it receives the found <code>match</code> and returns the replacement.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> <code>data[match.group(1)]</code> raises <code>KeyError</code> by itself if the key is missing.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import re
+
+def fill_template(text, data):
+    def replace(match):
+        return str(data[match.group(1)])
+    return re.sub(r"\{\{\s*(\w+)\s*\}\}", replace, text)</code></pre></details>
+<template data-kind="tests">def raises(fn):
+    try:
+        fn()
+    except Exception as error:
+        return type(error).__name__
+    return "no error"
+case('fill_template("Hello, {{ name }}! Order #{{id}}.", {"name": "Ali", "id": 7})', "Hello, Ali! Order #7.", "Spaces inside the braces are optional, a number is turned into a string")
+case('fill_template("{{ a }}{{ a }}", {"a": "x"})', "xx", "Every occurrence must be replaced")
+case('fill_template("{ name }", {"name": "Ali"})', "{ name }", "Single braces are not a template")
+case('raises(lambda: fill_template("Hello, {{ name }}", {}))', "KeyError", "No key — KeyError")</template>
+</article>
+<article class="task reveal" data-task="line_diff" data-level="hard">
+<div class="task-head"><h3>157. What changed in the file</h3><span class="level level-hard"><span class="visually-hidden">Level: </span>Hard</span></div>
+<p>Write <code>line_diff(old, new)</code>: compare two texts line by line and return a list of changes: removed lines with <code>"- "</code> at the start, added ones with <code>"+ "</code>, in the order the comparison gives them. Identical lines are not included in the answer.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 157. What changed in the file">import difflib
+
+def line_diff(old, new):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>difflib.ndiff(old.splitlines(), new.splitlines())</code> gives lines with marks: <code>"  "</code> — unchanged, <code>"- "</code>, <code>"+ "</code> and <code>"? "</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Lines with <code>"? "</code> are hints showing where exactly a line differs. Do not take them.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import difflib
+
+def line_diff(old, new):
+    return [line for line in difflib.ndiff(old.splitlines(), new.splitlines())
+            if line.startswith(("- ", "+ "))]</code></pre></details>
+<template data-kind="tests">OLD = "a\nb\nc"
+NEW = "a\nB\nc\nd"
+case('line_diff(OLD, NEW)', ["- b", "+ B", "+ d"])
+case('line_diff("hello world\\nok", "hello World\\nok")', ["- hello world", "+ hello World"], "Lines with “? ” are ndiff hints, do not put them in the answer")
+case('line_diff("same", "same")', [], "No changes — an empty list")</template>
 </article>
 </div>
 </section>
