@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Строки в Python: срезы, методы, split и join — PyWeb Guide</title>
+  <meta name="description" content="Строки в Python подробно: индексы и срезы, strip, replace, find, split и join, isdigit и isalpha, спецсимволы и сырые строки, байты и UTF-8.">
+  <link rel="canonical" href="https://pywebguide.github.io/strings.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/strings.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/strings.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/strings.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/strings.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Строки в Python: срезы, методы, split и join">
+  <meta property="og:description" content="Строки в Python подробно: индексы и срезы, strip, replace, find, split и join, isdigit и isalpha, спецсимволы и сырые строки, байты и UTF-8.">
+  <meta property="og:url" content="https://pywebguide.github.io/strings.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/strings.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Строки подробнее — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/strings.png">
+  <meta name="twitter:image:alt" content="Строки подробнее — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/strings.html#resource",
+     "name": "Строки подробнее",
+     "description": "Строки в Python подробно: индексы и срезы, strip, replace, find, split и join, isdigit и isalpha, спецсимволы и сырые строки, байты и UTF-8.",
+     "url": "https://pywebguide.github.io/strings.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT20M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/ru/strings.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/strings.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Строки подробнее",
+       "item": "https://pywebguide.github.io/strings.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/strings.html#faq",
+     "url": "https://pywebguide.github.io/strings.html",
+     "inLanguage": "ru",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "Метод вызвали, а строка не изменилась",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Строки неизменяемы: name.strip() возвращает новую строку и ничего не меняет в name. Сохраните результат: name = name.strip()."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "TypeError: can only concatenate str (not \"int\") to str",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Строку складывают с числом. Превратите число в строку через str(age) или используйте f-строку: f\"Мне {age} лет\"."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "TypeError: sequence item 0: expected str instance, int found",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "В join передали список чисел. Превратите элементы в строки: \", \".join(str(x) for x in numbers)."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "IndexError: string index out of range",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Обратились к символу с номером, которого нет: у строки из 6 символов последний индекс — 5. Проверьте len() или используйте срез — он ошибки не даёт."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "UnicodeDecodeError: 'utf-8' codec can't decode byte …",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Файл сохранён в другой кодировке, чаще всего старой Windows-1251. Откройте его с encoding=\"cp1251\" и пересохраните в UTF-8."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="orange" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="strings.html" aria-current="page">Строки подробнее</a></li>
+              <li><a href="functions.html">Функции подробнее</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html">Классы подробнее</a></li>
+              <li><a href="exceptions.html">Исключения</a></li>
+              <li><a href="modules.html">Модули и пакеты</a></li>
+              <li><a href="venv.html">venv и pip</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="json.html">JSON подробнее</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="strings.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/strings.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/strings.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Хлебные крошки">
+          <a href="index.html">Главная</a>
+          <span aria-hidden="true">/</span>
+          <span>Строки подробнее</span>
+        </nav>
+        <h1>Строки подробнее</h1>
+        <p class="lead">
+          Почти любая программа работает с текстом: имена, адреса, ответы API, строки файлов. Здесь — срезы, главные методы строк, <code>split</code> и <code>join</code>, проверки вроде <code>isdigit</code>, спецсимволы и сырые строки, байты и кодировки. Около 20 минут.
+        </p>
+        <p class="note">Сначала пройдите урок <a href="start.html#lesson-strings">«Строки: работа с текстом»</a>. Каждый пример запускается кнопкой прямо на странице — вывод одинаковый в Python 3.11–3.14. Форматирование в f-строках — на странице <a href="idioms.html#format">«Приёмы Python»</a>.</p>
+
+        <nav class="page-toc" aria-label="Содержание страницы">
+          <a href="#slices">Срезы</a>
+          <a href="#methods">Методы</a>
+          <a href="#split">split и join</a>
+          <a href="#checks">Проверки</a>
+          <a href="#escape">Спецсимволы</a>
+          <a href="#bytes">Байты и кодировки</a>
+          <a href="#errors">Частые ошибки</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="slices" aria-labelledby="slices-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="slices-title">Индексы и срезы</h2>
+            <p>Символы строки пронумерованы с нуля, а с конца — отрицательными числами. Срез <code>[начало:конец:шаг]</code> берёт кусок строки; конец в него не входит.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Срезы</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>word = "Python"
+
+print(word[0], word[-1])   # первый и последний символ
+print(word[0:3])           # с 0 по 2: конец не входит
+print(word[2:])            # с 2 до конца
+print(word[-3:])           # три последних
+print(word[::2])           # каждый второй
+print(word[::-1])          # задом наперёд
+print(len(word))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>word[-1]</code> — последний символ, <code>word[-3:]</code> — три последних. Отрицательные индексы избавляют от <code>len(word) - 1</code>.</li>
+            <li>Начало или конец можно пропустить: <code>word[2:]</code> — до конца, <code>word[:3]</code> — с начала.</li>
+            <li><code>word[::-1]</code> — частый приём, чтобы перевернуть строку: шаг −1 идёт с конца.</li>
+            <li>Срез за пределами строки ошибки не даёт: <code>word[10:]</code> вернёт пустую строку. А обращение к одному символу <code>word[10]</code> — <code>IndexError</code>.</li>
+          </ul>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Строку нельзя изменить</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>word = "Python"
+
+try:
+    word[0] = "J"
+except TypeError as error:
+    print("Ошибка:", error)
+
+new_word = "J" + word[1:]   # строку не меняют, а собирают новую
+print(word, new_word)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Строки неизменяемы: поменять один символ нельзя. Новую строку собирают из кусков старой.</li>
+            <li>Поэтому все методы ниже не меняют строку, а возвращают новую.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="methods" aria-labelledby="methods-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="methods-title">Главные методы</h2>
+            <p>Методы вызывают через точку: <code>text.strip()</code>. Их можно ставить цепочкой — каждый работает с результатом предыдущего.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Очистить и проверить ввод</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>city = "  алматы  "
+
+print(repr(city.strip()))          # убрать пробелы по краям
+print(city.strip().title())        # каждое слово с большой буквы
+print(city.strip().upper())
+
+email = "Aru@Mail.KZ"
+print(email.lower())
+print(email.lower().endswith(".kz"))
+
+text = "кофе, чай, кофе, сок"
+print(text.count("кофе"))
+print(text.replace("кофе", "какао"))
+print(text.find("чай"), text.find("вода"))   # -1 — не нашлось
+print("сок" in text)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>strip()</code> убирает пробелы и переносы строк по краям — так чистят то, что ввёл пользователь или прочитано из файла. Есть ещё <code>lstrip()</code> и <code>rstrip()</code> — только слева или справа.</li>
+            <li><code>lower()</code> перед сравнением: <code>Aru@Mail.KZ</code> и <code>aru@mail.kz</code> — один и тот же адрес.</li>
+            <li><code>find</code> возвращает номер первого совпадения или <code>-1</code>. Если нужно просто узнать, есть ли подстрока, — пишите <code>in</code>.</li>
+            <li><code>replace(старое, новое)</code> заменяет все вхождения. Для сложных шаблонов — <a href="regex.html">регулярные выражения</a>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="split" aria-labelledby="split-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="split-title">split и join</h2>
+            <p><code>split</code> режет строку на список, <code>join</code> склеивает список обратно в строку. Так читают CSV-подобные строки и собирают текст из кусков.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Разрезать и склеить</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>line = "Алматы,Астана,Шымкент"
+cities = line.split(",")
+print(cities)
+
+print("  два   пробела  ".split())       # без аргумента — по любым пробелам
+print("первая\nвторая\nтретья".splitlines())
+
+print(", ".join(cities))
+print(" → ".join(["заказ", "оплата", "доставка"]))
+
+prices = [1200, 450, 990]
+try:
+    print(", ".join(prices))
+except TypeError as error:
+    print("Ошибка:", error)
+print(", ".join(str(price) for price in prices))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>split(",")</code> режет по запятой. Без аргумента <code>split()</code> режет по любым пробелам и переносам и выбрасывает пустые куски.</li>
+            <li><code>join</code> вызывают у разделителя: <code>", ".join(список)</code>. Склеивать можно только строки — числа сначала превращают в строки через <code>str</code>.</li>
+            <li>Для настоящих CSV-файлов с кавычками и запятыми внутри полей берите модуль <code>csv</code> — см. <a href="csv.html">«CSV и таблицы»</a>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="checks" aria-labelledby="checks-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="checks-title">Проверки: isdigit, isalpha, isspace</h2>
+            <p>Методы на <code>is</code> отвечают <code>True</code> или <code>False</code>. Их используют, чтобы проверить ввод до того, как превращать его в число.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Что считается цифрой и буквой</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>for text in ["2024", "-5", "3.5", "Сәлем", "Сәлем 2", " "]:
+    print(repr(text), text.isdigit(), text.isalpha(), text.isspace())
+
+
+def read_age(text):
+    text = text.strip()
+    if not text.isdigit():
+        return None
+    return int(text)
+
+
+print(read_age(" 17 "), read_age("семнадцать"), read_age("-3"))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>isdigit()</code> — только цифры: минус и точка не проходят, поэтому <code>"-5"</code> и <code>"3.5"</code> дают <code>False</code>.</li>
+            <li><code>isalpha()</code> понимает любые алфавиты, включая казахские буквы <code>ә</code>, <code>і</code>, <code>ң</code>. Пробел и цифра — уже не буквы.</li>
+            <li>Для дробных и отрицательных чисел надёжнее не проверять заранее, а попробовать <code>float(text)</code> и поймать <code>ValueError</code> — см. <a href="exceptions.html">«Исключения»</a>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="escape" aria-labelledby="escape-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="escape-title">Спецсимволы и сырые строки</h2>
+            <p>Обратная косая черта <code>\</code> внутри строки начинает спецсимвол: <code>\n</code> — перенос строки, <code>\t</code> — табуляция, <code>\"</code> — кавычка.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Перенос, табуляция и путь Windows</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>print("Имя:\tАрман\nГород:\tАлматы")
+print("Кавычки внутри: \"да\" и 'да'")
+
+path = "C:\new\table.txt"
+print(path)                  # \n и \t стали переносом и табуляцией
+print(repr(path))
+
+path = r"C:\new\table.txt"   # r — «сырая» строка: \ остаётся как есть
+print(path)
+
+poem = """Первая строка
+Вторая строка"""
+print(poem)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>В пути <code>"C:\new\table.txt"</code> Python увидел <code>\n</code> и <code>\t</code> и вставил перенос и табуляцию — путь сломался без всякой ошибки.</li>
+            <li><code>repr()</code> показывает строку так, как она записана в коде, со спецсимволами. Помогает при отладке, когда в строке «невидимые» пробелы или переносы.</li>
+            <li>Буква <code>r</code> перед кавычкой делает строку «сырой»: <code>\</code> остаётся обычным символом. Так пишут пути Windows и <a href="regex.html">регулярные выражения</a>. Для путей ещё удобнее <code>pathlib</code> — см. <a href="files.html">«Файлы и папки»</a>.</li>
+            <li>Тройные кавычки <code>"""…"""</code> позволяют писать текст в несколько строк.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="bytes" aria-labelledby="bytes-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="bytes-title">Байты и кодировки</h2>
+            <p>Внутри программы строка — это символы. В файл или в сеть уходят байты, и кодировка решает, как символы превращаются в байты. Сейчас почти везде используется UTF-8.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Сәлем в байтах</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>word = "Сәлем"
+data = word.encode("utf-8")
+
+print(len(word), "символов")
+print(len(data), "байт")
+print(data)
+print(data.decode("utf-8"))
+
+print(ord("ә"), chr(1241))
+
+try:
+    data.decode("ascii")
+except UnicodeDecodeError as error:
+    print("Ошибка:", error)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>encode("utf-8")</code> превращает строку в байты, <code>decode("utf-8")</code> — обратно. В UTF-8 каждая буква кириллицы, включая <code>ә</code>, занимает 2 байта, поэтому 5 символов — 10 байт.</li>
+            <li><code>ord</code> даёт номер символа в Юникоде, <code>chr</code> — символ по номеру.</li>
+            <li>Если прочитать байты не той кодировкой, будет <code>UnicodeDecodeError</code> или «кракозябры». Поэтому файлы открывают с явной кодировкой: <code>open(path, encoding="utf-8")</code> — подробнее в <a href="files.html">«Файлы и папки»</a>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Частые ошибки</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Забытый результат и склейка с числом</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>name = "  арман  "
+name.strip()          # результат никуда не сохранён
+print(repr(name))
+
+name = name.strip()   # методы возвращают новую строку
+print(repr(name))
+
+age = 17
+try:
+    print("Мне " + age + " лет")
+except TypeError as error:
+    print("Ошибка:", error)
+print("Мне " + str(age) + " лет")
+print(f"Мне {age} лет")</code></pre>
+</div>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>Метод вызвали, а строка не изменилась</summary>
+              <p>Строки неизменяемы: <code>name.strip()</code> возвращает новую строку и ничего не меняет в <code>name</code>. Сохраните результат: <code>name = name.strip()</code>.</p>
+            </details>
+            <details>
+              <summary>TypeError: can only concatenate str (not "int") to str</summary>
+              <p>Строку складывают с числом. Превратите число в строку через <code>str(age)</code> или используйте f-строку: <code>f"Мне {age} лет"</code>.</p>
+            </details>
+            <details>
+              <summary>TypeError: sequence item 0: expected str instance, int found</summary>
+              <p>В <code>join</code> передали список чисел. Превратите элементы в строки: <code>", ".join(str(x) for x in numbers)</code>.</p>
+            </details>
+            <details>
+              <summary>IndexError: string index out of range</summary>
+              <p>Обратились к символу с номером, которого нет: у строки из 6 символов последний индекс — 5. Проверьте <code>len()</code> или используйте срез — он ошибки не даёт.</p>
+            </details>
+            <details>
+              <summary>UnicodeDecodeError: 'utf-8' codec can't decode byte …</summary>
+              <p>Файл сохранён в другой кодировке, чаще всего старой Windows-1251. Откройте его с <code>encoding="cp1251"</code> и пересохраните в UTF-8.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Источники</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/builtins/stdtypes.html#string-methods" rel="noopener">String Methods</a> — все методы строк в документации Python (на английском).</li>
+            <li><a href="https://docs.python.org/3/howto/unicode.html" rel="noopener">Unicode HOWTO</a> — Юникод, кодировки и байты (на английском).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Дальше: регулярные выражения</h2>
+              <p class="lead cta-lead">Когда <code>find</code> и <code>replace</code> не хватает — найти все телефоны в тексте или проверить формат почты, — помогают регулярные выражения.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="regex.html">Открыть «Регулярные выражения»</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="strings.html">Строки подробнее</a></li><li><a href="functions.html">Функции подробнее</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="modules.html">Модули и пакеты</a></li><li><a href="venv.html">venv и pip</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="json.html">JSON подробнее</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-04">04.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+</body>
+</html>

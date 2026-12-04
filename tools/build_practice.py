@@ -172,9 +172,9 @@ SECTIONS = [
     {
         "id": "text",
         "title": {"ru": "Строки и текст", "kk": "Жолдар мен мәтін", "en": "Strings and text"},
-        "lead": {"ru": "Сайт — это в основном текст: цены, отрывки в поиске, подсветка найденного, письма по шаблону и подсказка «Вы имели в виду…».",
-                 "kk": "Сайт — негізінен мәтін: бағалар, іздеудегі үзінділер, табылған сөзді бөлектеу, үлгі бойынша хаттар және «Мүмкін, сіз … деп айтқыңыз келді ме» кеңесі.",
-                 "en": "A website is mostly text: prices, search snippets, highlighted matches, template emails and the “Did you mean…” hint."},
+        "lead": {"ru": "Сайт — это в основном текст: цены, отрывки в поиске, подсветка найденного, письма по шаблону и подсказка «Вы имели в виду…». Теория — в уроке <a href=\"strings.html\">«Строки подробнее»</a>.",
+                 "kk": "Сайт — негізінен мәтін: бағалар, іздеудегі үзінділер, табылған сөзді бөлектеу, үлгі бойынша хаттар және «Мүмкін, сіз … деп айтқыңыз келді ме» кеңесі. Теориясы — <a href=\"strings.html\">«Жолдар тереңірек»</a> сабағында.",
+                 "en": "A website is mostly text: prices, search snippets, highlighted matches, template emails and the “Did you mean…” hint. Theory — in the lesson <a href=\"strings.html\">“Strings in depth”</a>."},
         "tasks": ["wrap_text", "money", "palindrome", "excerpt", "highlight", "did_you_mean", "text_table", "fill_template", "line_diff"],
     },
     {

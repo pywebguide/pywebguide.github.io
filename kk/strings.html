@@ -1,0 +1,574 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из strings.html. Правьте tools/i18n/kk.json, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python жолдары: кесінділер, әдістер, split — PyWeb Guide</title>
+  <meta name="description" content="Python жолдары толығырақ: индекстер мен кесінділер, strip, replace, find, split және join, isdigit пен isalpha, арнайы таңбалар, байттар және UTF-8.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/strings.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/strings.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/strings.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/strings.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/strings.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python жолдары: кесінділер, әдістер, split">
+  <meta property="og:description" content="Python жолдары толығырақ: индекстер мен кесінділер, strip, replace, find, split және join, isdigit пен isalpha, арнайы таңбалар, байттар және UTF-8.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/strings.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/strings.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Жолдар тереңірек — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/strings.png">
+  <meta name="twitter:image:alt" content="Жолдар тереңірек — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/strings.html#resource",
+     "name": "Жолдар тереңірек",
+     "description": "Python жолдары толығырақ: индекстер мен кесінділер, strip, replace, find, split және join, isdigit пен isalpha, арнайы таңбалар, байттар және UTF-8.",
+     "url": "https://pywebguide.github.io/kk/strings.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Сабақ",
+     "timeRequired": "PT20M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/kk/strings.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/strings.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Жолдар тереңірек",
+       "item": "https://pywebguide.github.io/kk/strings.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/kk/strings.html#faq",
+     "url": "https://pywebguide.github.io/kk/strings.html",
+     "inLanguage": "kk",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "Әдісті шақырдым, бірақ жол өзгермеді",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Жолдар өзгермейді: name.strip() жаңа жол қайтарады және name ішінде ештеңе өзгертпейді. Нәтижені сақтаңыз: name = name.strip()."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "TypeError: can only concatenate str (not \"int\") to str",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Жолды санмен қосып жатырсыз. Санды str(age) арқылы жолға айналдырыңыз немесе f-жол қолданыңыз: f\"Менің жасым {age}\"."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "TypeError: sequence item 0: expected str instance, int found",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "join-ға сандар тізімі берілді. Элементтерді жолға айналдырыңыз: \", \".join(str(x) for x in numbers)."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "IndexError: string index out of range",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Жоқ нөмірдегі таңбаға жүгіндіңіз: 6 таңбалы жолдың соңғы индексі — 5. len() тексеріңіз немесе кесінді қолданыңыз — ол қате бермейді."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "UnicodeDecodeError: 'utf-8' codec can't decode byte …",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Файл басқа кодтаумен, көбінесе ескі Windows-1251-мен сақталған. Оны encoding=\"cp1251\" арқылы ашып, UTF-8-ге қайта сақтаңыз."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="orange" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="idioms.html">Python тәсілдері</a></li>
+              <li><a href="strings.html" aria-current="page">Жолдар тереңірек</a></li>
+              <li><a href="functions.html">Функциялар тереңірек</a></li>
+              <li><a href="generators.html">Генераторлар</a></li>
+              <li><a href="oop.html">Кластар тереңірек</a></li>
+              <li><a href="exceptions.html">Ерекше жағдайлар</a></li>
+              <li><a href="modules.html">Модульдер мен пакеттер</a></li>
+              <li><a href="venv.html">venv және pip</a></li>
+              <li><a href="types.html">Түр аннотациялары</a></li>
+              <li><a href="async.html">Асинхрондылық</a></li>
+              <li><a href="regex.html">Тұрақты өрнектер</a></li>
+              <li><a href="files.html">Файлдар мен қалталар</a></li>
+              <li><a href="json.html">JSON тереңірек</a></li>
+              <li><a href="dates.html">Күн мен уақыт</a></li>
+              <li><a href="csv.html">CSV және кестелер</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Қате іздеу</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Сыртқы API</a></li>
+              <li><a href="parser.html">Сайт парсері</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../strings.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="strings.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/strings.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Навигациялық тізбек">
+          <a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <span>Жолдар тереңірек</span>
+        </nav>
+        <h1>Жолдар тереңірек</h1>
+        <p class="lead">
+          Кез келген бағдарлама дерлік мәтінмен жұмыс істейді: аттар, мекенжайлар, API жауаптары, файл жолдары. Мұнда — кесінділер, жолдардың негізгі әдістері, <code>split</code> және <code>join</code>, <code>isdigit</code> сияқты тексерулер, арнайы таңбалар мен шикі жолдар, байттар және кодтаулар. Шамамен 20 минут.
+        </p>
+        <p class="note">Алдымен <a href="start.html#lesson-strings">«Жолдар: мәтінмен жұмыс»</a> сабағынан өтіңіз. Әр мысал беттің өзінде батырмамен іске қосылады — нәтиже Python 3.11–3.14-те бірдей. f-жолдардағы пішімдеу — <a href="idioms.html#format">«Python тәсілдері»</a> бетінде.</p>
+
+        <nav class="page-toc" aria-label="Бет мазмұны">
+          <a href="#slices">Кесінділер</a> <a href="#methods">Әдістер</a> <a href="#split">split және join</a> <a href="#checks">Тексерулер</a> <a href="#escape">Арнайы таңбалар</a> <a href="#bytes">Байттар мен кодтаулар</a> <a href="#errors">Жиі қателер</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="slices" aria-labelledby="slices-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="slices-title">Индекстер мен кесінділер</h2>
+            <p>Жолдың таңбалары нөлден бастап нөмірленеді, ал соңынан — теріс сандармен. <code>[басы:соңы:қадам]</code> кесіндісі жолдың бір бөлігін алады; соңы оған кірмейді.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Кесінділер</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>word = "Python"
+
+print(word[0], word[-1])   # бірінші және соңғы таңба
+print(word[0:3])           # 0-ден 2-ге дейін: соңы кірмейді
+print(word[2:])            # 2-ден соңына дейін
+print(word[-3:])           # соңғы үшеуі
+print(word[::2])           # әр екіншісі
+print(word[::-1])          # кері тәртіппен
+print(len(word))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>word[-1]</code> — соңғы таңба, <code>word[-3:]</code> — соңғы үшеуі. Теріс индекстер <code>len(word) - 1</code> жазудан құтқарады.</li>
+            <li>Басын немесе соңын жазбауға болады: <code>word[2:]</code> — соңына дейін, <code>word[:3]</code> — басынан бастап.</li>
+            <li><code>word[::-1]</code> — жолды аударудың жиі тәсілі: −1 қадамы соңынан жүреді.</li>
+            <li>Жолдан тыс кесінді қате бермейді: <code>word[10:]</code> бос жол қайтарады. Ал бір таңбаға <code>word[10]</code> жүгіну — <code>IndexError</code>.</li>
+          </ul>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Жолды өзгертуге болмайды</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>word = "Python"
+
+try:
+    word[0] = "J"
+except TypeError as error:
+    print("Қате:", error)
+
+new_word = "J" + word[1:]   # жолды өзгертпейді, жаңасын жинайды
+print(word, new_word)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Жолдар өзгермейді: бір таңбаны ауыстыруға болмайды. Жаңа жолды ескі жолдың бөліктерінен жинайды.</li>
+            <li>Сондықтан төмендегі әдістердің ешқайсысы жолды өзгертпейді, жаңасын қайтарады.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="methods" aria-labelledby="methods-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="methods-title">Негізгі әдістер</h2>
+            <p>Әдістер нүкте арқылы шақырылады: <code>text.strip()</code>. Оларды тізбектеп жазуға болады — әрқайсысы алдыңғысының нәтижесімен жұмыс істейді.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Енгізілгенді тазалау және тексеру</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>city = "  алматы  "
+
+print(repr(city.strip()))          # шетіндегі бос орындарды алып тастау
+print(city.strip().title())        # әр сөз бас әріппен
+print(city.strip().upper())
+
+email = "Aru@Mail.KZ"
+print(email.lower())
+print(email.lower().endswith(".kz"))
+
+text = "кофе, шай, кофе, шырын"
+print(text.count("кофе"))
+print(text.replace("кофе", "какао"))
+print(text.find("шай"), text.find("су"))   # -1 — табылмады
+print("шырын" in text)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>strip()</code> шетіндегі бос орындар мен жол ауысуларын алып тастайды — пайдаланушы енгізгенді немесе файлдан оқылғанды осылай тазалайды. Тағы <code>lstrip()</code> және <code>rstrip()</code> бар — тек сол немесе оң жағынан.</li>
+            <li>Салыстыру алдында <code>lower()</code>: <code>Aru@Mail.KZ</code> және <code>aru@mail.kz</code> — бір мекенжай.</li>
+            <li><code>find</code> бірінші сәйкестіктің нөмірін немесе <code>-1</code> қайтарады. Ішкі жол бар-жоғын білу ғана керек болса, <code>in</code> деп жазыңыз.</li>
+            <li><code>replace(ескі, жаңа)</code> барлық кездесулерді ауыстырады. Күрделі үлгілер үшін — <a href="regex.html">тұрақты өрнектер</a>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="split" aria-labelledby="split-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="split-title">split және join</h2>
+            <p><code>split</code> жолды тізімге бөледі, <code>join</code> тізімді қайтадан жолға жабыстырады. CSV тәрізді жолдарды осылай оқиды және мәтінді бөліктерден жинайды.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Бөлу және жабыстыру</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>line = "Алматы,Астана,Шымкент"
+cities = line.split(",")
+print(cities)
+
+print("  екі   бос орын  ".split())       # аргументсіз — кез келген бос орын бойынша
+print("бірінші\nекінші\nүшінші".splitlines())
+
+print(", ".join(cities))
+print(" → ".join(["тапсырыс", "төлем", "жеткізу"]))
+
+prices = [1200, 450, 990]
+try:
+    print(", ".join(prices))
+except TypeError as error:
+    print("Қате:", error)
+print(", ".join(str(price) for price in prices))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>split(",")</code> үтір бойынша бөледі. Аргументсіз <code>split()</code> кез келген бос орын мен жол ауысуы бойынша бөліп, бос бөліктерді тастайды.</li>
+            <li><code>join</code> бөлгіштен шақырылады: <code>", ".join(тізім)</code>. Тек жолдарды жабыстыруға болады — сандарды алдымен <code>str</code> арқылы жолға айналдырады.</li>
+            <li>Өрістерінің ішінде тырнақшалар мен үтірлер бар нағыз CSV файлдары үшін <code>csv</code> модулін алыңыз — <a href="csv.html">«CSV және кестелер»</a> бетін қараңыз.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="checks" aria-labelledby="checks-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="checks-title">Тексерулер: isdigit, isalpha, isspace</h2>
+            <p><code>is</code> деп басталатын әдістер <code>True</code> немесе <code>False</code> деп жауап береді. Оларды енгізілгенді санға айналдырмас бұрын тексеру үшін қолданады.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Нені сан және әріп деп санайды</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>for text in ["2024", "-5", "3.5", "Сәлем", "Сәлем 2", " "]:
+    print(repr(text), text.isdigit(), text.isalpha(), text.isspace())
+
+
+def read_age(text):
+    text = text.strip()
+    if not text.isdigit():
+        return None
+    return int(text)
+
+
+print(read_age(" 17 "), read_age("он жеті"), read_age("-3"))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>isdigit()</code> — тек цифрлар: минус пен нүкте өтпейді, сондықтан <code>"-5"</code> және <code>"3.5"</code> <code>False</code> береді.</li>
+            <li><code>isalpha()</code> кез келген әліпбиді, оның ішінде <code>ә</code>, <code>і</code>, <code>ң</code> қазақ әріптерін түсінеді. Бос орын мен цифр — әріп емес.</li>
+            <li>Бөлшек және теріс сандар үшін алдын ала тексермей, <code>float(text)</code> орындап көріп, <code>ValueError</code> ұстаған сенімдірек — <a href="exceptions.html">«Ерекше жағдайлар»</a> бетін қараңыз.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="escape" aria-labelledby="escape-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="escape-title">Арнайы таңбалар және шикі жолдар</h2>
+            <p>Жол ішіндегі кері қиғаш сызық <code>\</code> арнайы таңбаны бастайды: <code>\n</code> — жол ауысуы, <code>\t</code> — табуляция, <code>\"</code> — тырнақша.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Жол ауысуы, табуляция және Windows жолы</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>print("Аты:\tАрман\nҚала:\tАлматы")
+print("Ішіндегі тырнақшалар: \"иә\" және 'иә'")
+
+path = "C:\new\table.txt"
+print(path)                  # \n мен \t жол ауысуы мен табуляцияға айналды
+print(repr(path))
+
+path = r"C:\new\table.txt"   # r — «шикі» жол: \ сол күйінде қалады
+print(path)
+
+poem = """Бірінші жол
+Екінші жол"""
+print(poem)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>"C:\new\table.txt"</code> жолында Python <code>\n</code> мен <code>\t</code> көріп, жол ауысуы мен табуляция қойды — жол ешқандай қатесіз бұзылды.</li>
+            <li><code>repr()</code> жолды кодта жазылғандай, арнайы таңбаларымен көрсетеді. Жолда «көрінбейтін» бос орындар немесе жол ауысулары болғанда, жөндеуге көмектеседі.</li>
+            <li>Тырнақша алдындағы <code>r</code> әрпі жолды «шикі» етеді: <code>\</code> кәдімгі таңба болып қалады. Windows жолдары мен <a href="regex.html">тұрақты өрнектер</a> осылай жазылады. Жолдар үшін <code>pathlib</code> одан да ыңғайлы — <a href="files.html">«Файлдар мен қалталар»</a> бетін қараңыз.</li>
+            <li>Үш тырнақша <code>"""…"""</code> мәтінді бірнеше жолға жазуға мүмкіндік береді.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="bytes" aria-labelledby="bytes-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="bytes-title">Байттар мен кодтаулар</h2>
+            <p>Бағдарлама ішінде жол — таңбалар. Файлға немесе желіге байттар кетеді, ал таңбалардың байтқа қалай айналатынын кодтау шешеді. Қазір барлық жерде дерлік UTF-8 қолданылады.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Сәлем байттарда</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>word = "Сәлем"
+data = word.encode("utf-8")
+
+print(len(word), "таңба")
+print(len(data), "байт")
+print(data)
+print(data.decode("utf-8"))
+
+print(ord("ә"), chr(1241))
+
+try:
+    data.decode("ascii")
+except UnicodeDecodeError as error:
+    print("Қате:", error)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>encode("utf-8")</code> жолды байттарға, <code>decode("utf-8")</code> кері айналдырады. UTF-8-де кириллицаның әр әрпі, оның ішінде <code>ә</code>, 2 байт алады, сондықтан 5 таңба — 10 байт.</li>
+            <li><code>ord</code> таңбаның Юникодтағы нөмірін, <code>chr</code> нөмір бойынша таңбаны береді.</li>
+            <li>Байттарды басқа кодтаумен оқысаңыз, <code>UnicodeDecodeError</code> немесе түсініксіз таңбалар шығады. Сондықтан файлдар нақты кодтаумен ашылады: <code>open(path, encoding="utf-8")</code> — толығырақ <a href="files.html">«Файлдар мен қалталар»</a> бетінде.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Жиі қателер</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Ұмытылған нәтиже және санмен жабыстыру</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>name = "  арман  "
+name.strip()          # нәтиже ешқайда сақталмады
+print(repr(name))
+
+name = name.strip()   # әдістер жаңа жол қайтарады
+print(repr(name))
+
+age = 17
+try:
+    print("Менің жасым " + age)
+except TypeError as error:
+    print("Қате:", error)
+print("Менің жасым " + str(age))
+print(f"Менің жасым {age}")</code></pre>
+</div>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>Әдісті шақырдым, бірақ жол өзгермеді</summary>
+              <p>Жолдар өзгермейді: <code>name.strip()</code> жаңа жол қайтарады және <code>name</code> ішінде ештеңе өзгертпейді. Нәтижені сақтаңыз: <code>name = name.strip()</code>.</p>
+            </details>
+            <details>
+              <summary>TypeError: can only concatenate str (not "int") to str</summary>
+              <p>Жолды санмен қосып жатырсыз. Санды <code>str(age)</code> арқылы жолға айналдырыңыз немесе f-жол қолданыңыз: <code>f"Менің жасым {age}"</code>.</p>
+            </details>
+            <details>
+              <summary>TypeError: sequence item 0: expected str instance, int found</summary>
+              <p><code>join</code>-ға сандар тізімі берілді. Элементтерді жолға айналдырыңыз: <code>", ".join(str(x) for x in numbers)</code>.</p>
+            </details>
+            <details>
+              <summary>IndexError: string index out of range</summary>
+              <p>Жоқ нөмірдегі таңбаға жүгіндіңіз: 6 таңбалы жолдың соңғы индексі — 5. <code>len()</code> тексеріңіз немесе кесінді қолданыңыз — ол қате бермейді.</p>
+            </details>
+            <details>
+              <summary>UnicodeDecodeError: 'utf-8' codec can't decode byte …</summary>
+              <p>Файл басқа кодтаумен, көбінесе ескі Windows-1251-мен сақталған. Оны <code>encoding="cp1251"</code> арқылы ашып, UTF-8-ге қайта сақтаңыз.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Дереккөздер</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/builtins/stdtypes.html#string-methods" rel="noopener">String Methods</a> — Python құжаттамасындағы жолдардың барлық әдістері (ағылшынша).</li>
+            <li><a href="https://docs.python.org/3/howto/unicode.html" rel="noopener">Unicode HOWTO</a> — Юникод, кодтаулар және байттар (ағылшынша).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Әрі қарай: тұрақты өрнектер</h2>
+              <p class="lead cta-lead"><code>find</code> пен <code>replace</code> жетпегенде — мәтіннен барлық телефонды табу немесе пошта пішімін тексеру — тұрақты өрнектер көмектеседі.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="regex.html">«Тұрақты өрнектерді» ашу</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="idioms.html">Python тәсілдері</a></li><li><a href="strings.html">Жолдар тереңірек</a></li><li><a href="functions.html">Функциялар тереңірек</a></li><li><a href="generators.html">Генераторлар</a></li><li><a href="oop.html">Кластар тереңірек</a></li><li><a href="exceptions.html">Ерекше жағдайлар</a></li><li><a href="modules.html">Модульдер мен пакеттер</a></li><li><a href="venv.html">venv және pip</a></li><li><a href="types.html">Түр аннотациялары</a></li><li><a href="async.html">Асинхрондылық</a></li><li><a href="regex.html">Тұрақты өрнектер</a></li><li><a href="files.html">Файлдар мен қалталар</a></li><li><a href="json.html">JSON тереңірек</a></li><li><a href="dates.html">Күн мен уақыт</a></li><li><a href="csv.html">CSV және кестелер</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Қате іздеу</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Сыртқы API</a></li><li><a href="parser.html">Сайт парсері</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-04">04.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

@@ -1,0 +1,573 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из strings.html. Правьте tools/i18n/en.json, а не этот файл. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python strings: slices, methods, split, join — PyWeb Guide</title>
+  <meta name="description" content="Python strings in depth: indexes and slices, strip, replace, find, split and join, isdigit and isalpha, escape sequences and raw strings, bytes and UTF-8.">
+  <link rel="canonical" href="https://pywebguide.github.io/en/strings.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/strings.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/strings.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/strings.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/strings.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python strings: slices, methods, split, join">
+  <meta property="og:description" content="Python strings in depth: indexes and slices, strip, replace, find, split and join, isdigit and isalpha, escape sequences and raw strings, bytes and UTF-8.">
+  <meta property="og:url" content="https://pywebguide.github.io/en/strings.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/strings.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Strings in depth — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/en/strings.png">
+  <meta name="twitter:image:alt" content="Strings in depth — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/en/strings.html#resource",
+     "name": "Strings in depth",
+     "description": "Python strings in depth: indexes and slices, strip, replace, find, split and join, isdigit and isalpha, escape sequences and raw strings, bytes and UTF-8.",
+     "url": "https://pywebguide.github.io/en/strings.html",
+     "inLanguage": "en",
+     "educationalLevel": "Beginner",
+     "learningResourceType": "Lesson",
+     "timeRequired": "PT20M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/en/strings.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/en/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "E. Zhanguzhin",
+      "url": "https://pywebguide.github.io/en/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/en/strings.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Home",
+       "item": "https://pywebguide.github.io/en/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Strings in depth",
+       "item": "https://pywebguide.github.io/en/strings.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/en/strings.html#faq",
+     "url": "https://pywebguide.github.io/en/strings.html",
+     "inLanguage": "en",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "I called a method, but the string did not change",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Strings are immutable: name.strip() returns a new string and changes nothing in name. Save the result: name = name.strip()."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "TypeError: can only concatenate str (not \"int\") to str",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A string is being added to a number. Turn the number into a string with str(age) or use an f-string: f\"I am {age} years old\"."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "TypeError: sequence item 0: expected str instance, int found",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A list of numbers was passed to join. Turn the items into strings: \", \".join(str(x) for x in numbers)."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "IndexError: string index out of range",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "You accessed a character at a position that does not exist: in a 6-character string the last index is 5. Check len() or use a slice — it gives no error."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "UnicodeDecodeError: 'utf-8' codec can't decode byte …",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The file is saved in another encoding, most often the old Windows-1251. Open it with encoding=\"cp1251\" and save it again in UTF-8."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="orange" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">From scratch</a></li>
+          <li><a class="nav-link" href="course.html">Full course</a></li>
+          <li><a class="nav-link" href="project.html">First project</a></li>
+          <li><a class="nav-link" href="playground.html">Sandbox</a></li>
+          <li><a class="nav-link" href="glossary.html">Glossary</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">More <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Understand</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">About Python</a></li>
+              <li><a href="idioms.html">Python idioms</a></li>
+              <li><a href="strings.html" aria-current="page">Strings in depth</a></li>
+              <li><a href="functions.html">Functions in depth</a></li>
+              <li><a href="generators.html">Generators</a></li>
+              <li><a href="oop.html">Classes in depth</a></li>
+              <li><a href="exceptions.html">Exceptions</a></li>
+              <li><a href="modules.html">Modules and packages</a></li>
+              <li><a href="venv.html">venv and pip</a></li>
+              <li><a href="types.html">Type hints</a></li>
+              <li><a href="async.html">Async</a></li>
+              <li><a href="regex.html">Regular expressions</a></li>
+              <li><a href="files.html">Files and folders</a></li>
+              <li><a href="json.html">JSON in depth</a></li>
+              <li><a href="dates.html">Dates and times</a></li>
+              <li><a href="csv.html">CSV and tables</a></li>
+              <li><a href="frameworks.html">Frameworks</a></li>
+              <li><a href="databases.html">Databases</a></li>
+              <li><a href="templates.html">Templates and forms</a></li>
+              <li><a href="auth.html">Authentication</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Debugging</a></li>
+              <li><a href="testing.html">Testing</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Build</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Setting up your computer</a></li>
+              <li><a href="django-next.html">Django next steps</a></li>
+              <li><a href="fastapi.html">API with FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram bot</a></li>
+              <li><a href="requests.html">External APIs</a></li>
+              <li><a href="parser.html">Web scraper</a></li>
+              <li><a href="project2.html">Second project</a></li>
+              <li><a href="deploy.html">Deployment</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Practice</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Exercises</a></li>
+              <li><a href="cheatsheet.html">Cheat sheet</a></li>
+              <li><a href="exam.html">Final test</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Site</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">My progress</a></li>
+              <li><a href="contacts.html">Contact</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Site language">
+            <a href="../strings.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="../kk/strings.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="strings.html" hreflang="en" lang="en" aria-current="true">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Light theme">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a> <span aria-hidden="true">/</span> <span>Strings in depth</span>
+        </nav>
+        <h1>Strings in depth</h1>
+        <p class="lead">
+          Almost every program works with text: names, addresses, API responses, lines of files. Here: slices, the main string methods, <code>split</code> and <code>join</code>, checks like <code>isdigit</code>, escape sequences and raw strings, bytes and encodings. About 20 minutes.
+        </p>
+        <p class="note">First go through the lesson <a href="start.html#lesson-strings">“Strings: working with text”</a>. Every example runs with a button right on the page — the output is the same in Python 3.11–3.14. Formatting in f-strings is on the <a href="idioms.html#format">Python idioms</a> page.</p>
+
+        <nav class="page-toc" aria-label="On this page">
+          <a href="#slices">Slices</a> <a href="#methods">Methods</a> <a href="#split">split and join</a> <a href="#checks">Checks</a> <a href="#escape">Escape sequences</a> <a href="#bytes">Bytes and encodings</a> <a href="#errors">Common mistakes</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="slices" aria-labelledby="slices-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="slices-title">Indexes and slices</h2>
+            <p>The characters of a string are numbered from zero, and from the end with negative numbers. A slice <code>[start:stop:step]</code> takes a piece of the string; the stop is not included.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Slices</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>word = "Python"
+
+print(word[0], word[-1])   # first and last character
+print(word[0:3])           # from 0 to 2: the end is not included
+print(word[2:])            # from 2 to the end
+print(word[-3:])           # the last three
+print(word[::2])           # every second one
+print(word[::-1])          # backwards
+print(len(word))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>word[-1]</code> is the last character, <code>word[-3:]</code> the last three. Negative indexes save you from <code>len(word) - 1</code>.</li>
+            <li>The start or the stop can be left out: <code>word[2:]</code> goes to the end, <code>word[:3]</code> starts from the beginning.</li>
+            <li><code>word[::-1]</code> is a common trick to reverse a string: step −1 goes from the end.</li>
+            <li>A slice beyond the string gives no error: <code>word[10:]</code> returns an empty string. But accessing a single character <code>word[10]</code> raises <code>IndexError</code>.</li>
+          </ul>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>A string cannot be changed</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>word = "Python"
+
+try:
+    word[0] = "J"
+except TypeError as error:
+    print("Error:", error)
+
+new_word = "J" + word[1:]   # a string is not changed: a new one is built
+print(word, new_word)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Strings are immutable: you cannot change one character. A new string is built from pieces of the old one.</li>
+            <li>That is why none of the methods below change a string — they return a new one.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="methods" aria-labelledby="methods-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="methods-title">The main methods</h2>
+            <p>Methods are called with a dot: <code>text.strip()</code>. They can be chained — each works on the result of the previous one.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Clean up and check input</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>city = "  almaty  "
+
+print(repr(city.strip()))          # remove spaces at the edges
+print(city.strip().title())        # each word with a capital letter
+print(city.strip().upper())
+
+email = "Aru@Mail.KZ"
+print(email.lower())
+print(email.lower().endswith(".kz"))
+
+text = "coffee, tea, coffee, juice"
+print(text.count("coffee"))
+print(text.replace("coffee", "cocoa"))
+print(text.find("tea"), text.find("water"))   # -1: not found
+print("juice" in text)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>strip()</code> removes spaces and line breaks at the edges — this is how you clean what a user typed or what was read from a file. There are also <code>lstrip()</code> and <code>rstrip()</code> — only on the left or the right.</li>
+            <li><code>lower()</code> before comparing: <code>Aru@Mail.KZ</code> and <code>aru@mail.kz</code> are the same address.</li>
+            <li><code>find</code> returns the position of the first match or <code>-1</code>. If you just need to know whether a substring is there, write <code>in</code>.</li>
+            <li><code>replace(old, new)</code> replaces every occurrence. For complex patterns — <a href="regex.html">regular expressions</a>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="split" aria-labelledby="split-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="split-title">split and join</h2>
+            <p><code>split</code> cuts a string into a list, <code>join</code> glues a list back into a string. This is how CSV-like lines are read and text is assembled from pieces.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Cut and glue</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>line = "Almaty,Astana,Shymkent"
+cities = line.split(",")
+print(cities)
+
+print("  two   spaces  ".split())       # no argument: split on any whitespace
+print("first\nsecond\nthird".splitlines())
+
+print(", ".join(cities))
+print(" → ".join(["order", "payment", "delivery"]))
+
+prices = [1200, 450, 990]
+try:
+    print(", ".join(prices))
+except TypeError as error:
+    print("Error:", error)
+print(", ".join(str(price) for price in prices))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>split(",")</code> cuts at commas. Without an argument, <code>split()</code> cuts at any spaces and line breaks and drops empty pieces.</li>
+            <li><code>join</code> is called on the separator: <code>", ".join(list)</code>. Only strings can be joined — numbers are first turned into strings with <code>str</code>.</li>
+            <li>For real CSV files with quotes and commas inside fields, use the <code>csv</code> module — see <a href="csv.html">CSV and tables</a>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="checks" aria-labelledby="checks-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="checks-title">Checks: isdigit, isalpha, isspace</h2>
+            <p>The <code>is</code> methods answer <code>True</code> or <code>False</code>. They are used to check input before turning it into a number.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>What counts as a digit and a letter</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>for text in ["2024", "-5", "3.5", "Сәлем", "Сәлем 2", " "]:
+    print(repr(text), text.isdigit(), text.isalpha(), text.isspace())
+
+
+def read_age(text):
+    text = text.strip()
+    if not text.isdigit():
+        return None
+    return int(text)
+
+
+print(read_age(" 17 "), read_age("seventeen"), read_age("-3"))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>isdigit()</code> means digits only: a minus and a dot do not pass, so <code>"-5"</code> and <code>"3.5"</code> give <code>False</code>.</li>
+            <li><code>isalpha()</code> understands any alphabet, including the Kazakh letters <code>ә</code>, <code>і</code>, <code>ң</code>. A space or a digit is not a letter.</li>
+            <li>For decimal and negative numbers it is more reliable not to check in advance but to try <code>float(text)</code> and catch <code>ValueError</code> — see <a href="exceptions.html">Exceptions</a>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="escape" aria-labelledby="escape-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="escape-title">Escape sequences and raw strings</h2>
+            <p>A backslash <code>\</code> inside a string starts an escape sequence: <code>\n</code> is a line break, <code>\t</code> a tab, <code>\"</code> a quote.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Line break, tab and a Windows path</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>print("Name:\tArman\nCity:\tAlmaty")
+print("Quotes inside: \"yes\" and 'yes'")
+
+path = "C:\new\table.txt"
+print(path)                  # \n and \t became a line break and a tab
+print(repr(path))
+
+path = r"C:\new\table.txt"   # r makes a raw string: \ stays as it is
+print(path)
+
+poem = """First line
+Second line"""
+print(poem)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>In the path <code>"C:\new\table.txt"</code> Python saw <code>\n</code> and <code>\t</code> and inserted a line break and a tab — the path broke without any error.</li>
+            <li><code>repr()</code> shows a string the way it is written in code, with escape sequences. It helps when debugging, when a string has “invisible” spaces or line breaks.</li>
+            <li>The letter <code>r</code> before the quote makes a “raw” string: <code>\</code> stays an ordinary character. Windows paths and <a href="regex.html">regular expressions</a> are written this way. For paths <code>pathlib</code> is even more convenient — see <a href="files.html">Files and folders</a>.</li>
+            <li>Triple quotes <code>"""…"""</code> let you write text over several lines.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="bytes" aria-labelledby="bytes-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="bytes-title">Bytes and encodings</h2>
+            <p>Inside a program a string is characters. Bytes go to a file or the network, and the encoding decides how characters become bytes. Today UTF-8 is used almost everywhere.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Сәлем in bytes</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>word = "Сәлем"
+data = word.encode("utf-8")
+
+print(len(word), "characters")
+print(len(data), "bytes")
+print(data)
+print(data.decode("utf-8"))
+
+print(ord("ә"), chr(1241))
+
+try:
+    data.decode("ascii")
+except UnicodeDecodeError as error:
+    print("Error:", error)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>encode("utf-8")</code> turns a string into bytes, <code>decode("utf-8")</code> turns it back. In UTF-8 every Cyrillic letter, including <code>ә</code>, takes 2 bytes, so 5 characters are 10 bytes.</li>
+            <li><code>ord</code> gives a character's number in Unicode, <code>chr</code> gives the character for a number.</li>
+            <li>If bytes are read with the wrong encoding, you get <code>UnicodeDecodeError</code> or garbled text. That is why files are opened with an explicit encoding: <code>open(path, encoding="utf-8")</code> — more in <a href="files.html">Files and folders</a>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Common mistakes</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>A forgotten result and gluing with a number</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>name = "  arman  "
+name.strip()          # the result is not saved anywhere
+print(repr(name))
+
+name = name.strip()   # methods return a new string
+print(repr(name))
+
+age = 17
+try:
+    print("I am " + age + " years old")
+except TypeError as error:
+    print("Error:", error)
+print("I am " + str(age) + " years old")
+print(f"I am {age} years old")</code></pre>
+</div>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>I called a method, but the string did not change</summary>
+              <p>Strings are immutable: <code>name.strip()</code> returns a new string and changes nothing in <code>name</code>. Save the result: <code>name = name.strip()</code>.</p>
+            </details>
+            <details>
+              <summary>TypeError: can only concatenate str (not "int") to str</summary>
+              <p>A string is being added to a number. Turn the number into a string with <code>str(age)</code> or use an f-string: <code>f"I am {age} years old"</code>.</p>
+            </details>
+            <details>
+              <summary>TypeError: sequence item 0: expected str instance, int found</summary>
+              <p>A list of numbers was passed to <code>join</code>. Turn the items into strings: <code>", ".join(str(x) for x in numbers)</code>.</p>
+            </details>
+            <details>
+              <summary>IndexError: string index out of range</summary>
+              <p>You accessed a character at a position that does not exist: in a 6-character string the last index is 5. Check <code>len()</code> or use a slice — it gives no error.</p>
+            </details>
+            <details>
+              <summary>UnicodeDecodeError: 'utf-8' codec can't decode byte …</summary>
+              <p>The file is saved in another encoding, most often the old Windows-1251. Open it with <code>encoding="cp1251"</code> and save it again in UTF-8.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Sources</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/builtins/stdtypes.html#string-methods" rel="noopener">String Methods</a> — all string methods in the Python documentation.</li>
+            <li><a href="https://docs.python.org/3/howto/unicode.html" rel="noopener">Unicode HOWTO</a> — Unicode, encodings and bytes.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Next: regular expressions</h2>
+              <p class="lead cta-lead">When <code>find</code> and <code>replace</code> are not enough — finding every phone number in a text or checking an email format — regular expressions help.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="regex.html">Open Regular expressions</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Start</strong><ul><li><a href="start.html">Python from scratch</a></li><li><a href="html-css.html">HTML and CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="playground.html">Sandbox</a></li></ul></div>
+        <div><strong>Understand</strong><ul><li><a href="about.html">About Python</a></li><li><a href="idioms.html">Python idioms</a></li><li><a href="strings.html">Strings in depth</a></li><li><a href="functions.html">Functions in depth</a></li><li><a href="generators.html">Generators</a></li><li><a href="oop.html">Classes in depth</a></li><li><a href="exceptions.html">Exceptions</a></li><li><a href="modules.html">Modules and packages</a></li><li><a href="venv.html">venv and pip</a></li><li><a href="types.html">Type hints</a></li><li><a href="async.html">Async</a></li><li><a href="regex.html">Regular expressions</a></li><li><a href="files.html">Files and folders</a></li><li><a href="json.html">JSON in depth</a></li><li><a href="dates.html">Dates and times</a></li><li><a href="csv.html">CSV and tables</a></li><li><a href="frameworks.html">Frameworks</a></li><li><a href="databases.html">Databases</a></li><li><a href="templates.html">Templates and forms</a></li><li><a href="auth.html">Authentication</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Debugging</a></li><li><a href="testing.html">Testing</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Build</strong><ul><li><a href="setup.html">Setting up your computer</a></li><li><a href="project.html">First project</a></li><li><a href="django-next.html">Django next steps</a></li><li><a href="fastapi.html">API with FastAPI</a></li><li><a href="telegram-bot.html">Telegram bot</a></li><li><a href="requests.html">External APIs</a></li><li><a href="parser.html">Web scraper</a></li><li><a href="project2.html">Second project</a></li><li><a href="deploy.html">Deployment</a></li></ul></div>
+        <div><strong>Practice</strong><ul><li><a href="practice.html">Exercises</a></li><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="exam.html">Final test</a></li></ul></div>
+        <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, a learning project about Python in web development</p>
+      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-04">04.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
+      <p class="note footer-note">This is a learning site. Messages from the form are sent through the public Issues section on GitHub. No GitHub account? <a href="contacts.html#no-github">Write directly</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Back to top">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>
