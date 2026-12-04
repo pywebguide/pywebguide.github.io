@@ -1,0 +1,550 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из regex.html. Правьте tools/i18n/kk.json, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python-дағы тұрақты өрнектер: re модулі — PyWeb Guide</title>
+  <meta name="description" content="Жаңадан бастаушыларға Python тұрақты өрнектері: findall, search және fullmatch, топтар, sub арқылы ауыстыру, жалаушалар, ашкөз қайталаулар және жиі қателер.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/regex.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/regex.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/regex.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/regex.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/regex.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python-дағы тұрақты өрнектер: re модулі">
+  <meta property="og:description" content="Жаңадан бастаушыларға Python тұрақты өрнектері: findall, search және fullmatch, топтар, sub арқылы ауыстыру, жалаушалар, ашкөз қайталаулар және жиі қателер.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/regex.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/regex.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Тұрақты өрнектер — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/regex.png">
+  <meta name="twitter:image:alt" content="Тұрақты өрнектер — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/regex.html#resource",
+     "name": "Тұрақты өрнектер",
+     "description": "Жаңадан бастаушыларға Python тұрақты өрнектері: findall, search және fullmatch, топтар, sub арқылы ауыстыру, жалаушалар, ашкөз қайталаулар және жиі қателер.",
+     "url": "https://pywebguide.github.io/kk/regex.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Сабақ",
+     "timeRequired": "PT25M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/kk/regex.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/regex.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Тұрақты өрнектер",
+       "item": "https://pywebguide.github.io/kk/regex.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/kk/regex.html#faq",
+     "url": "https://pywebguide.github.io/kk/regex.html",
+     "inLanguage": "kk",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "re.PatternError: nothing to repeat at position 0",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Үлгі қайталайтын ештеңесі жоқ қайталаудан басталады, мысалы \"+7\". Белгіні экрандаңыз: r\"\\+7\". Python 3.13-ке дейін бұл қате re.error деп аталады."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "missing ), unterminated subpattern",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Топ жақшасын ашып, жаппай қалдырдыңыз. Егер жақшаның өзі таңба ретінде керек болса, оны экрандаңыз: \\(."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "AttributeError: 'NoneType' object has no attribute 'group'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "search немесе match ештеңе таппай, None қайтарды. Нәтижені тексеріңіз: if found:."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "match күтпеген нәрсені тапты",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "re.match(r\"\\d+\", \"12abc\") 12 табады: ол тек басын тексереді, жолдың соңы оған маңызды емес. Бүкіл жолды тексеру үшін re.fullmatch қолданыңыз."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="types.html">Түр аннотациялары</a></li>
+              <li><a href="async.html">Асинхрондылық</a></li>
+              <li><a href="regex.html" aria-current="page">Тұрақты өрнектер</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Қате іздеу</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Сыртқы API</a></li>
+              <li><a href="parser.html">Сайт парсері</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../regex.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="regex.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/regex.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Навигациялық тізбек">
+          <a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <span>Тұрақты өрнектер</span>
+        </nav>
+        <h1>Тұрақты өрнектер</h1>
+        <p class="lead">
+          Тұрақты өрнек — мәтіннен іздеуге арналған қысқа үлгі: «барлық сандар», «+7 форматындағы телефон», «25.12.2026 түріндегі күн». Python-да олармен <code>re</code> модулі жұмыс істейді. Шамамен 25 минут.
+        </p>
+        <p class="note"><a href="start.html#lesson-strings">«Жолдар»</a> сабағы көмектеседі. Мысалдар осы беттің өзінде іске қосылады, ал есептер — есептер бетіндегі <a href="practice.html#regex">«Тұрақты өрнектер»</a> бөлімінде.</p>
+
+        <nav class="page-toc" aria-label="Бет мазмұны">
+          <a href="#first">Алғашқы үлгі</a> <a href="#syntax">Таңбалар</a> <a href="#functions">re функциялары</a> <a href="#groups">Топтар</a> <a href="#replace">Ауыстыру</a> <a href="#flags">Жалаушалар</a> <a href="#greedy">Ашкөздік</a> <a href="#errors">Жиі қателер</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="first" aria-labelledby="first-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="first-title">Алғашқы үлгі</h2>
+            <p><code>re.findall(үлгі, мәтін)</code> барлық сәйкестіктердің тізімін қайтарады. <code>\d+</code> үлгісі «қатарынан бір немесе одан көп цифр» дегенді білдіреді.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Мәтіндегі барлық сандар</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import re
+
+text = "Тапсырыс 15: 3 саптыаяқ, әрқайсысы 1200 тг, жеткізу 25.12"
+print(re.findall(r"\d+", text))
+print(re.findall(r"\d+ тг", text))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Бірінші шақыру <code>['15', '3', '1200', '25', '12']</code> табады: 25.12 күні екі санға бөлінді, өйткені нүкте цифр емес.</li>
+            <li>Екінші <code>\d+ тг</code> үлгісі соңынан « тг» келетін санды іздейді және тек бағаны табады: <code>['1200 тг']</code>.</li>
+            <li>Тырнақшаның алдындағы <code>r</code> әрпі — «шикі» жол: ондағы кері қиғаш сызық сол күйінде қалады. Үлгілерді әрдайым осылай жазыңыз, неге екені — <a href="#errors">жиі қателерде</a>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="syntax" aria-labelledby="syntax-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="syntax-title">Үлгі неден тұрады</h2>
+            <p>Үлгідегі әріптер мен цифрлар өздерін білдіреді. <code>\ . [ ] { } ( ) * + ? ^ $ |</code> таңбаларының ерекше мағынасы бар. Мысалды іске қосып, үлгілерді олар тапқан нәрсемен салыстырыңыз.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Негізгі таңбалар</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import re
+
+tests = {
+    r"\d": "цифр",
+    r"\w+": "сөз: әріптер, цифрлар, _",
+    r"к.т": "нүкте — кез келген таңба",
+    r"к[ие]т": "жақшадағы таңбалардың бірі",
+    r"\d{2,4}": "қатарынан 2-ден 4-ке дейін цифр",
+    r"colou?r": "? — таңба болуы да, болмауы да мүмкін",
+}
+text = "кит, кет және кат; colour және color; 7 және 2025 жыл"
+for pattern, meaning in tests.items():
+    print(f"{pattern:9} {meaning:40} {re.findall(pattern, text)}")</code></pre>
+</div>
+          <div class="table-wrap reveal stack-gap" tabindex="0" role="region" aria-label="Кесте: тұрақты өрнек таңбалары">
+            <table>
+              <caption>Үлгінің ең қажетті таңбалары</caption>
+              <thead><tr><th scope="col">Үлгі</th><th scope="col">Нені білдіреді</th></tr></thead>
+              <tbody>
+                <tr><td><code>\d</code> <code>\w</code> <code>\s</code></td><td>цифр; әріп, цифр немесе <code>_</code>; бос орын таңбасы</td></tr>
+                <tr><td><code>\D</code> <code>\W</code> <code>\S</code></td><td>цифрдан басқасының бәрі; әріптен басқасы; бос орыннан басқасы</td></tr>
+                <tr><td><code>.</code></td><td>жол ауысуынан басқа кез келген таңба</td></tr>
+                <tr><td><code>[абв]</code> <code>[0-9]</code> <code>[^0-9]</code></td><td>жиыннан бір таңба; аралықтан; басқасының кез келгені</td></tr>
+                <tr><td><code>+</code> <code>*</code> <code>?</code></td><td>бір немесе көп; нөл немесе көп; нөл немесе бір</td></tr>
+                <tr><td><code>{3}</code> <code>{2,4}</code></td><td>дәл 3 рет; 2-ден 4 ретке дейін</td></tr>
+                <tr><td><code>^</code> <code>$</code> <code>\b</code></td><td>жолдың басы; жолдың соңы; сөз шекарасы</td></tr>
+                <tr><td><code>a|b</code></td><td><code>a</code> немесе <code>b</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note stack-gap">Python-да <code>\w</code> мен <code>\d</code> тек латынды ғана түсінбейді: <code>\w+</code> «кит» сөзін де, «colour» сөзін де табады.</p>
+        </div>
+      </section>
+      <section class="section" id="functions" aria-labelledby="functions-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="functions-title">search, match және fullmatch</h2>
+            <p><code>findall</code> бәрін бірден іздейді. Бір сәйкестік және оның жолдағы орны керек болса, үш функция бар. Олар <code>Match</code> сәйкестік объектісін немесе ештеңе табылмаса <code>None</code> қайтарады.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Табу, басынан бастау, толығымен тексеру</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import re
+
+phone = "+7 701 123 45 67"
+
+print(re.search(r"\d{3}", phone))  # кез келген жердегі алғашқы сәйкестік
+print(re.match(r"\d{3}", phone))   # тек жолдың басынан, ал онда «+»
+print(re.fullmatch(r"\+7 \d{3} \d{3} \d{2} \d{2}", phone))  # бүкіл жол толығымен
+
+found = re.search(r"\d{3}", phone)
+if found:
+    print(found.group(), found.start(), found.end())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>re.search</code> жолдың кез келген жерінен іздейді: алғашқы сәйкестік — 3-тен 6-ға дейінгі позициялардағы <code>'701'</code>.</li>
+            <li><code>re.match</code> тек жолдың басын тексереді. Жол цифрдан емес, «+» таңбасынан басталады, сондықтан <code>None</code>.</li>
+            <li><code>re.fullmatch</code> үлгіге бүкіл жолдың сәйкес келуін талап етеді. Пішімді осылай тексереді: телефон, индекс, тапсырыс нөмірі. Үлгідегі <code>+</code> белгісі экрандалған: <code>\+</code>.</li>
+            <li><code>.group()</code> алдында нәтижені <code>if found:</code> арқылы тексеріңіз: <code>None</code>-да мұндай әдіс жоқ.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="groups" aria-labelledby="groups-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="groups-title">Топтар: бөліктерді алу</h2>
+            <p>Дөңгелек жақша үлгінің бір бөлігін топқа бөледі. Толық сәйкестік — <code>group()</code>, топтар жеке-жеке — <code>groups()</code>. Топқа ат беруге болады: <code>(?P&lt;year&gt;...)</code>.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Күннен күн, ай және жыл</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import re
+
+text = "Кездесу 25.12.2026, тапсыру 05.01.2027"
+
+for found in re.finditer(r"(\d{2})\.(\d{2})\.(\d{4})", text):
+    day, month, year = found.groups()
+    print(found.group(), "-&gt;", year, month, day)
+
+found = re.search(r"(?P&lt;day&gt;\d{2})\.(?P&lt;month&gt;\d{2})\.(?P&lt;year&gt;\d{4})", text)
+print(found.group("year"), found.groupdict())
+print(re.findall(r"(\d{2})\.(\d{2})", text))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>re.finditer</code> сәйкестіктерді бір-бірлеп береді, әрқайсысының топтары бар: <code>25.12.2026 -&gt; 2026 12 25</code>.</li>
+            <li>Аты бар топтарды оқу оңайырақ: <code>found.group("year")</code> және <code>groupdict()</code> сөздігі.</li>
+            <li>Егер үлгіде топтар болса, <code>findall</code> толық сәйкестіктерді емес, топтар кортеждерін қайтарады: <code>[('25', '12'), ('05', '01')]</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="replace" aria-labelledby="replace-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="replace-title">Ауыстыру және бөлу</h2>
+            <p><code>re.sub(үлгі, ауыстыру, мәтін)</code> барлық сәйкестіктерді ауыстырады. Ауыстыруда <code>\1</code>, <code>\2</code> — топтардың мазмұны. <code>re.split</code> жолды үлгі сәйкес келген жерлерден бөледі.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>sub және split</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import re
+
+print(re.sub(r"\D", "", "8 (777) 765-43-21"))  # цифрлардан басқаның бәрін алып тастау
+print(re.sub(r"(\d{2})\.(\d{2})\.(\d{4})", r"\3-\2-\1", "25.12.2026"))
+print(re.split(r"[,;]\s*", "шай, кофе;шырын,  су"))
+print(re.sub(r"\s+", " ", "артық    бос   орындар   көп"))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>\D</code> — цифрдан басқа кез келген таңба: оларды бос жолға ауыстырғаннан кейін <code>87777654321</code> қалады.</li>
+            <li>Топтардың орны ауыстырылды: <code>25.12.2026</code> <code>2026-12-25</code> болып шықты.</li>
+            <li><code>[,;]\s*</code> үлгісі бойынша <code>split</code> әртүрлі бөлгіштермен және артық бос орындармен оңай күресті: <code>['шай', 'кофе', 'шырын', 'су']</code>. Қарапайым <code>str.split</code> бұлай істей алмайды.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="flags" aria-labelledby="flags-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="flags-title">Жалаушалар және compile</h2>
+            <p>Жалаушалар іздеу ережелерін өзгертеді. <code>re.IGNORECASE</code> — бас және кіші әріптерді ажыратпау, <code>re.MULTILINE</code> — <code>^</code> және <code>$</code> мәтіннің әр жолы үшін жұмыс істейді, <code>re.VERBOSE</code> — үлгіде бос орындар мен түсініктемелер жазуға болады.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Лог жолдары</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import re
+
+log = """INFO іске қосу
+error: файл жоқ
+Warning: жад аз
+ERROR: тайм-аут"""
+
+print(re.findall(r"error", log))
+print(re.findall(r"error", log, flags=re.IGNORECASE))
+print(re.findall(r"^\w+", log, flags=re.MULTILINE))
+
+date = re.compile(r"""
+    (\d{2})   # күн
+    \.
+    (\d{2})   # ай
+""", re.VERBOSE)
+print(date.findall("01.09 және 25.12"))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Жалаушасыз <code>error</code> үлгісі тек кіші әріптерді табады: <code>['error']</code>. <code>re.IGNORECASE</code> болса — <code>ERROR</code> да табылады.</li>
+            <li><code>re.MULTILINE</code> болса, <code>^\w+</code> үлгісі әр жолдың бірінші сөзін табады: <code>['INFO', 'error', 'Warning', 'ERROR']</code>.</li>
+            <li><code>re.compile</code> үлгіні айнымалыға сақтайды: үлгі ұзын болса немесе көп рет керек болса, ыңғайлы.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="greedy" aria-labelledby="greedy-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="greedy-title">Ашкөз және жалқау қайталаулар</h2>
+            <p><code>*</code> және <code>+</code> ашкөз: мүмкіндігінше көп алады. Олардан кейінгі сұрақ белгісі — <code>*?</code>, <code>+?</code> — қайталауды жалқау етеді: мүмкіндігінше аз.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Жолдағы тегтер</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import re
+
+html = "&lt;b&gt;Жуан&lt;/b&gt; және &lt;i&gt;курсив&lt;/i&gt;"
+
+print(re.findall(r"&lt;.*&gt;", html))   # ашкөз: соңғы &gt; дейін бәрін алды
+print(re.findall(r"&lt;.*?&gt;", html))  # жалқау: мүмкіндігінше аз
+print(re.sub(r"&lt;.*?&gt;", "", html))  # тегтерді алып тастау</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Ашкөз <code>&lt;.*&gt;</code> бірінші <code>&lt;</code> таңбасынан басталып, соңғы <code>&gt;</code> таңбасында аяқталды: бүкіл жолға бір сәйкестік.</li>
+            <li>Жалқау <code>&lt;.*?&gt;</code> ең жақын <code>&gt;</code> таңбасында тоқтайды және әр тегті табады.</li>
+          </ul>
+          <p class="note stack-gap">Жолдан бір-екі тегті осылай алып тастауға болады. Нағыз беттерді тұрақты өрнектермен талдаған жөн емес: HTML үшін Beautiful Soup бар, <a href="parser.html">«Сайт парсері»</a> бөлімін қараңыз.</p>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Жиі қателер</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>1 және 2-қателер: r ұмытылды және арнайы таңбалар</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import re
+
+print(re.findall("\bкөл\b", "көл және көлік"))   # r жоқ: \b backspace таңбасына айналды
+print(re.findall(r"\bкөл\b", "көл және көлік"))  # r бар: \b — сөз шекарасы
+
+price = "1+1=2"
+print(re.findall("1+1", price))              # мұнда + «бір немесе көп» дегенді білдіреді
+print(re.findall(re.escape("1+1"), price))   # re.escape таңбаларды қарапайым етеді</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>r</code> болмаса, Python кері қиғаш сызықты <code>re</code> модуліне жеткенге дейін өзі өңдейді: <code>"\b"</code> backspace таңбасына айналады да, үлгі ештеңе таппайды. <code>r"\bкөл\b"</code> болса, «көлік» емес, тек жеке «көл» сөзі табылады.</li>
+            <li><code>r</code> жоқ <code>"\d"</code> үшін Python 3.12 және одан жаңа нұсқалар ескертеді: <code>SyntaxWarning: invalid escape sequence '\d'</code>. Үлгі бұл кезде жұмыс істейді, бірақ бірден <code>r"\d"</code> деп жазған дұрыс.</li>
+            <li><code>"1+1"</code> үлгісінде плюс қайталауды білдіреді, сондықтан <code>1+1=2</code> табылмайды. <code>re.escape</code> барлық ерекше таңбаларды экрандайды — пайдаланушы енгізген мәтінді осылай іздейді.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>re.PatternError: nothing to repeat at position 0</summary>
+              <p>Үлгі қайталайтын ештеңесі жоқ қайталаудан басталады, мысалы <code>"+7"</code>. Белгіні экрандаңыз: <code>r"\+7"</code>. Python 3.13-ке дейін бұл қате <code>re.error</code> деп аталады.</p>
+            </details>
+            <details>
+              <summary>missing ), unterminated subpattern</summary>
+              <p>Топ жақшасын ашып, жаппай қалдырдыңыз. Егер жақшаның өзі таңба ретінде керек болса, оны экрандаңыз: <code>\(</code>.</p>
+            </details>
+            <details>
+              <summary>AttributeError: 'NoneType' object has no attribute 'group'</summary>
+              <p><code>search</code> немесе <code>match</code> ештеңе таппай, <code>None</code> қайтарды. Нәтижені тексеріңіз: <code>if found:</code>.</p>
+            </details>
+            <details>
+              <summary>match күтпеген нәрсені тапты</summary>
+              <p><code>re.match(r"\d+", "12abc")</code> <code>12</code> табады: ол тек басын тексереді, жолдың соңы оған маңызды емес. Бүкіл жолды тексеру үшін <code>re.fullmatch</code> қолданыңыз.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Дереккөздер</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/library/re.html" rel="noopener">re — Regular expression operations</a> — re модулі туралы бәрі (ағылшын тілінде).</li>
+            <li><a href="https://docs.python.org/3/howto/regex.html" rel="noopener">Regular Expression HOWTO</a> — тұрақты өрнектерге кіріспе (ағылшын тілінде).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Келесі: тұрақты өрнектерге есептер</h2>
+              <p class="lead cta-lead">Автотексерісі бар тоғыз есеп: сандар мен хэштегтер, телефондар, күндер, пошта мекенжайлары және лог жолдары.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="practice.html#regex">Есептерді шешу</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="types.html">Түр аннотациялары</a></li><li><a href="async.html">Асинхрондылық</a></li><li><a href="regex.html">Тұрақты өрнектер</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Қате іздеу</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Сыртқы API</a></li><li><a href="parser.html">Сайт парсері</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-04">04.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

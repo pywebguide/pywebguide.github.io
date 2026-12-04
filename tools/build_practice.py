@@ -100,9 +100,9 @@ SECTIONS = [
     {
         "id": "regex",
         "title": {"ru": "Регулярные выражения", "kk": "Тұрақты өрнектер", "en": "Regular expressions"},
-        "lead": {"ru": "Короткие шаблоны для поиска и замены в тексте: телефоны, даты, адреса почты, строки логов.",
-                 "kk": "Мәтінде іздеу мен ауыстыруға арналған қысқа үлгілер: телефондар, күндер, пошта мекенжайлары, лог жолдары.",
-                 "en": "Short patterns for finding and replacing text: phone numbers, dates, email addresses, log lines."},
+        "lead": {"ru": "Короткие шаблоны для поиска и замены в тексте: телефоны, даты, адреса почты, строки логов. Как их писать — в уроке <a href=\"regex.html\">«Регулярные выражения»</a>.",
+                 "kk": "Мәтінде іздеу мен ауыстыруға арналған қысқа үлгілер: телефондар, күндер, пошта мекенжайлары, лог жолдары. Оларды қалай жазу керегі — <a href=\"regex.html\">«Тұрақты өрнектер»</a> сабағында.",
+                 "en": "Short patterns for finding and replacing text: phone numbers, dates, email addresses, log lines. How to write them — in the lesson <a href=\"regex.html\">“Regular expressions”</a>."},
         "tasks": ["numbers", "hashtags", "phone", "snake", "parse_date", "norm_phone", "mask_email", "parse_log", "tokens"],
     },
     {

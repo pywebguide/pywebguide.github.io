@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Регулярные выражения в Python: модуль re — PyWeb Guide</title>
+  <meta name="description" content="Регулярные выражения в Python для начинающих: findall, search и fullmatch, группы, замена через sub, флаги, жадные повторы и частые ошибки. Примеры в браузере.">
+  <link rel="canonical" href="https://pywebguide.github.io/regex.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/regex.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/regex.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/regex.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/regex.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Регулярные выражения в Python: модуль re">
+  <meta property="og:description" content="Регулярные выражения в Python для начинающих: findall, search и fullmatch, группы, замена через sub, флаги, жадные повторы и частые ошибки. Примеры в браузере.">
+  <meta property="og:url" content="https://pywebguide.github.io/regex.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/regex.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Регулярные выражения — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/regex.png">
+  <meta name="twitter:image:alt" content="Регулярные выражения — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/regex.html#resource",
+     "name": "Регулярные выражения",
+     "description": "Регулярные выражения в Python для начинающих: findall, search и fullmatch, группы, замена через sub, флаги, жадные повторы и частые ошибки. Примеры в браузере.",
+     "url": "https://pywebguide.github.io/regex.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT25M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/ru/regex.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/regex.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Регулярные выражения",
+       "item": "https://pywebguide.github.io/regex.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/regex.html#faq",
+     "url": "https://pywebguide.github.io/regex.html",
+     "inLanguage": "ru",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "re.PatternError: nothing to repeat at position 0",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Шаблон начинается с повтора, которому нечего повторять, например \"+7\". Экранируйте знак: r\"\\+7\". В Python до 3.13 эта ошибка называется re.error."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "missing ), unterminated subpattern",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Открыли скобку группы и не закрыли. Если нужна сама скобка как символ, экранируйте её: \\(."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "AttributeError: 'NoneType' object has no attribute 'group'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "search или match ничего не нашли и вернули None. Проверяйте результат: if found:."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "match нашёл не то, что ожидалось",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "re.match(r\"\\d+\", \"12abc\") находит 12: он проверяет только начало, конец строки ему не важен. Чтобы проверить строку целиком, используйте re.fullmatch."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html" aria-current="page">Регулярные выражения</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="regex.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/regex.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/regex.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Хлебные крошки">
+          <a href="index.html">Главная</a>
+          <span aria-hidden="true">/</span>
+          <span>Регулярные выражения</span>
+        </nav>
+        <h1>Регулярные выражения</h1>
+        <p class="lead">
+          Регулярное выражение — короткий шаблон для поиска в тексте: «все числа», «телефон в формате +7», «дата вида 25.12.2026». В Python с ними работает модуль <code>re</code>. Около 25 минут.
+        </p>
+        <p class="note">Пригодится урок <a href="start.html#lesson-strings">«Строки»</a>. Примеры запускаются прямо на странице, задачи — в разделе <a href="practice.html#regex">«Регулярные выражения»</a> на странице задач.</p>
+
+        <nav class="page-toc" aria-label="Содержание страницы">
+          <a href="#first">Первый шаблон</a>
+          <a href="#syntax">Символы</a>
+          <a href="#functions">Функции re</a>
+          <a href="#groups">Группы</a>
+          <a href="#replace">Замена</a>
+          <a href="#flags">Флаги</a>
+          <a href="#greedy">Жадность</a>
+          <a href="#errors">Частые ошибки</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="first" aria-labelledby="first-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="first-title">Первый шаблон</h2>
+            <p><code>re.findall(шаблон, текст)</code> возвращает список всех совпадений. Шаблон <code>\d+</code> значит «одна или больше цифр подряд».</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Все числа из текста</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import re
+
+text = "Заказ 15: 3 кружки по 1200 тг, доставка 25.12"
+print(re.findall(r"\d+", text))
+print(re.findall(r"\d+ тг", text))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Первый вызов находит <code>['15', '3', '1200', '25', '12']</code>: дата 25.12 разбилась на два числа, потому что точка — не цифра.</li>
+            <li>Второй шаблон <code>\d+ тг</code> ищет число, за которым идёт « тг», и находит только цену: <code>['1200 тг']</code>.</li>
+            <li>Буква <code>r</code> перед кавычками — «сырая» строка: обратная косая черта в ней остаётся как есть. Шаблоны пишите так всегда, почему — в <a href="#errors">частых ошибках</a>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="syntax" aria-labelledby="syntax-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="syntax-title">Из чего состоит шаблон</h2>
+            <p>Буквы и цифры в шаблоне означают сами себя. Особый смысл есть у <code>\ . [ ] { } ( ) * + ? ^ $ |</code>. Запустите пример и сравните шаблоны с тем, что они нашли.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Основные символы</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import re
+
+tests = {
+    r"\d": "цифра",
+    r"\w+": "слово: буквы, цифры, _",
+    r"к.т": "точка — любой символ",
+    r"к[ои]т": "один из символов в скобках",
+    r"\d{2,4}": "от 2 до 4 цифр подряд",
+    r"colou?r": "? — символ может быть, а может не быть",
+}
+text = "кот, кит и кат; colour и color; 7 и 2025 год"
+for pattern, meaning in tests.items():
+    print(f"{pattern:9} {meaning:40} {re.findall(pattern, text)}")</code></pre>
+</div>
+          <div class="table-wrap reveal stack-gap" tabindex="0" role="region" aria-label="Таблица: символы регулярных выражений">
+            <table>
+              <caption>Самые нужные символы шаблона</caption>
+              <thead><tr><th scope="col">Шаблон</th><th scope="col">Что значит</th></tr></thead>
+              <tbody>
+                <tr><td><code>\d</code> <code>\w</code> <code>\s</code></td><td>цифра; буква, цифра или <code>_</code>; пробельный символ</td></tr>
+                <tr><td><code>\D</code> <code>\W</code> <code>\S</code></td><td>всё, кроме цифры; кроме буквы; кроме пробела</td></tr>
+                <tr><td><code>.</code></td><td>любой символ, кроме переноса строки</td></tr>
+                <tr><td><code>[абв]</code> <code>[0-9]</code> <code>[^0-9]</code></td><td>один символ из набора; из диапазона; любой, кроме</td></tr>
+                <tr><td><code>+</code> <code>*</code> <code>?</code></td><td>один или больше; ноль или больше; ноль или один</td></tr>
+                <tr><td><code>{3}</code> <code>{2,4}</code></td><td>ровно 3 раза; от 2 до 4 раз</td></tr>
+                <tr><td><code>^</code> <code>$</code> <code>\b</code></td><td>начало строки; конец строки; граница слова</td></tr>
+                <tr><td><code>a|b</code></td><td><code>a</code> или <code>b</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="note stack-gap"><code>\w</code> и <code>\d</code> в Python понимают не только латиницу: <code>\w+</code> находит и «кот», и «colour».</p>
+        </div>
+      </section>
+      <section class="section" id="functions" aria-labelledby="functions-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="functions-title">search, match и fullmatch</h2>
+            <p><code>findall</code> ищет всё сразу. Когда нужно одно совпадение и его место в строке, есть три функции. Они возвращают объект совпадения <code>Match</code> или <code>None</code>, если ничего не нашлось.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Найти, начать с начала, проверить целиком</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import re
+
+phone = "+7 701 123 45 67"
+
+print(re.search(r"\d{3}", phone))  # первое совпадение в любом месте
+print(re.match(r"\d{3}", phone))   # только с начала строки, а там «+»
+print(re.fullmatch(r"\+7 \d{3} \d{3} \d{2} \d{2}", phone))  # вся строка целиком
+
+found = re.search(r"\d{3}", phone)
+if found:
+    print(found.group(), found.start(), found.end())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>re.search</code> ищет в любом месте строки: первое совпадение — <code>'701'</code> на позициях с 3 по 6.</li>
+            <li><code>re.match</code> проверяет только начало строки. Строка начинается с «+», а не с цифры, поэтому <code>None</code>.</li>
+            <li><code>re.fullmatch</code> требует, чтобы шаблону подходила вся строка. Так проверяют формат: телефон, индекс, номер заказа. Знак <code>+</code> в шаблоне экранирован: <code>\+</code>.</li>
+            <li>Перед <code>.group()</code> проверяйте результат через <code>if found:</code>: у <code>None</code> такого метода нет.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="groups" aria-labelledby="groups-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="groups-title">Группы: вытащить части</h2>
+            <p>Круглые скобки выделяют часть шаблона в группу. Совпадение целиком — <code>group()</code>, группы по отдельности — <code>groups()</code>. Группе можно дать имя: <code>(?P&lt;year&gt;...)</code>.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>День, месяц и год из даты</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import re
+
+text = "Встреча 25.12.2026, сдача 05.01.2027"
+
+for found in re.finditer(r"(\d{2})\.(\d{2})\.(\d{4})", text):
+    day, month, year = found.groups()
+    print(found.group(), "-&gt;", year, month, day)
+
+found = re.search(r"(?P&lt;day&gt;\d{2})\.(?P&lt;month&gt;\d{2})\.(?P&lt;year&gt;\d{4})", text)
+print(found.group("year"), found.groupdict())
+print(re.findall(r"(\d{2})\.(\d{2})", text))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>re.finditer</code> отдаёт совпадения по одному, у каждого есть группы: <code>25.12.2026 -&gt; 2026 12 25</code>.</li>
+            <li>Именованные группы читаются понятнее: <code>found.group("year")</code> и словарь <code>groupdict()</code>.</li>
+            <li>Если в шаблоне есть группы, <code>findall</code> возвращает не совпадения целиком, а кортежи групп: <code>[('25', '12'), ('05', '01')]</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="replace" aria-labelledby="replace-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="replace-title">Замена и разбиение</h2>
+            <p><code>re.sub(шаблон, замена, текст)</code> заменяет все совпадения. В замене <code>\1</code>, <code>\2</code> — содержимое групп. <code>re.split</code> разбивает строку там, где совпал шаблон.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>sub и split</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import re
+
+print(re.sub(r"\D", "", "8 (777) 765-43-21"))  # убрать всё, кроме цифр
+print(re.sub(r"(\d{2})\.(\d{2})\.(\d{4})", r"\3-\2-\1", "25.12.2026"))
+print(re.split(r"[,;]\s*", "чай, кофе;сок,  вода"))
+print(re.sub(r"\s+", " ", "много    лишних   пробелов"))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>\D</code> — любой символ, кроме цифры: после замены на пустую строку остаётся <code>87777654321</code>.</li>
+            <li>Группы переставлены местами: <code>25.12.2026</code> превратилась в <code>2026-12-25</code>.</li>
+            <li><code>split</code> по шаблону <code>[,;]\s*</code> справился с разными разделителями и лишними пробелами: <code>['чай', 'кофе', 'сок', 'вода']</code>. Обычный <code>str.split</code> так не умеет.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="flags" aria-labelledby="flags-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="flags-title">Флаги и compile</h2>
+            <p>Флаги меняют правила поиска. <code>re.IGNORECASE</code> — не различать большие и маленькие буквы, <code>re.MULTILINE</code> — <code>^</code> и <code>$</code> работают для каждой строки текста, <code>re.VERBOSE</code> — в шаблоне можно писать пробелы и комментарии.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Строки лога</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import re
+
+log = """INFO запуск
+error: нет файла
+Warning: мало памяти
+ERROR: таймаут"""
+
+print(re.findall(r"error", log))
+print(re.findall(r"error", log, flags=re.IGNORECASE))
+print(re.findall(r"^\w+", log, flags=re.MULTILINE))
+
+date = re.compile(r"""
+    (\d{2})   # день
+    \.
+    (\d{2})   # месяц
+""", re.VERBOSE)
+print(date.findall("01.09 и 25.12"))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Без флага шаблон <code>error</code> находит только маленькие буквы: <code>['error']</code>. С <code>re.IGNORECASE</code> — ещё и <code>ERROR</code>.</li>
+            <li>С <code>re.MULTILINE</code> шаблон <code>^\w+</code> находит первое слово каждой строки: <code>['INFO', 'error', 'Warning', 'ERROR']</code>.</li>
+            <li><code>re.compile</code> сохраняет шаблон в переменную: удобно, если он длинный или нужен много раз.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="greedy" aria-labelledby="greedy-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="greedy-title">Жадные и ленивые повторы</h2>
+            <p><code>*</code> и <code>+</code> жадные: захватывают как можно больше. Знак вопроса после них — <code>*?</code>, <code>+?</code> — делает повтор ленивым: как можно меньше.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Теги в строке</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import re
+
+html = "&lt;b&gt;Жирный&lt;/b&gt; и &lt;i&gt;курсив&lt;/i&gt;"
+
+print(re.findall(r"&lt;.*&gt;", html))   # жадный: захватил всё до последней &gt;
+print(re.findall(r"&lt;.*?&gt;", html))  # ленивый: как можно меньше
+print(re.sub(r"&lt;.*?&gt;", "", html))  # убрать теги</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Жадный <code>&lt;.*&gt;</code> начал с первой <code>&lt;</code> и закончил на последней <code>&gt;</code>: одно совпадение на всю строку.</li>
+            <li>Ленивый <code>&lt;.*?&gt;</code> останавливается на ближайшей <code>&gt;</code> и находит каждый тег.</li>
+          </ul>
+          <p class="note stack-gap">Убрать пару тегов из строки так можно. Разбирать настоящие страницы регулярными выражениями не стоит: для HTML есть Beautiful Soup, см. <a href="parser.html">«Парсер сайта»</a>.</p>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Частые ошибки</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Ошибки 1 и 2: забыли r и специальные символы</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import re
+
+print(re.findall("\bкот\b", "кот и котик"))   # без r: \b стал символом backspace
+print(re.findall(r"\bкот\b", "кот и котик"))  # с r: \b — граница слова
+
+price = "1+1=2"
+print(re.findall("1+1", price))              # + здесь значит «один или больше»
+print(re.findall(re.escape("1+1"), price))   # re.escape делает символы обычными</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Без <code>r</code> Python сам обрабатывает обратную косую черту ещё до модуля <code>re</code>: <code>"\b"</code> превращается в символ backspace, и шаблон ничего не находит. С <code>r"\bкот\b"</code> находится только отдельное слово «кот», а не «котик».</li>
+            <li>Для <code>"\d"</code> без <code>r</code> Python 3.12 и новее предупреждает: <code>SyntaxWarning: invalid escape sequence '\d'</code>. Шаблон при этом работает, но лучше сразу писать <code>r"\d"</code>.</li>
+            <li>В шаблоне <code>"1+1"</code> плюс означает повтор, поэтому <code>1+1=2</code> не находится. <code>re.escape</code> экранирует все особые символы — так ищут текст, который ввёл пользователь.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>re.PatternError: nothing to repeat at position 0</summary>
+              <p>Шаблон начинается с повтора, которому нечего повторять, например <code>"+7"</code>. Экранируйте знак: <code>r"\+7"</code>. В Python до 3.13 эта ошибка называется <code>re.error</code>.</p>
+            </details>
+            <details>
+              <summary>missing ), unterminated subpattern</summary>
+              <p>Открыли скобку группы и не закрыли. Если нужна сама скобка как символ, экранируйте её: <code>\(</code>.</p>
+            </details>
+            <details>
+              <summary>AttributeError: 'NoneType' object has no attribute 'group'</summary>
+              <p><code>search</code> или <code>match</code> ничего не нашли и вернули <code>None</code>. Проверяйте результат: <code>if found:</code>.</p>
+            </details>
+            <details>
+              <summary>match нашёл не то, что ожидалось</summary>
+              <p><code>re.match(r"\d+", "12abc")</code> находит <code>12</code>: он проверяет только начало, конец строки ему не важен. Чтобы проверить строку целиком, используйте <code>re.fullmatch</code>.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Источники</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/library/re.html" rel="noopener">re — Regular expression operations</a> — всё о модуле re (на английском).</li>
+            <li><a href="https://docs.python.org/3/howto/regex.html" rel="noopener">Regular Expression HOWTO</a> — введение в регулярные выражения (на английском).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Дальше: задачи на регулярные выражения</h2>
+              <p class="lead cta-lead">Девять задач с автопроверкой: числа и хэштеги, телефоны, даты, адреса почты и строки лога.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="practice.html#regex">Решать задачи</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-04">04.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+</body>
+</html>
