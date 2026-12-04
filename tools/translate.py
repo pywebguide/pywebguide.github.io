@@ -207,8 +207,10 @@ def save(lang, memory):
 LINKS = {
     "en": {"https://developer.mozilla.org/ru/docs/": "https://developer.mozilla.org/en-US/docs/",
            "https://learn.javascript.ru/": "https://javascript.info/",
-           "assets/data/tasks.json": "assets/data/tasks.en.json"},
-    "kk": {"assets/data/tasks.json": "assets/data/tasks.kk.json"},
+           "assets/data/tasks.json": "assets/data/tasks.en.json",
+           "assets/demo/books.html": "assets/demo/en/books.html"},
+    "kk": {"assets/data/tasks.json": "assets/data/tasks.kk.json",
+           "assets/demo/books.html": "assets/demo/kk/books.html"},
 }
 
 

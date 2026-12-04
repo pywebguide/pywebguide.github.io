@@ -19,7 +19,7 @@
 - **How a website works:** requests and responses, routes, templates and forms, databases and SQL, sign-in and sessions, REST APIs, testing, Git.
 - **Django or Flask:** a mini quiz suggests which one to start with. FastAPI is covered too.
 - **First project, a to-do list** with Flask or Django, step by step. Every step shows the terminal output and has its code as a `.zip`. The Flask version can be tried right on the page: the app runs in the browser, and every click goes through Flask's test client.
-- **More projects:** a blog API with Flask and SQLite, relations and class-based views in Django, a first API with FastAPI, a Telegram bot with aiogram, a `requests` client for external APIs, and publishing on PythonAnywhere.
+- **More projects:** a blog API with Flask and SQLite, relations and class-based views in Django, a first API with FastAPI, a Telegram bot with aiogram, a `requests` client for external APIs, a web scraper with Beautiful Soup, and publishing on PythonAnywhere.
 - **Sandbox, glossary and cheat sheet:** a Python editor with ready-made samples (including Flask and SQLite), and terms explained in plain words.
 - **Final test:** a learning certificate for 16 or more correct answers. Progress stays in your browser and can be saved to a file.
 

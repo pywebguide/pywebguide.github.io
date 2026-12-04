@@ -8,7 +8,9 @@ client.py, sync.py, test_tasks.py) записываются в папку, за�
            data-server="on" — перед запуском работает API из проекта «API на FastAPI»
            (examples/<язык>/fastapi-todo/main.py, uvicorn на 127.0.0.1:8000; запущенный раз, он работает
            до следующего data-server="off", поэтому данные между шагами сохраняются). data-server="off" — API выключен;
+  file   — содержимое файла data-file, который создала программа на предыдущих шагах;
   pytest — вывод pytest -q (время не сравнивается).
+Тот же порядок проверки использует tools/check_parser.py (страница parser.html).
 В конце файлы сверяются с examples/api-client. Код выхода 1 при расхождениях.
 Нужны requests, fastapi[standard] и pytest из tools/requirements.txt; порт 8000 должен быть свободен.
 
@@ -56,7 +58,7 @@ def send(self, request, **kwargs):
         body = path.read_bytes() if found else b"<!DOCTYPE html><title>404</title>"
         response = requests.Response()
         response.status_code, response.reason = (200, "OK") if found else (404, "Not Found")
-        kind = "application/json" if path.suffix == ".json" and found else "text/html"
+        kind = {".json": "application/json", ".txt": "text/plain"}.get(path.suffix, "text/html") if found else "text/html"
         response.headers = CaseInsensitiveDict({"Content-Type": kind + "; charset=utf-8", "Content-Length": str(len(body))})
         response.raw = io.BytesIO(body)
         response.encoding = "utf-8"
@@ -81,9 +83,9 @@ def env():
     return environment
 
 
-def steps():
-    page = PAGE.read_text(encoding="utf-8")
-    start = page.index('data-progress-list="requests"')
+def steps(page_path=PAGE, key="requests"):
+    page = page_path.read_text(encoding="utf-8")
+    start = page.index(f'data-progress-list="{key}"')
     part = page[start:page.index("</ol>", start)]
     result = []
     for number, body in enumerate(re.split(r'(?=<li class="project-step)', part)[1:], 1):
@@ -139,12 +141,13 @@ def run(args, folder):
     return result.stdout
 
 
-def main():
+def check(page=PAGE, key="requests", final=FINAL, files=FILES):
+    """Проходит шаги страницы page (список data-progress-list=key) и сверяет файлы с папкой final."""
     show = "--show" in sys.argv
     errors = []
-    all_steps = steps()
+    all_steps = steps(page, key)
     with tempfile.TemporaryDirectory() as tmp:
-        folder, fake, api = Path(tmp) / "api-client", Path(tmp) / "fake", Path(tmp) / "fastapi-todo"
+        folder, fake, api = Path(tmp) / final.name, Path(tmp) / "fake", Path(tmp) / "fastapi-todo"
         for path in (folder, fake, api):
             path.mkdir()
         (fake / "fakeweb.py").write_text(FAKEWEB.replace("ROOT_PATH", repr(str(ROOT))), encoding="utf-8")
@@ -152,22 +155,26 @@ def main():
         try:
             for number, codes, outputs in all_steps:
                 for label, code in codes:
-                    if label in FILES:
+                    if label in files:
                         (folder / label).write_text(code, encoding="utf-8", newline="\n")
                 for attrs, expected in outputs:
-                    key = attrs["data-check"]
-                    if key == "run":
+                    kind = attrs["data-check"]
+                    if kind == "run":
                         if attrs.get("data-server") == "on":
                             server.on()
                         elif attrs.get("data-server") == "off":
                             server.off()
                         label = "python " + attrs["data-file"]
                         actual = run(["-c", RUN, attrs["data-file"], str(fake)], folder)
-                    elif key == "pytest":
+                    elif kind == "file":
+                        label = attrs["data-file"]
+                        path = folder / label
+                        actual = path.read_text(encoding="utf-8-sig") if path.exists() else f"(нет файла {label})"
+                    elif kind == "pytest":
                         label = "pytest -q"
                         actual = run(["-m", "pytest", "-q", "-p", "no:cacheprovider"], folder)
                     else:
-                        errors.append(f"шаг {number}: неизвестная проверка data-check=\"{key}\"")
+                        errors.append(f"шаг {number}: неизвестная проверка data-check=\"{kind}\"")
                         continue
                     if show:
                         print(f"--- шаг {number} [{label}]\n{actual}")
@@ -175,16 +182,20 @@ def main():
                         errors.append(f"шаг {number} [{label}]: вывод расходится со страницей.\nНа странице:\n{expected}\nНа самом деле:\n{actual}")
         finally:
             server.off()
-        for name in FILES:
+        for name in files:
             mine = (folder / name).read_text(encoding="utf-8")
-            if mine != (FINAL / name).read_text(encoding="utf-8").replace("\r\n", "\n"):
-                errors.append(f"{FINAL.relative_to(ROOT).as_posix()}/{name} не совпадает с кодом после последнего шага")
+            if mine != (final / name).read_text(encoding="utf-8").replace("\r\n", "\n"):
+                errors.append(f"{final.relative_to(ROOT).as_posix()}/{name} не совпадает с кодом после последнего шага")
 
     for error in errors:
         print("ОШИБКА", error, "\n")
     checked = sum(len(o) for *_, o in all_steps)
     print(f"Шагов: {len(all_steps)}, проверено блоков «Ожидаемый результат»: {checked}, ошибок: {len(errors)}")
     return 1 if errors else 0
+
+
+def main():
+    return check()
 
 
 if __name__ == "__main__":

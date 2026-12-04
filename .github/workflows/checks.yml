@@ -79,6 +79,14 @@ jobs:
           (cd examples/api-client && python -m pytest -q)
           (cd examples/en/api-client && python -m pytest -q)
           (cd examples/kk/api-client && python -m pytest -q)
+      - name: «Парсер сайта» — шаги страницы дают тот же вывод, итоговый код проходит тесты
+        run: |
+          python tools/check_parser.py
+          python tools/check_parser.py en
+          python tools/check_parser.py kk
+          (cd examples/parser && python -m pytest -q)
+          (cd examples/en/parser && python -m pytest -q)
+          (cd examples/kk/parser && python -m pytest -q)
       - uses: actions/setup-node@v4
         with:
           node-version: "22"

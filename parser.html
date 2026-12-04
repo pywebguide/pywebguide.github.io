@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Парсер сайта на Python и Beautiful Soup — PyWeb Guide</title>
+  <meta name="description" content="Парсинг на Python с Beautiful Soup 4.15: robots.txt, find и CSS-селекторы, обход страниц каталога, сохранение в CSV, отчёт и тесты без интернета.">
+  <link rel="canonical" href="https://pywebguide.github.io/parser.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/parser.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/parser.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/parser.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/parser.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Парсер сайта на Python и Beautiful Soup">
+  <meta property="og:description" content="Парсинг на Python с Beautiful Soup 4.15: robots.txt, find и CSS-селекторы, обход страниц каталога, сохранение в CSV, отчёт и тесты без интернета.">
+  <meta property="og:url" content="https://pywebguide.github.io/parser.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/parser.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Парсер сайта на Python — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/parser.png">
+  <meta name="twitter:image:alt" content="Парсер сайта на Python — PyWeb Guide">
+  <meta name="theme-color" content="#ffd249">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/parser.html#resource",
+     "name": "Парсер сайта: requests и Beautiful Soup",
+     "description": "Парсинг на Python с Beautiful Soup 4.15: robots.txt, find и CSS-селекторы, обход страниц каталога, сохранение в CSV, отчёт и тесты без интернета.",
+     "url": "https://pywebguide.github.io/parser.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Пошаговое руководство",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/ru/parser.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/parser.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Парсер сайта",
+       "item": "https://pywebguide.github.io/parser.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/parser.html#faq",
+     "url": "https://pywebguide.github.io/parser.html",
+     "inLanguage": "ru",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "ModuleNotFoundError: No module named 'bs4'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Beautiful Soup не установлен в окружение, из которого запущена программа. Включите виртуальное окружение проекта и выполните pip install beautifulsoup4 — с цифрой 4 в конце, хотя импорт пишется как bs4."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "AttributeError: 'NoneType' object has no attribute 'get_text'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "select_one или find ничего не нашли и вернули None. Сверьте селектор с HTML страницы: опечатка в классе, другой тег или сайт поменял вёрстку."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "ValueError: invalid literal for int() with base 10: '4\\xa0500'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Между цифрами стоит неразрывный пробел (\\xa0, в HTML — &nbsp;), а replace(\" \", \"\") убирает только обычные. Уберите и его: .replace(\"\\xa0\", \"\")."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Вместо русских букв — непонятные «Ð» и «Ñ»",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Сервер не указал кодировку, и requests прочитал страницу как латиницу. Укажите её сами до чтения текста: response.encoding = \"utf-8\"."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Список пустой, хотя в браузере данные есть",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Данные дорисовывает JavaScript после загрузки, и в HTML от сервера их нет. Откройте catalog.html из шага 2 и поищите там нужный текст. Если его нет, ищите запрос с данными на вкладке «Сеть» в инструментах разработчика."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html" aria-current="page">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="parser.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/parser.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/parser.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Хлебные крошки">
+          <a href="index.html">Главная</a>
+          <span aria-hidden="true">/</span>
+          <span>Парсер сайта</span>
+        </nav>
+        <h1>Парсер сайта: requests и Beautiful Soup</h1>
+        <p class="lead">
+          Парсер — программа, которая читает HTML-страницу и достаёт из неё данные: названия, цены, ссылки.
+          Соберём каталог учебного книжного магазина со всех его страниц в таблицу CSV и посчитаем по ней простую статистику. Около 40 минут.
+        </p>
+        <p class="note">Пригодятся <a href="html-css.html">основы HTML</a>, <a href="start-5.html#lesson-files">работа с файлами</a> и проект <a href="requests.html">«Чужие API»</a>.</p>
+
+        <nav class="page-toc" aria-label="Содержание страницы">
+          <a href="#prep">Что понадобится</a>
+          <a href="#steps">7 шагов</a>
+          <a href="#how">Как это работает</a>
+          <a href="#errors">Частые ошибки</a>
+          <a href="#sources">Источники</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="prep" aria-labelledby="prep-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="prep-title">Что понадобится</h2>
+            <p>Проект начинается с пустой папки. Данные берём с учебной страницы на этом сайте: её можно парсить сколько угодно.</p>
+            <p class="download-row"><a class="btn btn-secondary" href="examples/parser.zip" download>Скачать готовый код (zip, 4 КБ)</a> <a href="https://github.com/pywebguide/pywebguide.github.io/tree/main/examples/parser" rel="noopener">Посмотреть на GitHub</a></p>
+          </div>
+
+          <div class="panel reveal">
+            <ul class="check-list">
+              <li>Python 3.12 или новее: команда <code>python --version</code>.</li>
+              <li>Интернет: программа скачивает страницы учебного магазина <a href="assets/demo/books.html">«Книжная полка»</a>.</li>
+              <li>Браузер: откройте магазин и посмотрите его HTML — правый клик по названию книги, «Просмотреть код».</li>
+            </ul>
+          </div>
+
+          <p class="notice" role="note">
+            <strong>Чужой сайт — чужие правила.</strong> Прежде чем парсить сайт, прочитайте его пользовательское соглашение и файл <code>robots.txt</code>.
+            Не собирайте личные данные людей и не нагружайте сервер: делайте паузу между запросами. Если у сайта есть API, берите данные из него.
+          </p>
+        </div>
+      </section>
+
+      <section class="section project-track" id="steps" aria-labelledby="steps-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="steps-title">Парсер каталога</h2>
+            <p>Сначала сохраняем страницу и учимся находить на ней нужное, потом обходим все страницы каталога и сохраняем результат в таблицу.</p>
+          </div>
+
+          <div class="progress-box reveal" data-progress="parser">
+            <p class="progress-label" role="status" aria-live="polite"><span data-progress-count>0</span> из 7 шагов пройдено</p>
+            <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+            <button class="btn btn-secondary progress-reset" type="button" data-progress-reset hidden>Сбросить прогресс</button>
+          </div>
+
+          <ol class="project-steps" data-progress-list="parser">
+            <li class="project-step reveal">
+              <h3>Шаг 1. Создайте проект и установите библиотеки</h3>
+              <p>
+                <strong>requests</strong> скачивает страницу, <strong>Beautiful Soup</strong> разбирает её HTML и ищет в нём нужные теги.
+                Новая папка и своё виртуальное окружение, как в первом проекте:
+              </p>
+              <div class="os-tabs" data-os-tabs>
+                <div class="os-tablist" role="tablist" aria-label="Система компьютера" hidden>
+                  <button type="button" role="tab" data-os="win">Windows</button>
+                  <button type="button" role="tab" data-os="unix">macOS и Linux</button>
+                </div>
+                <div role="tabpanel" data-os-panel="win">
+                  <p class="os-caption">Windows (PowerShell или командная строка)</p>
+                  <div class="code-block">
+                    <div class="code-head">
+                      <span>Терминал</span>
+                      <button class="copy-btn" type="button">Копировать</button>
+                    </div>
+                    <pre><code>mkdir parser
+cd parser
+python -m venv .venv
+.venv\Scripts\activate
+pip install requests beautifulsoup4 pytest</code></pre>
+                  </div>
+                </div>
+                <div role="tabpanel" data-os-panel="unix">
+                  <p class="os-caption">macOS и Linux (Терминал)</p>
+                  <div class="code-block">
+                    <div class="code-head">
+                      <span>Терминал</span>
+                      <button class="copy-btn" type="button">Копировать</button>
+                    </div>
+                    <pre><code>mkdir parser
+cd parser
+python3 -m venv .venv
+source .venv/bin/activate
+pip install requests beautifulsoup4 pytest</code></pre>
+                  </div>
+                </div>
+              </div>
+              <p>Пакет называется <code>beautifulsoup4</code>, а импортируется как <code>bs4</code>. Проверьте установку командой <code>pip show beautifulsoup4</code>.</p>
+              <div class="step-result">
+                <p class="step-result-title">Ожидаемый результат</p>
+                <p>Первые строки <code>pip show beautifulsoup4</code>:</p>
+                <pre class="step-output">Name: beautifulsoup4
+Version: 4.15.0
+Summary: Screen-scraping library</pre>
+                <p class="step-result-note">Номер версии может быть новее — это нормально, код проекта проверен на beautifulsoup4 4.15.0 и requests 2.34.2.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="1"> Шаг пройден</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Шаг 2. Проверьте robots.txt и сохраните страницу</h3>
+              <p>
+                Парсер пишут не с первого раза: селекторы приходится подбирать и запускать программу снова и снова. Чтобы не скачивать страницу при каждом запуске,
+                сохраним её в файл и будем разбирать копию. Создайте <code>download.py</code>:
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>download.py</span>
+                  <button class="copy-btn" type="button">Копировать</button>
+                </div>
+                <pre><code>from urllib.robotparser import RobotFileParser
+
+import requests
+
+SITE = "https://pywebguide.github.io"
+URL = f"{SITE}/assets/demo/books.html"
+
+rules = RobotFileParser()
+rules.parse(requests.get(f"{SITE}/robots.txt", timeout=10).text.splitlines())
+print("Можно скачивать каталог:", rules.can_fetch("*", URL))
+print("Можно скачивать /tools/:", rules.can_fetch("*", f"{SITE}/tools/"))
+
+response = requests.get(URL, timeout=10)
+response.raise_for_status()
+with open("catalog.html", "w", encoding="utf-8") as file:
+    file.write(response.text)
+print("Сохранено в catalog.html, символов:", len(response.text))</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>robots.txt</code> — файл в корне сайта, где владелец пишет, какие адреса программам обходить не стоит. <code>RobotFileParser</code> из стандартной библиотеки читает эти правила, а <code>can_fetch("*", адрес)</code> отвечает, можно ли его скачивать.</li>
+                <li>У этого сайта закрыта папка <code>/tools/</code>, а каталог открыт.</li>
+                <li><code>response.text</code> — HTML страницы в виде строки. Его записываем в файл, как в <a href="start-5.html#lesson-files">уроке о файлах</a>.</li>
+              </ul>
+              <p>Запустите: <code>python download.py</code>. Рядом появится файл <code>catalog.html</code> — его можно открыть в браузере.</p>
+              <div class="step-result">
+                <p class="step-result-title">Ожидаемый результат</p>
+                <pre class="step-output" data-check="run" data-file="download.py">Можно скачивать каталог: True
+Можно скачивать /tools/: False
+Сохранено в catalog.html, символов: 3002</pre>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="2"> Шаг пройден</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Шаг 3. Первый суп: find и find_all</h3>
+              <p>
+                Beautiful Soup превращает HTML в дерево тегов, по которому удобно искать. Каждая книга в каталоге — тег <code>&lt;article class="book"&gt;</code>:
+                внутри название в <code>&lt;h3&gt;</code>, автор, цена, оценка и наличие в тегах <code>&lt;p&gt;</code> со своими классами. Создайте <code>first.py</code>:
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>first.py</span>
+                  <button class="copy-btn" type="button">Копировать</button>
+                </div>
+                <pre><code>from bs4 import BeautifulSoup
+
+with open("catalog.html", encoding="utf-8") as file:
+    soup = BeautifulSoup(file.read(), "html.parser")
+
+print(soup.title.string)
+print(soup.find("h1").get_text())
+books = soup.find_all("article", class_="book")
+print("Книг на странице:", len(books))
+first = books[0]
+print(first.find("h3").get_text())
+print(first.find("p", class_="price").get_text())
+print(first.find("p", class_="rating")["data-stars"])</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>BeautifulSoup(html, "html.parser")</code> разбирает HTML встроенным в Python парсером — ставить ничего не нужно.</li>
+                <li><code>find</code> возвращает первый подходящий тег, <code>find_all</code> — список всех. <code>class_</code> пишется с подчёркиванием: <code>class</code> в Python — занятое слово.</li>
+                <li><code>get_text()</code> — текст внутри тега, а квадратные скобки читают атрибут: <code>тег["data-stars"]</code>.</li>
+              </ul>
+              <p>Запустите: <code>python first.py</code>.</p>
+              <div class="step-result">
+                <p class="step-result-title">Ожидаемый результат</p>
+                <pre class="step-output" data-check="run" data-file="first.py">Книжная полка — каталог, страница 1
+Книжная полка
+Книг на странице: 6
+Python за выходные
+4 500 ₸
+5</pre>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="3"> Шаг пройден</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Шаг 4. CSS-селекторы и функция parse_books</h3>
+              <p>
+                Искать удобнее теми же селекторами, что в <a href="html-css.html#html-4">CSS</a>: <code>select</code> возвращает все подходящие теги, <code>select_one</code> — первый или <code>None</code>.
+                Соберём данные каждой книги в словарь. Создайте <code>parse.py</code>:
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>parse.py</span>
+                  <button class="copy-btn" type="button">Копировать</button>
+                </div>
+                <pre><code>from urllib.parse import urljoin
+
+from bs4 import BeautifulSoup
+
+
+def to_number(text):
+    return int(text.replace("₸", "").replace(" ", ""))
+
+
+def parse_books(html):
+    soup = BeautifulSoup(html, "html.parser")
+    books = []
+    for card in soup.select("article.book"):
+        books.append({
+            "title": card.select_one(".title").get_text(strip=True),
+            "author": card.select_one(".author").get_text(strip=True),
+            "price": to_number(card.select_one(".price").get_text()),
+            "stars": int(card.select_one(".rating")["data-stars"]),
+            "in_stock": card.select_one(".stock.in") is not None,
+        })
+    return books
+
+
+def next_page(html, url):
+    link = BeautifulSoup(html, "html.parser").select_one("a.next")
+    if link is None:
+        return None
+    return urljoin(url, link["href"])
+
+
+if __name__ == "__main__":
+    with open("catalog.html", encoding="utf-8") as file:
+        html = file.read()
+    for book in parse_books(html):
+        stock = "есть" if book["in_stock"] else "нет"
+        print(f"{book['title']} — {book['price']} ₸, {book['stars']} из 5, {stock}")
+    print("Дальше:", next_page(html, "https://pywebguide.github.io/assets/demo/books.html"))</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>"article.book"</code> — тег <code>article</code> с классом <code>book</code>, <code>".stock.in"</code> — тег сразу с двумя классами. Если книги нет в наличии, у тега класс <code>out</code>, и <code>select_one</code> вернёт <code>None</code>.</li>
+                <li><code>get_text(strip=True)</code> убирает пробелы и переносы строк по краям текста.</li>
+                <li><code>to_number</code> превращает «4 500 ₸» в число <code>4500</code>: со строкой не посчитать ни сумму, ни среднее.</li>
+                <li>Ссылка на следующую страницу записана коротко: <code>href="books-2.html"</code>. <code>urljoin</code> достраивает её до полного адреса относительно текущей страницы.</li>
+              </ul>
+              <p>Запустите: <code>python parse.py</code>. Функции понадобятся в следующих шагах, поэтому разбор файла спрятан под <code>if __name__ == "__main__":</code>.</p>
+              <div class="step-result">
+                <p class="step-result-title">Ожидаемый результат</p>
+                <pre class="step-output" data-check="run" data-file="parse.py">Python за выходные — 4500 ₸, 5 из 5, есть
+Сайт своими руками — 3200 ₸, 4 из 5, есть
+Алгоритмы без страха — 5900 ₸, 5 из 5, нет
+SQL для начинающих — 2800 ₸, 3 из 5, есть
+Git каждый день — 2100 ₸, 4 из 5, есть
+Flask с нуля — 3900 ₸, 4 из 5, нет
+Дальше: https://pywebguide.github.io/assets/demo/books-2.html</pre>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="4"> Шаг пройден</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Шаг 5. Все страницы каталога и таблица CSV</h3>
+              <p>
+                Каталог разбит на страницы. Парсер скачивает страницу, забирает книги и идёт по ссылке «Следующая», пока она есть. Результат — таблица <code>books.csv</code>,
+                которую открывает Excel. Создайте <code>crawl.py</code>:
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>crawl.py</span>
+                  <button class="copy-btn" type="button">Копировать</button>
+                </div>
+                <pre><code>import csv
+import time
+
+import requests
+
+from parse import next_page, parse_books
+
+HEADERS = {"User-Agent": "pywebguide-lesson-parser"}
+
+url = "https://pywebguide.github.io/assets/demo/books.html"
+books = []
+while url:
+    response = requests.get(url, headers=HEADERS, timeout=10)
+    response.raise_for_status()
+    found = parse_books(response.text)
+    print(url.rsplit("/", 1)[1], "— книг:", len(found))
+    books.extend(found)
+    url = next_page(response.text, url)
+    if url:
+        time.sleep(1)
+
+with open("books.csv", "w", encoding="utf-8-sig", newline="") as file:
+    writer = csv.DictWriter(file, fieldnames=["title", "author", "price", "stars", "in_stock"])
+    writer.writeheader()
+    writer.writerows(books)
+print("Всего книг:", len(books), "— сохранено в books.csv")</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>while url:</code> — цикл идёт, пока <code>next_page</code> находит ссылку. На последней странице её нет, функция вернёт <code>None</code>, и цикл закончится.</li>
+                <li><code>time.sleep(1)</code> — пауза в секунду между запросами, чтобы не нагружать чужой сервер.</li>
+                <li><code>User-Agent</code> — заголовок, которым программа представляется серверу. Честное имя помогает владельцу сайта понять, кто к нему ходит.</li>
+                <li><code>csv.DictWriter</code> записывает список словарей в таблицу: первая строка — названия столбцов. Кодировка <code>utf-8-sig</code> нужна, чтобы Excel правильно показал русские буквы.</li>
+              </ul>
+              <p>Запустите: <code>python crawl.py</code>.</p>
+              <div class="step-result">
+                <p class="step-result-title">Ожидаемый результат</p>
+                <pre class="step-output" data-check="run" data-file="crawl.py">books.html — книг: 6
+books-2.html — книг: 4
+Всего книг: 10 — сохранено в books.csv</pre>
+                <p>Файл <code>books.csv</code>:</p>
+                <pre class="step-output" data-check="file" data-file="books.csv">title,author,price,stars,in_stock
+Python за выходные,А. Сейтказы,4500,5,True
+Сайт своими руками,М. Ли,3200,4,True
+Алгоритмы без страха,Д. Ахметова,5900,5,False
+SQL для начинающих,Р. Ким,2800,3,True
+Git каждый день,Е. Нурланов,2100,4,True
+Flask с нуля,Т. Иванова,3900,4,False
+Django по шагам,А. Омаров,5400,5,True
+Тесты на pytest,С. Петров,3600,3,True
+Linux для разработчика,Ж. Касымова,4200,4,True
+Как работает интернет,Б. Ермеков,2500,2,False</pre>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="5"> Шаг пройден</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Шаг 6. Отчёт по таблице</h3>
+              <p>Данные собраны — теперь с ними можно работать без интернета. Создайте <code>report.py</code>:</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>report.py</span>
+                  <button class="copy-btn" type="button">Копировать</button>
+                </div>
+                <pre><code>import csv
+
+with open("books.csv", encoding="utf-8-sig") as file:
+    books = list(csv.DictReader(file))
+
+in_stock = [book for book in books if book["in_stock"] == "True"]
+print(f"В наличии: {len(in_stock)} из {len(books)}")
+
+cheapest = min(in_stock, key=lambda book: int(book["price"]))
+print(f"Самая дешёвая в наличии: {cheapest['title']}, {cheapest['price']} ₸")
+
+best = [book["title"] for book in books if book["stars"] == "5"]
+print("Оценка 5 из 5:", ", ".join(best))
+
+average = sum(int(book["price"]) for book in books) / len(books)
+print(f"Средняя цена: {average:.0f} ₸")</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>csv.DictReader</code> читает таблицу как список словарей. Все значения в CSV — строки: вместо <code>True</code> там <code>"True"</code>, а число перед расчётом снова превращаем в <code>int</code>.</li>
+                <li><code>min(..., key=...)</code> ищет книгу с наименьшей ценой. Функция в <code>key</code> говорит, что именно сравнивать.</li>
+                <li><code>{average:.0f}</code> — число без знаков после запятой.</li>
+              </ul>
+              <p>Запустите: <code>python report.py</code>.</p>
+              <div class="step-result">
+                <p class="step-result-title">Ожидаемый результат</p>
+                <pre class="step-output" data-check="run" data-file="report.py">В наличии: 7 из 10
+Самая дешёвая в наличии: Git каждый день, 2100 ₸
+Оценка 5 из 5: Python за выходные, Алгоритмы без страха, Django по шагам
+Средняя цена: 3810 ₸</pre>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="6"> Шаг пройден</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Шаг 7. Тесты на кусочке HTML</h3>
+              <p>
+                Сайты меняют вёрстку, и парсер ломается молча: вместо данных — пустой список или ошибка. Тесты быстро показывают, что именно сломалось.
+                Им не нужен интернет: функции получают строку с HTML. Создайте <code>test_parse.py</code>:
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>test_parse.py</span>
+                  <button class="copy-btn" type="button">Копировать</button>
+                </div>
+                <pre><code>from parse import next_page, parse_books, to_number
+
+PAGE = """
+&lt;article class="book"&gt;
+  &lt;h3 class="title"&gt; Тестовая книга &lt;/h3&gt;
+  &lt;p class="author"&gt;Автор&lt;/p&gt;
+  &lt;p class="price"&gt;1 200 ₸&lt;/p&gt;
+  &lt;p class="rating" data-stars="4"&gt;★★★★☆&lt;/p&gt;
+  &lt;p class="stock out"&gt;Нет в наличии&lt;/p&gt;
+&lt;/article&gt;
+&lt;a class="next" href="books-2.html"&gt;Дальше&lt;/a&gt;
+"""
+
+
+def test_to_number():
+    assert to_number("12 500 ₸") == 12500
+
+
+def test_parse_books():
+    assert parse_books(PAGE) == [
+        {"title": "Тестовая книга", "author": "Автор", "price": 1200, "stars": 4, "in_stock": False},
+    ]
+
+
+def test_next_page():
+    assert next_page(PAGE, "https://example.com/shop/books.html") == "https://example.com/shop/books-2.html"
+    assert next_page("&lt;p&gt;Последняя страница&lt;/p&gt;", "https://example.com/shop/books-2.html") is None</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>PAGE</code> — одна карточка книги в том же виде, что на сайте. Пробелы вокруг названия проверяют, что <code>strip=True</code> работает.</li>
+                <li>Если магазин поменяет вёрстку, сохраните новую страницу шагом 2, поправьте селекторы в <code>parse.py</code> и пример в тесте.</li>
+              </ul>
+              <p>Запустите тесты командой <code>pytest -q</code>.</p>
+              <div class="step-result">
+                <p class="step-result-title">Ожидаемый результат</p>
+                <pre class="step-output" data-check="pytest">...                                                                      [100%]
+3 passed in 0.10s</pre>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="7"> Шаг пройден</label>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section" id="how" aria-labelledby="how-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="how-title">Как это работает</h2>
+          </div>
+          <div class="panel reveal">
+            <ul class="list">
+              <li><strong>HTML — это дерево.</strong> Теги вложены друг в друга, как папки. Beautiful Soup строит это дерево в памяти, а браузер — точно такое же, его называют DOM. Поэтому селекторы для <code>select</code> те же, что для <code>document.querySelector</code> в <a href="javascript.html#js-3">JavaScript</a>.</li>
+              <li><strong>API лучше парсера.</strong> Вёрстку меняют без предупреждения, а API обещает формат ответа. Если у сайта есть API, данные удобнее брать <a href="requests.html">через него</a>.</li>
+              <li><strong>Страницы, которые строит JavaScript.</strong> requests получает только HTML, который прислал сервер. Если данные дорисовывает скрипт через <code>fetch</code>, в этом HTML их нет. Найдите в инструментах разработчика (вкладка «Сеть») запрос, который приносит данные, — часто это готовый JSON.</li>
+              <li><strong>Вежливый парсер.</strong> Пауза между запросами, честный <code>User-Agent</code>, правила <code>robots.txt</code> и пользовательского соглашения. Копия страницы на диске, как в шаге 2, избавляет от лишних запросов, пока вы подбираете селекторы.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Частые ошибки</h2>
+          </div>
+          <div class="panel reveal">
+            <details>
+              <summary>ModuleNotFoundError: No module named 'bs4'</summary>
+              <p>Beautiful Soup не установлен в окружение, из которого запущена программа. Включите виртуальное окружение проекта и выполните <code>pip install beautifulsoup4</code> — с цифрой 4 в конце, хотя импорт пишется как <code>bs4</code>.</p>
+            </details>
+            <details>
+              <summary>AttributeError: 'NoneType' object has no attribute 'get_text'</summary>
+              <p><code>select_one</code> или <code>find</code> ничего не нашли и вернули <code>None</code>. Сверьте селектор с HTML страницы: опечатка в классе, другой тег или сайт поменял вёрстку.</p>
+            </details>
+            <details>
+              <summary>ValueError: invalid literal for int() with base 10: '4\xa0500'</summary>
+              <p>Между цифрами стоит неразрывный пробел (<code>\xa0</code>, в HTML — <code>&amp;nbsp;</code>), а <code>replace(" ", "")</code> убирает только обычные. Уберите и его: <code>.replace("\xa0", "")</code>.</p>
+            </details>
+            <details>
+              <summary>Вместо русских букв — непонятные «Ð» и «Ñ»</summary>
+              <p>Сервер не указал кодировку, и requests прочитал страницу как латиницу. Укажите её сами до чтения текста: <code>response.encoding = "utf-8"</code>.</p>
+            </details>
+            <details>
+              <summary>Список пустой, хотя в браузере данные есть</summary>
+              <p>Данные дорисовывает JavaScript после загрузки, и в HTML от сервера их нет. Откройте <code>catalog.html</code> из шага 2 и поищите там нужный текст. Если его нет, ищите запрос с данными на вкладке «Сеть» в инструментах разработчика.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Источники</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://www.crummy.com/software/BeautifulSoup/bs4/doc/" rel="noopener">Документация Beautiful Soup</a> — поиск по дереву, селекторы, работа с текстом (на английском).</li>
+            <li><a href="https://docs.python.org/3/library/urllib.robotparser.html" rel="noopener">urllib.robotparser</a> — чтение правил robots.txt (на английском).</li>
+            <li><a href="https://docs.python.org/3/library/csv.html" rel="noopener">Модуль csv</a> — чтение и запись таблиц (на английском).</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel">
+            <div>
+              <h2 id="next-title">Что дальше</h2>
+              <p class="lead cta-lead">Собранные данные можно сложить в базу и показать на своём сайте или отдать через своё API.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary" href="databases.html">Базы данных</a>
+              <a class="btn btn-secondary" href="fastapi.html">API на FastAPI</a>
+            </div>
+          </div>
+        </div>
+      </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-04">04.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note">Снимок: <a href="https://commons.wikimedia.org/wiki/File:Photograph_of_Women_Working_at_a_Bell_System_Telephone_Switchboard_(3660047829).jpg" rel="noopener">коммутатор Bell System, Национальный архив США</a>.</p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+</body>
+</html>

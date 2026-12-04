@@ -1,0 +1,742 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из parser.html. Правьте tools/i18n/en.json, а не этот файл. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A Python web scraper with Beautiful Soup — PyWeb Guide</title>
+  <meta name="description" content="Web scraping in Python with Beautiful Soup 4.15: robots.txt, find and CSS selectors, crawling catalogue pages, saving to CSV, a report and offline tests.">
+  <link rel="canonical" href="https://pywebguide.github.io/en/parser.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/parser.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/parser.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/parser.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/parser.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="A Python web scraper with Beautiful Soup">
+  <meta property="og:description" content="Web scraping in Python with Beautiful Soup 4.15: robots.txt, find and CSS selectors, crawling catalogue pages, saving to CSV, a report and offline tests.">
+  <meta property="og:url" content="https://pywebguide.github.io/en/parser.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/parser.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="A web scraper in Python — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/en/parser.png">
+  <meta name="twitter:image:alt" content="A web scraper in Python — PyWeb Guide">
+  <meta name="theme-color" content="#ffd249">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/en/parser.html#resource",
+     "name": "Web scraper: requests and Beautiful Soup",
+     "description": "Web scraping in Python with Beautiful Soup 4.15: robots.txt, find and CSS selectors, crawling catalogue pages, saving to CSV, a report and offline tests.",
+     "url": "https://pywebguide.github.io/en/parser.html",
+     "inLanguage": "en",
+     "educationalLevel": "Beginner",
+     "learningResourceType": "Step-by-step guide",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/en/parser.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/en/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "E. Zhanguzhin",
+      "url": "https://pywebguide.github.io/en/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/en/parser.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Home",
+       "item": "https://pywebguide.github.io/en/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Web scraper",
+       "item": "https://pywebguide.github.io/en/parser.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/en/parser.html#faq",
+     "url": "https://pywebguide.github.io/en/parser.html",
+     "inLanguage": "en",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "ModuleNotFoundError: No module named 'bs4'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Beautiful Soup is not installed in the environment the program was started from. Turn on the project’s virtual environment and run pip install beautifulsoup4 — with a 4 at the end, even though the import is written as bs4."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "AttributeError: 'NoneType' object has no attribute 'get_text'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "select_one or find found nothing and returned None. Compare the selector with the page’s HTML: a typo in a class, a different tag, or the site changed its layout."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "ValueError: invalid literal for int() with base 10: '4\\xa0500'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "There is a non-breaking space between the digits (\\xa0, in HTML — &nbsp;), while replace(\" \", \"\") removes only ordinary ones. Remove it too: .replace(\"\\xa0\", \"\")."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Strange characters like “Ã” and “â” instead of text",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The server did not specify the encoding, and requests read the page as Latin-1. Set it yourself before reading the text: response.encoding = \"utf-8\"."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "The list is empty, although the browser shows the data",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "JavaScript adds the data after the page loads, and it is not in the HTML from the server. Open catalog.html from step 2 and look for the text you need there. If it is not there, look for the request with the data on the “Network” tab in the developer tools."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">From scratch</a></li>
+          <li><a class="nav-link" href="course.html">Full course</a></li>
+          <li><a class="nav-link" href="project.html">First project</a></li>
+          <li><a class="nav-link" href="playground.html">Sandbox</a></li>
+          <li><a class="nav-link" href="glossary.html">Glossary</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">More <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Understand</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">About Python</a></li>
+              <li><a href="frameworks.html">Frameworks</a></li>
+              <li><a href="databases.html">Databases</a></li>
+              <li><a href="templates.html">Templates and forms</a></li>
+              <li><a href="auth.html">Authentication</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="testing.html">Testing</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Build</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Setting up your computer</a></li>
+              <li><a href="django-next.html">Django next steps</a></li>
+              <li><a href="fastapi.html">API with FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram bot</a></li>
+              <li><a href="requests.html">External APIs</a></li>
+              <li><a href="parser.html" aria-current="page">Web scraper</a></li>
+              <li><a href="project2.html">Second project</a></li>
+              <li><a href="deploy.html">Deployment</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Practice</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Exercises</a></li>
+              <li><a href="cheatsheet.html">Cheat sheet</a></li>
+              <li><a href="exam.html">Final test</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Site</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">My progress</a></li>
+              <li><a href="contacts.html">Contact</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Site language">
+            <a href="../parser.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="../kk/parser.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="parser.html" hreflang="en" lang="en" aria-current="true">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Light theme">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a> <span aria-hidden="true">/</span> <span>Web scraper</span>
+        </nav>
+        <h1>Web scraper: requests and Beautiful Soup</h1>
+        <p class="lead">
+          A scraper is a program that reads an HTML page and pulls data out of it: titles, prices, links. We will collect the catalogue of a practice bookshop from all of its pages into a CSV table and work out some simple statistics from it. About 40 minutes.
+        </p>
+        <p class="note">You will need <a href="html-css.html">HTML basics</a>, <a href="start-5.html#lesson-files">working with files</a> and the <a href="requests.html">“External APIs”</a> project.</p>
+
+        <nav class="page-toc" aria-label="On this page">
+          <a href="#prep">What you need</a> <a href="#steps">7 steps</a> <a href="#how">How it works</a> <a href="#errors">Common mistakes</a> <a href="#sources">Sources</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="prep" aria-labelledby="prep-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="prep-title">What you need</h2>
+            <p>The project starts from an empty folder. The data comes from a practice page on this site: you can scrape it as much as you like.</p>
+            <p class="download-row"><a class="btn btn-secondary" href="../examples/en/parser.zip" download>Download the finished code (zip, 4 KB)</a> <a href="https://github.com/pywebguide/pywebguide.github.io/tree/main/examples/parser" rel="noopener">View on GitHub</a></p>
+          </div>
+
+          <div class="panel reveal">
+            <ul class="check-list">
+              <li>Python 3.12 or newer: the command <code>python --version</code>.</li>
+              <li>The internet: the program downloads the pages of the <a href="../assets/demo/en/books.html" hreflang="ru">“Bookshelf”</a> practice shop.</li>
+              <li>A browser: open the shop and look at its HTML — right-click a book title, “Inspect”.</li>
+            </ul>
+          </div>
+
+          <p class="notice" role="note">
+            <strong>Someone else’s site, someone else’s rules.</strong> Before scraping a site, read its terms of use and its <code>robots.txt</code> file. Do not collect people’s personal data and do not overload the server: pause between requests. If the site has an API, take the data from it.
+          </p>
+        </div>
+      </section>
+
+      <section class="section project-track" id="steps" aria-labelledby="steps-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="steps-title">A catalogue scraper</h2>
+            <p>First we save a page and learn to find what we need on it, then we go through all the catalogue pages and save the result to a table.</p>
+          </div>
+
+          <div class="progress-box reveal" data-progress="parser">
+            <p class="progress-label" role="status" aria-live="polite"><span data-progress-count>0</span> of 7 steps done</p>
+            <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+            <button class="btn btn-secondary progress-reset" type="button" data-progress-reset hidden>Reset progress</button>
+          </div>
+
+          <ol class="project-steps" data-progress-list="parser">
+            <li class="project-step reveal">
+              <h3>Step 1. Create a project and install the libraries</h3>
+              <p>
+                <strong>requests</strong> downloads a page, <strong>Beautiful Soup</strong> parses its HTML and finds the tags you need in it. A new folder and its own virtual environment, as in the first project:
+              </p>
+              <div class="os-tabs" data-os-tabs>
+                <div class="os-tablist" role="tablist" aria-label="Your computer&#x27;s system" hidden>
+                  <button type="button" role="tab" data-os="win">Windows</button>
+                  <button type="button" role="tab" data-os="unix">macOS and Linux</button>
+                </div>
+                <div role="tabpanel" data-os-panel="win">
+                  <p class="os-caption">Windows (PowerShell or Command Prompt)</p>
+                  <div class="code-block">
+                    <div class="code-head">
+                      <span>Terminal</span>
+                      <button class="copy-btn" type="button">Copy</button>
+                    </div>
+                    <pre><code>mkdir parser
+cd parser
+python -m venv .venv
+.venv\Scripts\activate
+pip install requests beautifulsoup4 pytest</code></pre>
+                  </div>
+                </div>
+                <div role="tabpanel" data-os-panel="unix">
+                  <p class="os-caption">macOS and Linux (Terminal)</p>
+                  <div class="code-block">
+                    <div class="code-head">
+                      <span>Terminal</span>
+                      <button class="copy-btn" type="button">Copy</button>
+                    </div>
+                    <pre><code>mkdir parser
+cd parser
+python3 -m venv .venv
+source .venv/bin/activate
+pip install requests beautifulsoup4 pytest</code></pre>
+                  </div>
+                </div>
+              </div>
+              <p>The package is called <code>beautifulsoup4</code>, but it is imported as <code>bs4</code>. Check the installation with <code>pip show beautifulsoup4</code>.</p>
+              <div class="step-result">
+                <p class="step-result-title">Expected result</p>
+                <p>The first lines of <code>pip show beautifulsoup4</code>:</p>
+                <pre class="step-output">Name: beautifulsoup4
+Version: 4.15.0
+Summary: Screen-scraping library</pre>
+                <p class="step-result-note">The version number may be newer — that’s fine, the project code was checked on beautifulsoup4 4.15.0 and requests 2.34.2.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="1"> Step done</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Step 2. Check robots.txt and save the page</h3>
+              <p>
+                Nobody writes a scraper on the first try: you have to adjust the selectors and run the program again and again. So as not to download the page on every run, we will save it to a file and parse the copy. Create <code>download.py</code>:
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>download.py</span>
+                  <button class="copy-btn" type="button">Copy</button>
+                </div>
+                <pre><code>from urllib.robotparser import RobotFileParser
+
+import requests
+
+SITE = "https://pywebguide.github.io"
+URL = f"{SITE}/assets/demo/en/books.html"
+
+rules = RobotFileParser()
+rules.parse(requests.get(f"{SITE}/robots.txt", timeout=10).text.splitlines())
+print("Catalogue can be downloaded:", rules.can_fetch("*", URL))
+print("/tools/ can be downloaded:", rules.can_fetch("*", f"{SITE}/tools/"))
+
+response = requests.get(URL, timeout=10)
+response.raise_for_status()
+with open("catalog.html", "w", encoding="utf-8") as file:
+    file.write(response.text)
+print("Saved to catalog.html, characters:", len(response.text))</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>robots.txt</code> is a file at the root of a site where the owner writes which addresses programs should stay away from. <code>RobotFileParser</code> from the standard library reads these rules, and <code>can_fetch("*", address)</code> answers whether an address may be downloaded.</li>
+                <li>This site closes the <code>/tools/</code> folder, while the catalogue is open.</li>
+                <li><code>response.text</code> is the page’s HTML as a string. We write it to a file, as in the <a href="start-5.html#lesson-files">lesson about files</a>.</li>
+              </ul>
+              <p>Run it: <code>python download.py</code>. A file <code>catalog.html</code> will appear next to it — you can open it in a browser.</p>
+              <div class="step-result">
+                <p class="step-result-title">Expected result</p>
+                <pre class="step-output" data-check="run" data-file="download.py">Catalogue can be downloaded: True
+/tools/ can be downloaded: False
+Saved to catalog.html, characters: 3032</pre>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="2"> Step done</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Step 3. The first soup: find and find_all</h3>
+              <p>
+                Beautiful Soup turns HTML into a tree of tags that is easy to search. Every book in the catalogue is an <code>&lt;article class="book"&gt;</code> tag: inside are the title in <code>&lt;h3&gt;</code>, and the author, price, rating and availability in <code>&lt;p&gt;</code> tags with their own classes. Create <code>first.py</code>:
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>first.py</span>
+                  <button class="copy-btn" type="button">Copy</button>
+                </div>
+                <pre><code>from bs4 import BeautifulSoup
+
+with open("catalog.html", encoding="utf-8") as file:
+    soup = BeautifulSoup(file.read(), "html.parser")
+
+print(soup.title.string)
+print(soup.find("h1").get_text())
+books = soup.find_all("article", class_="book")
+print("Books on the page:", len(books))
+first = books[0]
+print(first.find("h3").get_text())
+print(first.find("p", class_="price").get_text())
+print(first.find("p", class_="rating")["data-stars"])</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>BeautifulSoup(html, "html.parser")</code> parses HTML with the parser built into Python — nothing extra to install.</li>
+                <li><code>find</code> returns the first matching tag, <code>find_all</code> returns a list of all of them. <code>class_</code> has an underscore because <code>class</code> is a reserved word in Python.</li>
+                <li><code>get_text()</code> is the text inside a tag, and square brackets read an attribute: <code>tag["data-stars"]</code>.</li>
+              </ul>
+              <p>Run it: <code>python first.py</code>.</p>
+              <div class="step-result">
+                <p class="step-result-title">Expected result</p>
+                <pre class="step-output" data-check="run" data-file="first.py">Bookshelf — catalogue, page 1
+Bookshelf
+Books on the page: 6
+Python in a Weekend
+4 500 ₸
+5</pre>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="3"> Step done</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Step 4. CSS selectors and the parse_books function</h3>
+              <p>
+                It is easier to search with the same selectors as in <a href="html-css.html#html-4">CSS</a>: <code>select</code> returns all matching tags, <code>select_one</code> returns the first one or <code>None</code>. Let’s collect each book’s data into a dictionary. Create <code>parse.py</code>:
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>parse.py</span>
+                  <button class="copy-btn" type="button">Copy</button>
+                </div>
+                <pre><code>from urllib.parse import urljoin
+
+from bs4 import BeautifulSoup
+
+
+def to_number(text):
+    return int(text.replace("₸", "").replace(" ", ""))
+
+
+def parse_books(html):
+    soup = BeautifulSoup(html, "html.parser")
+    books = []
+    for card in soup.select("article.book"):
+        books.append({
+            "title": card.select_one(".title").get_text(strip=True),
+            "author": card.select_one(".author").get_text(strip=True),
+            "price": to_number(card.select_one(".price").get_text()),
+            "stars": int(card.select_one(".rating")["data-stars"]),
+            "in_stock": card.select_one(".stock.in") is not None,
+        })
+    return books
+
+
+def next_page(html, url):
+    link = BeautifulSoup(html, "html.parser").select_one("a.next")
+    if link is None:
+        return None
+    return urljoin(url, link["href"])
+
+
+if __name__ == "__main__":
+    with open("catalog.html", encoding="utf-8") as file:
+        html = file.read()
+    for book in parse_books(html):
+        stock = "in stock" if book["in_stock"] else "out of stock"
+        print(f"{book['title']} — {book['price']} ₸, {book['stars']} of 5, {stock}")
+    print("Next:", next_page(html, "https://pywebguide.github.io/assets/demo/en/books.html"))</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>"article.book"</code> is an <code>article</code> tag with the <code>book</code> class, <code>".stock.in"</code> is a tag with both classes at once. If a book is out of stock, its tag has the <code>out</code> class, and <code>select_one</code> returns <code>None</code>.</li>
+                <li><code>get_text(strip=True)</code> removes spaces and line breaks around the text.</li>
+                <li><code>to_number</code> turns “4 500 ₸” into the number <code>4500</code>: you cannot work out a sum or an average with a string.</li>
+                <li>The link to the next page is written in short form: <code>href="books-2.html"</code>. <code>urljoin</code> completes it to a full address relative to the current page.</li>
+              </ul>
+              <p>Run it: <code>python parse.py</code>. The functions will be needed in the next steps, so parsing the file is hidden under <code>if __name__ == "__main__":</code>.</p>
+              <div class="step-result">
+                <p class="step-result-title">Expected result</p>
+                <pre class="step-output" data-check="run" data-file="parse.py">Python in a Weekend — 4500 ₸, 5 of 5, in stock
+Build a Website Yourself — 3200 ₸, 4 of 5, in stock
+Algorithms Without Fear — 5900 ₸, 5 of 5, out of stock
+SQL for Beginners — 2800 ₸, 3 of 5, in stock
+Git Every Day — 2100 ₸, 4 of 5, in stock
+Flask from Scratch — 3900 ₸, 4 of 5, out of stock
+Next: https://pywebguide.github.io/assets/demo/en/books-2.html</pre>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="4"> Step done</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Step 5. All catalogue pages and a CSV table</h3>
+              <p>
+                The catalogue is split into pages. The scraper downloads a page, takes the books and follows the “Next” link while there is one. The result is a <code>books.csv</code> table that Excel can open. Create <code>crawl.py</code>:
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>crawl.py</span>
+                  <button class="copy-btn" type="button">Copy</button>
+                </div>
+                <pre><code>import csv
+import time
+
+import requests
+
+from parse import next_page, parse_books
+
+HEADERS = {"User-Agent": "pywebguide-lesson-parser"}
+
+url = "https://pywebguide.github.io/assets/demo/en/books.html"
+books = []
+while url:
+    response = requests.get(url, headers=HEADERS, timeout=10)
+    response.raise_for_status()
+    found = parse_books(response.text)
+    print(url.rsplit("/", 1)[1], "— books:", len(found))
+    books.extend(found)
+    url = next_page(response.text, url)
+    if url:
+        time.sleep(1)
+
+with open("books.csv", "w", encoding="utf-8-sig", newline="") as file:
+    writer = csv.DictWriter(file, fieldnames=["title", "author", "price", "stars", "in_stock"])
+    writer.writeheader()
+    writer.writerows(books)
+print("Total books:", len(books), "— saved to books.csv")</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>while url:</code> — the loop runs while <code>next_page</code> finds a link. The last page has none, the function returns <code>None</code>, and the loop ends.</li>
+                <li><code>time.sleep(1)</code> is a one-second pause between requests so as not to overload someone else’s server.</li>
+                <li><code>User-Agent</code> is the header the program introduces itself to the server with. An honest name helps the site owner understand who is visiting.</li>
+                <li><code>csv.DictWriter</code> writes a list of dictionaries to a table: the first row holds the column names. The <code>utf-8-sig</code> encoding is needed so that Excel shows non-Latin letters correctly.</li>
+              </ul>
+              <p>Run it: <code>python crawl.py</code>.</p>
+              <div class="step-result">
+                <p class="step-result-title">Expected result</p>
+                <pre class="step-output" data-check="run" data-file="crawl.py">books.html — books: 6
+books-2.html — books: 4
+Total books: 10 — saved to books.csv</pre>
+                <p>The <code>books.csv</code> file:</p>
+                <pre class="step-output" data-check="file" data-file="books.csv">title,author,price,stars,in_stock
+Python in a Weekend,A. Seitkazy,4500,5,True
+Build a Website Yourself,M. Li,3200,4,True
+Algorithms Without Fear,D. Akhmetova,5900,5,False
+SQL for Beginners,R. Kim,2800,3,True
+Git Every Day,Y. Nurlanov,2100,4,True
+Flask from Scratch,T. Ivanova,3900,4,False
+Django Step by Step,A. Omarov,5400,5,True
+Testing with pytest,S. Petrov,3600,3,True
+Linux for Developers,Zh. Kassymova,4200,4,True
+How the Internet Works,B. Yermekov,2500,2,False</pre>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="5"> Step done</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Step 6. A report from the table</h3>
+              <p>The data has been collected — now you can work with it without the internet. Create <code>report.py</code>:</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>report.py</span>
+                  <button class="copy-btn" type="button">Copy</button>
+                </div>
+                <pre><code>import csv
+
+with open("books.csv", encoding="utf-8-sig") as file:
+    books = list(csv.DictReader(file))
+
+in_stock = [book for book in books if book["in_stock"] == "True"]
+print(f"In stock: {len(in_stock)} of {len(books)}")
+
+cheapest = min(in_stock, key=lambda book: int(book["price"]))
+print(f"Cheapest in stock: {cheapest['title']}, {cheapest['price']} ₸")
+
+best = [book["title"] for book in books if book["stars"] == "5"]
+print("Rated 5 of 5:", ", ".join(best))
+
+average = sum(int(book["price"]) for book in books) / len(books)
+print(f"Average price: {average:.0f} ₸")</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>csv.DictReader</code> reads the table as a list of dictionaries. All values in a CSV file are strings: instead of <code>True</code> it holds <code>"True"</code>, and a number is turned back into an <code>int</code> before calculating.</li>
+                <li><code>min(..., key=...)</code> finds the book with the lowest price. The function in <code>key</code> says what exactly to compare.</li>
+                <li><code>{average:.0f}</code> is a number with no digits after the decimal point.</li>
+              </ul>
+              <p>Run it: <code>python report.py</code>.</p>
+              <div class="step-result">
+                <p class="step-result-title">Expected result</p>
+                <pre class="step-output" data-check="run" data-file="report.py">In stock: 7 of 10
+Cheapest in stock: Git Every Day, 2100 ₸
+Rated 5 of 5: Python in a Weekend, Algorithms Without Fear, Django Step by Step
+Average price: 3810 ₸</pre>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="6"> Step done</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>Step 7. Tests on a piece of HTML</h3>
+              <p>
+                Sites change their layout, and a scraper breaks silently: instead of data you get an empty list or an error. Tests quickly show what exactly broke. They do not need the internet: the functions get a string with HTML. Create <code>test_parse.py</code>:
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>test_parse.py</span>
+                  <button class="copy-btn" type="button">Copy</button>
+                </div>
+                <pre><code>from parse import next_page, parse_books, to_number
+
+PAGE = """
+&lt;article class="book"&gt;
+  &lt;h3 class="title"&gt; Test book &lt;/h3&gt;
+  &lt;p class="author"&gt;Author&lt;/p&gt;
+  &lt;p class="price"&gt;1 200 ₸&lt;/p&gt;
+  &lt;p class="rating" data-stars="4"&gt;★★★★☆&lt;/p&gt;
+  &lt;p class="stock out"&gt;Out of stock&lt;/p&gt;
+&lt;/article&gt;
+&lt;a class="next" href="books-2.html"&gt;Next&lt;/a&gt;
+"""
+
+
+def test_to_number():
+    assert to_number("12 500 ₸") == 12500
+
+
+def test_parse_books():
+    assert parse_books(PAGE) == [
+        {"title": "Test book", "author": "Author", "price": 1200, "stars": 4, "in_stock": False},
+    ]
+
+
+def test_next_page():
+    assert next_page(PAGE, "https://example.com/shop/books.html") == "https://example.com/shop/books-2.html"
+    assert next_page("&lt;p&gt;Last page&lt;/p&gt;", "https://example.com/shop/books-2.html") is None</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>PAGE</code> is one book card in the same form as on the site. The spaces around the title check that <code>strip=True</code> works.</li>
+                <li>If the shop changes its layout, save the new page with step 2 and fix the selectors in <code>parse.py</code> and the example in the test.</li>
+              </ul>
+              <p>Run the tests with <code>pytest -q</code>.</p>
+              <div class="step-result">
+                <p class="step-result-title">Expected result</p>
+                <pre class="step-output" data-check="pytest">...                                                                      [100%]
+3 passed in 0.10s</pre>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="7"> Step done</label>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section" id="how" aria-labelledby="how-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="how-title">How it works</h2>
+          </div>
+          <div class="panel reveal">
+            <ul class="list">
+              <li><strong>HTML is a tree.</strong> Tags are nested inside each other like folders. Beautiful Soup builds this tree in memory, and the browser builds exactly the same one, called the DOM. That is why the selectors for <code>select</code> are the same as for <code>document.querySelector</code> in <a href="javascript.html#js-3">JavaScript</a>.</li>
+              <li><strong>An API is better than a scraper.</strong> Layouts change without warning, while an API promises a response format. If a site has an API, it is easier to take the data <a href="requests.html">through it</a>.</li>
+              <li><strong>Pages built by JavaScript.</strong> requests gets only the HTML the server sent. If a script adds the data later with <code>fetch</code>, it is not in that HTML. Find the request that brings the data in the developer tools (the “Network” tab) — often it is ready-made JSON.</li>
+              <li><strong>A polite scraper.</strong> A pause between requests, an honest <code>User-Agent</code>, the rules of <code>robots.txt</code> and of the terms of use. A copy of the page on disk, as in step 2, saves extra requests while you are choosing selectors.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Common mistakes</h2>
+          </div>
+          <div class="panel reveal">
+            <details>
+              <summary>ModuleNotFoundError: No module named 'bs4'</summary>
+              <p>Beautiful Soup is not installed in the environment the program was started from. Turn on the project’s virtual environment and run <code>pip install beautifulsoup4</code> — with a 4 at the end, even though the import is written as <code>bs4</code>.</p>
+            </details>
+            <details>
+              <summary>AttributeError: 'NoneType' object has no attribute 'get_text'</summary>
+              <p><code>select_one</code> or <code>find</code> found nothing and returned <code>None</code>. Compare the selector with the page’s HTML: a typo in a class, a different tag, or the site changed its layout.</p>
+            </details>
+            <details>
+              <summary>ValueError: invalid literal for int() with base 10: '4\xa0500'</summary>
+              <p>There is a non-breaking space between the digits (<code>\xa0</code>, in HTML — <code>&amp;nbsp;</code>), while <code>replace(" ", "")</code> removes only ordinary ones. Remove it too: <code>.replace("\xa0", "")</code>.</p>
+            </details>
+            <details>
+              <summary>Strange characters like “Ã” and “â” instead of text</summary>
+              <p>The server did not specify the encoding, and requests read the page as Latin-1. Set it yourself before reading the text: <code>response.encoding = "utf-8"</code>.</p>
+            </details>
+            <details>
+              <summary>The list is empty, although the browser shows the data</summary>
+              <p>JavaScript adds the data after the page loads, and it is not in the HTML from the server. Open <code>catalog.html</code> from step 2 and look for the text you need there. If it is not there, look for the request with the data on the “Network” tab in the developer tools.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Sources</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://www.crummy.com/software/BeautifulSoup/bs4/doc/" rel="noopener">Beautiful Soup documentation</a> — searching the tree, selectors, working with text.</li>
+            <li><a href="https://docs.python.org/3/library/urllib.robotparser.html" rel="noopener">urllib.robotparser</a> — reading robots.txt rules.</li>
+            <li><a href="https://docs.python.org/3/library/csv.html" rel="noopener">The csv module</a> — reading and writing tables.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel">
+            <div>
+              <h2 id="next-title">What's next</h2>
+              <p class="lead cta-lead">You can put the collected data into a database and show it on your own site, or serve it through your own API.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary" href="databases.html">Databases</a> <a class="btn btn-secondary" href="fastapi.html">API with FastAPI</a>
+            </div>
+          </div>
+        </div>
+      </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Start</strong><ul><li><a href="start.html">Python from scratch</a></li><li><a href="html-css.html">HTML and CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="playground.html">Sandbox</a></li></ul></div>
+        <div><strong>Understand</strong><ul><li><a href="about.html">About Python</a></li><li><a href="frameworks.html">Frameworks</a></li><li><a href="databases.html">Databases</a></li><li><a href="templates.html">Templates and forms</a></li><li><a href="auth.html">Authentication</a></li><li><a href="api.html">REST API</a></li><li><a href="testing.html">Testing</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Build</strong><ul><li><a href="setup.html">Setting up your computer</a></li><li><a href="project.html">First project</a></li><li><a href="django-next.html">Django next steps</a></li><li><a href="fastapi.html">API with FastAPI</a></li><li><a href="telegram-bot.html">Telegram bot</a></li><li><a href="requests.html">External APIs</a></li><li><a href="parser.html">Web scraper</a></li><li><a href="project2.html">Second project</a></li><li><a href="deploy.html">Deployment</a></li></ul></div>
+        <div><strong>Practice</strong><ul><li><a href="practice.html">Exercises</a></li><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="exam.html">Final test</a></li></ul></div>
+        <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, a learning project about Python in web development</p>
+      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-04">04.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
+      <p class="note footer-note">Photo: <a href="https://commons.wikimedia.org/wiki/File:Photograph_of_Women_Working_at_a_Bell_System_Telephone_Switchboard_(3660047829).jpg" rel="noopener">Bell System switchboard, U.S. National Archives</a>.</p>
+      <p class="note footer-note"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
+      <p class="note footer-note">This is a learning site. Messages from the form are sent through the public Issues section on GitHub. No GitHub account? <a href="contacts.html#no-github">Write directly</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Back to top">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

@@ -1,0 +1,743 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из parser.html. Правьте tools/i18n/kk.json, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python-да сайт парсері: Beautiful Soup — PyWeb Guide</title>
+  <meta name="description" content="Beautiful Soup 4.15 арқылы Python-да парсинг: robots.txt, find және CSS селекторлары, каталог беттерін аралау, CSV-ге сақтау, есеп және интернетсіз тесттер.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/parser.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/parser.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/parser.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/parser.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/parser.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python-да сайт парсері: Beautiful Soup">
+  <meta property="og:description" content="Beautiful Soup 4.15 арқылы Python-да парсинг: robots.txt, find және CSS селекторлары, каталог беттерін аралау, CSV-ге сақтау, есеп және интернетсіз тесттер.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/parser.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/parser.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Python-дағы сайт парсері — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/parser.png">
+  <meta name="twitter:image:alt" content="Python-дағы сайт парсері — PyWeb Guide">
+  <meta name="theme-color" content="#ffd249">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/parser.html#resource",
+     "name": "Сайт парсері: requests және Beautiful Soup",
+     "description": "Beautiful Soup 4.15 арқылы Python-да парсинг: robots.txt, find және CSS селекторлары, каталог беттерін аралау, CSV-ге сақтау, есеп және интернетсіз тесттер.",
+     "url": "https://pywebguide.github.io/kk/parser.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Қадамдық нұсқаулық",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/kk/parser.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/parser.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Сайт парсері",
+       "item": "https://pywebguide.github.io/kk/parser.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/kk/parser.html#faq",
+     "url": "https://pywebguide.github.io/kk/parser.html",
+     "inLanguage": "kk",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "ModuleNotFoundError: No module named 'bs4'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Beautiful Soup бағдарлама іске қосылған ортаға орнатылмаған. Жобаның виртуалды ортасын қосып, pip install beautifulsoup4 орындаңыз — импорт bs4 деп жазылса да, соңында 4 цифры бар."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "AttributeError: 'NoneType' object has no attribute 'get_text'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "select_one немесе find ештеңе таппай, None қайтарды. Селекторды беттің HTML-імен салыстырыңыз: класта қате, басқа тег немесе сайт беттің құрылымын өзгерткен."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "ValueError: invalid literal for int() with base 10: '4\\xa0500'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Цифрлар арасында бөлінбейтін бос орын тұр (\\xa0, HTML-де — &nbsp;), ал replace(\" \", \"\") тек қарапайымдарын алып тастайды. Оны да алып тастаңыз: .replace(\"\\xa0\", \"\")."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Әріптердің орнына түсініксіз «Ð» және «Ñ»",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Сервер кодтауды көрсетпеген, ал requests бетті латын әліпбиімен оқыған. Мәтінді оқу алдында оны өзіңіз көрсетіңіз: response.encoding = \"utf-8\"."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Браузерде деректер бар, бірақ тізім бос",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Деректерді жүктелгеннен кейін JavaScript қосады, ал серверден келген HTML-де олар жоқ. 2-қадамдағы catalog.html файлын ашып, керекті мәтінді сол жерден іздеңіз. Ол жоқ болса, әзірлеуші құралдарындағы «Желі» қойындысынан деректері бар сұрауды іздеңіз."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Сыртқы API</a></li>
+              <li><a href="parser.html" aria-current="page">Сайт парсері</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../parser.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="parser.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/parser.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Навигациялық тізбек">
+          <a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <span>Сайт парсері</span>
+        </nav>
+        <h1>Сайт парсері: requests және Beautiful Soup</h1>
+        <p class="lead">
+          Парсер — HTML-бетті оқып, одан деректерді алатын бағдарлама: атауларды, бағаларды, сілтемелерді. Оқу кітап дүкенінің каталогын оның барлық беттерінен CSV кестесіне жинап, сол бойынша қарапайым статистика есептейміз. Шамамен 40 минут.
+        </p>
+        <p class="note"><a href="html-css.html">HTML негіздері</a>, <a href="start-5.html#lesson-files">файлдармен жұмыс</a> және <a href="requests.html">«Сыртқы API»</a> жобасы пайдалы болады.</p>
+
+        <nav class="page-toc" aria-label="Бет мазмұны">
+          <a href="#prep">Не қажет болады</a> <a href="#steps">7 қадам</a> <a href="#how">Бұл қалай жұмыс істейді</a> <a href="#errors">Жиі қателер</a> <a href="#sources">Дереккөздер</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="prep" aria-labelledby="prep-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="prep-title">Не қажет болады</h2>
+            <p>Жоба бос қалтадан басталады. Деректерді осы сайттағы оқу бетінен аламыз: оны қанша рет болса да парсингтеуге болады.</p>
+            <p class="download-row"><a class="btn btn-secondary" href="../examples/kk/parser.zip" download>Дайын кодты жүктеп алу (zip, 4 КБ)</a> <a href="https://github.com/pywebguide/pywebguide.github.io/tree/main/examples/parser" rel="noopener">GitHub-та қарау</a></p>
+          </div>
+
+          <div class="panel reveal">
+            <ul class="check-list">
+              <li>Python 3.12 немесе жаңарағы: <code>python --version</code> командасы.</li>
+              <li>Интернет: бағдарлама <a href="../assets/demo/kk/books.html" hreflang="ru">«Кітап сөресі»</a> оқу дүкенінің беттерін жүктеп алады.</li>
+              <li>Браузер: дүкенді ашып, оның HTML-ін қараңыз — кітап атауын тінтуірдің оң жағымен басып, «Кодты қарау» таңдаңыз.</li>
+            </ul>
+          </div>
+
+          <p class="notice" role="note">
+            <strong>Бөгде сайт — бөгде ереже.</strong> Сайтты парсингтеуден бұрын оның пайдаланушы келісімін және <code>robots.txt</code> файлын оқыңыз. Адамдардың жеке деректерін жинамаңыз және серверге жүктеме түсірмеңіз: сұраулар арасында үзіліс жасаңыз. Сайттың API-і болса, деректерді содан алыңыз.
+          </p>
+        </div>
+      </section>
+
+      <section class="section project-track" id="steps" aria-labelledby="steps-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="steps-title">Каталог парсері</h2>
+            <p>Алдымен бетті сақтап, одан керегін табуды үйренеміз, содан кейін каталогтың барлық беттерін аралап, нәтижені кестеге сақтаймыз.</p>
+          </div>
+
+          <div class="progress-box reveal" data-progress="parser">
+            <p class="progress-label" role="status" aria-live="polite">7 қадамның <span data-progress-count>0</span> қадамы өтілді</p>
+            <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+            <button class="btn btn-secondary progress-reset" type="button" data-progress-reset hidden>Прогресті тастау</button>
+          </div>
+
+          <ol class="project-steps" data-progress-list="parser">
+            <li class="project-step reveal">
+              <h3>1-қадам. Жоба жасап, кітапханаларды орнатыңыз</h3>
+              <p>
+                <strong>requests</strong> бетті жүктеп алады, <strong>Beautiful Soup</strong> оның HTML-ін талдап, ішінен керекті тегтерді іздейді. Алғашқы жобадағыдай жаңа қалта және өз виртуалды ортасы:
+              </p>
+              <div class="os-tabs" data-os-tabs>
+                <div class="os-tablist" role="tablist" aria-label="Компьютер жүйесі" hidden>
+                  <button type="button" role="tab" data-os="win">Windows</button>
+                  <button type="button" role="tab" data-os="unix">macOS және Linux</button>
+                </div>
+                <div role="tabpanel" data-os-panel="win">
+                  <p class="os-caption">Windows (PowerShell немесе пәрмен жолы)</p>
+                  <div class="code-block">
+                    <div class="code-head">
+                      <span>Терминал</span>
+                      <button class="copy-btn" type="button">Көшіру</button>
+                    </div>
+                    <pre><code>mkdir parser
+cd parser
+python -m venv .venv
+.venv\Scripts\activate
+pip install requests beautifulsoup4 pytest</code></pre>
+                  </div>
+                </div>
+                <div role="tabpanel" data-os-panel="unix">
+                  <p class="os-caption">macOS және Linux (Терминал)</p>
+                  <div class="code-block">
+                    <div class="code-head">
+                      <span>Терминал</span>
+                      <button class="copy-btn" type="button">Көшіру</button>
+                    </div>
+                    <pre><code>mkdir parser
+cd parser
+python3 -m venv .venv
+source .venv/bin/activate
+pip install requests beautifulsoup4 pytest</code></pre>
+                  </div>
+                </div>
+              </div>
+              <p>Пакет <code>beautifulsoup4</code> деп аталады, ал <code>bs4</code> ретінде импортталады. Орнатуды <code>pip show beautifulsoup4</code> командасымен тексеріңіз.</p>
+              <div class="step-result">
+                <p class="step-result-title">Күтілетін нәтиже</p>
+                <p><code>pip show beautifulsoup4</code> шығысының алғашқы жолдары:</p>
+                <pre class="step-output">Name: beautifulsoup4
+Version: 4.15.0
+Summary: Screen-scraping library</pre>
+                <p class="step-result-note">Нұсқа нөмірі жаңарақ болуы мүмкін — бұл қалыпты, жоба коды beautifulsoup4 4.15.0 және requests 2.34.2-де тексерілген.</p>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="1"> Қадам өтілді</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>2-қадам. robots.txt тексеріп, бетті сақтаңыз</h3>
+              <p>
+                Парсер бірден жазылмайды: селекторларды іріктеп, бағдарламаны қайта-қайта іске қосуға тура келеді. Әр іске қосқан сайын бетті жүктемеу үшін оны файлға сақтап, көшірмесін талдаймыз. <code>download.py</code> жасаңыз:
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>download.py</span>
+                  <button class="copy-btn" type="button">Көшіру</button>
+                </div>
+                <pre><code>from urllib.robotparser import RobotFileParser
+
+import requests
+
+SITE = "https://pywebguide.github.io"
+URL = f"{SITE}/assets/demo/kk/books.html"
+
+rules = RobotFileParser()
+rules.parse(requests.get(f"{SITE}/robots.txt", timeout=10).text.splitlines())
+print("Каталогты жүктеуге болады:", rules.can_fetch("*", URL))
+print("/tools/ жүктеуге болады:", rules.can_fetch("*", f"{SITE}/tools/"))
+
+response = requests.get(URL, timeout=10)
+response.raise_for_status()
+with open("catalog.html", "w", encoding="utf-8") as file:
+    file.write(response.text)
+print("catalog.html файлына сақталды, таңбалар:", len(response.text))</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>robots.txt</code> — сайттың түбіріндегі файл, онда иесі бағдарламалар қандай мекенжайларды айналып өтуі керек екенін жазады. Стандартты кітапханадағы <code>RobotFileParser</code> осы ережелерді оқиды, ал <code>can_fetch("*", мекенжай)</code> оны жүктеп алуға бола ма, соны айтады.</li>
+                <li>Бұл сайтта <code>/tools/</code> қалтасы жабық, ал каталог ашық.</li>
+                <li><code>response.text</code> — беттің HTML-і жол түрінде. Оны <a href="start-5.html#lesson-files">файлдар туралы сабақтағыдай</a> файлға жазамыз.</li>
+              </ul>
+              <p>Іске қосыңыз: <code>python download.py</code>. Қасында <code>catalog.html</code> файлы пайда болады — оны браузерде ашуға болады.</p>
+              <div class="step-result">
+                <p class="step-result-title">Күтілетін нәтиже</p>
+                <pre class="step-output" data-check="run" data-file="download.py">Каталогты жүктеуге болады: True
+/tools/ жүктеуге болады: False
+catalog.html файлына сақталды, таңбалар: 3043</pre>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="2"> Қадам өтілді</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>3-қадам. Алғашқы «сорпа»: find және find_all</h3>
+              <p>
+                Beautiful Soup HTML-ді іздеуге ыңғайлы тегтер ағашына айналдырады. Каталогтағы әр кітап — <code>&lt;article class="book"&gt;</code> тегі: ішінде атауы <code>&lt;h3&gt;</code> тегінде, ал авторы, бағасы, бағалауы және қоймада бар-жоғы өз кластары бар <code>&lt;p&gt;</code> тегтерінде. <code>first.py</code> жасаңыз:
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>first.py</span>
+                  <button class="copy-btn" type="button">Көшіру</button>
+                </div>
+                <pre><code>from bs4 import BeautifulSoup
+
+with open("catalog.html", encoding="utf-8") as file:
+    soup = BeautifulSoup(file.read(), "html.parser")
+
+print(soup.title.string)
+print(soup.find("h1").get_text())
+books = soup.find_all("article", class_="book")
+print("Беттегі кітаптар:", len(books))
+first = books[0]
+print(first.find("h3").get_text())
+print(first.find("p", class_="price").get_text())
+print(first.find("p", class_="rating")["data-stars"])</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>BeautifulSoup(html, "html.parser")</code> HTML-ді Python-ға кіріктірілген парсермен талдайды — ештеңе орнатудың керегі жоқ.</li>
+                <li><code>find</code> бірінші сәйкес тегті қайтарады, <code>find_all</code> — барлығының тізімін. <code>class_</code> астын сызу белгісімен жазылады: Python-да <code>class</code> — бос емес сөз.</li>
+                <li><code>get_text()</code> — тег ішіндегі мәтін, ал төртбұрышты жақшалар атрибутты оқиды: <code>тег["data-stars"]</code>.</li>
+              </ul>
+              <p>Іске қосыңыз: <code>python first.py</code>.</p>
+              <div class="step-result">
+                <p class="step-result-title">Күтілетін нәтиже</p>
+                <pre class="step-output" data-check="run" data-file="first.py">Кітап сөресі — каталог, 1-бет
+Кітап сөресі
+Беттегі кітаптар: 6
+Python демалыс күндері
+4 500 ₸
+5</pre>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="3"> Қадам өтілді</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>4-қадам. CSS селекторлары және parse_books функциясы</h3>
+              <p>
+                <a href="html-css.html#html-4">CSS</a>-тегі селекторлармен іздеу ыңғайлырақ: <code>select</code> барлық сәйкес тегтерді, <code>select_one</code> біріншісін немесе <code>None</code> қайтарады. Әр кітаптың деректерін сөздікке жинайық. <code>parse.py</code> жасаңыз:
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>parse.py</span>
+                  <button class="copy-btn" type="button">Көшіру</button>
+                </div>
+                <pre><code>from urllib.parse import urljoin
+
+from bs4 import BeautifulSoup
+
+
+def to_number(text):
+    return int(text.replace("₸", "").replace(" ", ""))
+
+
+def parse_books(html):
+    soup = BeautifulSoup(html, "html.parser")
+    books = []
+    for card in soup.select("article.book"):
+        books.append({
+            "title": card.select_one(".title").get_text(strip=True),
+            "author": card.select_one(".author").get_text(strip=True),
+            "price": to_number(card.select_one(".price").get_text()),
+            "stars": int(card.select_one(".rating")["data-stars"]),
+            "in_stock": card.select_one(".stock.in") is not None,
+        })
+    return books
+
+
+def next_page(html, url):
+    link = BeautifulSoup(html, "html.parser").select_one("a.next")
+    if link is None:
+        return None
+    return urljoin(url, link["href"])
+
+
+if __name__ == "__main__":
+    with open("catalog.html", encoding="utf-8") as file:
+        html = file.read()
+    for book in parse_books(html):
+        stock = "бар" if book["in_stock"] else "жоқ"
+        print(f"{book['title']} — {book['price']} ₸, бағасы {book['stars']}/5, {stock}")
+    print("Келесі:", next_page(html, "https://pywebguide.github.io/assets/demo/kk/books.html"))</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>"article.book"</code> — <code>book</code> класы бар <code>article</code> тегі, <code>".stock.in"</code> — бірден екі класы бар тег. Кітап қоймада болмаса, тегтің класы <code>out</code> болады, сонда <code>select_one</code> <code>None</code> қайтарады.</li>
+                <li><code>get_text(strip=True)</code> мәтіннің шетіндегі бос орындар мен жол ауысуларын алып тастайды.</li>
+                <li><code>to_number</code> «4 500 ₸» мәтінін <code>4500</code> санына айналдырады: жолмен қосынды да, орташа мән де есептелмейді.</li>
+                <li>Келесі бетке сілтеме қысқа жазылған: <code>href="books-2.html"</code>. <code>urljoin</code> оны ағымдағы бетке қатысты толық мекенжайға дейін толықтырады.</li>
+              </ul>
+              <p>Іске қосыңыз: <code>python parse.py</code>. Функциялар келесі қадамдарда керек болады, сондықтан файлды талдау <code>if __name__ == "__main__":</code> астына жасырылған.</p>
+              <div class="step-result">
+                <p class="step-result-title">Күтілетін нәтиже</p>
+                <pre class="step-output" data-check="run" data-file="parse.py">Python демалыс күндері — 4500 ₸, бағасы 5/5, бар
+Сайтты өз қолыңызбен — 3200 ₸, бағасы 4/5, бар
+Қорқынышсыз алгоритмдер — 5900 ₸, бағасы 5/5, жоқ
+Бастаушыларға арналған SQL — 2800 ₸, бағасы 3/5, бар
+Git күн сайын — 2100 ₸, бағасы 4/5, бар
+Flask нөлден — 3900 ₸, бағасы 4/5, жоқ
+Келесі: https://pywebguide.github.io/assets/demo/kk/books-2.html</pre>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="4"> Қадам өтілді</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>5-қадам. Каталогтың барлық беттері және CSV кестесі</h3>
+              <p>
+                Каталог беттерге бөлінген. Парсер бетті жүктеп, кітаптарды алады да, «Келесі» сілтемесі бар болғанша соған өтеді. Нәтиже — Excel ашатын <code>books.csv</code> кестесі. <code>crawl.py</code> жасаңыз:
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>crawl.py</span>
+                  <button class="copy-btn" type="button">Көшіру</button>
+                </div>
+                <pre><code>import csv
+import time
+
+import requests
+
+from parse import next_page, parse_books
+
+HEADERS = {"User-Agent": "pywebguide-lesson-parser"}
+
+url = "https://pywebguide.github.io/assets/demo/kk/books.html"
+books = []
+while url:
+    response = requests.get(url, headers=HEADERS, timeout=10)
+    response.raise_for_status()
+    found = parse_books(response.text)
+    print(url.rsplit("/", 1)[1], "— кітаптар:", len(found))
+    books.extend(found)
+    url = next_page(response.text, url)
+    if url:
+        time.sleep(1)
+
+with open("books.csv", "w", encoding="utf-8-sig", newline="") as file:
+    writer = csv.DictWriter(file, fieldnames=["title", "author", "price", "stars", "in_stock"])
+    writer.writeheader()
+    writer.writerows(books)
+print("Барлық кітап:", len(books), "— books.csv файлына сақталды")</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>while url:</code> — <code>next_page</code> сілтеме тапқанша цикл жалғасады. Соңғы бетте ол жоқ, функция <code>None</code> қайтарады да, цикл аяқталады.</li>
+                <li><code>time.sleep(1)</code> — бөгде серверге жүктеме түсірмеу үшін сұраулар арасындағы бір секундтық үзіліс.</li>
+                <li><code>User-Agent</code> — бағдарлама серверге өзін таныстыратын тақырып. Шынайы атау сайт иесіне оған кім келетінін түсінуге көмектеседі.</li>
+                <li><code>csv.DictWriter</code> сөздіктер тізімін кестеге жазады: бірінші жол — бағандар атаулары. <code>utf-8-sig</code> кодтауы Excel қазақ әріптерін дұрыс көрсетуі үшін керек.</li>
+              </ul>
+              <p>Іске қосыңыз: <code>python crawl.py</code>.</p>
+              <div class="step-result">
+                <p class="step-result-title">Күтілетін нәтиже</p>
+                <pre class="step-output" data-check="run" data-file="crawl.py">books.html — кітаптар: 6
+books-2.html — кітаптар: 4
+Барлық кітап: 10 — books.csv файлына сақталды</pre>
+                <p><code>books.csv</code> файлы:</p>
+                <pre class="step-output" data-check="file" data-file="books.csv">title,author,price,stars,in_stock
+Python демалыс күндері,А. Сейітқазы,4500,5,True
+Сайтты өз қолыңызбен,М. Ли,3200,4,True
+Қорқынышсыз алгоритмдер,Д. Ахметова,5900,5,False
+Бастаушыларға арналған SQL,Р. Ким,2800,3,True
+Git күн сайын,Е. Нұрланов,2100,4,True
+Flask нөлден,Т. Иванова,3900,4,False
+Django қадам-қадаммен,А. Омаров,5400,5,True
+pytest-пен тестілеу,С. Петров,3600,3,True
+Әзірлеушіге арналған Linux,Ж. Қасымова,4200,4,True
+Интернет қалай жұмыс істейді,Б. Ермеков,2500,2,False</pre>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="5"> Қадам өтілді</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>6-қадам. Кесте бойынша есеп</h3>
+              <p>Деректер жиналды — енді олармен интернетсіз жұмыс істеуге болады. <code>report.py</code> жасаңыз:</p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>report.py</span>
+                  <button class="copy-btn" type="button">Көшіру</button>
+                </div>
+                <pre><code>import csv
+
+with open("books.csv", encoding="utf-8-sig") as file:
+    books = list(csv.DictReader(file))
+
+in_stock = [book for book in books if book["in_stock"] == "True"]
+print(f"Қоймада бар: {len(books)} кітаптың {len(in_stock)}")
+
+cheapest = min(in_stock, key=lambda book: int(book["price"]))
+print(f"Қоймадағы ең арзаны: {cheapest['title']}, {cheapest['price']} ₸")
+
+best = [book["title"] for book in books if book["stars"] == "5"]
+print("Бағасы 5/5:", ", ".join(best))
+
+average = sum(int(book["price"]) for book in books) / len(books)
+print(f"Орташа баға: {average:.0f} ₸")</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>csv.DictReader</code> кестені сөздіктер тізімі ретінде оқиды. CSV-дегі барлық мән — жолдар: <code>True</code> орнына онда <code>"True"</code> тұр, ал санды есептеу алдында қайтадан <code>int</code>-ке айналдырамыз.</li>
+                <li><code>min(..., key=...)</code> ең төмен бағасы бар кітапты іздейді. <code>key</code>-тегі функция нені салыстыру керек екенін айтады.</li>
+                <li><code>{average:.0f}</code> — үтірден кейін таңбасыз сан.</li>
+              </ul>
+              <p>Іске қосыңыз: <code>python report.py</code>.</p>
+              <div class="step-result">
+                <p class="step-result-title">Күтілетін нәтиже</p>
+                <pre class="step-output" data-check="run" data-file="report.py">Қоймада бар: 10 кітаптың 7
+Қоймадағы ең арзаны: Git күн сайын, 2100 ₸
+Бағасы 5/5: Python демалыс күндері, Қорқынышсыз алгоритмдер, Django қадам-қадаммен
+Орташа баға: 3810 ₸</pre>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="6"> Қадам өтілді</label>
+            </li>
+
+            <li class="project-step reveal">
+              <h3>7-қадам. HTML үзіндісіндегі тесттер</h3>
+              <p>
+                Сайттар беттің құрылымын өзгертеді, ал парсер үнсіз бұзылады: деректердің орнына бос тізім немесе қате шығады. Тесттер нақты не бұзылғанын тез көрсетеді. Оларға интернет керек емес: функциялар HTML бар жолды алады. <code>test_parse.py</code> жасаңыз:
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>test_parse.py</span>
+                  <button class="copy-btn" type="button">Көшіру</button>
+                </div>
+                <pre><code>from parse import next_page, parse_books, to_number
+
+PAGE = """
+&lt;article class="book"&gt;
+  &lt;h3 class="title"&gt; Тест кітабы &lt;/h3&gt;
+  &lt;p class="author"&gt;Автор&lt;/p&gt;
+  &lt;p class="price"&gt;1 200 ₸&lt;/p&gt;
+  &lt;p class="rating" data-stars="4"&gt;★★★★☆&lt;/p&gt;
+  &lt;p class="stock out"&gt;Қоймада жоқ&lt;/p&gt;
+&lt;/article&gt;
+&lt;a class="next" href="books-2.html"&gt;Келесі&lt;/a&gt;
+"""
+
+
+def test_to_number():
+    assert to_number("12 500 ₸") == 12500
+
+
+def test_parse_books():
+    assert parse_books(PAGE) == [
+        {"title": "Тест кітабы", "author": "Автор", "price": 1200, "stars": 4, "in_stock": False},
+    ]
+
+
+def test_next_page():
+    assert next_page(PAGE, "https://example.com/shop/books.html") == "https://example.com/shop/books-2.html"
+    assert next_page("&lt;p&gt;Соңғы бет&lt;/p&gt;", "https://example.com/shop/books-2.html") is None</code></pre>
+              </div>
+              <ul class="list">
+                <li><code>PAGE</code> — сайттағыдай түрдегі бір кітап карточкасы. Атаудың айналасындағы бос орындар <code>strip=True</code> жұмыс істейтінін тексереді.</li>
+                <li>Дүкен беттің құрылымын өзгертсе, жаңа бетті 2-қадаммен сақтап, <code>parse.py</code> ішіндегі селекторларды және тесттегі мысалды түзетіңіз.</li>
+              </ul>
+              <p>Тесттерді <code>pytest -q</code> командасымен іске қосыңыз.</p>
+              <div class="step-result">
+                <p class="step-result-title">Күтілетін нәтиже</p>
+                <pre class="step-output" data-check="pytest">...                                                                      [100%]
+3 passed in 0.10s</pre>
+              </div>
+              <label class="step-check"><input type="checkbox" data-step="7"> Қадам өтілді</label>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section" id="how" aria-labelledby="how-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="how-title">Бұл қалай жұмыс істейді</h2>
+          </div>
+          <div class="panel reveal">
+            <ul class="list">
+              <li><strong>HTML — бұл ағаш.</strong> Тегтер бір-бірінің ішіне қалталар сияқты салынған. Beautiful Soup бұл ағашты жадта құрады, ал браузер дәл сондайды құрады, оны DOM деп атайды. Сондықтан <code>select</code> селекторлары <a href="javascript.html#js-3">JavaScript</a>-тегі <code>document.querySelector</code> селекторларымен бірдей.</li>
+              <li><strong>API парсерден жақсы.</strong> Беттің құрылымын ескертусіз өзгертеді, ал API жауап пішімін уәде етеді. Сайттың API-і болса, деректерді <a href="requests.html">сол арқылы</a> алған ыңғайлы.</li>
+              <li><strong>JavaScript құрастыратын беттер.</strong> requests тек сервер жіберген HTML-ді алады. Егер деректерді скрипт кейін <code>fetch</code> арқылы қосса, ол HTML-де олар жоқ. Әзірлеуші құралдарынан («Желі» қойындысы) деректерді әкелетін сұрауды табыңыз — көбіне бұл дайын JSON.</li>
+              <li><strong>Сыпайы парсер.</strong> Сұраулар арасындағы үзіліс, шынайы <code>User-Agent</code>, <code>robots.txt</code> пен пайдаланушы келісімінің ережелері. 2-қадамдағыдай дискідегі бет көшірмесі селекторларды іріктеп жатқанда артық сұраулардан құтқарады.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Жиі қателер</h2>
+          </div>
+          <div class="panel reveal">
+            <details>
+              <summary>ModuleNotFoundError: No module named 'bs4'</summary>
+              <p>Beautiful Soup бағдарлама іске қосылған ортаға орнатылмаған. Жобаның виртуалды ортасын қосып, <code>pip install beautifulsoup4</code> орындаңыз — импорт <code>bs4</code> деп жазылса да, соңында 4 цифры бар.</p>
+            </details>
+            <details>
+              <summary>AttributeError: 'NoneType' object has no attribute 'get_text'</summary>
+              <p><code>select_one</code> немесе <code>find</code> ештеңе таппай, <code>None</code> қайтарды. Селекторды беттің HTML-імен салыстырыңыз: класта қате, басқа тег немесе сайт беттің құрылымын өзгерткен.</p>
+            </details>
+            <details>
+              <summary>ValueError: invalid literal for int() with base 10: '4\xa0500'</summary>
+              <p>Цифрлар арасында бөлінбейтін бос орын тұр (<code>\xa0</code>, HTML-де — <code>&amp;nbsp;</code>), ал <code>replace(" ", "")</code> тек қарапайымдарын алып тастайды. Оны да алып тастаңыз: <code>.replace("\xa0", "")</code>.</p>
+            </details>
+            <details>
+              <summary>Әріптердің орнына түсініксіз «Ð» және «Ñ»</summary>
+              <p>Сервер кодтауды көрсетпеген, ал requests бетті латын әліпбиімен оқыған. Мәтінді оқу алдында оны өзіңіз көрсетіңіз: <code>response.encoding = "utf-8"</code>.</p>
+            </details>
+            <details>
+              <summary>Браузерде деректер бар, бірақ тізім бос</summary>
+              <p>Деректерді жүктелгеннен кейін JavaScript қосады, ал серверден келген HTML-де олар жоқ. 2-қадамдағы <code>catalog.html</code> файлын ашып, керекті мәтінді сол жерден іздеңіз. Ол жоқ болса, әзірлеуші құралдарындағы «Желі» қойындысынан деректері бар сұрауды іздеңіз.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Дереккөздер</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://www.crummy.com/software/BeautifulSoup/bs4/doc/" rel="noopener">Beautiful Soup құжаттамасы</a> — ағаш бойынша іздеу, селекторлар, мәтінмен жұмыс (ағылшын тілінде).</li>
+            <li><a href="https://docs.python.org/3/library/urllib.robotparser.html" rel="noopener">urllib.robotparser</a> — robots.txt ережелерін оқу (ағылшын тілінде).</li>
+            <li><a href="https://docs.python.org/3/library/csv.html" rel="noopener">csv модулі</a> — кестелерді оқу және жазу (ағылшын тілінде).</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel">
+            <div>
+              <h2 id="next-title">Әрі қарай не бар</h2>
+              <p class="lead cta-lead">Жиналған деректерді дерекқорға салып, өз сайтыңызда көрсетуге немесе өз API-іңіз арқылы беруге болады.</p>
+            </div>
+            <div class="cta-actions">
+              <a class="btn btn-primary" href="databases.html">Дерекқорлар</a> <a class="btn btn-secondary" href="fastapi.html">FastAPI-дағы API</a>
+            </div>
+          </div>
+        </div>
+      </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Сыртқы API</a></li><li><a href="parser.html">Сайт парсері</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-04">04.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note">Сурет: <a href="https://commons.wikimedia.org/wiki/File:Photograph_of_Women_Working_at_a_Bell_System_Telephone_Switchboard_(3660047829).jpg" rel="noopener">Bell System коммутаторы, АҚШ Ұлттық архиві</a>.</p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>
