@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Задачи по Python с автопроверкой: 58 заданий — PyWeb Guide</title>
-  <meta name="description" content="58 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.">
+  <title>Задачи по Python с автопроверкой: 67 заданий — PyWeb Guide</title>
+  <meta name="description" content="67 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.">
   <link rel="canonical" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/practice.html">
@@ -15,8 +15,8 @@
   <meta property="og:locale:alternate" content="kk_KZ">
   <meta property="og:locale:alternate" content="en_GB">
   <meta property="og:site_name" content="PyWeb Guide">
-  <meta property="og:title" content="Задачи по Python с автопроверкой: 58 заданий">
-  <meta property="og:description" content="58 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.">
+  <meta property="og:title" content="Задачи по Python с автопроверкой: 67 заданий">
+  <meta property="og:description" content="67 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.">
   <meta property="og:url" content="https://pywebguide.github.io/practice.html">
   <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/practice.png">
   <meta property="og:image:type" content="image/png">
@@ -58,7 +58,7 @@
      "@type": "LearningResource",
      "@id": "https://pywebguide.github.io/practice.html#resource",
      "name": "Задачи с автопроверкой",
-     "description": "58 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.",
+     "description": "67 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.",
      "url": "https://pywebguide.github.io/practice.html",
      "inLanguage": "ru",
      "educationalLevel": "Начальный",
@@ -192,7 +192,7 @@
 <p>Первая проверка загрузит Python: около 5 МБ, это занимает несколько секунд.</p>
 </div>
 <div class="progress-box reveal">
-<p class="progress-label" role="status"><span data-tasks-count>0</span> из <span data-tasks-total="58">58</span> задач решено</p>
+<p class="progress-label" role="status"><span data-tasks-count>0</span> из <span data-tasks-total="67">67</span> задач решено</p>
 <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-tasks-fill></div></div>
 </div>
 </div>
@@ -2058,6 +2058,260 @@ case('flaky()', "ok", "Функция упала два раза, третья �
 case('len(attempts)', 3)
 case('raises(down)', "ConnectionError", "Когда попытки кончились, пробросьте ошибку дальше: raise")
 case('(raises(bad), len(calls))', ("ValueError", 1), "Другие ошибки повторять не нужно — ловите только ConnectionError")</template>
+</article>
+</div>
+</section>
+<section class="section" id="data" aria-labelledby="data-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="data-title">Обработка данных</h2>
+<p>Сортировка, группировка, разбор текста и дат — этим сервер занят между запросом и ответом.</p>
+</div>
+<article class="task reveal" data-task="top" data-level="easy">
+<div class="task-head"><h3>59. Лучшие результаты</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>В словаре <code>scores</code> — имя и очки участника. Напишите <code>top(scores, n)</code>: верните имена <code>n</code> лучших по убыванию очков. При равных очках имена идут по алфавиту.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 59. Лучшие результаты">def top(scores, n):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> <code>sorted(scores)</code> перебирает ключи словаря, то есть имена.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Порядок задаёт <code>key</code>: <code>key=lambda name: (-scores[name], name)</code> — сначала очки по убыванию, потом имя.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Первые <code>n</code> элементов списка — срез <code>[:n]</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def top(scores, n):
+    return sorted(scores, key=lambda name: (-scores[name], name))[:n]</code></pre></details>
+<template data-kind="tests">S = {"Ali": 90, "Dana": 95, "Erlan": 90, "Mira": 70}
+case('top(S, 2)', ["Dana", "Ali"], "При равных очках — по алфавиту")
+case('top(S, 3)', ["Dana", "Ali", "Erlan"])
+case('top(S, 10)', ["Dana", "Ali", "Erlan", "Mira"], "Если n больше числа участников, верните всех")
+case('top({}, 3)', [])</template>
+</article>
+<article class="task reveal" data-task="chunks" data-level="easy">
+<div class="task-head"><h3>60. Порции по n</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Записи удобно отправлять в базу порциями. Напишите <code>chunks(items, size)</code>: разбейте список на части по <code>size</code> элементов, последняя часть может быть короче.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 60. Порции по n">def chunks(items, size):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> <code>range(0, len(items), size)</code> даёт начала частей: 0, size, 2·size…</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Часть — срез <code>items[i:i + size]</code>. Срез за границей списка ошибки не даёт, просто будет короче.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def chunks(items, size):
+    return [items[i:i + size] for i in range(0, len(items), size)]</code></pre></details>
+<template data-kind="tests">case('chunks([1, 2, 3, 4, 5], 2)', [[1, 2], [3, 4], [5]])
+case('chunks([1, 2, 3], 3)', [[1, 2, 3]])
+case('chunks([1, 2, 3], 5)', [[1, 2, 3]], "Если элементов меньше size — одна часть")
+case('chunks([], 4)', [], "Для пустого списка частей нет")</template>
+</article>
+<article class="task reveal" data-task="merge" data-level="easy">
+<div class="task-head"><h3>61. Настройки по умолчанию</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите <code>merge(defaults, user)</code>: верните новый словарь, где значения из <code>defaults</code> заменены значениями из <code>user</code>. Значение <code>None</code> в <code>user</code> означает «не задано» — его пропустите. Исходный <code>defaults</code> не меняйте.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 61. Настройки по умолчанию">def merge(defaults, user):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Копия словаря: <code>result = dict(defaults)</code>. Её можно менять, исходный останется прежним.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Пройдите по <code>user.items()</code> и записывайте в копию только значения, которые <code>is not None</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def merge(defaults, user):
+    result = dict(defaults)
+    for key, value in user.items():
+        if value is not None:
+            result[key] = value
+    return result</code></pre></details>
+<template data-kind="tests">D = {"theme": "light", "lang": "ru", "size": 14}
+case('merge(D, {"theme": "dark"})', {"theme": "dark", "lang": "ru", "size": 14})
+case('merge(D, {"size": None})', {"theme": "light", "lang": "ru", "size": 14}, "None значит «не задано»: такое значение пропустите")
+case('merge(D, {"zoom": 2})', {"theme": "light", "lang": "ru", "size": 14, "zoom": 2}, "Новые ключи тоже попадают в результат")
+case('(merge(D, {"lang": "kk"}), D["lang"])[1]', "ru", "Исходный словарь менять нельзя: сделайте копию dict(defaults)")</template>
+</article>
+<article class="task reveal" data-task="read_config" data-level="medium">
+<div class="task-head"><h3>62. Файл настроек</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Настройки записаны строками <code>ключ = значение</code>. Напишите <code>read_config(text)</code>: верните словарь. Пустые строки и строки, которые начинаются с <code>#</code>, пропустите; пробелы вокруг ключа и значения уберите. В значении может быть знак <code>=</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 62. Файл настроек">def read_config(text):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> <code>text.splitlines()</code> делит текст на строки. Каждую сначала очистите: <code>line.strip()</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Пропуск: <code>if not line or line.startswith("#"): continue</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> <code>line.split("=", 1)</code> делит только по первому <code>=</code>, а <code>strip()</code> убирает пробелы у каждой части.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def read_config(text):
+    config = {}
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        key, value = line.split("=", 1)
+        config[key.strip()] = value.strip()
+    return config</code></pre></details>
+<template data-kind="tests">CONF = "# настройки\nname = PyWeb\n\nport = 8000\nurl = https://example.com/?a=1\n"
+case('read_config(CONF)', {"name": "PyWeb", "port": "8000", "url": "https://example.com/?a=1"}, "Делите строку только по первому =: split(\"=\", 1)")
+case('read_config("  debug   =   on  ")', {"debug": "on"}, "Уберите пробелы вокруг ключа и значения: strip()")
+case('read_config("# debug = on")', {}, "Строки с # — комментарии, их пропускают")
+case('read_config("")', {})</template>
+</article>
+<article class="task reveal" data-task="group_titles" data-level="medium">
+<div class="task-head"><h3>63. Группы по ключу</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите <code>group_titles(items, key)</code>: из списка словарей с полем <code>title</code> соберите словарь «значение поля <code>key</code> → список названий». Названия в списках идут в исходном порядке.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 63. Группы по ключу">def group_titles(items, key):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Начните с пустого словаря <code>groups = {}</code> и пройдите по <code>items</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> <code>groups.setdefault(item[key], [])</code> вернёт список группы, а если её ещё нет — создаст пустой. К нему добавьте <code>item["title"]</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def group_titles(items, key):
+    groups = {}
+    for item in items:
+        groups.setdefault(item[key], []).append(item["title"])
+    return groups</code></pre></details>
+<template data-kind="tests">BOOKS = [
+    {"title": "Flask", "lang": "python"},
+    {"title": "React", "lang": "js"},
+    {"title": "Django", "lang": "python"},
+]
+case('group_titles(BOOKS, "lang")', {"python": ["Flask", "Django"], "js": ["React"]})
+case('list(group_titles(BOOKS, "lang"))', ["python", "js"], "Группы идут в порядке первого появления")
+case('group_titles(BOOKS, "title")', {"Flask": ["Flask"], "React": ["React"], "Django": ["Django"]}, "Поле для группировки передаётся аргументом key")
+case('group_titles([], "lang")', {})</template>
+</article>
+<article class="task reveal" data-task="status_counts" data-level="medium">
+<div class="task-head"><h3>64. Статистика по логу</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Сервер пишет в лог строки вида <code>GET /tasks 200</code>: метод, адрес и код ответа. Напишите <code>status_counts(log)</code>: верните словарь «код (число) → сколько раз встретился». Пустые строки пропустите.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 64. Статистика по логу">def status_counts(log):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Код — последнее слово строки: <code>line.split()[-1]</code>. Превратите его в число через <code>int</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Счётчик в словаре: <code>counts[code] = counts.get(code, 0) + 1</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def status_counts(log):
+    counts = {}
+    for line in log.splitlines():
+        if not line.strip():
+            continue
+        code = int(line.split()[-1])
+        counts[code] = counts.get(code, 0) + 1
+    return counts</code></pre></details>
+<template data-kind="tests">LOG = "GET / 200\nGET /tasks 200\nPOST /tasks 201\nGET /nope 404\n\nGET /tasks 200"
+case('status_counts(LOG)', {200: 3, 201: 1, 404: 1}, "Ключи — числа: int(...)")
+case('status_counts("DELETE /tasks/1 204")', {204: 1})
+case('status_counts("")', {}, "Для пустого лога — пустой словарь")</template>
+</article>
+<article class="task reveal" data-task="days_until" data-level="medium">
+<div class="task-head"><h3>65. Сколько дней до срока</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Даты пришли строками <code>ГГГГ-ММ-ДД</code>. Напишите <code>days_until(today, deadline)</code>: сколько дней осталось до срока. Если срок прошёл, число отрицательное.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Решение: 65. Сколько дней до срока">from datetime import date
+
+def days_until(today, deadline):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> <code>date.fromisoformat("2026-12-04")</code> превращает строку в дату.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Разность двух дат — промежуток времени, число дней в нём — атрибут <code>.days</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>from datetime import date
+
+def days_until(today, deadline):
+    return (date.fromisoformat(deadline) - date.fromisoformat(today)).days</code></pre></details>
+<template data-kind="tests">case('days_until("2026-12-04", "2026-12-31")', 27)
+case('days_until("2026-12-31", "2027-01-01")', 1, "Переход через год date считает сам")
+case('days_until("2026-12-04", "2026-12-01")', -3, "Если срок прошёл, число отрицательное")
+case('days_until("2028-02-28", "2028-03-01")', 2, "2028 — високосный год, в феврале 29 дней")</template>
+</article>
+<article class="task reveal" data-task="top_words" data-level="medium">
+<div class="task-head"><h3>66. Частые слова</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите <code>top_words(text, n)</code>: верните <code>n</code> самых частых слов в виде пар <code>(слово, сколько раз)</code>. Регистр не важен, знаки препинания и цифры словом не считаются. Слова с одинаковой частотой идут в порядке появления.</p>
+<textarea class="editor-area" rows="8" spellcheck="false" aria-label="Решение: 66. Частые слова">import re
+from collections import Counter
+
+def top_words(text, n):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Слова из одних букв достаёт <code>re.findall(r"[^\W\d_]+", text.lower())</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> <code>Counter(words)</code> считает повторы, а <code>.most_common(n)</code> возвращает <code>n</code> самых частых пар — при равенстве в порядке появления.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>import re
+from collections import Counter
+
+def top_words(text, n):
+    words = re.findall(r"[^\W\d_]+", text.lower())
+    return Counter(words).most_common(n)</code></pre></details>
+<template data-kind="tests">TEXT = "Python, python! Flask and Python. Flask? Django 2026"
+case('top_words(TEXT, 2)', [("python", 3), ("flask", 2)], "Регистр не важен, знаки препинания — не часть слова")
+case('top_words(TEXT, 3)', [("python", 3), ("flask", 2), ("and", 1)], "При равной частоте — в порядке появления")
+case('top_words("Ёлка ёлка", 1)', [("ёлка", 2)], "Русские буквы тоже буквы")
+case('top_words("", 3)', [])</template>
+</article>
+<article class="task reveal" data-task="flatten" data-level="hard">
+<div class="task-head"><h3>67. Вложенные списки</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p>Напишите <code>flatten(items)</code>: список, в котором могут быть списки любой глубины, превратите в плоский список значений в том же порядке.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 67. Вложенные списки">def flatten(items):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Пройдите по элементам: если элемент — список (<code>isinstance(item, list)</code>), его нужно разобрать, иначе добавить как есть.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Список внутри списка разбирает та же функция: <code>result.extend(flatten(item))</code>. Функция, которая вызывает сама себя, называется рекурсивной.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def flatten(items):
+    result = []
+    for item in items:
+        if isinstance(item, list):
+            result.extend(flatten(item))
+        else:
+            result.append(item)
+    return result</code></pre></details>
+<template data-kind="tests">case('flatten([1, [2, 3], [4, [5, [6]]]])', [1, 2, 3, 4, 5, 6])
+case('flatten([])', [])
+case('flatten([[], [[]], 7])', [7], "Пустые списки ничего не добавляют")
+case('flatten(["ab", ["cd"]])', ["ab", "cd"], "Строки не разбирайте на буквы: проверяйте isinstance(item, list)")</template>
 </article>
 </div>
 </section>

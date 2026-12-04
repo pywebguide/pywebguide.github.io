@@ -88,6 +88,14 @@ SECTIONS = [
                  "en": "Objects with their own data and methods, inheritance and wrapper functions — frameworks are built on them."},
         "tasks": ["counter", "task_str", "cart", "account", "shapes", "book", "temperature", "count_calls", "retry_deco"],
     },
+    {
+        "id": "data",
+        "title": {"ru": "Обработка данных", "kk": "Деректерді өңдеу", "en": "Working with data"},
+        "lead": {"ru": "Сортировка, группировка, разбор текста и дат — этим сервер занят между запросом и ответом.",
+                 "kk": "Сұрыптау, топтау, мәтін мен күндерді талдау — сервер сұрау мен жауап арасында осымен айналысады.",
+                 "en": "Sorting, grouping, parsing text and dates — this is what a server does between a request and a response."},
+        "tasks": ["top", "chunks", "merge", "read_config", "group_titles", "status_counts", "days_until", "top_words", "flatten"],
+    },
 ]
 
 TASKS = {
@@ -980,6 +988,152 @@ TASKS = {
                  "case('len(attempts)', 3)\n"
                  "case('raises(down)', \"ConnectionError\", \"Когда попытки кончились, пробросьте ошибку дальше: raise\")\n"
                  "case('(raises(bad), len(calls))', (\"ValueError\", 1), \"Другие ошибки повторять не нужно — ловите только ConnectionError\")",
+    },
+    "top": {
+        "level": "easy",
+        "title": {"ru": "Лучшие результаты"},
+        "text": {"ru": "В словаре <code>scores</code> — имя и очки участника. Напишите <code>top(scores, n)</code>: верните имена <code>n</code> лучших по убыванию очков. При равных очках имена идут по алфавиту."},
+        "starter": "def top(scores, n):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>sorted(scores)</code> перебирает ключи словаря, то есть имена.",
+            "Порядок задаёт <code>key</code>: <code>key=lambda name: (-scores[name], name)</code> — сначала очки по убыванию, потом имя.",
+            "Первые <code>n</code> элементов списка — срез <code>[:n]</code>.",
+        ]},
+        "solution": "def top(scores, n):\n    return sorted(scores, key=lambda name: (-scores[name], name))[:n]",
+        "tests": "S = {\"Ali\": 90, \"Dana\": 95, \"Erlan\": 90, \"Mira\": 70}\n"
+                 "case('top(S, 2)', [\"Dana\", \"Ali\"], \"При равных очках — по алфавиту\")\n"
+                 "case('top(S, 3)', [\"Dana\", \"Ali\", \"Erlan\"])\n"
+                 "case('top(S, 10)', [\"Dana\", \"Ali\", \"Erlan\", \"Mira\"], \"Если n больше числа участников, верните всех\")\n"
+                 "case('top({}, 3)', [])",
+    },
+    "chunks": {
+        "level": "easy",
+        "title": {"ru": "Порции по n"},
+        "text": {"ru": "Записи удобно отправлять в базу порциями. Напишите <code>chunks(items, size)</code>: разбейте список на части по <code>size</code> элементов, последняя часть может быть короче."},
+        "starter": "def chunks(items, size):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>range(0, len(items), size)</code> даёт начала частей: 0, size, 2·size…",
+            "Часть — срез <code>items[i:i + size]</code>. Срез за границей списка ошибки не даёт, просто будет короче.",
+        ]},
+        "solution": "def chunks(items, size):\n    return [items[i:i + size] for i in range(0, len(items), size)]",
+        "tests": "case('chunks([1, 2, 3, 4, 5], 2)', [[1, 2], [3, 4], [5]])\n"
+                 "case('chunks([1, 2, 3], 3)', [[1, 2, 3]])\n"
+                 "case('chunks([1, 2, 3], 5)', [[1, 2, 3]], \"Если элементов меньше size — одна часть\")\n"
+                 "case('chunks([], 4)', [], \"Для пустого списка частей нет\")",
+    },
+    "merge": {
+        "level": "easy",
+        "title": {"ru": "Настройки по умолчанию"},
+        "text": {"ru": "Напишите <code>merge(defaults, user)</code>: верните новый словарь, где значения из <code>defaults</code> заменены значениями из <code>user</code>. Значение <code>None</code> в <code>user</code> означает «не задано» — его пропустите. Исходный <code>defaults</code> не меняйте."},
+        "starter": "def merge(defaults, user):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Копия словаря: <code>result = dict(defaults)</code>. Её можно менять, исходный останется прежним.",
+            "Пройдите по <code>user.items()</code> и записывайте в копию только значения, которые <code>is not None</code>.",
+        ]},
+        "solution": "def merge(defaults, user):\n    result = dict(defaults)\n    for key, value in user.items():\n        if value is not None:\n            result[key] = value\n    return result",
+        "tests": "D = {\"theme\": \"light\", \"lang\": \"ru\", \"size\": 14}\n"
+                 "case('merge(D, {\"theme\": \"dark\"})', {\"theme\": \"dark\", \"lang\": \"ru\", \"size\": 14})\n"
+                 "case('merge(D, {\"size\": None})', {\"theme\": \"light\", \"lang\": \"ru\", \"size\": 14}, \"None значит «не задано»: такое значение пропустите\")\n"
+                 "case('merge(D, {\"zoom\": 2})', {\"theme\": \"light\", \"lang\": \"ru\", \"size\": 14, \"zoom\": 2}, \"Новые ключи тоже попадают в результат\")\n"
+                 "case('(merge(D, {\"lang\": \"kk\"}), D[\"lang\"])[1]', \"ru\", \"Исходный словарь менять нельзя: сделайте копию dict(defaults)\")",
+    },
+    "read_config": {
+        "level": "medium",
+        "title": {"ru": "Файл настроек"},
+        "text": {"ru": "Настройки записаны строками <code>ключ = значение</code>. Напишите <code>read_config(text)</code>: верните словарь. Пустые строки и строки, которые начинаются с <code>#</code>, пропустите; пробелы вокруг ключа и значения уберите. В значении может быть знак <code>=</code>."},
+        "starter": "def read_config(text):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>text.splitlines()</code> делит текст на строки. Каждую сначала очистите: <code>line.strip()</code>.",
+            "Пропуск: <code>if not line or line.startswith(\"#\"): continue</code>.",
+            "<code>line.split(\"=\", 1)</code> делит только по первому <code>=</code>, а <code>strip()</code> убирает пробелы у каждой части.",
+        ]},
+        "solution": "def read_config(text):\n    config = {}\n    for line in text.splitlines():\n        line = line.strip()\n        if not line or line.startswith(\"#\"):\n            continue\n        key, value = line.split(\"=\", 1)\n        config[key.strip()] = value.strip()\n    return config",
+        "tests": "CONF = \"# настройки\\nname = PyWeb\\n\\nport = 8000\\nurl = https://example.com/?a=1\\n\"\n"
+                 "case('read_config(CONF)', {\"name\": \"PyWeb\", \"port\": \"8000\", \"url\": \"https://example.com/?a=1\"}, \"Делите строку только по первому =: split(\\\"=\\\", 1)\")\n"
+                 "case('read_config(\"  debug   =   on  \")', {\"debug\": \"on\"}, \"Уберите пробелы вокруг ключа и значения: strip()\")\n"
+                 "case('read_config(\"# debug = on\")', {}, \"Строки с # — комментарии, их пропускают\")\n"
+                 "case('read_config(\"\")', {})",
+    },
+    "group_titles": {
+        "level": "medium",
+        "title": {"ru": "Группы по ключу"},
+        "text": {"ru": "Напишите <code>group_titles(items, key)</code>: из списка словарей с полем <code>title</code> соберите словарь «значение поля <code>key</code> → список названий». Названия в списках идут в исходном порядке."},
+        "starter": "def group_titles(items, key):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Начните с пустого словаря <code>groups = {}</code> и пройдите по <code>items</code>.",
+            "<code>groups.setdefault(item[key], [])</code> вернёт список группы, а если её ещё нет — создаст пустой. К нему добавьте <code>item[\"title\"]</code>.",
+        ]},
+        "solution": "def group_titles(items, key):\n    groups = {}\n    for item in items:\n        groups.setdefault(item[key], []).append(item[\"title\"])\n    return groups",
+        "tests": "BOOKS = [\n"
+                 "    {\"title\": \"Flask\", \"lang\": \"python\"},\n"
+                 "    {\"title\": \"React\", \"lang\": \"js\"},\n"
+                 "    {\"title\": \"Django\", \"lang\": \"python\"},\n"
+                 "]\n"
+                 "case('group_titles(BOOKS, \"lang\")', {\"python\": [\"Flask\", \"Django\"], \"js\": [\"React\"]})\n"
+                 "case('list(group_titles(BOOKS, \"lang\"))', [\"python\", \"js\"], \"Группы идут в порядке первого появления\")\n"
+                 "case('group_titles(BOOKS, \"title\")', {\"Flask\": [\"Flask\"], \"React\": [\"React\"], \"Django\": [\"Django\"]}, \"Поле для группировки передаётся аргументом key\")\n"
+                 "case('group_titles([], \"lang\")', {})",
+    },
+    "status_counts": {
+        "level": "medium",
+        "title": {"ru": "Статистика по логу"},
+        "text": {"ru": "Сервер пишет в лог строки вида <code>GET /tasks 200</code>: метод, адрес и код ответа. Напишите <code>status_counts(log)</code>: верните словарь «код (число) → сколько раз встретился». Пустые строки пропустите."},
+        "starter": "def status_counts(log):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Код — последнее слово строки: <code>line.split()[-1]</code>. Превратите его в число через <code>int</code>.",
+            "Счётчик в словаре: <code>counts[code] = counts.get(code, 0) + 1</code>.",
+        ]},
+        "solution": "def status_counts(log):\n    counts = {}\n    for line in log.splitlines():\n        if not line.strip():\n            continue\n        code = int(line.split()[-1])\n        counts[code] = counts.get(code, 0) + 1\n    return counts",
+        "tests": "LOG = \"GET / 200\\nGET /tasks 200\\nPOST /tasks 201\\nGET /nope 404\\n\\nGET /tasks 200\"\n"
+                 "case('status_counts(LOG)', {200: 3, 201: 1, 404: 1}, \"Ключи — числа: int(...)\")\n"
+                 "case('status_counts(\"DELETE /tasks/1 204\")', {204: 1})\n"
+                 "case('status_counts(\"\")', {}, \"Для пустого лога — пустой словарь\")",
+    },
+    "days_until": {
+        "level": "medium",
+        "title": {"ru": "Сколько дней до срока"},
+        "text": {"ru": "Даты пришли строками <code>ГГГГ-ММ-ДД</code>. Напишите <code>days_until(today, deadline)</code>: сколько дней осталось до срока. Если срок прошёл, число отрицательное."},
+        "starter": "from datetime import date\n\ndef days_until(today, deadline):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>date.fromisoformat(\"2026-12-04\")</code> превращает строку в дату.",
+            "Разность двух дат — промежуток времени, число дней в нём — атрибут <code>.days</code>.",
+        ]},
+        "solution": "from datetime import date\n\ndef days_until(today, deadline):\n    return (date.fromisoformat(deadline) - date.fromisoformat(today)).days",
+        "tests": "case('days_until(\"2026-12-04\", \"2026-12-31\")', 27)\n"
+                 "case('days_until(\"2026-12-31\", \"2027-01-01\")', 1, \"Переход через год date считает сам\")\n"
+                 "case('days_until(\"2026-12-04\", \"2026-12-01\")', -3, \"Если срок прошёл, число отрицательное\")\n"
+                 "case('days_until(\"2028-02-28\", \"2028-03-01\")', 2, \"2028 — високосный год, в феврале 29 дней\")",
+    },
+    "top_words": {
+        "level": "medium",
+        "title": {"ru": "Частые слова"},
+        "text": {"ru": "Напишите <code>top_words(text, n)</code>: верните <code>n</code> самых частых слов в виде пар <code>(слово, сколько раз)</code>. Регистр не важен, знаки препинания и цифры словом не считаются. Слова с одинаковой частотой идут в порядке появления."},
+        "starter": "import re\nfrom collections import Counter\n\ndef top_words(text, n):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Слова из одних букв достаёт <code>re.findall(r\"[^\\W\\d_]+\", text.lower())</code>.",
+            "<code>Counter(words)</code> считает повторы, а <code>.most_common(n)</code> возвращает <code>n</code> самых частых пар — при равенстве в порядке появления.",
+        ]},
+        "solution": "import re\nfrom collections import Counter\n\ndef top_words(text, n):\n    words = re.findall(r\"[^\\W\\d_]+\", text.lower())\n    return Counter(words).most_common(n)",
+        "tests": "TEXT = \"Python, python! Flask and Python. Flask? Django 2026\"\n"
+                 "case('top_words(TEXT, 2)', [(\"python\", 3), (\"flask\", 2)], \"Регистр не важен, знаки препинания — не часть слова\")\n"
+                 "case('top_words(TEXT, 3)', [(\"python\", 3), (\"flask\", 2), (\"and\", 1)], \"При равной частоте — в порядке появления\")\n"
+                 "case('top_words(\"Ёлка ёлка\", 1)', [(\"ёлка\", 2)], \"Русские буквы тоже буквы\")\n"
+                 "case('top_words(\"\", 3)', [])",
+    },
+    "flatten": {
+        "level": "hard",
+        "title": {"ru": "Вложенные списки"},
+        "text": {"ru": "Напишите <code>flatten(items)</code>: список, в котором могут быть списки любой глубины, превратите в плоский список значений в том же порядке."},
+        "starter": "def flatten(items):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Пройдите по элементам: если элемент — список (<code>isinstance(item, list)</code>), его нужно разобрать, иначе добавить как есть.",
+            "Список внутри списка разбирает та же функция: <code>result.extend(flatten(item))</code>. Функция, которая вызывает сама себя, называется рекурсивной.",
+        ]},
+        "solution": "def flatten(items):\n    result = []\n    for item in items:\n        if isinstance(item, list):\n            result.extend(flatten(item))\n        else:\n            result.append(item)\n    return result",
+        "tests": "case('flatten([1, [2, 3], [4, [5, [6]]]])', [1, 2, 3, 4, 5, 6])\n"
+                 "case('flatten([])', [])\n"
+                 "case('flatten([[], [[]], 7])', [7], \"Пустые списки ничего не добавляют\")\n"
+                 "case('flatten([\"ab\", [\"cd\"]])', [\"ab\", \"cd\"], \"Строки не разбирайте на буквы: проверяйте isinstance(item, list)\")",
     },
 }
 

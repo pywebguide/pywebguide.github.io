@@ -491,6 +491,80 @@
      "<code>wrapper</code> ішінде <code>for attempt in range(times):</code> циклі, оның ішінде <code>try: return func(*args, **kwargs)</code> және <code>except ConnectionError</code>.",
      "Соңғы әрекетте қатені жұтпаңыз: <code>if attempt == times - 1: raise</code>."
     ]
+   },
+   "top": {
+    "title": "Үздік нәтижелер",
+    "text": "<code>scores</code> сөздігінде — қатысушының аты мен ұпайы. <code>top(scores, n)</code> функциясын жазыңыз: ұпай кемуі бойынша <code>n</code> үздік қатысушының атын қайтарыңыз. Ұпайлар тең болса, аттар әліпби бойынша жүреді.",
+    "hints": [
+     "<code>sorted(scores)</code> сөздіктің кілттерін, яғни аттарды аралайды.",
+     "Ретті <code>key</code> береді: <code>key=lambda name: (-scores[name], name)</code> — алдымен ұпай кемуі бойынша, содан кейін аты.",
+     "Тізімнің алғашқы <code>n</code> элементі — <code>[:n]</code> кесіндісі."
+    ]
+   },
+   "chunks": {
+    "title": "n-нен бөліктер",
+    "text": "Жазбаларды дерекқорға бөліктермен жіберген ыңғайлы. <code>chunks(items, size)</code> функциясын жазыңыз: тізімді <code>size</code> элементтен тұратын бөліктерге бөліңіз, соңғы бөлік қысқарақ болуы мүмкін.",
+    "hints": [
+     "<code>range(0, len(items), size)</code> бөліктердің басын береді: 0, size, 2·size…",
+     "Бөлік — <code>items[i:i + size]</code> кесіндісі. Тізім шегінен шыққан кесінді қате бермейді, жай қысқарақ болады."
+    ]
+   },
+   "merge": {
+    "title": "Әдепкі баптаулар",
+    "text": "<code>merge(defaults, user)</code> функциясын жазыңыз: <code>defaults</code> мәндері <code>user</code> мәндерімен алмастырылған жаңа сөздік қайтарыңыз. <code>user</code> ішіндегі <code>None</code> мәні «берілмеген» дегенді білдіреді — оны өткізіп жіберіңіз. Бастапқы <code>defaults</code> сөздігін өзгертпеңіз.",
+    "hints": [
+     "Сөздік көшірмесі: <code>result = dict(defaults)</code>. Оны өзгертуге болады, бастапқысы сол күйінде қалады.",
+     "<code>user.items()</code> бойынша өтіп, көшірмеге тек <code>is not None</code> мәндерді жазыңыз."
+    ]
+   },
+   "read_config": {
+    "title": "Баптаулар файлы",
+    "text": "Баптаулар <code>кілт = мән</code> жолдарымен жазылған. <code>read_config(text)</code> функциясын жазыңыз: сөздік қайтарыңыз. Бос жолдарды және <code>#</code> белгісінен басталатын жолдарды өткізіп жіберіңіз; кілт пен мәннің айналасындағы бос орындарды алып тастаңыз. Мәнде <code>=</code> белгісі болуы мүмкін.",
+    "hints": [
+     "<code>text.splitlines()</code> мәтінді жолдарға бөледі. Әрқайсысын алдымен тазалаңыз: <code>line.strip()</code>.",
+     "Өткізіп жіберу: <code>if not line or line.startswith(\"#\"): continue</code>.",
+     "<code>line.split(\"=\", 1)</code> тек бірінші <code>=</code> бойынша бөледі, ал <code>strip()</code> әр бөліктің бос орындарын алып тастайды."
+    ]
+   },
+   "group_titles": {
+    "title": "Кілт бойынша топтар",
+    "text": "<code>group_titles(items, key)</code> функциясын жазыңыз: <code>title</code> өрісі бар сөздіктер тізімінен «<code>key</code> өрісінің мәні → атаулар тізімі» сөздігін жинаңыз. Тізімдердегі атаулар бастапқы ретімен жүреді.",
+    "hints": [
+     "Бос <code>groups = {}</code> сөздігінен бастап, <code>items</code> бойынша өтіңіз.",
+     "<code>groups.setdefault(item[key], [])</code> топ тізімін қайтарады, ал топ әлі жоқ болса — бос тізім жасайды. Оған <code>item[\"title\"]</code> қосыңыз."
+    ]
+   },
+   "status_counts": {
+    "title": "Лог бойынша статистика",
+    "text": "Сервер логқа <code>GET /tasks 200</code> түріндегі жолдарды жазады: әдіс, мекенжай және жауап коды. <code>status_counts(log)</code> функциясын жазыңыз: «код (сан) → неше рет кездесті» сөздігін қайтарыңыз. Бос жолдарды өткізіп жіберіңіз.",
+    "hints": [
+     "Код — жолдың соңғы сөзі: <code>line.split()[-1]</code>. Оны <code>int</code> арқылы санға айналдырыңыз.",
+     "Сөздіктегі санауыш: <code>counts[code] = counts.get(code, 0) + 1</code>."
+    ]
+   },
+   "days_until": {
+    "title": "Мерзімге дейін неше күн",
+    "text": "Күндер <code>ЖЖЖЖ-АА-КК</code> жолдарымен келді. <code>days_until(today, deadline)</code> функциясын жазыңыз: мерзімге дейін неше күн қалды. Мерзім өтіп кетсе, сан теріс болады.",
+    "hints": [
+     "<code>date.fromisoformat(\"2026-12-04\")</code> жолды күнге айналдырады.",
+     "Екі күннің айырмасы — уақыт аралығы, ондағы күндер саны — <code>.days</code> атрибуты."
+    ]
+   },
+   "top_words": {
+    "title": "Жиі сөздер",
+    "text": "<code>top_words(text, n)</code> функциясын жазыңыз: ең жиі кездесетін <code>n</code> сөзді <code>(сөз, неше рет)</code> жұптары түрінде қайтарыңыз. Регистр маңызды емес, тыныс белгілері мен цифрлар сөз саналмайды. Жиілігі бірдей сөздер пайда болу ретімен жүреді.",
+    "hints": [
+     "Тек әріптерден тұратын сөздерді <code>re.findall(r\"[^\\W\\d_]+\", text.lower())</code> алады.",
+     "<code>Counter(words)</code> қайталауларды санайды, ал <code>.most_common(n)</code> ең жиі <code>n</code> жұпты қайтарады — тең болса, пайда болу ретімен."
+    ]
+   },
+   "flatten": {
+    "title": "Кірістірілген тізімдер",
+    "text": "<code>flatten(items)</code> функциясын жазыңыз: ішінде кез келген тереңдіктегі тізімдер болуы мүмкін тізімді сол ретпен мәндердің жалпақ тізіміне айналдырыңыз.",
+    "hints": [
+     "Элементтер бойынша өтіңіз: элемент тізім болса (<code>isinstance(item, list)</code>), оны ашу керек, әйтпесе сол күйінде қосыңыз.",
+     "Тізім ішіндегі тізімді сол функция ашады: <code>result.extend(flatten(item))</code>. Өзін-өзі шақыратын функция рекурсивті деп аталады."
+    ]
    }
   },
   "code": [
@@ -1001,6 +1075,106 @@
    [
     "\"Другие ошибки повторять не нужно — ловите только ConnectionError\"",
     "\"Басқа қателерді қайталаудың керегі жоқ — тек ConnectionError ұстаңыз\""
+   ],
+   [
+    "\"При равных очках — по алфавиту\"",
+    "\"Ұпайлар тең болса — әліпби бойынша\""
+   ],
+   [
+    "\"Если n больше числа участников, верните всех\"",
+    "\"n қатысушылар санынан көп болса, бәрін қайтарыңыз\""
+   ],
+   [
+    "\"Если элементов меньше size — одна часть\"",
+    "\"Элементтер size-тан аз болса — бір бөлік\""
+   ],
+   [
+    "\"Для пустого списка частей нет\"",
+    "\"Бос тізімде бөліктер жоқ\""
+   ],
+   [
+    "\"None значит «не задано»: такое значение пропустите\"",
+    "\"None «берілмеген» дегенді білдіреді: мұндай мәнді өткізіп жіберіңіз\""
+   ],
+   [
+    "\"Новые ключи тоже попадают в результат\"",
+    "\"Жаңа кілттер де нәтижеге кіреді\""
+   ],
+   [
+    "\"Исходный словарь менять нельзя: сделайте копию dict(defaults)\"",
+    "\"Бастапқы сөздікті өзгертуге болмайды: dict(defaults) арқылы көшірме жасаңыз\""
+   ],
+   [
+    "# настройки",
+    "# баптаулар"
+   ],
+   [
+    "\"Делите строку только по первому =: split(\\\"=\\\", 1)\"",
+    "\"Жолды тек бірінші = белгісі бойынша бөліңіз: split(\\\"=\\\", 1)\""
+   ],
+   [
+    "\"Уберите пробелы вокруг ключа и значения: strip()\"",
+    "\"Кілт пен мәннің айналасындағы бос орындарды алып тастаңыз: strip()\""
+   ],
+   [
+    "\"Строки с # — комментарии, их пропускают\"",
+    "\"# белгісі бар жолдар — түсініктемелер, оларды өткізіп жібереді\""
+   ],
+   [
+    "\"Группы идут в порядке первого появления\"",
+    "\"Топтар алғаш пайда болу ретімен жүреді\""
+   ],
+   [
+    "\"Поле для группировки передаётся аргументом key\"",
+    "\"Топтау өрісі key аргументімен беріледі\""
+   ],
+   [
+    "\"Ключи — числа: int(...)\"",
+    "\"Кілттер — сандар: int(...)\""
+   ],
+   [
+    "\"Для пустого лога — пустой словарь\"",
+    "\"Бос лог үшін — бос сөздік\""
+   ],
+   [
+    "\"Переход через год date считает сам\"",
+    "\"Жыл ауысуын date өзі есептейді\""
+   ],
+   [
+    "\"Если срок прошёл, число отрицательное\"",
+    "\"Мерзім өтіп кетсе, сан теріс болады\""
+   ],
+   [
+    "\"2028 — високосный год, в феврале 29 дней\"",
+    "\"2028 — кібісе жыл, ақпанда 29 күн\""
+   ],
+   [
+    "\"Регистр не важен, знаки препинания — не часть слова\"",
+    "\"Регистр маңызды емес, тыныс белгілері сөздің бөлігі емес\""
+   ],
+   [
+    "\"При равной частоте — в порядке появления\"",
+    "\"Жиілігі тең болса — пайда болу ретімен\""
+   ],
+   [
+    "\"Ёлка ёлка\"",
+    "\"Әке әке\""
+   ],
+   [
+    "(\"ёлка\", 2)",
+    "(\"әке\", 2)"
+   ],
+   [
+    "\"Русские буквы тоже буквы\"",
+    "\"Қазақ әріптері де әріп\""
+   ],
+   [
+    "\"Пустые списки ничего не добавляют\"",
+    "\"Бос тізімдер ештеңе қоспайды\""
+   ],
+   [
+    "\"Строки не разбирайте на буквы: проверяйте isinstance(item, list)\"",
+    "\"Жолдарды әріптерге бөлмеңіз: isinstance(item, list) тексеріңіз\""
    ]
   ]
  },
@@ -1495,6 +1669,80 @@
      "A decorator with a parameter is three nested functions: <code>retry(times)</code> returns <code>decorator(func)</code>, which returns <code>wrapper(*args, **kwargs)</code>.",
      "In <code>wrapper</code> a <code>for attempt in range(times):</code> loop, inside it <code>try: return func(*args, **kwargs)</code> and <code>except ConnectionError</code>.",
      "Do not swallow the error on the last attempt: <code>if attempt == times - 1: raise</code>."
+    ]
+   },
+   "top": {
+    "title": "The best results",
+    "text": "The <code>scores</code> dictionary holds a player’s name and points. Write <code>top(scores, n)</code>: return the names of the <code>n</code> best players in descending order of points. With equal points, names go in alphabetical order.",
+    "hints": [
+     "<code>sorted(scores)</code> goes through the dictionary’s keys, that is, the names.",
+     "<code>key</code> sets the order: <code>key=lambda name: (-scores[name], name)</code> — points descending first, then the name.",
+     "The first <code>n</code> items of a list are the slice <code>[:n]</code>."
+    ]
+   },
+   "chunks": {
+    "title": "Batches of n",
+    "text": "Records are handy to send to a database in batches. Write <code>chunks(items, size)</code>: split a list into parts of <code>size</code> items; the last part may be shorter.",
+    "hints": [
+     "<code>range(0, len(items), size)</code> gives the starts of the parts: 0, size, 2·size…",
+     "A part is the slice <code>items[i:i + size]</code>. A slice past the end of the list does not raise an error, it is simply shorter."
+    ]
+   },
+   "merge": {
+    "title": "Default settings",
+    "text": "Write <code>merge(defaults, user)</code>: return a new dictionary where the values from <code>defaults</code> are replaced by the values from <code>user</code>. A <code>None</code> value in <code>user</code> means “not set” — skip it. Do not change the original <code>defaults</code>.",
+    "hints": [
+     "A copy of a dictionary: <code>result = dict(defaults)</code>. You can change it, and the original stays the same.",
+     "Go through <code>user.items()</code> and write into the copy only the values that are <code>is not None</code>."
+    ]
+   },
+   "read_config": {
+    "title": "A settings file",
+    "text": "Settings are written as <code>key = value</code> lines. Write <code>read_config(text)</code>: return a dictionary. Skip empty lines and lines that start with <code>#</code>; remove the spaces around the key and the value. A value may contain an <code>=</code> sign.",
+    "hints": [
+     "<code>text.splitlines()</code> splits the text into lines. Clean each one first: <code>line.strip()</code>.",
+     "Skipping: <code>if not line or line.startswith(\"#\"): continue</code>.",
+     "<code>line.split(\"=\", 1)</code> splits only at the first <code>=</code>, and <code>strip()</code> removes the spaces from each part."
+    ]
+   },
+   "group_titles": {
+    "title": "Groups by key",
+    "text": "Write <code>group_titles(items, key)</code>: from a list of dictionaries with a <code>title</code> field, build a dictionary “value of the <code>key</code> field → list of titles”. The titles in the lists keep their original order.",
+    "hints": [
+     "Start with an empty dictionary <code>groups = {}</code> and go through <code>items</code>.",
+     "<code>groups.setdefault(item[key], [])</code> returns the group’s list and creates an empty one if there is no group yet. Append <code>item[\"title\"]</code> to it."
+    ]
+   },
+   "status_counts": {
+    "title": "Log statistics",
+    "text": "A server writes lines like <code>GET /tasks 200</code> to its log: the method, the address and the response code. Write <code>status_counts(log)</code>: return a dictionary “code (a number) → how many times it appears”. Skip empty lines.",
+    "hints": [
+     "The code is the last word of the line: <code>line.split()[-1]</code>. Turn it into a number with <code>int</code>.",
+     "A counter in a dictionary: <code>counts[code] = counts.get(code, 0) + 1</code>."
+    ]
+   },
+   "days_until": {
+    "title": "Days until the deadline",
+    "text": "Dates came as <code>YYYY-MM-DD</code> strings. Write <code>days_until(today, deadline)</code>: how many days are left until the deadline. If the deadline has passed, the number is negative.",
+    "hints": [
+     "<code>date.fromisoformat(\"2026-12-04\")</code> turns a string into a date.",
+     "The difference of two dates is a time span, and the number of days in it is the <code>.days</code> attribute."
+    ]
+   },
+   "top_words": {
+    "title": "Frequent words",
+    "text": "Write <code>top_words(text, n)</code>: return the <code>n</code> most frequent words as <code>(word, count)</code> pairs. Case does not matter, punctuation and digits do not count as words. Words with the same frequency go in the order they appear.",
+    "hints": [
+     "<code>re.findall(r\"[^\\W\\d_]+\", text.lower())</code> gets the words made only of letters.",
+     "<code>Counter(words)</code> counts repeats, and <code>.most_common(n)</code> returns the <code>n</code> most frequent pairs — in order of appearance when equal."
+    ]
+   },
+   "flatten": {
+    "title": "Nested lists",
+    "text": "Write <code>flatten(items)</code>: turn a list that may hold lists of any depth into a flat list of values in the same order.",
+    "hints": [
+     "Go through the items: if an item is a list (<code>isinstance(item, list)</code>), it has to be unpacked, otherwise add it as it is.",
+     "The same function unpacks a list inside a list: <code>result.extend(flatten(item))</code>. A function that calls itself is called recursive."
     ]
    }
   },
@@ -2038,6 +2286,106 @@
    [
     "\"Другие ошибки повторять не нужно — ловите только ConnectionError\"",
     "\"Other errors should not be retried — catch only ConnectionError\""
+   ],
+   [
+    "\"При равных очках — по алфавиту\"",
+    "\"Equal points — alphabetical order\""
+   ],
+   [
+    "\"Если n больше числа участников, верните всех\"",
+    "\"If n is larger than the number of players, return everyone\""
+   ],
+   [
+    "\"Если элементов меньше size — одна часть\"",
+    "\"If there are fewer items than size — one part\""
+   ],
+   [
+    "\"Для пустого списка частей нет\"",
+    "\"An empty list has no parts\""
+   ],
+   [
+    "\"None значит «не задано»: такое значение пропустите\"",
+    "\"None means “not set”: skip such a value\""
+   ],
+   [
+    "\"Новые ключи тоже попадают в результат\"",
+    "\"New keys also go into the result\""
+   ],
+   [
+    "\"Исходный словарь менять нельзя: сделайте копию dict(defaults)\"",
+    "\"The original dictionary must not change: make a copy with dict(defaults)\""
+   ],
+   [
+    "# настройки",
+    "# settings"
+   ],
+   [
+    "\"Делите строку только по первому =: split(\\\"=\\\", 1)\"",
+    "\"Split the line only at the first =: split(\\\"=\\\", 1)\""
+   ],
+   [
+    "\"Уберите пробелы вокруг ключа и значения: strip()\"",
+    "\"Remove the spaces around the key and the value: strip()\""
+   ],
+   [
+    "\"Строки с # — комментарии, их пропускают\"",
+    "\"Lines with # are comments, they are skipped\""
+   ],
+   [
+    "\"Группы идут в порядке первого появления\"",
+    "\"Groups go in the order they first appear\""
+   ],
+   [
+    "\"Поле для группировки передаётся аргументом key\"",
+    "\"The field to group by is passed as the key argument\""
+   ],
+   [
+    "\"Ключи — числа: int(...)\"",
+    "\"The keys are numbers: int(...)\""
+   ],
+   [
+    "\"Для пустого лога — пустой словарь\"",
+    "\"An empty log gives an empty dictionary\""
+   ],
+   [
+    "\"Переход через год date считает сам\"",
+    "\"date handles the change of year by itself\""
+   ],
+   [
+    "\"Если срок прошёл, число отрицательное\"",
+    "\"If the deadline has passed, the number is negative\""
+   ],
+   [
+    "\"2028 — високосный год, в феврале 29 дней\"",
+    "\"2028 is a leap year, February has 29 days\""
+   ],
+   [
+    "\"Регистр не важен, знаки препинания — не часть слова\"",
+    "\"Case does not matter, punctuation is not part of a word\""
+   ],
+   [
+    "\"При равной частоте — в порядке появления\"",
+    "\"Equal frequency — in the order of appearance\""
+   ],
+   [
+    "\"Ёлка ёлка\"",
+    "\"Café café\""
+   ],
+   [
+    "(\"ёлка\", 2)",
+    "(\"café\", 2)"
+   ],
+   [
+    "\"Русские буквы тоже буквы\"",
+    "\"Letters with accents are letters too\""
+   ],
+   [
+    "\"Пустые списки ничего не добавляют\"",
+    "\"Empty lists add nothing\""
+   ],
+   [
+    "\"Строки не разбирайте на буквы: проверяйте isinstance(item, list)\"",
+    "\"Do not split strings into letters: check isinstance(item, list)\""
    ]
   ]
  }
