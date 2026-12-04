@@ -31,6 +31,7 @@ UI = {
     "hints": {"ru": "Подсказки", "kk": "Кеңестер", "en": "Hints"},
     "answer": {"ru": "Решение", "kk": "Шешім", "en": "Solution"},
     "level": {"ru": "Уровень", "kk": "Деңгейі", "en": "Level"},
+    "sections": {"ru": "Разделы задач", "kk": "Есеп бөлімдері", "en": "Exercise sections"},
 }
 
 SECTIONS = [
@@ -1191,14 +1192,16 @@ def task_html(slug, number, lang):
 
 
 def build(lang):
-    out = []
+    # Навигация по разделам: задач много, к нужной теме переходят одним нажатием
+    links = "\n".join(f'<a href="#{section["id"]}">{pick(section["title"], lang)} ({len(section["tasks"])})</a>' for section in SECTIONS)
+    out = [f'<div class="container"><nav class="page-toc" aria-label="{pick(UI["sections"], lang)}">\n{links}\n</nav></div>']
     number = 0
     for section in SECTIONS:
         articles = []
         for slug in section["tasks"]:
             number += 1
             articles.append(task_html(slug, number, lang))
-        out.append(f'''<section class="section" id="{section["id"]}" aria-labelledby="{section["id"]}-title">
+        out.append(f'''<section class="section task-section" id="{section["id"]}" aria-labelledby="{section["id"]}-title">
 <div class="container">
 <div class="section-head reveal">
 <h2 id="{section["id"]}-title">{pick(section["title"], lang)}</h2>
