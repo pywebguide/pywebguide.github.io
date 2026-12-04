@@ -1414,6 +1414,80 @@
      "<code>lambda</code> <code>i</code> мәнін емес, айнымалының өзін есте сақтайды. Функциялар цикл біткен соң шақырылады, ол кезде <code>i</code> 3-ке тең.",
      "Әдепкі мән бірден есептеледі: <code>lambda x, i=i: x * i</code> ағымдағы <code>i</code> мәнін сақтайды."
     ]
+   },
+   "hint_vat": {
+    "title": "Функцияның түрлерін жазыңыз",
+    "text": "<code>add_vat</code> функциясы жұмыс істеп тұр. Оған аннотациялар қосыңыз: <code>price</code> бағасы мен <code>rate</code> мөлшерлемесі — бөлшек сандар (<code>float</code>), нәтиже де <code>float</code>. Мөлшерлеменің әдепкі мәнін қалдырыңыз.",
+    "hints": [
+     "Параметр түрін қос нүктеден кейін жазады: <code>price: float</code>. Әдепкі мәні бар түр: <code>rate: float = 0.12</code>.",
+     "Нәтиже түрі — жолдың соңындағы қос нүктенің алдында, нұсқардан кейін: <code>) -&gt; float:</code>."
+    ]
+   },
+   "hint_none": {
+    "title": "Мекенжай немесе None",
+    "text": "<code>find_email(users, name)</code> функциясын жазыңыз: <code>users</code> — «есім → пошта мекенжайы» сөздігі. Мекенжайды немесе мұндай есім жоқ болса, <code>None</code> қайтарыңыз. Түрлерін жазыңыз: <code>users</code> — <code>dict[str, str]</code>, <code>name</code> — <code>str</code>, нәтиже — <code>str | None</code>.",
+    "hints": [
+     "<code>users.get(name)</code> мәнді немесе кілт жоқ болса, <code>None</code> қайтарады.",
+     "Функцияның толық тақырыбы: <code>def find_email(users: dict[str, str], name: str) -&gt; str | None:</code>."
+    ]
+   },
+   "dc_product": {
+    "title": "Тауар dataclass ретінде",
+    "text": "<code>Product</code> класын <code>@dataclass</code> арқылы сипаттаңыз: өрістері <code>title: str</code>, <code>price: float</code> және әдепкі мәні 1 болатын <code>quantity: int</code>. Әдістер жазудың қажеті жоқ: <code>__init__</code>, шығыс пен салыстыруды dataclass өзі жасайды.",
+    "hints": [
+     "Өрістерді класс денесінде аннотациялары бар айнымалылар ретінде жазады: <code>title: str</code>.",
+     "Әдепкі мән: <code>quantity: int = 1</code>. Әдепкі мәні бар өрістер онсыз өрістерден кейін тұрады."
+    ]
+   },
+   "dc_cart": {
+    "title": "Себет қосындысы",
+    "text": "<code>Line</code> dataclass-ына <code>total(self) -&gt; float</code> әдісін қосыңыз: санына көбейтілген баға. Содан кейін <code>cart_total(lines: list[Line]) -&gt; float</code> жазыңыз: себеттің барлық жолдарының екі таңбаға дейін дөңгелектелген қосындысы.",
+    "hints": [
+     "dataclass-тағы әдіс қарапайым кластағыдай жазылады: <code>def total(self) -&gt; float:</code> және ішінде <code>self.price * self.quantity</code>.",
+     "Тізім бойынша қосындыны <code>sum(line.total() for line in lines)</code> береді, дөңгелектеу — <code>round(..., 2)</code>."
+    ]
+   },
+   "dc_playlist": {
+    "title": "Әр ойнату тізімінің өз тізімі",
+    "text": "<code>Playlist</code> класы тіпті жасалмайды: Python <code>ValueError: mutable default … use default_factory</code> деп жазады. Әр ойнату тізімінің өз бос тізімі болуы үшін <code>songs</code> өрісін түзетіңіз және әнді соңына қосатын <code>add(self, song: str) -&gt; None</code> әдісін қосыңыз.",
+    "hints": [
+     "Өзгермелі әдепкі мәнді функция арқылы береді: <code>field(default_factory=list)</code>. <code>field</code> <code>dataclasses</code> модулінен импортталады.",
+     "<code>add</code> әдісі жай ғана <code>self.songs.append(song)</code> шақырады."
+    ]
+   },
+   "dc_version": {
+    "title": "Дұрыс салыстырылатын нұсқалар",
+    "text": "Жолдар әріп бойынша салыстырылады, сондықтан <code>\"1.10.0\" &lt; \"1.9.0\"</code>. Өрістері <code>major</code>, <code>minor</code>, <code>patch</code> (бәрі <code>int</code>) болатын және <code>&lt;</code>, <code>&gt;</code> арқылы салыстырыла алатын <code>Version</code> dataclass-ын сипаттаңыз. <code>\"1.10.2\"</code> жолынан нұсқа жасайтын <code>parse(text)</code> класс әдісін және оны қайтадан жолға айналдыратын <code>__str__</code> қосыңыз.",
+    "hints": [
+     "<code>@dataclass(order=True)</code> <code>&lt;</code>, <code>&gt;</code> салыстыруларын қосады: өрістер кортеж сияқты ретімен салыстырылады.",
+     "Класс әдісі: <code>@classmethod</code> және <code>def parse(cls, text: str) -&gt; \"Version\":</code>. Ішінде — <code>cls(*map(int, text.split(\".\")))</code>.",
+     "<code>__str__</code> жолды құрастырады: <code>f\"{self.major}.{self.minor}.{self.patch}\"</code>."
+    ]
+   },
+   "dc_validate": {
+    "title": "__post_init__ ішінде өрістерді тексеру",
+    "text": "dataclass деректерді өзі тексермейді. <code>Product</code> класына <code>__post_init__</code> әдісін қосыңыз: ол <code>__init__</code> кейін бірден шақырылады. Ол атаудың шеттеріндегі бос орындарды алып тастасын, атау бос болса, <code>ValueError(\"title is empty\")</code>, баға нөлден кіші болса, <code>ValueError(\"price is negative\")</code> лақтырсын.",
+    "hints": [
+     "<code>def __post_init__(self) -&gt; None:</code> — ішінде <code>self.title</code> мен <code>self.price</code> қолжетімді.",
+     "Алдымен <code>self.title = self.title.strip()</code>, содан кейін <code>if not self.title:</code> тексеруі."
+    ]
+   },
+   "dc_frozen": {
+    "title": "Өзгермейтін нүкте",
+    "text": "Қазір <code>moved</code> әдісі нүктенің өзін өзгертеді, бұл оны бір жерде сақтап қойған кодты бұзады. <code>Point</code> класын өзгермейтін етіңіз: <code>p.x = 5</code> меншіктеуі қате лақтыруы керек. Ал <code>moved(dx, dy)</code> жаңа нүкте қайтарсын. Оның үстіне өзгермейтін нүктелерді жиынға салуға болады.",
+    "hints": [
+     "<code>@dataclass(frozen=True)</code> жасалғаннан кейін өрістерді өзгертуге тыйым салады: әрекет етсеңіз, <code>FrozenInstanceError</code> болады.",
+     "Жаңа нүкте: <code>return Point(self.x + dx, self.y + dy)</code>."
+    ]
+   },
+   "dc_from_dict": {
+    "title": "Өзіңіздің шағын Pydantic",
+    "text": "Формадан барлық мән жол болып келеді. <code>from_dict(cls, data)</code> функциясын жазыңыз: <code>data</code> сөздігінен <code>cls</code> dataclass объектісін жасаңыз, әр өрісті оның аннотациясындағы түрге келтіріп (<code>int</code> үшін <code>\"3\"</code> → <code>3</code>). Артық кілттерді өткізіп жіберіңіз. Өріс жоқ болса — <code>KeyError</code>, мән келтірілмесе — <code>ValueError</code> болсын.",
+    "hints": [
+     "<code>fields(cls)</code> dataclass өрістерін қайтарады. Әрқайсысында <code>name</code> және <code>type</code> бар; <code>quantity</code> үшін бұл <code>int</code>.",
+     "Түрді функция сияқты шақыруға болады: <code>int(\"3\")</code> — бұл <code>field.type(\"3\")</code> дегенмен бірдей.",
+     "<code>{f.name: f.type(data[f.name]) for f in fields(cls)}</code> сөздігін құрастырып, оны <code>cls(**...)</code> ішіне беріңіз."
+    ]
    }
   },
   "code": [
@@ -3044,6 +3118,114 @@
    [
     "\"Каждая функция должна запомнить своё i: lambda x, i=i: x * i\"",
     "\"Әр функция өз i мәнін есте сақтауы керек: lambda x, i=i: x * i\""
+   ],
+   [
+    "\"Нужны аннотации у price, rate и результата\"",
+    "\"price, rate және нәтижеге аннотациялар керек\""
+   ],
+   [
+    "\"Функция должна работать как раньше\"",
+    "\"Функция бұрынғыдай жұмыс істеуі керек\""
+   ],
+   [
+    "\"Нет имени — None\"",
+    "\"Мұндай есім жоқ — None\""
+   ],
+   [
+    "\"Подпишите типы: dict[str, str], str и str | None\"",
+    "\"Түрлерін жазыңыз: dict[str, str], str және str | None\""
+   ],
+   [
+    "# опишите класс Product",
+    "# Product класын сипаттаңыз"
+   ],
+   [
+    "\"Product(title='Чай', price=450.0, quantity=1)\"",
+    "\"Product(title='Шай', price=450.0, quantity=1)\""
+   ],
+   [
+    "\"  Чай \"",
+    "\"  Шай \""
+   ],
+   [
+    "\"Чай\"",
+    "\"Шай\""
+   ],
+   [
+    "\"Кофе\"",
+    "\"Кофе\""
+   ],
+   [
+    "\"quantity по умолчанию равно 1\"",
+    "\"quantity әдепкі бойынша 1-ге тең\""
+   ],
+   [
+    "\"Нужен @dataclass над классом\"",
+    "\"Класс үстінде @dataclass керек\""
+   ],
+   [
+    "\"Округлите сумму до двух знаков\"",
+    "\"Қосындыны екі таңбаға дейін дөңгелектеңіз\""
+   ],
+   [
+    "\"Пустая корзина — 0\"",
+    "\"Бос себет — 0\""
+   ],
+   [
+    "\"Утро\"",
+    "\"Таң\""
+   ],
+   [
+    "\"Вечер\"",
+    "\"Кеш\""
+   ],
+   [
+    "\"Свой\"",
+    "\"Менікі\""
+   ],
+   [
+    "\"У каждого плейлиста свой список: field(default_factory=list)\"",
+    "\"Әр ойнату тізімінің өз тізімі бар: field(default_factory=list)\""
+   ],
+   [
+    "\"Сравнение по числам, а не по строкам: @dataclass(order=True)\"",
+    "\"Жолдар емес, сандар бойынша салыстыру: @dataclass(order=True)\""
+   ],
+   [
+    "\"Пробелы по краям названия уберите: strip()\"",
+    "\"Атаудың шеттеріндегі бос орындарды алып тастаңыз: strip()\""
+   ],
+   [
+    "\"Цена 0 допустима\"",
+    "\"0 бағасы рұқсат етіледі\""
+   ],
+   [
+    "\"moved возвращает новую точку, а старая не меняется\"",
+    "\"moved жаңа нүкте қайтарады, ал ескісі өзгермейді\""
+   ],
+   [
+    "\"Поля нельзя менять: @dataclass(frozen=True)\"",
+    "\"Өрістерді өзгертуге болмайды: @dataclass(frozen=True)\""
+   ],
+   [
+    "\"Одинаковые неизменяемые точки в множестве считаются одной\"",
+    "\"Бірдей өзгермейтін нүктелер жиында біреу болып саналады\""
+   ],
+   [
+    "\"Строки из формы приведите к типам полей: int(\\\"3\\\"), float(\\\"450.5\\\")\"",
+    "\"Формадан келген жолдарды өріс түрлеріне келтіріңіз: int(\\\"3\\\"), float(\\\"450.5\\\")\""
+   ],
+   [
+    "\"Лишние ключи пропускайте\"",
+    "\"Артық кілттерді өткізіп жіберіңіз\""
+   ],
+   [
+    "\"Нет поля — KeyError\"",
+    "\"Өріс жоқ — KeyError\""
+   ],
+   [
+    "\"три\"",
+    "\"үш\""
    ]
   ]
  },
@@ -4461,6 +4643,80 @@
     "hints": [
      "A <code>lambda</code> remembers not the value of <code>i</code> but the variable itself. The functions are called after the loop, when <code>i</code> is already 3.",
      "A default value is computed right away: <code>lambda x, i=i: x * i</code> keeps the current <code>i</code>."
+    ]
+   },
+   "hint_vat": {
+    "title": "Add types to a function",
+    "text": "The function <code>add_vat</code> already works. Add type hints to it: the price <code>price</code> and the rate <code>rate</code> are fractional numbers (<code>float</code>), and the result is a <code>float</code> too. Keep the default value of the rate.",
+    "hints": [
+     "A parameter's type goes after a colon: <code>price: float</code>. A type with a default value: <code>rate: float = 0.12</code>.",
+     "The result type goes after the arrow before the colon at the end of the line: <code>) -&gt; float:</code>."
+    ]
+   },
+   "hint_none": {
+    "title": "An address or None",
+    "text": "Write <code>find_email(users, name)</code>: <code>users</code> is a dictionary “name → email address”. Return the address, or <code>None</code> if there is no such name. Add the types: <code>users</code> is <code>dict[str, str]</code>, <code>name</code> is <code>str</code>, the result is <code>str | None</code>.",
+    "hints": [
+     "<code>users.get(name)</code> returns the value, or <code>None</code> if there is no such key.",
+     "The whole function header: <code>def find_email(users: dict[str, str], name: str) -&gt; str | None:</code>."
+    ]
+   },
+   "dc_product": {
+    "title": "A product as a dataclass",
+    "text": "Describe the class <code>Product</code> with <code>@dataclass</code> and the fields <code>title: str</code>, <code>price: float</code> and <code>quantity: int</code>, which defaults to 1. No methods are needed: the dataclass writes <code>__init__</code>, the output and the comparison for you.",
+    "hints": [
+     "Fields are written in the class body as variables with type hints: <code>title: str</code>.",
+     "A default value: <code>quantity: int = 1</code>. Fields with a default value come after the fields without one."
+    ]
+   },
+   "dc_cart": {
+    "title": "The cart total",
+    "text": "Add a method <code>total(self) -&gt; float</code> to the dataclass <code>Line</code>: the price multiplied by the quantity. Then write <code>cart_total(lines: list[Line]) -&gt; float</code>: the sum of all cart lines, rounded to two decimal places.",
+    "hints": [
+     "A method in a dataclass is written as in an ordinary class: <code>def total(self) -&gt; float:</code> with <code>self.price * self.quantity</code> inside.",
+     "The sum over the list is <code>sum(line.total() for line in lines)</code>, rounding is <code>round(..., 2)</code>."
+    ]
+   },
+   "dc_playlist": {
+    "title": "Each playlist gets its own list",
+    "text": "The class <code>Playlist</code> cannot even be created: Python says <code>ValueError: mutable default … use default_factory</code>. Fix the field <code>songs</code> so that each playlist has its own empty list, and add a method <code>add(self, song: str) -&gt; None</code> that appends a song at the end.",
+    "hints": [
+     "A mutable default value is set through a function: <code>field(default_factory=list)</code>. <code>field</code> is imported from <code>dataclasses</code>.",
+     "The method <code>add</code> simply calls <code>self.songs.append(song)</code>."
+    ]
+   },
+   "dc_version": {
+    "title": "Versions that compare correctly",
+    "text": "Strings are compared letter by letter, so <code>\"1.10.0\" &lt; \"1.9.0\"</code>. Describe a dataclass <code>Version</code> with the fields <code>major</code>, <code>minor</code>, <code>patch</code> (all <code>int</code>) that can be compared with <code>&lt;</code> and <code>&gt;</code>. Add a class method <code>parse(text)</code> that makes a version from the string <code>\"1.10.2\"</code>, and <code>__str__</code> that turns it back into a string.",
+    "hints": [
+     "<code>@dataclass(order=True)</code> adds the comparisons <code>&lt;</code>, <code>&gt;</code>: the fields are compared in order, like a tuple.",
+     "A class method: <code>@classmethod</code> and <code>def parse(cls, text: str) -&gt; \"Version\":</code>. Inside: <code>cls(*map(int, text.split(\".\")))</code>.",
+     "<code>__str__</code> builds the string: <code>f\"{self.major}.{self.minor}.{self.patch}\"</code>."
+    ]
+   },
+   "dc_validate": {
+    "title": "Checking fields in __post_init__",
+    "text": "A dataclass does not check the data by itself. Add a <code>__post_init__</code> method to <code>Product</code>: it is called right after <code>__init__</code>. Let it remove the spaces at the edges of the title, raise <code>ValueError(\"title is empty\")</code> if the title is empty, and <code>ValueError(\"price is negative\")</code> if the price is below zero.",
+    "hints": [
+     "<code>def __post_init__(self) -&gt; None:</code> — <code>self.title</code> and <code>self.price</code> are available inside.",
+     "First <code>self.title = self.title.strip()</code>, then the check <code>if not self.title:</code>."
+    ]
+   },
+   "dc_frozen": {
+    "title": "An immutable point",
+    "text": "Right now the method <code>moved</code> changes the point itself, and that breaks code that has stored it somewhere. Make <code>Point</code> immutable: the assignment <code>p.x = 5</code> must raise an error. And let <code>moved(dx, dy)</code> return a new point. Immutable points can also be put into a set.",
+    "hints": [
+     "<code>@dataclass(frozen=True)</code> forbids changing fields after creation: an attempt raises <code>FrozenInstanceError</code>.",
+     "A new point: <code>return Point(self.x + dx, self.y + dy)</code>."
+    ]
+   },
+   "dc_from_dict": {
+    "title": "Your own little Pydantic",
+    "text": "All values from a form arrive as strings. Write <code>from_dict(cls, data)</code>: create an object of the dataclass <code>cls</code> from the dictionary <code>data</code>, converting each field to the type from its type hint (<code>\"3\"</code> → <code>3</code> for <code>int</code>). Skip extra keys. If a field is missing, let it be a <code>KeyError</code>; if a value cannot be converted, a <code>ValueError</code>.",
+    "hints": [
+     "<code>fields(cls)</code> returns the dataclass fields. Each has a <code>name</code> and a <code>type</code>; for <code>quantity</code> it is <code>int</code>.",
+     "A type can be called like a function: <code>int(\"3\")</code> is the same as <code>field.type(\"3\")</code>.",
+     "Build the dictionary <code>{f.name: f.type(data[f.name]) for f in fields(cls)}</code> and pass it to <code>cls(**...)</code>."
     ]
    }
   },
@@ -6124,6 +6380,114 @@
    [
     "\"Каждая функция должна запомнить своё i: lambda x, i=i: x * i\"",
     "\"Each function must remember its own i: lambda x, i=i: x * i\""
+   ],
+   [
+    "\"Нужны аннотации у price, rate и результата\"",
+    "\"price, rate and the result need type hints\""
+   ],
+   [
+    "\"Функция должна работать как раньше\"",
+    "\"The function must work as before\""
+   ],
+   [
+    "\"Нет имени — None\"",
+    "\"No such name — None\""
+   ],
+   [
+    "\"Подпишите типы: dict[str, str], str и str | None\"",
+    "\"Add the types: dict[str, str], str and str | None\""
+   ],
+   [
+    "# опишите класс Product",
+    "# describe the Product class"
+   ],
+   [
+    "\"Product(title='Чай', price=450.0, quantity=1)\"",
+    "\"Product(title='Tea', price=450.0, quantity=1)\""
+   ],
+   [
+    "\"  Чай \"",
+    "\"  Tea \""
+   ],
+   [
+    "\"Чай\"",
+    "\"Tea\""
+   ],
+   [
+    "\"Кофе\"",
+    "\"Coffee\""
+   ],
+   [
+    "\"quantity по умолчанию равно 1\"",
+    "\"quantity is 1 by default\""
+   ],
+   [
+    "\"Нужен @dataclass над классом\"",
+    "\"@dataclass is needed above the class\""
+   ],
+   [
+    "\"Округлите сумму до двух знаков\"",
+    "\"Round the sum to two decimal places\""
+   ],
+   [
+    "\"Пустая корзина — 0\"",
+    "\"An empty cart gives 0\""
+   ],
+   [
+    "\"Утро\"",
+    "\"Morning\""
+   ],
+   [
+    "\"Вечер\"",
+    "\"Evening\""
+   ],
+   [
+    "\"Свой\"",
+    "\"Mine\""
+   ],
+   [
+    "\"У каждого плейлиста свой список: field(default_factory=list)\"",
+    "\"Each playlist has its own list: field(default_factory=list)\""
+   ],
+   [
+    "\"Сравнение по числам, а не по строкам: @dataclass(order=True)\"",
+    "\"Compare as numbers, not as strings: @dataclass(order=True)\""
+   ],
+   [
+    "\"Пробелы по краям названия уберите: strip()\"",
+    "\"Remove the spaces at the edges of the title: strip()\""
+   ],
+   [
+    "\"Цена 0 допустима\"",
+    "\"A price of 0 is allowed\""
+   ],
+   [
+    "\"moved возвращает новую точку, а старая не меняется\"",
+    "\"moved returns a new point, and the old one does not change\""
+   ],
+   [
+    "\"Поля нельзя менять: @dataclass(frozen=True)\"",
+    "\"The fields must not change: @dataclass(frozen=True)\""
+   ],
+   [
+    "\"Одинаковые неизменяемые точки в множестве считаются одной\"",
+    "\"Equal immutable points count as one in a set\""
+   ],
+   [
+    "\"Строки из формы приведите к типам полей: int(\\\"3\\\"), float(\\\"450.5\\\")\"",
+    "\"Convert the strings from a form to the field types: int(\\\"3\\\"), float(\\\"450.5\\\")\""
+   ],
+   [
+    "\"Лишние ключи пропускайте\"",
+    "\"Skip extra keys\""
+   ],
+   [
+    "\"Нет поля — KeyError\"",
+    "\"A missing field gives KeyError\""
+   ],
+   [
+    "\"три\"",
+    "\"three\""
    ]
   ]
  }

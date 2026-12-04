@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Задачи по Python с автопроверкой: 166 заданий — PyWeb Guide</title>
-  <meta name="description" content="166 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.">
+  <title>Задачи по Python с автопроверкой: 175 заданий — PyWeb Guide</title>
+  <meta name="description" content="175 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.">
   <link rel="canonical" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/practice.html">
@@ -15,8 +15,8 @@
   <meta property="og:locale:alternate" content="kk_KZ">
   <meta property="og:locale:alternate" content="en_GB">
   <meta property="og:site_name" content="PyWeb Guide">
-  <meta property="og:title" content="Задачи по Python с автопроверкой: 166 заданий">
-  <meta property="og:description" content="166 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.">
+  <meta property="og:title" content="Задачи по Python с автопроверкой: 175 заданий">
+  <meta property="og:description" content="175 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.">
   <meta property="og:url" content="https://pywebguide.github.io/practice.html">
   <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/practice.png">
   <meta property="og:image:type" content="image/png">
@@ -58,7 +58,7 @@
      "@type": "LearningResource",
      "@id": "https://pywebguide.github.io/practice.html#resource",
      "name": "Задачи с автопроверкой",
-     "description": "166 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.",
+     "description": "175 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.",
      "url": "https://pywebguide.github.io/practice.html",
      "inLanguage": "ru",
      "educationalLevel": "Начальный",
@@ -194,7 +194,7 @@
 <p>Первая проверка загрузит Python: около 5 МБ, это занимает несколько секунд.</p>
 </div>
 <div class="progress-box reveal">
-<p class="progress-label" role="status"><span data-tasks-count>0</span> из <span data-tasks-total="166">166</span> задач решено</p>
+<p class="progress-label" role="status"><span data-tasks-count>0</span> из <span data-tasks-total="175">175</span> задач решено</p>
 <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-tasks-fill></div></div>
 </div>
 </div>
@@ -220,6 +220,7 @@
 <a href="#jsondata">JSON и данные API (9)</a>
 <a href="#text">Строки и текст (9)</a>
 <a href="#bugs">Найдите ошибку (9)</a>
+<a href="#typing">Аннотации типов и dataclass (9)</a>
 </nav></div>
 <section class="section task-section" id="basics" aria-labelledby="basics-title">
 <div class="container">
@@ -5721,6 +5722,353 @@ case('total([])', 0)</template>
 <template data-kind="tests">case('[f(10) for f in make_multipliers()]', [10, 20, 30], "Каждая функция должна запомнить своё i: lambda x, i=i: x * i")
 case('len(make_multipliers())', 3)
 case('make_multipliers()[0](7)', 7)</template>
+</article>
+</div>
+</section>
+<section class="section task-section" id="typing" aria-labelledby="typing-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="typing-title">Аннотации типов и dataclass</h2>
+<p>Аннотации подсказывают, какие данные ждёт функция, а dataclass по ним собирает класс. Так описывают данные в FastAPI и Pydantic.</p>
+</div>
+<article class="task reveal" data-task="hint_vat" data-level="easy">
+<div class="task-head"><h3>167. Подпишите типы у функции</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Функция <code>add_vat</code> уже работает. Добавьте ей аннотации: цена <code>price</code> и ставка <code>rate</code> — дробные числа (<code>float</code>), результат — тоже <code>float</code>. Значение ставки по умолчанию оставьте.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 167. Подпишите типы у функции">def add_vat(price, rate=0.12):
+    return round(price * (1 + rate), 2)</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Тип параметра пишут после двоеточия: <code>price: float</code>. Тип со значением по умолчанию: <code>rate: float = 0.12</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Тип результата — после стрелки перед двоеточием в конце строки: <code>) -&gt; float:</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def add_vat(price: float, rate: float = 0.12) -&gt; float:
+    return round(price * (1 + rate), 2)</code></pre></details>
+<template data-kind="tests">case('add_vat.__annotations__', {"price": float, "rate": float, "return": float}, "Нужны аннотации у price, rate и результата")
+case('add_vat(100)', 112.0, "Функция должна работать как раньше")
+case('add_vat(200, 0.2)', 240.0)</template>
+</article>
+<article class="task reveal" data-task="hint_none" data-level="easy">
+<div class="task-head"><h3>168. Адрес или None</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите <code>find_email(users, name)</code>: <code>users</code> — словарь «имя → адрес почты». Верните адрес или <code>None</code>, если такого имени нет. Подпишите типы: <code>users</code> — <code>dict[str, str]</code>, <code>name</code> — <code>str</code>, результат — <code>str | None</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 168. Адрес или None">def find_email(users, name):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> <code>users.get(name)</code> возвращает значение или <code>None</code>, если ключа нет.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Заголовок функции целиком: <code>def find_email(users: dict[str, str], name: str) -&gt; str | None:</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def find_email(users: dict[str, str], name: str) -&gt; str | None:
+    return users.get(name)</code></pre></details>
+<template data-kind="tests">case('find_email({"ali": "ali@mail.kz"}, "ali")', "ali@mail.kz")
+case('find_email({}, "ali")', None, "Нет имени — None")
+case('find_email.__annotations__', {"users": dict[str, str], "name": str, "return": str | None}, "Подпишите типы: dict[str, str], str и str | None")</template>
+</article>
+<article class="task reveal" data-task="dc_product" data-level="easy">
+<div class="task-head"><h3>169. Товар как dataclass</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Опишите класс <code>Product</code> через <code>@dataclass</code> с полями <code>title: str</code>, <code>price: float</code> и <code>quantity: int</code>, у которого по умолчанию значение 1. Методы писать не нужно: <code>__init__</code>, вывод и сравнение dataclass сделает сам.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 169. Товар как dataclass">from dataclasses import dataclass
+
+# опишите класс Product
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Поля пишут в теле класса как переменные с аннотациями: <code>title: str</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Значение по умолчанию: <code>quantity: int = 1</code>. Поля со значением по умолчанию идут после полей без него.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>from dataclasses import dataclass
+
+
+@dataclass
+class Product:
+    title: str
+    price: float
+    quantity: int = 1</code></pre></details>
+<template data-kind="tests">P = Product("Чай", 450.0)
+case('P.quantity', 1, "quantity по умолчанию равно 1")
+case('repr(P)', "Product(title='Чай', price=450.0, quantity=1)", "Нужен @dataclass над классом")
+case('Product("Чай", 450.0) == Product("Чай", 450.0, 1)', True)
+case('Product.__annotations__', {"title": str, "price": float, "quantity": int})</template>
+</article>
+<article class="task reveal" data-task="dc_cart" data-level="medium">
+<div class="task-head"><h3>170. Сумма корзины</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Добавьте в dataclass <code>Line</code> метод <code>total(self) -&gt; float</code>: цена, умноженная на количество. Затем напишите <code>cart_total(lines: list[Line]) -&gt; float</code>: сумма всех строк корзины, округлённая до двух знаков.</p>
+<textarea class="editor-area" rows="15" spellcheck="false" aria-label="Решение: 170. Сумма корзины">from dataclasses import dataclass
+
+
+@dataclass
+class Line:
+    title: str
+    price: float
+    quantity: int = 1
+
+
+def cart_total(lines: list[Line]) -&gt; float:
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Метод в dataclass пишут как в обычном классе: <code>def total(self) -&gt; float:</code> и внутри <code>self.price * self.quantity</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Сумму по списку даёт <code>sum(line.total() for line in lines)</code>, округление — <code>round(..., 2)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>from dataclasses import dataclass
+
+
+@dataclass
+class Line:
+    title: str
+    price: float
+    quantity: int = 1
+
+    def total(self) -&gt; float:
+        return self.price * self.quantity
+
+
+def cart_total(lines: list[Line]) -&gt; float:
+    return round(sum(line.total() for line in lines), 2)</code></pre></details>
+<template data-kind="tests">case('Line("Чай", 450.0, 2).total()', 900.0)
+case('cart_total([Line("Чай", 450.0, 2), Line("Кофе", 1200.0)])', 2100.0)
+case('cart_total([Line("Ручка", 0.1, 3)])', 0.3, "Округлите сумму до двух знаков")
+case('cart_total([])', 0, "Пустая корзина — 0")</template>
+</article>
+<article class="task reveal" data-task="dc_playlist" data-level="medium">
+<div class="task-head"><h3>171. Свой список у каждого плейлиста</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Класс <code>Playlist</code> даже не создаётся: Python пишет <code>ValueError: mutable default … use default_factory</code>. Исправьте поле <code>songs</code>, чтобы у каждого плейлиста был свой пустой список, и добавьте метод <code>add(self, song: str) -&gt; None</code>, который добавляет песню в конец.</p>
+<textarea class="editor-area" rows="9" spellcheck="false" aria-label="Решение: 171. Свой список у каждого плейлиста">from dataclasses import dataclass
+
+
+@dataclass
+class Playlist:
+    name: str
+    songs: list[str] = []</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Изменяемое значение по умолчанию задают через функцию: <code>field(default_factory=list)</code>. <code>field</code> импортируется из <code>dataclasses</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Метод <code>add</code> просто вызывает <code>self.songs.append(song)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>from dataclasses import dataclass, field
+
+
+@dataclass
+class Playlist:
+    name: str
+    songs: list[str] = field(default_factory=list)
+
+    def add(self, song: str) -&gt; None:
+        self.songs.append(song)</code></pre></details>
+<template data-kind="tests">MORNING = Playlist("Утро")
+EVENING = Playlist("Вечер")
+MORNING.add("Song 1")
+MORNING.add("Song 2")
+case('MORNING.songs', ["Song 1", "Song 2"])
+case('EVENING.songs', [], "У каждого плейлиста свой список: field(default_factory=list)")
+case('Playlist("Свой", ["a"]).songs', ["a"])</template>
+</article>
+<article class="task reveal" data-task="dc_version" data-level="medium">
+<div class="task-head"><h3>172. Версии, которые сравниваются правильно</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Строки сравниваются по буквам, поэтому <code>"1.10.0" &lt; "1.9.0"</code>. Опишите dataclass <code>Version</code> с полями <code>major</code>, <code>minor</code>, <code>patch</code> (все <code>int</code>), который умеет сравниваться через <code>&lt;</code> и <code>&gt;</code>. Добавьте метод класса <code>parse(text)</code>, который делает версию из строки <code>"1.10.2"</code>, и <code>__str__</code>, который возвращает её обратно строкой.</p>
+<textarea class="editor-area" rows="12" spellcheck="false" aria-label="Решение: 172. Версии, которые сравниваются правильно">from dataclasses import dataclass
+
+
+@dataclass
+class Version:
+    major: int
+    minor: int
+    patch: int
+
+    # ваш код</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> <code>@dataclass(order=True)</code> добавляет сравнение <code>&lt;</code>, <code>&gt;</code>: поля сравниваются по порядку, как кортеж.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Метод класса: <code>@classmethod</code> и <code>def parse(cls, text: str) -&gt; "Version":</code>. Внутри — <code>cls(*map(int, text.split(".")))</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> <code>__str__</code> собирает строку: <code>f"{self.major}.{self.minor}.{self.patch}"</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>from dataclasses import dataclass
+
+
+@dataclass(order=True)
+class Version:
+    major: int
+    minor: int
+    patch: int
+
+    @classmethod
+    def parse(cls, text: str) -&gt; "Version":
+        return cls(*map(int, text.split(".")))
+
+    def __str__(self) -&gt; str:
+        return f"{self.major}.{self.minor}.{self.patch}"</code></pre></details>
+<template data-kind="tests">case('Version.parse("1.10.2")', Version(1, 10, 2))
+case('str(Version.parse("1.10.2"))', "1.10.2")
+case('Version.parse("1.10.0") &gt; Version.parse("1.9.9")', True, "Сравнение по числам, а не по строкам: @dataclass(order=True)")
+case('[str(v) for v in sorted(map(Version.parse, ["2.0.0", "1.10.0", "1.2.3"]))]', ["1.2.3", "1.10.0", "2.0.0"])</template>
+</article>
+<article class="task reveal" data-task="dc_validate" data-level="hard">
+<div class="task-head"><h3>173. Проверка полей в __post_init__</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p>dataclass сам не проверяет данные. Добавьте в <code>Product</code> метод <code>__post_init__</code>: он вызывается сразу после <code>__init__</code>. Пусть он убирает пробелы по краям названия, бросает <code>ValueError("title is empty")</code>, если название пустое, и <code>ValueError("price is negative")</code>, если цена меньше нуля.</p>
+<textarea class="editor-area" rows="11" spellcheck="false" aria-label="Решение: 173. Проверка полей в __post_init__">from dataclasses import dataclass
+
+
+@dataclass
+class Product:
+    title: str
+    price: float
+
+    # ваш код</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> <code>def __post_init__(self) -&gt; None:</code> — внутри доступны <code>self.title</code> и <code>self.price</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Сначала <code>self.title = self.title.strip()</code>, потом проверка <code>if not self.title:</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>from dataclasses import dataclass
+
+
+@dataclass
+class Product:
+    title: str
+    price: float
+
+    def __post_init__(self) -&gt; None:
+        self.title = self.title.strip()
+        if not self.title:
+            raise ValueError("title is empty")
+        if self.price &lt; 0:
+            raise ValueError("price is negative")</code></pre></details>
+<template data-kind="tests">def message(fn):
+    try:
+        fn()
+    except ValueError as error:
+        return str(error)
+    return "no error"
+case('Product("  Чай ", 450.0).title', "Чай", "Пробелы по краям названия уберите: strip()")
+case('message(lambda: Product("   ", 100.0))', "title is empty")
+case('message(lambda: Product("Чай", -1.0))', "price is negative")
+case('Product("Чай", 0.0).price', 0.0, "Цена 0 допустима")</template>
+</article>
+<article class="task reveal" data-task="dc_frozen" data-level="hard">
+<div class="task-head"><h3>174. Неизменяемая точка</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p>Сейчас метод <code>moved</code> меняет саму точку, и это ломает код, который её где-то сохранил. Сделайте <code>Point</code> неизменяемым: присваивание <code>p.x = 5</code> должно бросать ошибку. А <code>moved(dx, dy)</code> пусть возвращает новую точку. Неизменяемые точки к тому же можно класть в множество.</p>
+<textarea class="editor-area" rows="14" spellcheck="false" aria-label="Решение: 174. Неизменяемая точка">from dataclasses import dataclass
+
+
+@dataclass
+class Point:
+    x: int
+    y: int
+
+    def moved(self, dx, dy):
+        self.x += dx
+        self.y += dy
+        return self</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> <code>@dataclass(frozen=True)</code> запрещает менять поля после создания: при попытке будет <code>FrozenInstanceError</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Новая точка: <code>return Point(self.x + dx, self.y + dy)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Point:
+    x: int
+    y: int
+
+    def moved(self, dx: int, dy: int) -&gt; "Point":
+        return Point(self.x + dx, self.y + dy)</code></pre></details>
+<template data-kind="tests">def raises(fn):
+    try:
+        fn()
+    except Exception as error:
+        return type(error).__name__
+    return "no error"
+P = Point(1, 2)
+case('P.moved(2, 3)', Point(3, 5))
+case('P', Point(1, 2), "moved возвращает новую точку, а старая не меняется")
+case('raises(lambda: setattr(P, "x", 5))', "FrozenInstanceError", "Поля нельзя менять: @dataclass(frozen=True)")
+case('len({Point(1, 2), Point(1, 2), Point(0, 0)})', 2, "Одинаковые неизменяемые точки в множестве считаются одной")</template>
+</article>
+<article class="task reveal" data-task="dc_from_dict" data-level="hard">
+<div class="task-head"><h3>175. Свой маленький Pydantic</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p>Из формы все значения приходят строками. Напишите <code>from_dict(cls, data)</code>: создайте объект dataclass <code>cls</code> из словаря <code>data</code>, приведя каждое поле к типу из его аннотации (<code>"3"</code> → <code>3</code> для <code>int</code>). Лишние ключи пропускайте. Если поля нет, пусть будет <code>KeyError</code>, если значение не приводится — <code>ValueError</code>.</p>
+<textarea class="editor-area" rows="15" spellcheck="false" aria-label="Решение: 175. Свой маленький Pydantic">from dataclasses import dataclass, fields
+
+
+@dataclass
+class Order:
+    product: str
+    quantity: int
+    price: float
+
+
+def from_dict(cls, data):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> <code>fields(cls)</code> возвращает поля dataclass. У каждого есть <code>name</code> и <code>type</code>; для <code>quantity</code> это <code>int</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Тип можно вызвать как функцию: <code>int("3")</code> — это то же, что <code>field.type("3")</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Соберите словарь <code>{f.name: f.type(data[f.name]) for f in fields(cls)}</code> и передайте его в <code>cls(**...)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>from dataclasses import dataclass, fields
+
+
+@dataclass
+class Order:
+    product: str
+    quantity: int
+    price: float
+
+
+def from_dict(cls, data):
+    values = {f.name: f.type(data[f.name]) for f in fields(cls)}
+    return cls(**values)</code></pre></details>
+<template data-kind="tests">def raises(fn):
+    try:
+        fn()
+    except Exception as error:
+        return type(error).__name__
+    return "no error"
+case('from_dict(Order, {"product": "Чай", "quantity": "3", "price": "450.5"})', Order("Чай", 3, 450.5), "Строки из формы приведите к типам полей: int(\"3\"), float(\"450.5\")")
+case('from_dict(Order, {"product": "Чай", "quantity": 2, "price": 100, "extra": "x"})', Order("Чай", 2, 100.0), "Лишние ключи пропускайте")
+case('type(from_dict(Order, {"product": "Чай", "quantity": "1", "price": "5"}).price).__name__', "float")
+case('raises(lambda: from_dict(Order, {"product": "Чай"}))', "KeyError", "Нет поля — KeyError")
+case('raises(lambda: from_dict(Order, {"product": "Чай", "quantity": "три", "price": "1"}))', "ValueError")</template>
 </article>
 </div>
 </section>

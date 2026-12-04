@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Автотексерілетін Python есептері: 166 есеп — PyWeb Guide</title>
-  <meta name="description" content="Python, HTTP, SQL, формалар, Flask және желі деректері бойынша 166 есеп: тікелей браузерде шешесіз және тесттен өткеніңізді бірден көресіз.">
+  <title>Автотексерілетін Python есептері: 175 есеп — PyWeb Guide</title>
+  <meta name="description" content="Python, HTTP, SQL, формалар, Flask және желі деректері бойынша 175 есеп: тікелей браузерде шешесіз және тесттен өткеніңізді бірден көресіз.">
   <link rel="canonical" href="https://pywebguide.github.io/kk/practice.html">
   <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/practice.html">
@@ -16,8 +16,8 @@
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:locale:alternate" content="en_GB">
   <meta property="og:site_name" content="PyWeb Guide">
-  <meta property="og:title" content="Автотексерілетін Python есептері: 166 есеп">
-  <meta property="og:description" content="Python, HTTP, SQL, формалар, Flask және желі деректері бойынша 166 есеп: тікелей браузерде шешесіз және тесттен өткеніңізді бірден көресіз.">
+  <meta property="og:title" content="Автотексерілетін Python есептері: 175 есеп">
+  <meta property="og:description" content="Python, HTTP, SQL, формалар, Flask және желі деректері бойынша 175 есеп: тікелей браузерде шешесіз және тесттен өткеніңізді бірден көресіз.">
   <meta property="og:url" content="https://pywebguide.github.io/kk/practice.html">
   <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/practice.png">
   <meta property="og:image:type" content="image/png">
@@ -60,7 +60,7 @@
      "@type": "LearningResource",
      "@id": "https://pywebguide.github.io/kk/practice.html#resource",
      "name": "Автоматты тексерілетін есептер",
-     "description": "Python, HTTP, SQL, формалар, Flask және желі деректері бойынша 166 есеп: тікелей браузерде шешесіз және тесттен өткеніңізді бірден көресіз.",
+     "description": "Python, HTTP, SQL, формалар, Flask және желі деректері бойынша 175 есеп: тікелей браузерде шешесіз және тесттен өткеніңізді бірден көресіз.",
      "url": "https://pywebguide.github.io/kk/practice.html",
      "inLanguage": "kk",
      "educationalLevel": "Бастауыш",
@@ -194,7 +194,7 @@
 <p>Алғашқы тексеру Python-ды жүктейді: шамамен 5 МБ, бұл бірнеше секундқа созылады.</p>
 </div>
 <div class="progress-box reveal">
-<p class="progress-label" role="status"><span data-tasks-total="166">166</span> есептің <span data-tasks-count>0</span> есебі шешілді</p>
+<p class="progress-label" role="status"><span data-tasks-total="175">175</span> есептің <span data-tasks-count>0</span> есебі шешілді</p>
 <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-tasks-fill></div></div>
 </div>
 </div>
@@ -220,6 +220,7 @@
 <a href="#jsondata">JSON және API деректері (9)</a>
 <a href="#text">Жолдар мен мәтін (9)</a>
 <a href="#bugs">Қатені табыңыз (9)</a>
+<a href="#typing">Түр аннотациялары және dataclass (9)</a>
 </nav></div>
 <section class="section task-section" id="basics" aria-labelledby="basics-title">
 <div class="container">
@@ -5721,6 +5722,353 @@ case('total([])', 0)</template>
 <template data-kind="tests">case('[f(10) for f in make_multipliers()]', [10, 20, 30], "Әр функция өз i мәнін есте сақтауы керек: lambda x, i=i: x * i")
 case('len(make_multipliers())', 3)
 case('make_multipliers()[0](7)', 7)</template>
+</article>
+</div>
+</section>
+<section class="section task-section" id="typing" aria-labelledby="typing-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="typing-title">Түр аннотациялары және dataclass</h2>
+<p>Аннотациялар функция қандай деректер күтетінін көрсетеді, ал dataclass солар бойынша класс құрастырады. FastAPI мен Pydantic-те деректер осылай сипатталады.</p>
+</div>
+<article class="task reveal" data-task="hint_vat" data-level="easy">
+<div class="task-head"><h3>167. Функцияның түрлерін жазыңыз</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
+<p><code>add_vat</code> функциясы жұмыс істеп тұр. Оған аннотациялар қосыңыз: <code>price</code> бағасы мен <code>rate</code> мөлшерлемесі — бөлшек сандар (<code>float</code>), нәтиже де <code>float</code>. Мөлшерлеменің әдепкі мәнін қалдырыңыз.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Шешім: 167. Функцияның түрлерін жазыңыз">def add_vat(price, rate=0.12):
+    return round(price * (1 + rate), 2)</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> Параметр түрін қос нүктеден кейін жазады: <code>price: float</code>. Әдепкі мәні бар түр: <code>rate: float = 0.12</code>.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> Нәтиже түрі — жолдың соңындағы қос нүктенің алдында, нұсқардан кейін: <code>) -&gt; float:</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def add_vat(price: float, rate: float = 0.12) -&gt; float:
+    return round(price * (1 + rate), 2)</code></pre></details>
+<template data-kind="tests">case('add_vat.__annotations__', {"price": float, "rate": float, "return": float}, "price, rate және нәтижеге аннотациялар керек")
+case('add_vat(100)', 112.0, "Функция бұрынғыдай жұмыс істеуі керек")
+case('add_vat(200, 0.2)', 240.0)</template>
+</article>
+<article class="task reveal" data-task="hint_none" data-level="easy">
+<div class="task-head"><h3>168. Мекенжай немесе None</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
+<p><code>find_email(users, name)</code> функциясын жазыңыз: <code>users</code> — «есім → пошта мекенжайы» сөздігі. Мекенжайды немесе мұндай есім жоқ болса, <code>None</code> қайтарыңыз. Түрлерін жазыңыз: <code>users</code> — <code>dict[str, str]</code>, <code>name</code> — <code>str</code>, нәтиже — <code>str | None</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Шешім: 168. Мекенжай немесе None">def find_email(users, name):
+    # сіздің кодыңыз
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> <code>users.get(name)</code> мәнді немесе кілт жоқ болса, <code>None</code> қайтарады.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> Функцияның толық тақырыбы: <code>def find_email(users: dict[str, str], name: str) -&gt; str | None:</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def find_email(users: dict[str, str], name: str) -&gt; str | None:
+    return users.get(name)</code></pre></details>
+<template data-kind="tests">case('find_email({"ali": "ali@mail.kz"}, "ali")', "ali@mail.kz")
+case('find_email({}, "ali")', None, "Мұндай есім жоқ — None")
+case('find_email.__annotations__', {"users": dict[str, str], "name": str, "return": str | None}, "Түрлерін жазыңыз: dict[str, str], str және str | None")</template>
+</article>
+<article class="task reveal" data-task="dc_product" data-level="easy">
+<div class="task-head"><h3>169. Тауар dataclass ретінде</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
+<p><code>Product</code> класын <code>@dataclass</code> арқылы сипаттаңыз: өрістері <code>title: str</code>, <code>price: float</code> және әдепкі мәні 1 болатын <code>quantity: int</code>. Әдістер жазудың қажеті жоқ: <code>__init__</code>, шығыс пен салыстыруды dataclass өзі жасайды.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Шешім: 169. Тауар dataclass ретінде">from dataclasses import dataclass
+
+# Product класын сипаттаңыз
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> Өрістерді класс денесінде аннотациялары бар айнымалылар ретінде жазады: <code>title: str</code>.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> Әдепкі мән: <code>quantity: int = 1</code>. Әдепкі мәні бар өрістер онсыз өрістерден кейін тұрады.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>from dataclasses import dataclass
+
+
+@dataclass
+class Product:
+    title: str
+    price: float
+    quantity: int = 1</code></pre></details>
+<template data-kind="tests">P = Product("Шай", 450.0)
+case('P.quantity', 1, "quantity әдепкі бойынша 1-ге тең")
+case('repr(P)', "Product(title='Шай', price=450.0, quantity=1)", "Класс үстінде @dataclass керек")
+case('Product("Шай", 450.0) == Product("Шай", 450.0, 1)', True)
+case('Product.__annotations__', {"title": str, "price": float, "quantity": int})</template>
+</article>
+<article class="task reveal" data-task="dc_cart" data-level="medium">
+<div class="task-head"><h3>170. Себет қосындысы</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p><code>Line</code> dataclass-ына <code>total(self) -&gt; float</code> әдісін қосыңыз: санына көбейтілген баға. Содан кейін <code>cart_total(lines: list[Line]) -&gt; float</code> жазыңыз: себеттің барлық жолдарының екі таңбаға дейін дөңгелектелген қосындысы.</p>
+<textarea class="editor-area" rows="15" spellcheck="false" aria-label="Шешім: 170. Себет қосындысы">from dataclasses import dataclass
+
+
+@dataclass
+class Line:
+    title: str
+    price: float
+    quantity: int = 1
+
+
+def cart_total(lines: list[Line]) -&gt; float:
+    # сіздің кодыңыз
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> dataclass-тағы әдіс қарапайым кластағыдай жазылады: <code>def total(self) -&gt; float:</code> және ішінде <code>self.price * self.quantity</code>.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> Тізім бойынша қосындыны <code>sum(line.total() for line in lines)</code> береді, дөңгелектеу — <code>round(..., 2)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>from dataclasses import dataclass
+
+
+@dataclass
+class Line:
+    title: str
+    price: float
+    quantity: int = 1
+
+    def total(self) -&gt; float:
+        return self.price * self.quantity
+
+
+def cart_total(lines: list[Line]) -&gt; float:
+    return round(sum(line.total() for line in lines), 2)</code></pre></details>
+<template data-kind="tests">case('Line("Шай", 450.0, 2).total()', 900.0)
+case('cart_total([Line("Шай", 450.0, 2), Line("Кофе", 1200.0)])', 2100.0)
+case('cart_total([Line("Қалам", 0.1, 3)])', 0.3, "Қосындыны екі таңбаға дейін дөңгелектеңіз")
+case('cart_total([])', 0, "Бос себет — 0")</template>
+</article>
+<article class="task reveal" data-task="dc_playlist" data-level="medium">
+<div class="task-head"><h3>171. Әр ойнату тізімінің өз тізімі</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p><code>Playlist</code> класы тіпті жасалмайды: Python <code>ValueError: mutable default … use default_factory</code> деп жазады. Әр ойнату тізімінің өз бос тізімі болуы үшін <code>songs</code> өрісін түзетіңіз және әнді соңына қосатын <code>add(self, song: str) -&gt; None</code> әдісін қосыңыз.</p>
+<textarea class="editor-area" rows="9" spellcheck="false" aria-label="Шешім: 171. Әр ойнату тізімінің өз тізімі">from dataclasses import dataclass
+
+
+@dataclass
+class Playlist:
+    name: str
+    songs: list[str] = []</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> Өзгермелі әдепкі мәнді функция арқылы береді: <code>field(default_factory=list)</code>. <code>field</code> <code>dataclasses</code> модулінен импортталады.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> <code>add</code> әдісі жай ғана <code>self.songs.append(song)</code> шақырады.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>from dataclasses import dataclass, field
+
+
+@dataclass
+class Playlist:
+    name: str
+    songs: list[str] = field(default_factory=list)
+
+    def add(self, song: str) -&gt; None:
+        self.songs.append(song)</code></pre></details>
+<template data-kind="tests">MORNING = Playlist("Таң")
+EVENING = Playlist("Кеш")
+MORNING.add("Song 1")
+MORNING.add("Song 2")
+case('MORNING.songs', ["Song 1", "Song 2"])
+case('EVENING.songs', [], "Әр ойнату тізімінің өз тізімі бар: field(default_factory=list)")
+case('Playlist("Менікі", ["a"]).songs', ["a"])</template>
+</article>
+<article class="task reveal" data-task="dc_version" data-level="medium">
+<div class="task-head"><h3>172. Дұрыс салыстырылатын нұсқалар</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p>Жолдар әріп бойынша салыстырылады, сондықтан <code>"1.10.0" &lt; "1.9.0"</code>. Өрістері <code>major</code>, <code>minor</code>, <code>patch</code> (бәрі <code>int</code>) болатын және <code>&lt;</code>, <code>&gt;</code> арқылы салыстырыла алатын <code>Version</code> dataclass-ын сипаттаңыз. <code>"1.10.2"</code> жолынан нұсқа жасайтын <code>parse(text)</code> класс әдісін және оны қайтадан жолға айналдыратын <code>__str__</code> қосыңыз.</p>
+<textarea class="editor-area" rows="12" spellcheck="false" aria-label="Шешім: 172. Дұрыс салыстырылатын нұсқалар">from dataclasses import dataclass
+
+
+@dataclass
+class Version:
+    major: int
+    minor: int
+    patch: int
+
+    # сіздің кодыңыз</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> <code>@dataclass(order=True)</code> <code>&lt;</code>, <code>&gt;</code> салыстыруларын қосады: өрістер кортеж сияқты ретімен салыстырылады.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> Класс әдісі: <code>@classmethod</code> және <code>def parse(cls, text: str) -&gt; "Version":</code>. Ішінде — <code>cls(*map(int, text.split(".")))</code>.</li>
+<li hidden tabindex="-1"><strong>Кеңес 3.</strong> <code>__str__</code> жолды құрастырады: <code>f"{self.major}.{self.minor}.{self.patch}"</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>from dataclasses import dataclass
+
+
+@dataclass(order=True)
+class Version:
+    major: int
+    minor: int
+    patch: int
+
+    @classmethod
+    def parse(cls, text: str) -&gt; "Version":
+        return cls(*map(int, text.split(".")))
+
+    def __str__(self) -&gt; str:
+        return f"{self.major}.{self.minor}.{self.patch}"</code></pre></details>
+<template data-kind="tests">case('Version.parse("1.10.2")', Version(1, 10, 2))
+case('str(Version.parse("1.10.2"))', "1.10.2")
+case('Version.parse("1.10.0") &gt; Version.parse("1.9.9")', True, "Жолдар емес, сандар бойынша салыстыру: @dataclass(order=True)")
+case('[str(v) for v in sorted(map(Version.parse, ["2.0.0", "1.10.0", "1.2.3"]))]', ["1.2.3", "1.10.0", "2.0.0"])</template>
+</article>
+<article class="task reveal" data-task="dc_validate" data-level="hard">
+<div class="task-head"><h3>173. __post_init__ ішінде өрістерді тексеру</h3><span class="level level-hard"><span class="visually-hidden">Деңгейі: </span>Күрделі</span></div>
+<p>dataclass деректерді өзі тексермейді. <code>Product</code> класына <code>__post_init__</code> әдісін қосыңыз: ол <code>__init__</code> кейін бірден шақырылады. Ол атаудың шеттеріндегі бос орындарды алып тастасын, атау бос болса, <code>ValueError("title is empty")</code>, баға нөлден кіші болса, <code>ValueError("price is negative")</code> лақтырсын.</p>
+<textarea class="editor-area" rows="11" spellcheck="false" aria-label="Шешім: 173. __post_init__ ішінде өрістерді тексеру">from dataclasses import dataclass
+
+
+@dataclass
+class Product:
+    title: str
+    price: float
+
+    # сіздің кодыңыз</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> <code>def __post_init__(self) -&gt; None:</code> — ішінде <code>self.title</code> мен <code>self.price</code> қолжетімді.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> Алдымен <code>self.title = self.title.strip()</code>, содан кейін <code>if not self.title:</code> тексеруі.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>from dataclasses import dataclass
+
+
+@dataclass
+class Product:
+    title: str
+    price: float
+
+    def __post_init__(self) -&gt; None:
+        self.title = self.title.strip()
+        if not self.title:
+            raise ValueError("title is empty")
+        if self.price &lt; 0:
+            raise ValueError("price is negative")</code></pre></details>
+<template data-kind="tests">def message(fn):
+    try:
+        fn()
+    except ValueError as error:
+        return str(error)
+    return "no error"
+case('Product("  Шай ", 450.0).title', "Шай", "Атаудың шеттеріндегі бос орындарды алып тастаңыз: strip()")
+case('message(lambda: Product("   ", 100.0))', "title is empty")
+case('message(lambda: Product("Шай", -1.0))', "price is negative")
+case('Product("Шай", 0.0).price', 0.0, "0 бағасы рұқсат етіледі")</template>
+</article>
+<article class="task reveal" data-task="dc_frozen" data-level="hard">
+<div class="task-head"><h3>174. Өзгермейтін нүкте</h3><span class="level level-hard"><span class="visually-hidden">Деңгейі: </span>Күрделі</span></div>
+<p>Қазір <code>moved</code> әдісі нүктенің өзін өзгертеді, бұл оны бір жерде сақтап қойған кодты бұзады. <code>Point</code> класын өзгермейтін етіңіз: <code>p.x = 5</code> меншіктеуі қате лақтыруы керек. Ал <code>moved(dx, dy)</code> жаңа нүкте қайтарсын. Оның үстіне өзгермейтін нүктелерді жиынға салуға болады.</p>
+<textarea class="editor-area" rows="14" spellcheck="false" aria-label="Шешім: 174. Өзгермейтін нүкте">from dataclasses import dataclass
+
+
+@dataclass
+class Point:
+    x: int
+    y: int
+
+    def moved(self, dx, dy):
+        self.x += dx
+        self.y += dy
+        return self</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> <code>@dataclass(frozen=True)</code> жасалғаннан кейін өрістерді өзгертуге тыйым салады: әрекет етсеңіз, <code>FrozenInstanceError</code> болады.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> Жаңа нүкте: <code>return Point(self.x + dx, self.y + dy)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Point:
+    x: int
+    y: int
+
+    def moved(self, dx: int, dy: int) -&gt; "Point":
+        return Point(self.x + dx, self.y + dy)</code></pre></details>
+<template data-kind="tests">def raises(fn):
+    try:
+        fn()
+    except Exception as error:
+        return type(error).__name__
+    return "no error"
+P = Point(1, 2)
+case('P.moved(2, 3)', Point(3, 5))
+case('P', Point(1, 2), "moved жаңа нүкте қайтарады, ал ескісі өзгермейді")
+case('raises(lambda: setattr(P, "x", 5))', "FrozenInstanceError", "Өрістерді өзгертуге болмайды: @dataclass(frozen=True)")
+case('len({Point(1, 2), Point(1, 2), Point(0, 0)})', 2, "Бірдей өзгермейтін нүктелер жиында біреу болып саналады")</template>
+</article>
+<article class="task reveal" data-task="dc_from_dict" data-level="hard">
+<div class="task-head"><h3>175. Өзіңіздің шағын Pydantic</h3><span class="level level-hard"><span class="visually-hidden">Деңгейі: </span>Күрделі</span></div>
+<p>Формадан барлық мән жол болып келеді. <code>from_dict(cls, data)</code> функциясын жазыңыз: <code>data</code> сөздігінен <code>cls</code> dataclass объектісін жасаңыз, әр өрісті оның аннотациясындағы түрге келтіріп (<code>int</code> үшін <code>"3"</code> → <code>3</code>). Артық кілттерді өткізіп жіберіңіз. Өріс жоқ болса — <code>KeyError</code>, мән келтірілмесе — <code>ValueError</code> болсын.</p>
+<textarea class="editor-area" rows="15" spellcheck="false" aria-label="Шешім: 175. Өзіңіздің шағын Pydantic">from dataclasses import dataclass, fields
+
+
+@dataclass
+class Order:
+    product: str
+    quantity: int
+    price: float
+
+
+def from_dict(cls, data):
+    # сіздің кодыңыз
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> <code>fields(cls)</code> dataclass өрістерін қайтарады. Әрқайсысында <code>name</code> және <code>type</code> бар; <code>quantity</code> үшін бұл <code>int</code>.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> Түрді функция сияқты шақыруға болады: <code>int("3")</code> — бұл <code>field.type("3")</code> дегенмен бірдей.</li>
+<li hidden tabindex="-1"><strong>Кеңес 3.</strong> <code>{f.name: f.type(data[f.name]) for f in fields(cls)}</code> сөздігін құрастырып, оны <code>cls(**...)</code> ішіне беріңіз.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>from dataclasses import dataclass, fields
+
+
+@dataclass
+class Order:
+    product: str
+    quantity: int
+    price: float
+
+
+def from_dict(cls, data):
+    values = {f.name: f.type(data[f.name]) for f in fields(cls)}
+    return cls(**values)</code></pre></details>
+<template data-kind="tests">def raises(fn):
+    try:
+        fn()
+    except Exception as error:
+        return type(error).__name__
+    return "no error"
+case('from_dict(Order, {"product": "Шай", "quantity": "3", "price": "450.5"})', Order("Шай", 3, 450.5), "Формадан келген жолдарды өріс түрлеріне келтіріңіз: int(\"3\"), float(\"450.5\")")
+case('from_dict(Order, {"product": "Шай", "quantity": 2, "price": 100, "extra": "x"})', Order("Шай", 2, 100.0), "Артық кілттерді өткізіп жіберіңіз")
+case('type(from_dict(Order, {"product": "Шай", "quantity": "1", "price": "5"}).price).__name__', "float")
+case('raises(lambda: from_dict(Order, {"product": "Шай"}))', "KeyError", "Өріс жоқ — KeyError")
+case('raises(lambda: from_dict(Order, {"product": "Шай", "quantity": "үш", "price": "1"}))', "ValueError")</template>
 </article>
 </div>
 </section>

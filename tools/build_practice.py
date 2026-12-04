@@ -185,6 +185,14 @@ SECTIONS = [
                  "en": "Every exercise already has code with a typical beginner's bug in it. Run the check, read what is wrong and fix it."},
         "tasks": ["fix_return", "fix_strings", "fix_range", "fix_newline", "fix_remove", "fix_default", "fix_grid", "fix_float", "fix_lambda"],
     },
+    {
+        "id": "typing",
+        "title": {"ru": "Аннотации типов и dataclass", "kk": "Түр аннотациялары және dataclass", "en": "Type hints and dataclasses"},
+        "lead": {"ru": "Аннотации подсказывают, какие данные ждёт функция, а dataclass по ним собирает класс. Так описывают данные в FastAPI и Pydantic.",
+                 "kk": "Аннотациялар функция қандай деректер күтетінін көрсетеді, ал dataclass солар бойынша класс құрастырады. FastAPI мен Pydantic-те деректер осылай сипатталады.",
+                 "en": "Type hints say what data a function expects, and a dataclass builds a class from them. This is how data is described in FastAPI and Pydantic."},
+        "tasks": ["hint_vat", "hint_none", "dc_product", "dc_cart", "dc_playlist", "dc_version", "dc_validate", "dc_frozen", "dc_from_dict"],
+    },
 ]
 
 TASKS = {
@@ -2950,6 +2958,165 @@ TASKS = {
         "tests": "case('[f(10) for f in make_multipliers()]', [10, 20, 30], \"Каждая функция должна запомнить своё i: lambda x, i=i: x * i\")\n"
                  "case('len(make_multipliers())', 3)\n"
                  "case('make_multipliers()[0](7)', 7)",
+    },
+    "hint_vat": {
+        "level": "easy",
+        "title": {"ru": "Подпишите типы у функции"},
+        "text": {"ru": "Функция <code>add_vat</code> уже работает. Добавьте ей аннотации: цена <code>price</code> и ставка <code>rate</code> — дробные числа (<code>float</code>), результат — тоже <code>float</code>. Значение ставки по умолчанию оставьте."},
+        "starter": "def add_vat(price, rate=0.12):\n    return round(price * (1 + rate), 2)",
+        "hints": {"ru": [
+            "Тип параметра пишут после двоеточия: <code>price: float</code>. Тип со значением по умолчанию: <code>rate: float = 0.12</code>.",
+            "Тип результата — после стрелки перед двоеточием в конце строки: <code>) -&gt; float:</code>.",
+        ]},
+        "solution": "def add_vat(price: float, rate: float = 0.12) -> float:\n    return round(price * (1 + rate), 2)",
+        "tests": "case('add_vat.__annotations__', {\"price\": float, \"rate\": float, \"return\": float}, \"Нужны аннотации у price, rate и результата\")\n"
+                 "case('add_vat(100)', 112.0, \"Функция должна работать как раньше\")\n"
+                 "case('add_vat(200, 0.2)', 240.0)",
+    },
+    "hint_none": {
+        "level": "easy",
+        "title": {"ru": "Адрес или None"},
+        "text": {"ru": "Напишите <code>find_email(users, name)</code>: <code>users</code> — словарь «имя → адрес почты». Верните адрес или <code>None</code>, если такого имени нет. Подпишите типы: <code>users</code> — <code>dict[str, str]</code>, <code>name</code> — <code>str</code>, результат — <code>str | None</code>."},
+        "starter": "def find_email(users, name):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>users.get(name)</code> возвращает значение или <code>None</code>, если ключа нет.",
+            "Заголовок функции целиком: <code>def find_email(users: dict[str, str], name: str) -&gt; str | None:</code>.",
+        ]},
+        "solution": "def find_email(users: dict[str, str], name: str) -> str | None:\n    return users.get(name)",
+        "tests": "case('find_email({\"ali\": \"ali@mail.kz\"}, \"ali\")', \"ali@mail.kz\")\n"
+                 "case('find_email({}, \"ali\")', None, \"Нет имени — None\")\n"
+                 "case('find_email.__annotations__', {\"users\": dict[str, str], \"name\": str, \"return\": str | None}, \"Подпишите типы: dict[str, str], str и str | None\")",
+    },
+    "dc_product": {
+        "level": "easy",
+        "title": {"ru": "Товар как dataclass"},
+        "text": {"ru": "Опишите класс <code>Product</code> через <code>@dataclass</code> с полями <code>title: str</code>, <code>price: float</code> и <code>quantity: int</code>, у которого по умолчанию значение 1. Методы писать не нужно: <code>__init__</code>, вывод и сравнение dataclass сделает сам."},
+        "starter": "from dataclasses import dataclass\n\n# опишите класс Product\n",
+        "hints": {"ru": [
+            "Поля пишут в теле класса как переменные с аннотациями: <code>title: str</code>.",
+            "Значение по умолчанию: <code>quantity: int = 1</code>. Поля со значением по умолчанию идут после полей без него.",
+        ]},
+        "solution": "from dataclasses import dataclass\n\n\n@dataclass\nclass Product:\n    title: str\n    price: float\n    quantity: int = 1",
+        "tests": "P = Product(\"Чай\", 450.0)\n"
+                 "case('P.quantity', 1, \"quantity по умолчанию равно 1\")\n"
+                 "case('repr(P)', \"Product(title='Чай', price=450.0, quantity=1)\", \"Нужен @dataclass над классом\")\n"
+                 "case('Product(\"Чай\", 450.0) == Product(\"Чай\", 450.0, 1)', True)\n"
+                 "case('Product.__annotations__', {\"title\": str, \"price\": float, \"quantity\": int})",
+    },
+    "dc_cart": {
+        "level": "medium",
+        "title": {"ru": "Сумма корзины"},
+        "text": {"ru": "Добавьте в dataclass <code>Line</code> метод <code>total(self) -&gt; float</code>: цена, умноженная на количество. Затем напишите <code>cart_total(lines: list[Line]) -&gt; float</code>: сумма всех строк корзины, округлённая до двух знаков."},
+        "starter": "from dataclasses import dataclass\n\n\n@dataclass\nclass Line:\n    title: str\n    price: float\n    quantity: int = 1\n\n\ndef cart_total(lines: list[Line]) -> float:\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Метод в dataclass пишут как в обычном классе: <code>def total(self) -&gt; float:</code> и внутри <code>self.price * self.quantity</code>.",
+            "Сумму по списку даёт <code>sum(line.total() for line in lines)</code>, округление — <code>round(..., 2)</code>.",
+        ]},
+        "solution": "from dataclasses import dataclass\n\n\n@dataclass\nclass Line:\n    title: str\n    price: float\n    quantity: int = 1\n\n    def total(self) -> float:\n        return self.price * self.quantity\n\n\ndef cart_total(lines: list[Line]) -> float:\n    return round(sum(line.total() for line in lines), 2)",
+        "tests": "case('Line(\"Чай\", 450.0, 2).total()', 900.0)\n"
+                 "case('cart_total([Line(\"Чай\", 450.0, 2), Line(\"Кофе\", 1200.0)])', 2100.0)\n"
+                 "case('cart_total([Line(\"Ручка\", 0.1, 3)])', 0.3, \"Округлите сумму до двух знаков\")\n"
+                 "case('cart_total([])', 0, \"Пустая корзина — 0\")",
+    },
+    "dc_playlist": {
+        "level": "medium",
+        "title": {"ru": "Свой список у каждого плейлиста"},
+        "text": {"ru": "Класс <code>Playlist</code> даже не создаётся: Python пишет <code>ValueError: mutable default … use default_factory</code>. Исправьте поле <code>songs</code>, чтобы у каждого плейлиста был свой пустой список, и добавьте метод <code>add(self, song: str) -&gt; None</code>, который добавляет песню в конец."},
+        "starter": "from dataclasses import dataclass\n\n\n@dataclass\nclass Playlist:\n    name: str\n    songs: list[str] = []",
+        "hints": {"ru": [
+            "Изменяемое значение по умолчанию задают через функцию: <code>field(default_factory=list)</code>. <code>field</code> импортируется из <code>dataclasses</code>.",
+            "Метод <code>add</code> просто вызывает <code>self.songs.append(song)</code>.",
+        ]},
+        "solution": "from dataclasses import dataclass, field\n\n\n@dataclass\nclass Playlist:\n    name: str\n    songs: list[str] = field(default_factory=list)\n\n    def add(self, song: str) -> None:\n        self.songs.append(song)",
+        "tests": "MORNING = Playlist(\"Утро\")\n"
+                 "EVENING = Playlist(\"Вечер\")\n"
+                 "MORNING.add(\"Song 1\")\n"
+                 "MORNING.add(\"Song 2\")\n"
+                 "case('MORNING.songs', [\"Song 1\", \"Song 2\"])\n"
+                 "case('EVENING.songs', [], \"У каждого плейлиста свой список: field(default_factory=list)\")\n"
+                 "case('Playlist(\"Свой\", [\"a\"]).songs', [\"a\"])",
+    },
+    "dc_version": {
+        "level": "medium",
+        "title": {"ru": "Версии, которые сравниваются правильно"},
+        "text": {"ru": "Строки сравниваются по буквам, поэтому <code>\"1.10.0\" &lt; \"1.9.0\"</code>. Опишите dataclass <code>Version</code> с полями <code>major</code>, <code>minor</code>, <code>patch</code> (все <code>int</code>), который умеет сравниваться через <code>&lt;</code> и <code>&gt;</code>. Добавьте метод класса <code>parse(text)</code>, который делает версию из строки <code>\"1.10.2\"</code>, и <code>__str__</code>, который возвращает её обратно строкой."},
+        "starter": "from dataclasses import dataclass\n\n\n@dataclass\nclass Version:\n    major: int\n    minor: int\n    patch: int\n\n    # ваш код",
+        "hints": {"ru": [
+            "<code>@dataclass(order=True)</code> добавляет сравнение <code>&lt;</code>, <code>&gt;</code>: поля сравниваются по порядку, как кортеж.",
+            "Метод класса: <code>@classmethod</code> и <code>def parse(cls, text: str) -&gt; \"Version\":</code>. Внутри — <code>cls(*map(int, text.split(\".\")))</code>.",
+            "<code>__str__</code> собирает строку: <code>f\"{self.major}.{self.minor}.{self.patch}\"</code>.",
+        ]},
+        "solution": "from dataclasses import dataclass\n\n\n@dataclass(order=True)\nclass Version:\n    major: int\n    minor: int\n    patch: int\n\n    @classmethod\n    def parse(cls, text: str) -> \"Version\":\n        return cls(*map(int, text.split(\".\")))\n\n    def __str__(self) -> str:\n        return f\"{self.major}.{self.minor}.{self.patch}\"",
+        "tests": "case('Version.parse(\"1.10.2\")', Version(1, 10, 2))\n"
+                 "case('str(Version.parse(\"1.10.2\"))', \"1.10.2\")\n"
+                 "case('Version.parse(\"1.10.0\") > Version.parse(\"1.9.9\")', True, \"Сравнение по числам, а не по строкам: @dataclass(order=True)\")\n"
+                 "case('[str(v) for v in sorted(map(Version.parse, [\"2.0.0\", \"1.10.0\", \"1.2.3\"]))]', [\"1.2.3\", \"1.10.0\", \"2.0.0\"])",
+    },
+    "dc_validate": {
+        "level": "hard",
+        "title": {"ru": "Проверка полей в __post_init__"},
+        "text": {"ru": "dataclass сам не проверяет данные. Добавьте в <code>Product</code> метод <code>__post_init__</code>: он вызывается сразу после <code>__init__</code>. Пусть он убирает пробелы по краям названия, бросает <code>ValueError(\"title is empty\")</code>, если название пустое, и <code>ValueError(\"price is negative\")</code>, если цена меньше нуля."},
+        "starter": "from dataclasses import dataclass\n\n\n@dataclass\nclass Product:\n    title: str\n    price: float\n\n    # ваш код",
+        "hints": {"ru": [
+            "<code>def __post_init__(self) -&gt; None:</code> — внутри доступны <code>self.title</code> и <code>self.price</code>.",
+            "Сначала <code>self.title = self.title.strip()</code>, потом проверка <code>if not self.title:</code>.",
+        ]},
+        "solution": "from dataclasses import dataclass\n\n\n@dataclass\nclass Product:\n    title: str\n    price: float\n\n    def __post_init__(self) -> None:\n        self.title = self.title.strip()\n        if not self.title:\n            raise ValueError(\"title is empty\")\n        if self.price < 0:\n            raise ValueError(\"price is negative\")",
+        "tests": "def message(fn):\n"
+                 "    try:\n"
+                 "        fn()\n"
+                 "    except ValueError as error:\n"
+                 "        return str(error)\n"
+                 "    return \"no error\"\n"
+                 "case('Product(\"  Чай \", 450.0).title', \"Чай\", \"Пробелы по краям названия уберите: strip()\")\n"
+                 "case('message(lambda: Product(\"   \", 100.0))', \"title is empty\")\n"
+                 "case('message(lambda: Product(\"Чай\", -1.0))', \"price is negative\")\n"
+                 "case('Product(\"Чай\", 0.0).price', 0.0, \"Цена 0 допустима\")",
+    },
+    "dc_frozen": {
+        "level": "hard",
+        "title": {"ru": "Неизменяемая точка"},
+        "text": {"ru": "Сейчас метод <code>moved</code> меняет саму точку, и это ломает код, который её где-то сохранил. Сделайте <code>Point</code> неизменяемым: присваивание <code>p.x = 5</code> должно бросать ошибку. А <code>moved(dx, dy)</code> пусть возвращает новую точку. Неизменяемые точки к тому же можно класть в множество."},
+        "starter": "from dataclasses import dataclass\n\n\n@dataclass\nclass Point:\n    x: int\n    y: int\n\n    def moved(self, dx, dy):\n        self.x += dx\n        self.y += dy\n        return self",
+        "hints": {"ru": [
+            "<code>@dataclass(frozen=True)</code> запрещает менять поля после создания: при попытке будет <code>FrozenInstanceError</code>.",
+            "Новая точка: <code>return Point(self.x + dx, self.y + dy)</code>.",
+        ]},
+        "solution": "from dataclasses import dataclass\n\n\n@dataclass(frozen=True)\nclass Point:\n    x: int\n    y: int\n\n    def moved(self, dx: int, dy: int) -> \"Point\":\n        return Point(self.x + dx, self.y + dy)",
+        "tests": "def raises(fn):\n"
+                 "    try:\n"
+                 "        fn()\n"
+                 "    except Exception as error:\n"
+                 "        return type(error).__name__\n"
+                 "    return \"no error\"\n"
+                 "P = Point(1, 2)\n"
+                 "case('P.moved(2, 3)', Point(3, 5))\n"
+                 "case('P', Point(1, 2), \"moved возвращает новую точку, а старая не меняется\")\n"
+                 "case('raises(lambda: setattr(P, \"x\", 5))', \"FrozenInstanceError\", \"Поля нельзя менять: @dataclass(frozen=True)\")\n"
+                 "case('len({Point(1, 2), Point(1, 2), Point(0, 0)})', 2, \"Одинаковые неизменяемые точки в множестве считаются одной\")",
+    },
+    "dc_from_dict": {
+        "level": "hard",
+        "title": {"ru": "Свой маленький Pydantic"},
+        "text": {"ru": "Из формы все значения приходят строками. Напишите <code>from_dict(cls, data)</code>: создайте объект dataclass <code>cls</code> из словаря <code>data</code>, приведя каждое поле к типу из его аннотации (<code>\"3\"</code> → <code>3</code> для <code>int</code>). Лишние ключи пропускайте. Если поля нет, пусть будет <code>KeyError</code>, если значение не приводится — <code>ValueError</code>."},
+        "starter": "from dataclasses import dataclass, fields\n\n\n@dataclass\nclass Order:\n    product: str\n    quantity: int\n    price: float\n\n\ndef from_dict(cls, data):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>fields(cls)</code> возвращает поля dataclass. У каждого есть <code>name</code> и <code>type</code>; для <code>quantity</code> это <code>int</code>.",
+            "Тип можно вызвать как функцию: <code>int(\"3\")</code> — это то же, что <code>field.type(\"3\")</code>.",
+            "Соберите словарь <code>{f.name: f.type(data[f.name]) for f in fields(cls)}</code> и передайте его в <code>cls(**...)</code>.",
+        ]},
+        "solution": "from dataclasses import dataclass, fields\n\n\n@dataclass\nclass Order:\n    product: str\n    quantity: int\n    price: float\n\n\ndef from_dict(cls, data):\n    values = {f.name: f.type(data[f.name]) for f in fields(cls)}\n    return cls(**values)",
+        "tests": "def raises(fn):\n"
+                 "    try:\n"
+                 "        fn()\n"
+                 "    except Exception as error:\n"
+                 "        return type(error).__name__\n"
+                 "    return \"no error\"\n"
+                 "case('from_dict(Order, {\"product\": \"Чай\", \"quantity\": \"3\", \"price\": \"450.5\"})', Order(\"Чай\", 3, 450.5), \"Строки из формы приведите к типам полей: int(\\\"3\\\"), float(\\\"450.5\\\")\")\n"
+                 "case('from_dict(Order, {\"product\": \"Чай\", \"quantity\": 2, \"price\": 100, \"extra\": \"x\"})', Order(\"Чай\", 2, 100.0), \"Лишние ключи пропускайте\")\n"
+                 "case('type(from_dict(Order, {\"product\": \"Чай\", \"quantity\": \"1\", \"price\": \"5\"}).price).__name__', \"float\")\n"
+                 "case('raises(lambda: from_dict(Order, {\"product\": \"Чай\"}))', \"KeyError\", \"Нет поля — KeyError\")\n"
+                 "case('raises(lambda: from_dict(Order, {\"product\": \"Чай\", \"quantity\": \"три\", \"price\": \"1\"}))', \"ValueError\")",
     },
 }
 

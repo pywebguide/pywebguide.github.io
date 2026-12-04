@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Python exercises with auto-checking: 166 tasks — PyWeb Guide</title>
-  <meta name="description" content="166 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
+  <title>Python exercises with auto-checking: 175 tasks — PyWeb Guide</title>
+  <meta name="description" content="175 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <link rel="canonical" href="https://pywebguide.github.io/en/practice.html">
   <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/practice.html">
@@ -16,8 +16,8 @@
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:locale:alternate" content="kk_KZ">
   <meta property="og:site_name" content="PyWeb Guide">
-  <meta property="og:title" content="Python exercises with auto-checking: 166 tasks">
-  <meta property="og:description" content="166 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
+  <meta property="og:title" content="Python exercises with auto-checking: 175 tasks">
+  <meta property="og:description" content="175 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <meta property="og:url" content="https://pywebguide.github.io/en/practice.html">
   <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/practice.png">
   <meta property="og:image:type" content="image/png">
@@ -59,7 +59,7 @@
      "@type": "LearningResource",
      "@id": "https://pywebguide.github.io/en/practice.html#resource",
      "name": "Exercises with automatic checking",
-     "description": "166 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.",
+     "description": "175 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.",
      "url": "https://pywebguide.github.io/en/practice.html",
      "inLanguage": "en",
      "educationalLevel": "Beginner",
@@ -193,7 +193,7 @@
 <p>The first check loads Python: about 5 MB, which takes a few seconds.</p>
 </div>
 <div class="progress-box reveal">
-<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="166">166</span> exercises solved</p>
+<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="175">175</span> exercises solved</p>
 <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-tasks-fill></div></div>
 </div>
 </div>
@@ -219,6 +219,7 @@
 <a href="#jsondata">JSON and API data (9)</a>
 <a href="#text">Strings and text (9)</a>
 <a href="#bugs">Find the bug (9)</a>
+<a href="#typing">Type hints and dataclasses (9)</a>
 </nav></div>
 <section class="section task-section" id="basics" aria-labelledby="basics-title">
 <div class="container">
@@ -5720,6 +5721,353 @@ case('total([])', 0)</template>
 <template data-kind="tests">case('[f(10) for f in make_multipliers()]', [10, 20, 30], "Each function must remember its own i: lambda x, i=i: x * i")
 case('len(make_multipliers())', 3)
 case('make_multipliers()[0](7)', 7)</template>
+</article>
+</div>
+</section>
+<section class="section task-section" id="typing" aria-labelledby="typing-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="typing-title">Type hints and dataclasses</h2>
+<p>Type hints say what data a function expects, and a dataclass builds a class from them. This is how data is described in FastAPI and Pydantic.</p>
+</div>
+<article class="task reveal" data-task="hint_vat" data-level="easy">
+<div class="task-head"><h3>167. Add types to a function</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>The function <code>add_vat</code> already works. Add type hints to it: the price <code>price</code> and the rate <code>rate</code> are fractional numbers (<code>float</code>), and the result is a <code>float</code> too. Keep the default value of the rate.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 167. Add types to a function">def add_vat(price, rate=0.12):
+    return round(price * (1 + rate), 2)</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> A parameter's type goes after a colon: <code>price: float</code>. A type with a default value: <code>rate: float = 0.12</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> The result type goes after the arrow before the colon at the end of the line: <code>) -&gt; float:</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def add_vat(price: float, rate: float = 0.12) -&gt; float:
+    return round(price * (1 + rate), 2)</code></pre></details>
+<template data-kind="tests">case('add_vat.__annotations__', {"price": float, "rate": float, "return": float}, "price, rate and the result need type hints")
+case('add_vat(100)', 112.0, "The function must work as before")
+case('add_vat(200, 0.2)', 240.0)</template>
+</article>
+<article class="task reveal" data-task="hint_none" data-level="easy">
+<div class="task-head"><h3>168. An address or None</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Write <code>find_email(users, name)</code>: <code>users</code> is a dictionary “name → email address”. Return the address, or <code>None</code> if there is no such name. Add the types: <code>users</code> is <code>dict[str, str]</code>, <code>name</code> is <code>str</code>, the result is <code>str | None</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 168. An address or None">def find_email(users, name):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>users.get(name)</code> returns the value, or <code>None</code> if there is no such key.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> The whole function header: <code>def find_email(users: dict[str, str], name: str) -&gt; str | None:</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def find_email(users: dict[str, str], name: str) -&gt; str | None:
+    return users.get(name)</code></pre></details>
+<template data-kind="tests">case('find_email({"ali": "ali@mail.kz"}, "ali")', "ali@mail.kz")
+case('find_email({}, "ali")', None, "No such name — None")
+case('find_email.__annotations__', {"users": dict[str, str], "name": str, "return": str | None}, "Add the types: dict[str, str], str and str | None")</template>
+</article>
+<article class="task reveal" data-task="dc_product" data-level="easy">
+<div class="task-head"><h3>169. A product as a dataclass</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Describe the class <code>Product</code> with <code>@dataclass</code> and the fields <code>title: str</code>, <code>price: float</code> and <code>quantity: int</code>, which defaults to 1. No methods are needed: the dataclass writes <code>__init__</code>, the output and the comparison for you.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Solution: 169. A product as a dataclass">from dataclasses import dataclass
+
+# describe the Product class
+</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Fields are written in the class body as variables with type hints: <code>title: str</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> A default value: <code>quantity: int = 1</code>. Fields with a default value come after the fields without one.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>from dataclasses import dataclass
+
+
+@dataclass
+class Product:
+    title: str
+    price: float
+    quantity: int = 1</code></pre></details>
+<template data-kind="tests">P = Product("Tea", 450.0)
+case('P.quantity', 1, "quantity is 1 by default")
+case('repr(P)', "Product(title='Tea', price=450.0, quantity=1)", "@dataclass is needed above the class")
+case('Product("Tea", 450.0) == Product("Tea", 450.0, 1)', True)
+case('Product.__annotations__', {"title": str, "price": float, "quantity": int})</template>
+</article>
+<article class="task reveal" data-task="dc_cart" data-level="medium">
+<div class="task-head"><h3>170. The cart total</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Add a method <code>total(self) -&gt; float</code> to the dataclass <code>Line</code>: the price multiplied by the quantity. Then write <code>cart_total(lines: list[Line]) -&gt; float</code>: the sum of all cart lines, rounded to two decimal places.</p>
+<textarea class="editor-area" rows="15" spellcheck="false" aria-label="Solution: 170. The cart total">from dataclasses import dataclass
+
+
+@dataclass
+class Line:
+    title: str
+    price: float
+    quantity: int = 1
+
+
+def cart_total(lines: list[Line]) -&gt; float:
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> A method in a dataclass is written as in an ordinary class: <code>def total(self) -&gt; float:</code> with <code>self.price * self.quantity</code> inside.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> The sum over the list is <code>sum(line.total() for line in lines)</code>, rounding is <code>round(..., 2)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>from dataclasses import dataclass
+
+
+@dataclass
+class Line:
+    title: str
+    price: float
+    quantity: int = 1
+
+    def total(self) -&gt; float:
+        return self.price * self.quantity
+
+
+def cart_total(lines: list[Line]) -&gt; float:
+    return round(sum(line.total() for line in lines), 2)</code></pre></details>
+<template data-kind="tests">case('Line("Tea", 450.0, 2).total()', 900.0)
+case('cart_total([Line("Tea", 450.0, 2), Line("Coffee", 1200.0)])', 2100.0)
+case('cart_total([Line("Pen", 0.1, 3)])', 0.3, "Round the sum to two decimal places")
+case('cart_total([])', 0, "An empty cart gives 0")</template>
+</article>
+<article class="task reveal" data-task="dc_playlist" data-level="medium">
+<div class="task-head"><h3>171. Each playlist gets its own list</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>The class <code>Playlist</code> cannot even be created: Python says <code>ValueError: mutable default … use default_factory</code>. Fix the field <code>songs</code> so that each playlist has its own empty list, and add a method <code>add(self, song: str) -&gt; None</code> that appends a song at the end.</p>
+<textarea class="editor-area" rows="9" spellcheck="false" aria-label="Solution: 171. Each playlist gets its own list">from dataclasses import dataclass
+
+
+@dataclass
+class Playlist:
+    name: str
+    songs: list[str] = []</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> A mutable default value is set through a function: <code>field(default_factory=list)</code>. <code>field</code> is imported from <code>dataclasses</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> The method <code>add</code> simply calls <code>self.songs.append(song)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>from dataclasses import dataclass, field
+
+
+@dataclass
+class Playlist:
+    name: str
+    songs: list[str] = field(default_factory=list)
+
+    def add(self, song: str) -&gt; None:
+        self.songs.append(song)</code></pre></details>
+<template data-kind="tests">MORNING = Playlist("Morning")
+EVENING = Playlist("Evening")
+MORNING.add("Song 1")
+MORNING.add("Song 2")
+case('MORNING.songs', ["Song 1", "Song 2"])
+case('EVENING.songs', [], "Each playlist has its own list: field(default_factory=list)")
+case('Playlist("Mine", ["a"]).songs', ["a"])</template>
+</article>
+<article class="task reveal" data-task="dc_version" data-level="medium">
+<div class="task-head"><h3>172. Versions that compare correctly</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Strings are compared letter by letter, so <code>"1.10.0" &lt; "1.9.0"</code>. Describe a dataclass <code>Version</code> with the fields <code>major</code>, <code>minor</code>, <code>patch</code> (all <code>int</code>) that can be compared with <code>&lt;</code> and <code>&gt;</code>. Add a class method <code>parse(text)</code> that makes a version from the string <code>"1.10.2"</code>, and <code>__str__</code> that turns it back into a string.</p>
+<textarea class="editor-area" rows="12" spellcheck="false" aria-label="Solution: 172. Versions that compare correctly">from dataclasses import dataclass
+
+
+@dataclass
+class Version:
+    major: int
+    minor: int
+    patch: int
+
+    # your code</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>@dataclass(order=True)</code> adds the comparisons <code>&lt;</code>, <code>&gt;</code>: the fields are compared in order, like a tuple.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> A class method: <code>@classmethod</code> and <code>def parse(cls, text: str) -&gt; "Version":</code>. Inside: <code>cls(*map(int, text.split(".")))</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> <code>__str__</code> builds the string: <code>f"{self.major}.{self.minor}.{self.patch}"</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>from dataclasses import dataclass
+
+
+@dataclass(order=True)
+class Version:
+    major: int
+    minor: int
+    patch: int
+
+    @classmethod
+    def parse(cls, text: str) -&gt; "Version":
+        return cls(*map(int, text.split(".")))
+
+    def __str__(self) -&gt; str:
+        return f"{self.major}.{self.minor}.{self.patch}"</code></pre></details>
+<template data-kind="tests">case('Version.parse("1.10.2")', Version(1, 10, 2))
+case('str(Version.parse("1.10.2"))', "1.10.2")
+case('Version.parse("1.10.0") &gt; Version.parse("1.9.9")', True, "Compare as numbers, not as strings: @dataclass(order=True)")
+case('[str(v) for v in sorted(map(Version.parse, ["2.0.0", "1.10.0", "1.2.3"]))]', ["1.2.3", "1.10.0", "2.0.0"])</template>
+</article>
+<article class="task reveal" data-task="dc_validate" data-level="hard">
+<div class="task-head"><h3>173. Checking fields in __post_init__</h3><span class="level level-hard"><span class="visually-hidden">Level: </span>Hard</span></div>
+<p>A dataclass does not check the data by itself. Add a <code>__post_init__</code> method to <code>Product</code>: it is called right after <code>__init__</code>. Let it remove the spaces at the edges of the title, raise <code>ValueError("title is empty")</code> if the title is empty, and <code>ValueError("price is negative")</code> if the price is below zero.</p>
+<textarea class="editor-area" rows="11" spellcheck="false" aria-label="Solution: 173. Checking fields in __post_init__">from dataclasses import dataclass
+
+
+@dataclass
+class Product:
+    title: str
+    price: float
+
+    # your code</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>def __post_init__(self) -&gt; None:</code> — <code>self.title</code> and <code>self.price</code> are available inside.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> First <code>self.title = self.title.strip()</code>, then the check <code>if not self.title:</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>from dataclasses import dataclass
+
+
+@dataclass
+class Product:
+    title: str
+    price: float
+
+    def __post_init__(self) -&gt; None:
+        self.title = self.title.strip()
+        if not self.title:
+            raise ValueError("title is empty")
+        if self.price &lt; 0:
+            raise ValueError("price is negative")</code></pre></details>
+<template data-kind="tests">def message(fn):
+    try:
+        fn()
+    except ValueError as error:
+        return str(error)
+    return "no error"
+case('Product("  Tea ", 450.0).title', "Tea", "Remove the spaces at the edges of the title: strip()")
+case('message(lambda: Product("   ", 100.0))', "title is empty")
+case('message(lambda: Product("Tea", -1.0))', "price is negative")
+case('Product("Tea", 0.0).price', 0.0, "A price of 0 is allowed")</template>
+</article>
+<article class="task reveal" data-task="dc_frozen" data-level="hard">
+<div class="task-head"><h3>174. An immutable point</h3><span class="level level-hard"><span class="visually-hidden">Level: </span>Hard</span></div>
+<p>Right now the method <code>moved</code> changes the point itself, and that breaks code that has stored it somewhere. Make <code>Point</code> immutable: the assignment <code>p.x = 5</code> must raise an error. And let <code>moved(dx, dy)</code> return a new point. Immutable points can also be put into a set.</p>
+<textarea class="editor-area" rows="14" spellcheck="false" aria-label="Solution: 174. An immutable point">from dataclasses import dataclass
+
+
+@dataclass
+class Point:
+    x: int
+    y: int
+
+    def moved(self, dx, dy):
+        self.x += dx
+        self.y += dy
+        return self</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>@dataclass(frozen=True)</code> forbids changing fields after creation: an attempt raises <code>FrozenInstanceError</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> A new point: <code>return Point(self.x + dx, self.y + dy)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Point:
+    x: int
+    y: int
+
+    def moved(self, dx: int, dy: int) -&gt; "Point":
+        return Point(self.x + dx, self.y + dy)</code></pre></details>
+<template data-kind="tests">def raises(fn):
+    try:
+        fn()
+    except Exception as error:
+        return type(error).__name__
+    return "no error"
+P = Point(1, 2)
+case('P.moved(2, 3)', Point(3, 5))
+case('P', Point(1, 2), "moved returns a new point, and the old one does not change")
+case('raises(lambda: setattr(P, "x", 5))', "FrozenInstanceError", "The fields must not change: @dataclass(frozen=True)")
+case('len({Point(1, 2), Point(1, 2), Point(0, 0)})', 2, "Equal immutable points count as one in a set")</template>
+</article>
+<article class="task reveal" data-task="dc_from_dict" data-level="hard">
+<div class="task-head"><h3>175. Your own little Pydantic</h3><span class="level level-hard"><span class="visually-hidden">Level: </span>Hard</span></div>
+<p>All values from a form arrive as strings. Write <code>from_dict(cls, data)</code>: create an object of the dataclass <code>cls</code> from the dictionary <code>data</code>, converting each field to the type from its type hint (<code>"3"</code> → <code>3</code> for <code>int</code>). Skip extra keys. If a field is missing, let it be a <code>KeyError</code>; if a value cannot be converted, a <code>ValueError</code>.</p>
+<textarea class="editor-area" rows="15" spellcheck="false" aria-label="Solution: 175. Your own little Pydantic">from dataclasses import dataclass, fields
+
+
+@dataclass
+class Order:
+    product: str
+    quantity: int
+    price: float
+
+
+def from_dict(cls, data):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>fields(cls)</code> returns the dataclass fields. Each has a <code>name</code> and a <code>type</code>; for <code>quantity</code> it is <code>int</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> A type can be called like a function: <code>int("3")</code> is the same as <code>field.type("3")</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Build the dictionary <code>{f.name: f.type(data[f.name]) for f in fields(cls)}</code> and pass it to <code>cls(**...)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>from dataclasses import dataclass, fields
+
+
+@dataclass
+class Order:
+    product: str
+    quantity: int
+    price: float
+
+
+def from_dict(cls, data):
+    values = {f.name: f.type(data[f.name]) for f in fields(cls)}
+    return cls(**values)</code></pre></details>
+<template data-kind="tests">def raises(fn):
+    try:
+        fn()
+    except Exception as error:
+        return type(error).__name__
+    return "no error"
+case('from_dict(Order, {"product": "Tea", "quantity": "3", "price": "450.5"})', Order("Tea", 3, 450.5), "Convert the strings from a form to the field types: int(\"3\"), float(\"450.5\")")
+case('from_dict(Order, {"product": "Tea", "quantity": 2, "price": 100, "extra": "x"})', Order("Tea", 2, 100.0), "Skip extra keys")
+case('type(from_dict(Order, {"product": "Tea", "quantity": "1", "price": "5"}).price).__name__', "float")
+case('raises(lambda: from_dict(Order, {"product": "Tea"}))', "KeyError", "A missing field gives KeyError")
+case('raises(lambda: from_dict(Order, {"product": "Tea", "quantity": "three", "price": "1"}))', "ValueError")</template>
 </article>
 </div>
 </section>
