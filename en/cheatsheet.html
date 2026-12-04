@@ -428,6 +428,46 @@ asyncio.run(main())  # entry point; in Jupyter: await main()</code></pre>
 </div>
 </div>
 </section>
+<section class="section" id="python" aria-labelledby="python-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="python-title">Functions, classes, errors</h2>
+<p>More in the sections <a href="functions.html">“Functions in depth”</a>, <a href="oop.html">“Classes in depth”</a> and <a href="exceptions.html">“Exceptions”</a>.</p>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>python_demo.py</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>def greet(name, greeting="Hello", *, end="!"):   # after *: by name only
+    return f"{greeting}, {name}{end}"
+
+def total(*prices, **options): ...               # a tuple and a dictionary
+print(*[1, 2, 3], sep=", ")                      # unpack a list: 1, 2, 3
+def add(item, items=None): ...                   # not items=[]: the list is shared
+sorted(["Dana", "Ayan"], key=len)                # a function without parentheses
+sorted(pairs, key=lambda pair: pair[1])          # lambda: a one-line function
+
+class Product:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+    def __str__(self):                           # what print shows
+        return f"{self.name}: {self.price} ₸"
+
+try:
+    number = int("five")
+except ValueError as error:                      # catch a specific error
+    print("Not a number:", error)
+else: ...                                        # if there was no error
+finally: ...                                     # always runs
+
+class NotFound(Exception): pass                  # your own error
+# raise NotFound("no such product")              # report an error</code></pre>
+</div>
+</div>
+</section>
 <section class="section" id="files" aria-labelledby="files-title">
 <div class="container">
 <div class="section-head reveal">

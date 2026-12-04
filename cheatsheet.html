@@ -429,6 +429,46 @@ asyncio.run(main())  # точка входа; в Jupyter: await main()</code></p
 </div>
 </div>
 </section>
+<section class="section" id="python" aria-labelledby="python-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="python-title">Функции, классы, ошибки</h2>
+<p>Подробнее в разделах <a href="functions.html">«Функции подробнее»</a>, <a href="oop.html">«Классы подробнее»</a> и <a href="exceptions.html">«Исключения»</a>.</p>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>python_demo.py</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>def greet(name, greeting="Привет", *, end="!"):  # после * — только по имени
+    return f"{greeting}, {name}{end}"
+
+def total(*prices, **options): ...               # кортеж и словарь
+print(*[1, 2, 3], sep=", ")                      # распаковать список: 1, 2, 3
+def add(item, items=None): ...                   # не items=[]: список общий
+sorted(["Дана", "Аян"], key=len)                 # функция без скобок
+sorted(pairs, key=lambda pair: pair[1])          # lambda — функция в одну строку
+
+class Product:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+    def __str__(self):                           # что покажет print
+        return f"{self.name}: {self.price} ₸"
+
+try:
+    number = int("пять")
+except ValueError as error:                      # ловите конкретную ошибку
+    print("Не число:", error)
+else: ...                                        # если ошибки не было
+finally: ...                                     # выполняется всегда
+
+class NotFound(Exception): pass                  # своя ошибка
+# raise NotFound("нет товара")                   # сообщить об ошибке</code></pre>
+</div>
+</div>
+</section>
 <section class="section" id="files" aria-labelledby="files-title">
 <div class="container">
 <div class="section-head reveal">

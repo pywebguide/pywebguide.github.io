@@ -429,6 +429,46 @@ asyncio.run(main())  # кіру нүктесі; Jupyter-де: await main()</code
 </div>
 </div>
 </section>
+<section class="section" id="python" aria-labelledby="python-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="python-title">Функциялар, кластар, қателер</h2>
+<p>Толығырақ <a href="functions.html">«Функциялар тереңірек»</a>, <a href="oop.html">«Кластар тереңірек»</a> және <a href="exceptions.html">«Ерекше жағдайлар»</a> бөлімдерінде.</p>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>python_demo.py</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>def greet(name, greeting="Сәлем", *, end="!"):   # * кейін — тек аты бойынша
+    return f"{greeting}, {name}{end}"
+
+def total(*prices, **options): ...               # кортеж және сөздік
+print(*[1, 2, 3], sep=", ")                      # тізімді ашу: 1, 2, 3
+def add(item, items=None): ...                   # items=[] емес: тізім ортақ
+sorted(["Дана", "Аян"], key=len)                 # функция жақшасыз
+sorted(pairs, key=lambda pair: pair[1])          # lambda — бір жолдық функция
+
+class Product:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+    def __str__(self):                           # print не көрсетеді
+        return f"{self.name}: {self.price} ₸"
+
+try:
+    number = int("бес")
+except ValueError as error:                      # нақты қатені ұстаңыз
+    print("Сан емес:", error)
+else: ...                                        # қате болмаса
+finally: ...                                     # әрқашан орындалады
+
+class NotFound(Exception): pass                  # өз қатеңіз
+# raise NotFound("тауар жоқ")                    # қате туралы хабарлау</code></pre>
+</div>
+</div>
+</section>
 <section class="section" id="files" aria-labelledby="files-title">
 <div class="container">
 <div class="section-head reveal">
