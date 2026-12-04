@@ -1,0 +1,647 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Алгоритмы Python: поиск, сортировка, рекурсия — PyWeb Guide</title>
+  <meta name="description" content="Линейный и бинарный поиск, модуль bisect, сортировка вставками, оценка O большое, рекурсия и lru_cache. Программы считают шаги и запускаются в браузере.">
+  <link rel="canonical" href="https://pywebguide.github.io/algorithms.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/algorithms.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/algorithms.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/algorithms.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/algorithms.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Алгоритмы Python: поиск, сортировка, рекурсия">
+  <meta property="og:description" content="Линейный и бинарный поиск, модуль bisect, сортировка вставками, оценка O большое, рекурсия и lru_cache. Программы считают шаги и запускаются в браузере.">
+  <meta property="og:url" content="https://pywebguide.github.io/algorithms.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/algorithms.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Алгоритмы — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/algorithms.png">
+  <meta name="twitter:image:alt" content="Алгоритмы — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/algorithms.html#resource",
+     "name": "Алгоритмы: поиск, сортировка, рекурсия",
+     "description": "Линейный и бинарный поиск, модуль bisect, сортировка вставками, оценка O большое, рекурсия и lru_cache. Программы считают шаги и запускаются в браузере.",
+     "url": "https://pywebguide.github.io/algorithms.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT30M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/ru/algorithms.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/algorithms.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Алгоритмы",
+       "item": "https://pywebguide.github.io/algorithms.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/algorithms.html#faq",
+     "url": "https://pywebguide.github.io/algorithms.html",
+     "inLanguage": "ru",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "Бинарный поиск не находит значение, которое есть в списке",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Список не отсортирован. Отсортируйте его один раз через sorted() и только потом ищите."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Бинарный поиск зависает",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Границы не сдвигаются: написано low = mid вместо low = mid + 1 или high = mid вместо high = mid - 1. Середина уже проверена, её нужно исключить."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "RecursionError: maximum recursion depth exceeded",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Нет базового случая или он не достигается: например, factorial(-1) при условии n == 0. Проверьте, что каждый вызов приближает аргумент к базовому случаю."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Программа работает на маленьких данных и «висит» на больших",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Скорее всего, вложенный цикл или in по списку внутри цикла — это O(n²). Замените внутренний поиск на множество или словарь."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "TypeError: unhashable type: 'list' с @lru_cache",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Кэш хранит аргументы как ключи словаря, поэтому список передать нельзя. Передайте кортеж: tuple(items)."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="strings.html">Строки подробнее</a></li>
+              <li><a href="lists.html">Списки и словари</a></li>
+              <li><a href="functions.html">Функции подробнее</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html">Классы подробнее</a></li>
+              <li><a href="exceptions.html">Исключения</a></li>
+              <li><a href="modules.html">Модули и пакеты</a></li>
+              <li><a href="venv.html">venv и pip</a></li>
+              <li><a href="env.html">Переменные окружения</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="json.html">JSON подробнее</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="algorithms.html" aria-current="page">Алгоритмы</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="algorithms.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/algorithms.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/algorithms.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Хлебные крошки">
+          <a href="index.html">Главная</a>
+          <span aria-hidden="true">/</span>
+          <span>Алгоритмы</span>
+        </nav>
+        <h1>Алгоритмы: поиск, сортировка, рекурсия</h1>
+        <p class="lead">
+          Как найти значение за 20 шагов среди миллиона, почему одна программа делает две тысячи проверок, а другая — два миллиона, и как функция вызывает сама себя. Линейный и бинарный поиск, модуль <code>bisect</code>, сортировка вставками, оценка «O большое», рекурсия и кэш. Около 30 минут.
+        </p>
+        <p class="note">Программы считают шаги, а не секунды: так вывод одинаковый на любом компьютере — и в Python 3.11–3.14, и в браузере. Нужны циклы, списки и функции — уроки <a href="start-2.html">«Python с нуля», часть 2</a>.</p>
+
+        <nav class="page-toc" aria-label="Содержание страницы">
+          <a href="#linear">Линейный поиск</a>
+          <a href="#binary">Бинарный поиск</a>
+          <a href="#bisect">bisect</a>
+          <a href="#sorting">Сортировка</a>
+          <a href="#big-o">O большое</a>
+          <a href="#recursion">Рекурсия</a>
+          <a href="#cache">Кэш</a>
+          <a href="#errors">Частые ошибки</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="linear" aria-labelledby="linear-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="linear-title">Линейный поиск: по одному</h2>
+            <p>Самый простой способ найти значение — смотреть элементы подряд, пока не найдётся нужный. Функция возвращает позицию и число сделанных шагов.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Поиск по списку</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>def linear_search(items, target):
+    steps = 0
+    for i, item in enumerate(items):
+        steps += 1
+        if item == target:
+            return i, steps
+    return -1, steps
+
+
+numbers = list(range(0, 2000, 2))  # 1000 чётных чисел: 0, 2, 4, …, 1998
+print(linear_search(numbers, 10))
+print(linear_search(numbers, 1998))
+print(linear_search(numbers, 7))   # нечётного числа в списке нет</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Число 10 стоит в начале — хватило 6 шагов. Число 1998 стоит в конце — понадобилась 1000 шагов, столько же, сколько элементов в списке.</li>
+            <li>Если значения нет, приходится проверить всё. Так же работают <code>in</code>, <code>index</code> и <code>count</code> у списка.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="binary" aria-labelledby="binary-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="binary-title">Бинарный поиск: делим пополам</h2>
+            <p>Если список отсортирован, можно смотреть в середину и каждый раз отбрасывать половину. Так ищут слово в бумажном словаре.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Поиск в отсортированном списке</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>def binary_search(items, target):
+    low, high = 0, len(items) - 1
+    steps = 0
+    while low &lt;= high:
+        steps += 1
+        mid = (low + high) // 2
+        if items[mid] == target:
+            return mid, steps
+        if items[mid] &lt; target:
+            low = mid + 1   # искомое правее середины
+        else:
+            high = mid - 1  # искомое левее середины
+    return -1, steps
+
+
+numbers = list(range(0, 2000, 2))
+print(binary_search(numbers, 10))
+print(binary_search(numbers, 1998))
+print(binary_search(numbers, 7))
+
+big = list(range(1_000_000))
+print(binary_search(big, 999_999))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Для 1000 элементов — не больше 10 шагов, для миллиона — 20. Каждый шаг вдвое уменьшает область поиска, а 2<sup>20</sup> — это чуть больше миллиона.</li>
+            <li>Главное условие — список отсортирован. На неотсортированном списке бинарный поиск ошибается молча: говорит, что значения нет, хотя оно есть.</li>
+            <li><code>low</code> и <code>high</code> — границы области, где ещё может быть ответ. Цикл идёт, пока <code>low &lt;= high</code>: со знаком <code>&lt;</code> последний элемент не проверится.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="bisect" aria-labelledby="bisect-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="bisect-title">Модуль bisect: бинарный поиск готовый</h2>
+            <p>Писать бинарный поиск самому нужно для понимания и на собеседованиях. В работе берут модуль <code>bisect</code> из стандартной библиотеки.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Оценки по баллам и вставка</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import bisect
+
+scores = [50, 70, 85]          # с 50 баллов — «3», с 70 — «4», с 85 — «5»
+grades = ["2", "3", "4", "5"]
+
+
+def grade(points):
+    return grades[bisect.bisect_right(scores, points)]
+
+
+print([grade(p) for p in (20, 50, 69, 70, 85, 100)])
+
+queue = [10, 30, 40]
+bisect.insort(queue, 25)           # вставка без нарушения порядка
+print(queue)
+print(bisect.bisect_left(queue, 30))  # место, куда встало бы 30</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>bisect_right(scores, points)</code> отвечает, сколько границ уже пройдено. Это номер оценки в списке <code>grades</code> — без цепочки <code>if</code>/<code>elif</code>.</li>
+            <li><code>insort</code> вставляет значение так, что список остаётся отсортированным. <code>bisect_left</code> возвращает место, куда встало бы значение, — если оно уже есть, то его позицию.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="sorting" aria-labelledby="sorting-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sorting-title">Сортировка вставками</h2>
+            <p>Так сортируют карты в руке: берут следующую и сдвигают её влево, пока слева не окажется меньшая. Программа считает сравнения.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Сортировка и число сравнений</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>def insertion_sort(items):
+    items = items.copy()
+    comparisons = 0
+    for i in range(1, len(items)):
+        current = items[i]
+        j = i - 1
+        while j &gt;= 0:
+            comparisons += 1
+            if items[j] &lt;= current:
+                break
+            items[j + 1] = items[j]  # сдвигаем больший элемент вправо
+            j -= 1
+        items[j + 1] = current
+    return items, comparisons
+
+
+print(insertion_sort([5, 2, 9, 1, 7]))
+
+for n in (10, 100, 1000):
+    backwards = list(range(n, 0, -1))
+    result, count = insertion_sort(backwards)
+    print(n, count, result == sorted(backwards))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Список, отсортированный наоборот, — худший случай: каждый новый элемент приходится сдвигать в самое начало.</li>
+            <li>В 10 раз больше элементов — в 100 раз больше сравнений: 45, 4950, 499 500. Время растёт как квадрат размера.</li>
+            <li>Встроенные <code>sorted</code> и <code>list.sort</code> устроены умнее. В нашей проверке на 1000 случайных чисел им хватило около 8 600 сравнений, а сортировке вставками — около 240 000. Список, отсортированный наоборот, они замечают и разворачивают за 999 сравнений. Свою сортировку в работе не пишут — её пишут, чтобы понять, как это устроено.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="big-o" aria-labelledby="big-o-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="big-o-title">Оценка «O большое»</h2>
+            <p>Чтобы сравнивать алгоритмы, считают, как растёт число шагов с ростом данных. Точное число не важно — важен порядок.</p>
+          </div>
+          <div class="table-wrap reveal" tabindex="0" role="region" aria-label="Таблица: сколько шагов для n элементов">
+            <table>
+              <caption>Сколько шагов нужно для n элементов</caption>
+              <thead><tr><th scope="col">Оценка</th><th scope="col">Пример</th><th scope="col">n = 1000</th><th scope="col">n = 1 000 000</th></tr></thead>
+              <tbody>
+                <tr><td><code>O(1)</code></td><td><code>x in множество</code>, <code>словарь[ключ]</code></td><td>1</td><td>1</td></tr>
+                <tr><td><code>O(log n)</code></td><td>бинарный поиск, <code>bisect</code></td><td>10</td><td>20</td></tr>
+                <tr><td><code>O(n)</code></td><td>линейный поиск, <code>x in список</code>, <code>sum</code>, <code>max</code></td><td>1000</td><td>1 000 000</td></tr>
+                <tr><td><code>O(n²)</code></td><td>сортировка вставками, вложенный цикл по тем же данным</td><td>около 500 000</td><td>около 500 миллиардов</td></tr>
+              </tbody>
+            </table>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Пара с нужной суммой</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>def has_pair_slow(numbers, target):
+    checks = 0
+    for i in range(len(numbers)):
+        for j in range(i + 1, len(numbers)):
+            checks += 1
+            if numbers[i] + numbers[j] == target:
+                return True, checks
+    return False, checks
+
+
+def has_pair_fast(numbers, target):
+    seen = set()
+    checks = 0
+    for number in numbers:
+        checks += 1
+        if target - number in seen:
+            return True, checks
+        seen.add(number)
+    return False, checks
+
+
+prices = list(range(1, 2001))     # 2000 товаров по цене 1…2000
+print(has_pair_slow(prices, 3999))  # 1999 + 2000
+print(has_pair_fast(prices, 3999))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Медленная версия перебирает все пары — вложенный цикл, <code>O(n²)</code>: почти два миллиона проверок для 2000 товаров.</li>
+            <li>Быстрая помнит уже просмотренные цены в множестве и для каждой цены спрашивает: «есть ли ей пара?» Это <code>O(n)</code> — 2000 проверок. Множества и словари подробнее — на странице <a href="lists.html#set">«Списки и словари»</a>.</li>
+            <li>Частый способ ускорить программу — не «оптимизировать код», а заменить вложенный цикл на словарь или множество.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="recursion" aria-labelledby="recursion-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="recursion-title">Рекурсия: функция вызывает сама себя</h2>
+            <p>Рекурсивная функция решает задачу через ту же задачу поменьше. Ей обязательно нужен базовый случай — момент, когда дальше вызывать себя не нужно.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Факториал и вложенные списки</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>def factorial(n):
+    if n &lt;= 1:          # базовый случай: дальше не углубляемся
+        return 1
+    return n * factorial(n - 1)
+
+
+def total(items):
+    """Сумма чисел во вложенных списках любой глубины."""
+    result = 0
+    for item in items:
+        if isinstance(item, list):
+            result += total(item)  # функция вызывает сама себя
+        else:
+            result += item
+    return result
+
+
+print(factorial(5), factorial(20))
+print(total([1, [2, 3], [4, [5, [6]]]]))
+
+
+def forever(n):
+    return forever(n + 1)   # базового случая нет
+
+
+try:
+    forever(0)
+except RecursionError as error:
+    print(type(error).__name__)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>factorial(5)</code> = 5 × <code>factorial(4)</code> = … = 5 × 4 × 3 × 2 × 1. Базовый случай — <code>n &lt;= 1</code>.</li>
+            <li>Рекурсия удобна для вложенных структур: папок с подпапками, комментариев с ответами, JSON любой глубины. Цикл здесь писать сложнее.</li>
+            <li>Без базового случая функция вызывает себя, пока Python не остановит её с <code>RecursionError</code>. Обычный предел — около тысячи вложенных вызовов.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="cache" aria-labelledby="cache-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="cache-title">Кэш: не считать одно и то же дважды</h2>
+            <p>Числа Фибоначчи: каждое — сумма двух предыдущих. Прямая рекурсия считает одни и те же значения снова и снова.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Фибоначчи с кэшем и без</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>from functools import lru_cache
+
+calls = 0
+
+
+def fib(n):
+    global calls
+    calls += 1
+    if n &lt; 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+
+print(fib(25), calls)
+
+calls = 0
+
+
+@lru_cache(maxsize=None)
+def fib_fast(n):
+    global calls
+    calls += 1
+    if n &lt; 2:
+        return n
+    return fib_fast(n - 1) + fib_fast(n - 2)
+
+
+print(fib_fast(25), calls)
+print(fib_fast(300) % 1000)  # без кэша этого не дождаться</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Без кэша для <code>fib(25)</code> — 242 785 вызовов: <code>fib(23)</code> считается дважды, <code>fib(22)</code> — трижды и так далее.</li>
+            <li>Декоратор <code>@lru_cache</code> запоминает результат для каждого аргумента. Теперь каждое значение считается один раз — 26 вызовов. Как устроены декораторы — на странице <a href="functions.html">«Функции подробнее»</a>.</li>
+            <li>Тот же приём работает в веб-приложениях: результат медленного запроса к базе или API запоминают, чтобы не повторять его.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Частые ошибки</h2>
+          </div>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>Бинарный поиск не находит значение, которое есть в списке</summary>
+              <p>Список не отсортирован. Отсортируйте его один раз через <code>sorted()</code> и только потом ищите.</p>
+            </details>
+            <details>
+              <summary>Бинарный поиск зависает</summary>
+              <p>Границы не сдвигаются: написано <code>low = mid</code> вместо <code>low = mid + 1</code> или <code>high = mid</code> вместо <code>high = mid - 1</code>. Середина уже проверена, её нужно исключить.</p>
+            </details>
+            <details>
+              <summary>RecursionError: maximum recursion depth exceeded</summary>
+              <p>Нет базового случая или он не достигается: например, <code>factorial(-1)</code> при условии <code>n == 0</code>. Проверьте, что каждый вызов приближает аргумент к базовому случаю.</p>
+            </details>
+            <details>
+              <summary>Программа работает на маленьких данных и «висит» на больших</summary>
+              <p>Скорее всего, вложенный цикл или <code>in</code> по списку внутри цикла — это <code>O(n²)</code>. Замените внутренний поиск на множество или словарь.</p>
+            </details>
+            <details>
+              <summary>TypeError: unhashable type: 'list' с @lru_cache</summary>
+              <p>Кэш хранит аргументы как ключи словаря, поэтому список передать нельзя. Передайте кортеж: <code>tuple(items)</code>.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Источники</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/library/bisect.html" rel="noopener">bisect — Array bisection algorithm</a> — модуль bisect (на английском).</li>
+            <li><a href="https://docs.python.org/3/howto/sorting.html" rel="noopener">Sorting Techniques</a> — сортировка в Python (на английском).</li>
+            <li><a href="https://docs.python.org/3/library/functools.html#functools.lru_cache" rel="noopener">functools.lru_cache</a> — кэш для функций (на английском).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Дальше: задачи на алгоритмы</h2>
+              <p class="lead cta-lead">Скобки, очередь, кратчайший путь, свой кэш и поиск пары — задачи с автопроверкой прямо в браузере.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="practice.html#algo">Открыть задачи</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="strings.html">Строки подробнее</a></li><li><a href="lists.html">Списки и словари</a></li><li><a href="functions.html">Функции подробнее</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="modules.html">Модули и пакеты</a></li><li><a href="venv.html">venv и pip</a></li><li><a href="env.html">Переменные окружения</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="json.html">JSON подробнее</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="algorithms.html">Алгоритмы</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-04">04.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+</body>
+</html>

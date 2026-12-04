@@ -116,9 +116,9 @@ SECTIONS = [
     {
         "id": "algo",
         "title": {"ru": "Алгоритмы и структуры данных", "kk": "Алгоритмдер мен деректер құрылымдары", "en": "Algorithms and data structures"},
-        "lead": {"ru": "Стек, очередь, словарь и рекурсия: на них держатся кэши, ограничение запросов и обход ссылок сайта.",
-                 "kk": "Стек, кезек, сөздік және рекурсия: кэштер, сұрауларды шектеу және сайт сілтемелерін аралау солардың үстінде тұр.",
-                 "en": "A stack, a queue, a dictionary and recursion: caches, rate limits and walking a site’s links rest on them."},
+        "lead": {"ru": "Стек, очередь, словарь и рекурсия: на них держатся кэши, ограничение запросов и обход ссылок сайта. Теория — в уроке <a href=\"algorithms.html\">«Алгоритмы»</a>.",
+                 "kk": "Стек, кезек, сөздік және рекурсия: кэштер, сұрауларды шектеу және сайт сілтемелерін аралау солардың үстінде тұр. Теориясы — <a href=\"algorithms.html\">«Алгоритмдер»</a> сабағында.",
+                 "en": "A stack, a queue, a dictionary and recursion: caches, rate limits and walking a site’s links rest on them. The theory is in the lesson <a href=\"algorithms.html\">“Algorithms”</a>."},
         "tasks": ["brackets", "tail", "versions", "compress", "find_pair", "comments", "rate_limit", "shortest_path", "lru"],
     },
     {

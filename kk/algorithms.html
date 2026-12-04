@@ -1,0 +1,641 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из algorithms.html. Правьте tools/i18n/kk.json, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python алгоритмдері: іздеу, сұрыптау, рекурсия — PyWeb Guide</title>
+  <meta name="description" content="Сызықтық және бинарлық іздеу, bisect модулі, кірістіру арқылы сұрыптау, O үлкен бағасы, рекурсия және lru_cache. Мысалдар браузерде іске қосылады.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/algorithms.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/algorithms.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/algorithms.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/algorithms.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/algorithms.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python алгоритмдері: іздеу, сұрыптау, рекурсия">
+  <meta property="og:description" content="Сызықтық және бинарлық іздеу, bisect модулі, кірістіру арқылы сұрыптау, O үлкен бағасы, рекурсия және lru_cache. Мысалдар браузерде іске қосылады.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/algorithms.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/algorithms.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Алгоритмдер — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/algorithms.png">
+  <meta name="twitter:image:alt" content="Алгоритмдер — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/algorithms.html#resource",
+     "name": "Алгоритмдер: іздеу, сұрыптау, рекурсия",
+     "description": "Сызықтық және бинарлық іздеу, bisect модулі, кірістіру арқылы сұрыптау, O үлкен бағасы, рекурсия және lru_cache. Мысалдар браузерде іске қосылады.",
+     "url": "https://pywebguide.github.io/kk/algorithms.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Сабақ",
+     "timeRequired": "PT30M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/kk/algorithms.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/algorithms.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Алгоритмдер",
+       "item": "https://pywebguide.github.io/kk/algorithms.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/kk/algorithms.html#faq",
+     "url": "https://pywebguide.github.io/kk/algorithms.html",
+     "inLanguage": "kk",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "Бинарлық іздеу тізімде бар мәнді таппайды",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Тізім сұрыпталмаған. Оны бір рет sorted() арқылы сұрыптап, содан кейін ғана іздеңіз."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Бинарлық іздеу тоқтамай қалады",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Шекаралар жылжымайды: low = mid + 1 орнына low = mid немесе high = mid - 1 орнына high = mid жазылған. Орта тексеріліп қойған, оны алып тастау керек."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "RecursionError: maximum recursion depth exceeded",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Базалық жағдай жоқ немесе оған жетпейді: мысалы, n == 0 шартымен factorial(-1). Әр шақыру аргументті базалық жағдайға жақындататынын тексеріңіз."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Бағдарлама кішкене деректерде жұмыс істейді, ал үлкендерінде «қатып қалады»",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Көбінесе бұл ішкі цикл немесе цикл ішінде тізім бойынша in — бұл O(n²). Ішкі іздеуді жиынға немесе сөздікке ауыстырыңыз."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "@lru_cache кезінде TypeError: unhashable type: 'list'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Кэш аргументтерді сөздік кілттері ретінде сақтайды, сондықтан тізім беруге болмайды. Кортеж беріңіз: tuple(items)."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="idioms.html">Python тәсілдері</a></li>
+              <li><a href="strings.html">Жолдар тереңірек</a></li>
+              <li><a href="lists.html">Тізімдер мен сөздіктер</a></li>
+              <li><a href="functions.html">Функциялар тереңірек</a></li>
+              <li><a href="generators.html">Генераторлар</a></li>
+              <li><a href="oop.html">Кластар тереңірек</a></li>
+              <li><a href="exceptions.html">Ерекше жағдайлар</a></li>
+              <li><a href="modules.html">Модульдер мен пакеттер</a></li>
+              <li><a href="venv.html">venv және pip</a></li>
+              <li><a href="env.html">Орта айнымалылары</a></li>
+              <li><a href="types.html">Түр аннотациялары</a></li>
+              <li><a href="async.html">Асинхрондылық</a></li>
+              <li><a href="regex.html">Тұрақты өрнектер</a></li>
+              <li><a href="files.html">Файлдар мен қалталар</a></li>
+              <li><a href="json.html">JSON тереңірек</a></li>
+              <li><a href="dates.html">Күн мен уақыт</a></li>
+              <li><a href="csv.html">CSV және кестелер</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="algorithms.html" aria-current="page">Алгоритмдер</a></li>
+              <li><a href="debugging.html">Қате іздеу</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Сыртқы API</a></li>
+              <li><a href="parser.html">Сайт парсері</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../algorithms.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="algorithms.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/algorithms.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Навигациялық тізбек">
+          <a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <span>Алгоритмдер</span>
+        </nav>
+        <h1>Алгоритмдер: іздеу, сұрыптау, рекурсия</h1>
+        <p class="lead">
+          Миллион элементтің ішінен мәнді 20 қадамда қалай табуға болады, неге бір бағдарлама екі мың, ал екіншісі екі миллион тексеру жасайды және функция өзін-өзі қалай шақырады. Сызықтық және бинарлық іздеу, <code>bisect</code> модулі, кірістіру арқылы сұрыптау, «O үлкен» бағасы, рекурсия және кэш. Шамамен 30 минут.
+        </p>
+        <p class="note">Бағдарламалар секундты емес, қадамды санайды: сондықтан нәтиже кез келген компьютерде бірдей — Python 3.11–3.14-те де, браузерде де. Циклдар, тізімдер және функциялар керек — <a href="start-2.html">«Python нөлден», 2-бөлім</a> сабақтары.</p>
+
+        <nav class="page-toc" aria-label="Бет мазмұны">
+          <a href="#linear">Сызықтық іздеу</a> <a href="#binary">Бинарлық іздеу</a> <a href="#bisect">bisect</a> <a href="#sorting">Сұрыптау</a> <a href="#big-o">O үлкен</a> <a href="#recursion">Рекурсия</a> <a href="#cache">Кэш</a> <a href="#errors">Жиі қателер</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="linear" aria-labelledby="linear-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="linear-title">Сызықтық іздеу: бір-бірлеп</h2>
+            <p>Мәнді табудың ең қарапайым тәсілі — керектісі табылғанша элементтерді қатарынан қарау. Функция орынды және жасалған қадамдар санын қайтарады.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Тізімнен іздеу</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>def linear_search(items, target):
+    steps = 0
+    for i, item in enumerate(items):
+        steps += 1
+        if item == target:
+            return i, steps
+    return -1, steps
+
+
+numbers = list(range(0, 2000, 2))  # 1000 жұп сан: 0, 2, 4, …, 1998
+print(linear_search(numbers, 10))
+print(linear_search(numbers, 1998))
+print(linear_search(numbers, 7))   # тізімде тақ сан жоқ</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>10 саны басында тұр — 6 қадам жетті. 1998 саны соңында тұр — 1000 қадам керек болды, тізімдегі элементтер санымен бірдей.</li>
+            <li>Мән жоқ болса, бәрін тексеруге тура келеді. Тізімнің <code>in</code>, <code>index</code> және <code>count</code> әдістері де осылай жұмыс істейді.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="binary" aria-labelledby="binary-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="binary-title">Бинарлық іздеу: екіге бөлеміз</h2>
+            <p>Тізім сұрыпталған болса, ортасына қарап, әр жолы жартысын тастауға болады. Қағаз сөздіктен сөзді осылай іздейді.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Сұрыпталған тізімнен іздеу</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>def binary_search(items, target):
+    low, high = 0, len(items) - 1
+    steps = 0
+    while low &lt;= high:
+        steps += 1
+        mid = (low + high) // 2
+        if items[mid] == target:
+            return mid, steps
+        if items[mid] &lt; target:
+            low = mid + 1   # ізделетін мән ортадан оңда
+        else:
+            high = mid - 1  # ізделетін мән ортадан солда
+    return -1, steps
+
+
+numbers = list(range(0, 2000, 2))
+print(binary_search(numbers, 10))
+print(binary_search(numbers, 1998))
+print(binary_search(numbers, 7))
+
+big = list(range(1_000_000))
+print(binary_search(big, 999_999))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>1000 элемент үшін — 10 қадамнан аспайды, миллион үшін — 20. Әр қадам іздеу аймағын екі есе кішірейтеді, ал 2<sup>20</sup> — миллионнан сәл көп.</li>
+            <li>Басты шарт — тізім сұрыпталған болуы керек. Сұрыпталмаған тізімде бинарлық іздеу үнсіз қателеседі: мән бар болса да, жоқ дейді.</li>
+            <li><code>low</code> және <code>high</code> — жауап әлі болуы мүмкін аймақтың шекаралары. Цикл <code>low &lt;= high</code> болғанша жүреді: <code>&lt;</code> белгісімен соңғы элемент тексерілмейді.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="bisect" aria-labelledby="bisect-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="bisect-title">bisect модулі: дайын бинарлық іздеу</h2>
+            <p>Бинарлық іздеуді өзіңіз жазу түсіну үшін және сұхбаттар үшін керек. Жұмыста стандартты кітапханадағы <code>bisect</code> модулін алады.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Ұпай бойынша бағалар және кірістіру</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import bisect
+
+scores = [50, 70, 85]          # 50 ұпайдан — «3», 70-тен — «4», 85-тен — «5»
+grades = ["2", "3", "4", "5"]
+
+
+def grade(points):
+    return grades[bisect.bisect_right(scores, points)]
+
+
+print([grade(p) for p in (20, 50, 69, 70, 85, 100)])
+
+queue = [10, 30, 40]
+bisect.insort(queue, 25)           # ретті бұзбай кірістіру
+print(queue)
+print(bisect.bisect_left(queue, 30))  # 30 тұратын орын</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>bisect_right(scores, points)</code> қанша шекарадан өткенін айтады. Бұл — <code>grades</code> тізіміндегі бағаның нөмірі, <code>if</code>/<code>elif</code> тізбегінсіз.</li>
+            <li><code>insort</code> мәнді тізім сұрыпталған күйде қалатындай етіп кірістіреді. <code>bisect_left</code> мән тұратын орынды қайтарады — ол бұрыннан бар болса, оның орнын.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="sorting" aria-labelledby="sorting-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sorting-title">Кірістіру арқылы сұрыптау</h2>
+            <p>Қолдағы карталарды осылай сұрыптайды: келесісін алып, сол жағында кішісі қалғанша оны солға жылжытады. Бағдарлама салыстыруларды санайды.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Сұрыптау және салыстырулар саны</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>def insertion_sort(items):
+    items = items.copy()
+    comparisons = 0
+    for i in range(1, len(items)):
+        current = items[i]
+        j = i - 1
+        while j &gt;= 0:
+            comparisons += 1
+            if items[j] &lt;= current:
+                break
+            items[j + 1] = items[j]  # үлкен элементті оңға жылжытамыз
+            j -= 1
+        items[j + 1] = current
+    return items, comparisons
+
+
+print(insertion_sort([5, 2, 9, 1, 7]))
+
+for n in (10, 100, 1000):
+    backwards = list(range(n, 0, -1))
+    result, count = insertion_sort(backwards)
+    print(n, count, result == sorted(backwards))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Кері сұрыпталған тізім — ең нашар жағдай: әр жаңа элементті ең басына дейін жылжытуға тура келеді.</li>
+            <li>Элемент 10 есе көп — салыстыру 100 есе көп: 45, 4950, 499 500. Уақыт өлшемнің квадраты сияқты өседі.</li>
+            <li>Кірістірілген <code>sorted</code> және <code>list.sort</code> ақылдырақ жасалған. Біздің тексеруімізде 1000 кездейсоқ санға оларға шамамен 8 600 салыстыру жетті, ал кірістіру арқылы сұрыптауға — шамамен 240 000. Кері сұрыпталған тізімді олар байқап, 999 салыстыруда аударады. Жұмыста өз сұрыптауыңызды жазбайды — оны қалай жұмыс істейтінін түсіну үшін жазады.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="big-o" aria-labelledby="big-o-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="big-o-title">«O үлкен» бағасы</h2>
+            <p>Алгоритмдерді салыстыру үшін деректер өскенде қадамдар саны қалай өсетінін санайды. Нақты сан маңызды емес — реті маңызды.</p>
+          </div>
+          <div class="table-wrap reveal" tabindex="0" role="region" aria-label="Кесте: n элементке қанша қадам">
+            <table>
+              <caption>n элементке қанша қадам керек</caption>
+              <thead><tr><th scope="col">Баға</th><th scope="col">Мысал</th><th scope="col">n = 1000</th><th scope="col">n = 1 000 000</th></tr></thead>
+              <tbody>
+                <tr><td><code>O(1)</code></td><td><code>x in жиын</code>, <code>сөздік[кілт]</code></td><td>1</td><td>1</td></tr>
+                <tr><td><code>O(log n)</code></td><td>бинарлық іздеу, <code>bisect</code></td><td>10</td><td>20</td></tr>
+                <tr><td><code>O(n)</code></td><td>сызықтық іздеу, <code>x in тізім</code>, <code>sum</code>, <code>max</code></td><td>1000</td><td>1 000 000</td></tr>
+                <tr><td><code>O(n²)</code></td><td>кірістіру арқылы сұрыптау, сол деректер бойынша ішкі цикл</td><td>шамамен 500 000</td><td>шамамен 500 миллиард</td></tr>
+              </tbody>
+            </table>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Қажетті қосындысы бар жұп</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>def has_pair_slow(numbers, target):
+    checks = 0
+    for i in range(len(numbers)):
+        for j in range(i + 1, len(numbers)):
+            checks += 1
+            if numbers[i] + numbers[j] == target:
+                return True, checks
+    return False, checks
+
+
+def has_pair_fast(numbers, target):
+    seen = set()
+    checks = 0
+    for number in numbers:
+        checks += 1
+        if target - number in seen:
+            return True, checks
+        seen.add(number)
+    return False, checks
+
+
+prices = list(range(1, 2001))     # бағасы 1…2000 болатын 2000 тауар
+print(has_pair_slow(prices, 3999))  # 1999 + 2000
+print(has_pair_fast(prices, 3999))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Баяу нұсқа барлық жұптарды аралайды — ішкі цикл, <code>O(n²)</code>: 2000 тауарға екі миллионға жуық тексеру.</li>
+            <li>Жылдам нұсқа қаралған бағаларды жиында есте сақтап, әр баға үшін сұрайды: «оның жұбы бар ма?» Бұл <code>O(n)</code> — 2000 тексеру. Жиындар мен сөздіктер туралы толығырақ — <a href="lists.html#set">«Тізімдер мен сөздіктер»</a> бетінде.</li>
+            <li>Бағдарламаны жылдамдатудың жиі тәсілі — «кодты оңтайландыру» емес, ішкі циклді сөздікке немесе жиынға ауыстыру.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="recursion" aria-labelledby="recursion-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="recursion-title">Рекурсия: функция өзін-өзі шақырады</h2>
+            <p>Рекурсивті функция есепті сол есептің кішірек нұсқасы арқылы шешеді. Оған міндетті түрде базалық жағдай керек — өзін әрі қарай шақырудың қажеті жоқ сәт.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Факториал және ішкі тізімдер</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>def factorial(n):
+    if n &lt;= 1:          # базалық жағдай: әрі қарай тереңдемейміз
+        return 1
+    return n * factorial(n - 1)
+
+
+def total(items):
+    """Кез келген тереңдіктегі ішкі тізімдердегі сандардың қосындысы."""
+    result = 0
+    for item in items:
+        if isinstance(item, list):
+            result += total(item)  # функция өзін-өзі шақырады
+        else:
+            result += item
+    return result
+
+
+print(factorial(5), factorial(20))
+print(total([1, [2, 3], [4, [5, [6]]]]))
+
+
+def forever(n):
+    return forever(n + 1)   # базалық жағдай жоқ
+
+
+try:
+    forever(0)
+except RecursionError as error:
+    print(type(error).__name__)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>factorial(5)</code> = 5 × <code>factorial(4)</code> = … = 5 × 4 × 3 × 2 × 1. Базалық жағдай — <code>n &lt;= 1</code>.</li>
+            <li>Рекурсия ішкі құрылымдар үшін ыңғайлы: ішкі қалталары бар қалталар, жауаптары бар пікірлер, кез келген тереңдіктегі JSON. Мұнда цикл жазу қиынырақ.</li>
+            <li>Базалық жағдайсыз функция Python оны <code>RecursionError</code> қатесімен тоқтатқанша өзін шақыра береді. Әдеттегі шек — мыңға жуық ішкі шақыру.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="cache" aria-labelledby="cache-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="cache-title">Кэш: бір нәрсені екі рет есептемеу</h2>
+            <p>Фибоначчи сандары: әрқайсысы алдыңғы екеуінің қосындысы. Тікелей рекурсия бірдей мәндерді қайта-қайта есептейді.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Кэшпен және кэшсіз Фибоначчи</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from functools import lru_cache
+
+calls = 0
+
+
+def fib(n):
+    global calls
+    calls += 1
+    if n &lt; 2:
+        return n
+    return fib(n - 1) + fib(n - 2)
+
+
+print(fib(25), calls)
+
+calls = 0
+
+
+@lru_cache(maxsize=None)
+def fib_fast(n):
+    global calls
+    calls += 1
+    if n &lt; 2:
+        return n
+    return fib_fast(n - 1) + fib_fast(n - 2)
+
+
+print(fib_fast(25), calls)
+print(fib_fast(300) % 1000)  # кэшсіз мұны күтіп бітірмейсіз</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Кэшсіз <code>fib(25)</code> үшін — 242 785 шақыру: <code>fib(23)</code> екі рет, <code>fib(22)</code> үш рет есептеледі және т.с.с.</li>
+            <li><code>@lru_cache</code> декораторы әр аргумент үшін нәтижені есте сақтайды. Енді әр мән бір рет есептеледі — 26 шақыру. Декораторлар қалай жасалғаны — <a href="functions.html">«Функциялар тереңірек»</a> бетінде.</li>
+            <li>Дәл осы тәсіл веб-қосымшаларда да жұмыс істейді: дерекқорға немесе API-ға баяу сұраудың нәтижесін қайталамау үшін есте сақтайды.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Жиі қателер</h2>
+          </div>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>Бинарлық іздеу тізімде бар мәнді таппайды</summary>
+              <p>Тізім сұрыпталмаған. Оны бір рет <code>sorted()</code> арқылы сұрыптап, содан кейін ғана іздеңіз.</p>
+            </details>
+            <details>
+              <summary>Бинарлық іздеу тоқтамай қалады</summary>
+              <p>Шекаралар жылжымайды: <code>low = mid + 1</code> орнына <code>low = mid</code> немесе <code>high = mid - 1</code> орнына <code>high = mid</code> жазылған. Орта тексеріліп қойған, оны алып тастау керек.</p>
+            </details>
+            <details>
+              <summary>RecursionError: maximum recursion depth exceeded</summary>
+              <p>Базалық жағдай жоқ немесе оған жетпейді: мысалы, <code>n == 0</code> шартымен <code>factorial(-1)</code>. Әр шақыру аргументті базалық жағдайға жақындататынын тексеріңіз.</p>
+            </details>
+            <details>
+              <summary>Бағдарлама кішкене деректерде жұмыс істейді, ал үлкендерінде «қатып қалады»</summary>
+              <p>Көбінесе бұл ішкі цикл немесе цикл ішінде тізім бойынша <code>in</code> — бұл <code>O(n²)</code>. Ішкі іздеуді жиынға немесе сөздікке ауыстырыңыз.</p>
+            </details>
+            <details>
+              <summary>@lru_cache кезінде TypeError: unhashable type: 'list'</summary>
+              <p>Кэш аргументтерді сөздік кілттері ретінде сақтайды, сондықтан тізім беруге болмайды. Кортеж беріңіз: <code>tuple(items)</code>.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Дереккөздер</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/library/bisect.html" rel="noopener">bisect — Array bisection algorithm</a> — bisect модулі (ағылшынша).</li>
+            <li><a href="https://docs.python.org/3/howto/sorting.html" rel="noopener">Sorting Techniques</a> — Python-да сұрыптау (ағылшынша).</li>
+            <li><a href="https://docs.python.org/3/library/functools.html#functools.lru_cache" rel="noopener">functools.lru_cache</a> — функцияларға арналған кэш (ағылшынша).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Әрі қарай: алгоритмдерге есептер</h2>
+              <p class="lead cta-lead">Жақшалар, кезек, ең қысқа жол, өз кэшіңіз және жұп іздеу — браузерде бірден автотексерілетін есептер.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="practice.html#algo">Есептерді ашу</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="idioms.html">Python тәсілдері</a></li><li><a href="strings.html">Жолдар тереңірек</a></li><li><a href="lists.html">Тізімдер мен сөздіктер</a></li><li><a href="functions.html">Функциялар тереңірек</a></li><li><a href="generators.html">Генераторлар</a></li><li><a href="oop.html">Кластар тереңірек</a></li><li><a href="exceptions.html">Ерекше жағдайлар</a></li><li><a href="modules.html">Модульдер мен пакеттер</a></li><li><a href="venv.html">venv және pip</a></li><li><a href="env.html">Орта айнымалылары</a></li><li><a href="types.html">Түр аннотациялары</a></li><li><a href="async.html">Асинхрондылық</a></li><li><a href="regex.html">Тұрақты өрнектер</a></li><li><a href="files.html">Файлдар мен қалталар</a></li><li><a href="json.html">JSON тереңірек</a></li><li><a href="dates.html">Күн мен уақыт</a></li><li><a href="csv.html">CSV және кестелер</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="algorithms.html">Алгоритмдер</a></li><li><a href="debugging.html">Қате іздеу</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Сыртқы API</a></li><li><a href="parser.html">Сайт парсері</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-04">04.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>
