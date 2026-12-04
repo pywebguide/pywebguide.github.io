@@ -1,0 +1,586 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из oop.html. Правьте tools/i18n/en.json, а не этот файл. -->
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python classes: property and dataclass — PyWeb Guide</title>
+  <meta name="description" content="The next step after OOP basics: __str__ and __repr__, comparing and sorting objects, @property with validation, class attributes, classmethod and dataclass.">
+  <link rel="canonical" href="https://pywebguide.github.io/en/oop.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/oop.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/oop.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/oop.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/oop.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python classes: property and dataclass">
+  <meta property="og:description" content="The next step after OOP basics: __str__ and __repr__, comparing and sorting objects, @property with validation, class attributes, classmethod and dataclass.">
+  <meta property="og:url" content="https://pywebguide.github.io/en/oop.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/oop.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Classes in depth — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/en/oop.png">
+  <meta name="twitter:image:alt" content="Classes in depth — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/en/oop.html#resource",
+     "name": "Classes: the next step",
+     "description": "The next step after OOP basics: __str__ and __repr__, comparing and sorting objects, @property with validation, class attributes, classmethod and dataclass.",
+     "url": "https://pywebguide.github.io/en/oop.html",
+     "inLanguage": "en",
+     "educationalLevel": "Beginner",
+     "learningResourceType": "Lesson",
+     "timeRequired": "PT25M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/en/oop.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/en/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "E. Zhanguzhin",
+      "url": "https://pywebguide.github.io/en/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/en/oop.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Home",
+       "item": "https://pywebguide.github.io/en/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Classes in depth",
+       "item": "https://pywebguide.github.io/en/oop.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/en/oop.html#faq",
+     "url": "https://pywebguide.github.io/en/oop.html",
+     "inLanguage": "en",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "TypeError: Product.show() takes 0 positional arguments but 1 was given",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "You forgot self as the first parameter of the method. Python passes the object itself when you call tea.show(), so the method must accept it: def show(self):."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "TypeError: '<' not supported between instances of 'Student' and 'Student'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "sorted or max don’t know how to compare your objects. Add __lt__ or pass key=."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "AttributeError: property 'final_price' of 'Product' object has no setter",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A property without @….setter can only be read. If you need to write it, add a setter; if not, change the source data instead (price, discount)."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "RecursionError in a property",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Inside the price property you wrote self.price instead of self._price: the property calls itself endlessly."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="orange" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Main navigation">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">From scratch</a></li>
+          <li><a class="nav-link" href="course.html">Full course</a></li>
+          <li><a class="nav-link" href="project.html">First project</a></li>
+          <li><a class="nav-link" href="playground.html">Sandbox</a></li>
+          <li><a class="nav-link" href="glossary.html">Glossary</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">More <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Understand</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">About Python</a></li>
+              <li><a href="idioms.html">Python idioms</a></li>
+              <li><a href="generators.html">Generators</a></li>
+              <li><a href="oop.html" aria-current="page">Classes in depth</a></li>
+              <li><a href="types.html">Type hints</a></li>
+              <li><a href="async.html">Async</a></li>
+              <li><a href="regex.html">Regular expressions</a></li>
+              <li><a href="files.html">Files and folders</a></li>
+              <li><a href="dates.html">Dates and times</a></li>
+              <li><a href="csv.html">CSV and tables</a></li>
+              <li><a href="frameworks.html">Frameworks</a></li>
+              <li><a href="databases.html">Databases</a></li>
+              <li><a href="templates.html">Templates and forms</a></li>
+              <li><a href="auth.html">Authentication</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Debugging</a></li>
+              <li><a href="testing.html">Testing</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Build</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Setting up your computer</a></li>
+              <li><a href="django-next.html">Django next steps</a></li>
+              <li><a href="fastapi.html">API with FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram bot</a></li>
+              <li><a href="requests.html">External APIs</a></li>
+              <li><a href="parser.html">Web scraper</a></li>
+              <li><a href="project2.html">Second project</a></li>
+              <li><a href="deploy.html">Deployment</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Practice</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Exercises</a></li>
+              <li><a href="cheatsheet.html">Cheat sheet</a></li>
+              <li><a href="exam.html">Final test</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Site</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">My progress</a></li>
+              <li><a href="contacts.html">Contact</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Site language">
+            <a href="../oop.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="../kk/oop.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="oop.html" hreflang="en" lang="en" aria-current="true">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Light theme">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="index.html">Home</a> <span aria-hidden="true">/</span> <span>Classes in depth</span>
+        </nav>
+        <h1>Classes: the next step</h1>
+        <p class="lead">
+          You can already write a class with <code>__init__</code> and methods. Here is what you meet in every project and in frameworks: how an object is printed, how objects are compared and sorted, computed properties with validation, data shared by the class, other ways to create an object, and <code>dataclass</code>. About 25 minutes.
+        </p>
+        <p class="note">First go through the lessons <a href="start-5.html#lesson-classes">“Classes”</a> and <a href="start-5.html#lesson-inherit">“Inheritance”</a>.</p>
+
+        <nav class="page-toc" aria-label="On this page">
+          <a href="#repr">Printing an object</a> <a href="#compare">Comparison</a> <a href="#property">property</a> <a href="#class-attr">Class attributes</a> <a href="#classmethod">classmethod</a> <a href="#dataclass">dataclass</a> <a href="#errors">Common mistakes</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="repr" aria-labelledby="repr-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="repr-title">How an object is printed: __str__ and __repr__</h2>
+            <p>Without these methods <code>print</code> shows something like <code>&lt;__main__.Product object at 0x…&gt;</code>. <code>__str__</code> is text for people, <code>__repr__</code> is for programmers: it shows what kind of object this is.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>A product in the cart</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>class Product:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+    def __repr__(self):              # for the programmer: in lists and debugging
+        return f"Product({self.name!r}, {self.price})"
+
+    def __str__(self):               # for people: print and f-strings
+        return f"{self.name} — {self.price} tg"
+
+
+tea = Product("Tea", 1200)
+print(tea)
+print([tea, Product("Coffee", 2500)])
+print(f"In the cart: {tea}")</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>print(tea)</code> and an f-string use <code>__str__</code>: <code>Tea — 1200 tg</code>.</li>
+            <li>A list prints its items with <code>__repr__</code>: <code>[Product('Tea', 1200), ...]</code>. If you write only one method, write <code>__repr__</code>: it works for <code>print</code> too.</li>
+            <li><code>!r</code> in an f-string puts quotes around a string, so you can see it is text.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="compare" aria-labelledby="compare-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="compare-title">Comparing and sorting: __eq__ and __lt__</h2>
+            <p>For <code>==</code> to compare the contents, and for <code>sorted</code>, <code>min</code> and <code>max</code> to work with your objects, you need the <code>__eq__</code> and <code>__lt__</code> (“less than”) methods.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Students by score</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>class Student:
+    def __init__(self, name, score):
+        self.name = name
+        self.score = score
+
+    def __repr__(self):
+        return f"{self.name}({self.score})"
+
+    def __eq__(self, other):         # when two objects are “equal”
+        return (self.name, self.score) == (other.name, other.score)
+
+    def __lt__(self, other):         # “less than” for sorted, min and max
+        return self.score &lt; other.score
+
+
+group = [Student("Ayan", 87), Student("Dana", 92), Student("Erlan", 78)]
+print(sorted(group))
+print(max(group))
+print(Student("Ayan", 87) == Student("Ayan", 87))
+print(Student("Ayan", 87) is Student("Ayan", 87))   # these are two different objects</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>sorted</code> ordered the students by score because <code>__lt__</code> compares <code>score</code>.</li>
+            <li><code>==</code> returned <code>True</code>: the names and scores match. <code>is</code> checks whether it is the very same object, and here there are two objects.</li>
+            <li>If you need to sort in different ways, it is easier to skip <code>__lt__</code> and pass <code>key</code>: <code>sorted(group, key=lambda s: s.name)</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="property" aria-labelledby="property-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="property-title">Properties: @property</h2>
+            <p><code>@property</code> turns a method into an attribute that is read without brackets. This is how computed values and validation on write are done: the outside code writes <code>phone.price = 120000</code>, and the class checks the value.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>A price with a discount and a check</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>class Product:
+    def __init__(self, name, price, discount=0):
+        self.name = name
+        self.price = price           # the check below already works here
+        self.discount = discount
+
+    @property
+    def price(self):
+        return self._price
+
+    @price.setter
+    def price(self, value):
+        if value &lt; 0:
+            raise ValueError("the price cannot be negative")
+        self._price = value
+
+    @property
+    def final_price(self):           # computed on every access
+        return self.price * (100 - self.discount) // 100
+
+
+phone = Product("Phone", 150000, discount=10)
+print(phone.final_price)             # no brackets, like a normal attribute
+phone.price = 120000
+print(phone.final_price)
+
+try:
+    phone.price = -5
+except ValueError as error:
+    print("Error:", error)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>final_price</code> is recomputed on every access: after the price changed it became <code>108000</code>.</li>
+            <li><code>@price.setter</code> runs on every write to <code>price</code>, even inside <code>__init__</code>. The value itself is stored in <code>_price</code>: the underscore means “internal, don’t touch from outside”.</li>
+            <li><code>final_price</code> has no setter, so it cannot be written — the value is protected from accidental changes.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="class-attr" aria-labelledby="class-attr-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="class-attr-title">Class attributes</h2>
+            <p>A variable declared right in the class body is shared by all objects. A variable set through <code>self</code> belongs to each object separately.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Order numbers</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>class Order:
+    count = 0                        # a class attribute: one for all objects
+    tax = 10                         # tax in percent (for the example)
+
+    def __init__(self, total):
+        self.total = total           # an object attribute: each has its own
+        Order.count += 1
+        self.number = Order.count
+
+    def with_tax(self):
+        return self.total * (100 + self.tax) / 100
+
+
+first = Order(1000)
+second = Order(2500)
+print(first.number, second.number, Order.count)
+print(second.with_tax())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>Order.count</code> is one for the whole class, so each new order got the next number.</li>
+            <li><code>self.tax</code> is looked up on the object first and then on the class — that is why the method sees the shared value <code>10</code>.</li>
+            <li>Shared mutable data (lists, dictionaries) in a class attribute is a common mistake, see below.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="classmethod" aria-labelledby="classmethod-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="classmethod-title">classmethod and staticmethod</h2>
+            <p><code>@classmethod</code> receives the class itself (<code>cls</code>) instead of an object. Usually this is used for extra “constructors”: creating an object from a string, a dictionary or a line of a file. <code>@staticmethod</code> is an ordinary function placed in the class because it belongs there.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>A student from a string</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>class Student:
+    def __init__(self, name, score):
+        self.name = name
+        self.score = score
+
+    @classmethod
+    def from_line(cls, line):        # one more way to create an object
+        name, score = line.split(";")
+        return cls(name.strip(), int(score))
+
+    @staticmethod
+    def is_valid_score(value):       # just a function that lives in the class
+        return 0 &lt;= value &lt;= 100
+
+    def __repr__(self):
+        return f"Student({self.name!r}, {self.score})"
+
+
+rows = ["Ayan; 87", "Dana; 92"]
+print([Student.from_line(row) for row in rows])
+print(Student.is_valid_score(105))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>Student.from_line("Ayan; 87")</code> parsed the string itself and called <code>cls(...)</code>, that is, <code>__init__</code>.</li>
+            <li><code>is_valid_score</code> needs neither an object nor the class — it just checks a number.</li>
+            <li>For example, <code>dict.fromkeys</code> and <code>datetime.fromisoformat</code> from the <a href="dates.html">Dates and times</a> page work this way.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="dataclass" aria-labelledby="dataclass-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="dataclass-title">dataclass: less boilerplate</h2>
+            <p>If a class mostly stores data, <code>@dataclass</code> writes <code>__init__</code>, <code>__repr__</code> and <code>__eq__</code> for you, and with <code>order=True</code> also the comparison. The fields are listed with type annotations, as on the <a href="types.html">Type hints</a> page.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Tasks with a priority</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>from dataclasses import dataclass, field
+
+
+@dataclass(order=True)
+class Task:
+    priority: int
+    title: str
+    tags: list[str] = field(default_factory=list)   # each task has its own list
+
+
+tasks = [Task(2, "Send the report"), Task(1, "Call", ["urgent"]), Task(3, "Email")]
+print(tasks[1])                      # __repr__ is ready
+print(sorted(tasks)[0].title)        # compared field by field, top to bottom
+print(Task(1, "Call", ["urgent"]) == tasks[1])</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>The ready-made <code>__repr__</code> shows all fields: <code>Task(priority=1, title='Call', tags=['urgent'])</code>.</li>
+            <li><code>order=True</code> compares the fields in the order they are declared: <code>priority</code> first, then <code>title</code> if they are equal.</li>
+            <li>A default list is set with <code>field(default_factory=list)</code>: then each object gets its own list. A plain <code>= []</code> is not allowed by dataclass.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Common mistakes</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>One list for all objects</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>class Cart:
+    items = []                       # mistake: one list for all carts
+
+    def add(self, item):
+        self.items.append(item)
+
+
+mine, yours = Cart(), Cart()
+mine.add("tea")
+print(yours.items)                   # someone else's item in your cart
+
+
+class FixedCart:
+    def __init__(self):
+        self.items = []              # each cart has its own list
+
+    def add(self, item):
+        self.items.append(item)
+
+
+mine, yours = FixedCart(), FixedCart()
+mine.add("tea")
+print(yours.items)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>A list declared in the class body is shared: an item from one cart appeared in another.</li>
+            <li>Create mutable data in <code>__init__</code> through <code>self</code>.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>TypeError: Product.show() takes 0 positional arguments but 1 was given</summary>
+              <p>You forgot <code>self</code> as the first parameter of the method. Python passes the object itself when you call <code>tea.show()</code>, so the method must accept it: <code>def show(self):</code>.</p>
+            </details>
+            <details>
+              <summary>TypeError: '&lt;' not supported between instances of 'Student' and 'Student'</summary>
+              <p><code>sorted</code> or <code>max</code> don’t know how to compare your objects. Add <code>__lt__</code> or pass <code>key=</code>.</p>
+            </details>
+            <details>
+              <summary>AttributeError: property 'final_price' of 'Product' object has no setter</summary>
+              <p>A property without <code>@….setter</code> can only be read. If you need to write it, add a setter; if not, change the source data instead (<code>price</code>, <code>discount</code>).</p>
+            </details>
+            <details>
+              <summary>RecursionError in a property</summary>
+              <p>Inside the <code>price</code> property you wrote <code>self.price</code> instead of <code>self._price</code>: the property calls itself endlessly.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Sources</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/tutorial/classes.html" rel="noopener">Classes</a> — the Python tutorial.</li>
+            <li><a href="https://docs.python.org/3/library/dataclasses.html" rel="noopener">dataclasses — Data Classes</a> — the dataclasses module.</li>
+            <li><a href="https://docs.python.org/3/reference/datamodel.html#special-method-names" rel="noopener">Special method names</a> — all the double-underscore methods.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Next: class tasks</h2>
+              <p class="lead cta-lead">Nine auto-checked tasks: a visit counter, a cart, an account without a minus, shapes, a property with a check and decorators.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="practice.html#classes">Solve the tasks</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Start</strong><ul><li><a href="start.html">Python from scratch</a></li><li><a href="html-css.html">HTML and CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Glossary</a></li><li><a href="playground.html">Sandbox</a></li></ul></div>
+        <div><strong>Understand</strong><ul><li><a href="about.html">About Python</a></li><li><a href="idioms.html">Python idioms</a></li><li><a href="generators.html">Generators</a></li><li><a href="oop.html">Classes in depth</a></li><li><a href="types.html">Type hints</a></li><li><a href="async.html">Async</a></li><li><a href="regex.html">Regular expressions</a></li><li><a href="files.html">Files and folders</a></li><li><a href="dates.html">Dates and times</a></li><li><a href="csv.html">CSV and tables</a></li><li><a href="frameworks.html">Frameworks</a></li><li><a href="databases.html">Databases</a></li><li><a href="templates.html">Templates and forms</a></li><li><a href="auth.html">Authentication</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Debugging</a></li><li><a href="testing.html">Testing</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Build</strong><ul><li><a href="setup.html">Setting up your computer</a></li><li><a href="project.html">First project</a></li><li><a href="django-next.html">Django next steps</a></li><li><a href="fastapi.html">API with FastAPI</a></li><li><a href="telegram-bot.html">Telegram bot</a></li><li><a href="requests.html">External APIs</a></li><li><a href="parser.html">Web scraper</a></li><li><a href="project2.html">Second project</a></li><li><a href="deploy.html">Deployment</a></li></ul></div>
+        <div><strong>Practice</strong><ul><li><a href="practice.html">Exercises</a></li><li><a href="cheatsheet.html">Cheat sheet</a></li><li><a href="exam.html">Final test</a></li></ul></div>
+        <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, a learning project about Python in web development</p>
+      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-04">04.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
+      <p class="note footer-note">This is a learning site. Messages from the form are sent through the public Issues section on GitHub. No GitHub account? <a href="contacts.html#no-github">Write directly</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Back to top">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

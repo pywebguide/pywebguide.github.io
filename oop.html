@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Классы в Python: property и dataclass — PyWeb Guide</title>
+  <meta name="description" content="Следующий шаг после основ ООП: __str__ и __repr__, сравнение и сортировка объектов, @property с проверкой, атрибуты класса, classmethod и dataclass.">
+  <link rel="canonical" href="https://pywebguide.github.io/oop.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/oop.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/oop.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/oop.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/oop.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Классы в Python: property и dataclass">
+  <meta property="og:description" content="Следующий шаг после основ ООП: __str__ и __repr__, сравнение и сортировка объектов, @property с проверкой, атрибуты класса, classmethod и dataclass.">
+  <meta property="og:url" content="https://pywebguide.github.io/oop.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/oop.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Классы подробнее — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/oop.png">
+  <meta name="twitter:image:alt" content="Классы подробнее — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/oop.html#resource",
+     "name": "Классы: следующий шаг",
+     "description": "Следующий шаг после основ ООП: __str__ и __repr__, сравнение и сортировка объектов, @property с проверкой, атрибуты класса, classmethod и dataclass.",
+     "url": "https://pywebguide.github.io/oop.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT25M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/ru/oop.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/oop.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Классы подробнее",
+       "item": "https://pywebguide.github.io/oop.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/oop.html#faq",
+     "url": "https://pywebguide.github.io/oop.html",
+     "inLanguage": "ru",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "TypeError: Product.show() takes 0 positional arguments but 1 was given",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Забыли self первым параметром метода. Python сам передаёт объект при вызове tea.show(), поэтому метод должен его принять: def show(self):."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "TypeError: '<' not supported between instances of 'Student' and 'Student'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "sorted или max не знают, как сравнивать ваши объекты. Добавьте __lt__ или передайте key=."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "AttributeError: property 'final_price' of 'Product' object has no setter",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Свойство без @….setter можно только читать. Если запись нужна, добавьте сеттер; если нет — значит, менять нужно исходные данные (price, discount)."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "RecursionError в property",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Внутри свойства price написали self.price вместо self._price: свойство вызывает само себя без конца."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="orange" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html" aria-current="page">Классы подробнее</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="oop.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/oop.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/oop.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Хлебные крошки">
+          <a href="index.html">Главная</a>
+          <span aria-hidden="true">/</span>
+          <span>Классы подробнее</span>
+        </nav>
+        <h1>Классы: следующий шаг</h1>
+        <p class="lead">
+          Вы уже умеете писать класс с <code>__init__</code> и методами. Здесь — то, что встречается в каждом проекте и во фреймворках: как объект печатается, как сравниваются и сортируются объекты, вычисляемые свойства с проверкой, общие данные класса, другие способы создать объект и <code>dataclass</code>. Около 25 минут.
+        </p>
+        <p class="note">Сначала пройдите уроки <a href="start-5.html#lesson-classes">«Классы»</a> и <a href="start-5.html#lesson-inherit">«Наследование»</a>.</p>
+
+        <nav class="page-toc" aria-label="Содержание страницы">
+          <a href="#repr">Печать объекта</a>
+          <a href="#compare">Сравнение</a>
+          <a href="#property">property</a>
+          <a href="#class-attr">Атрибуты класса</a>
+          <a href="#classmethod">classmethod</a>
+          <a href="#dataclass">dataclass</a>
+          <a href="#errors">Частые ошибки</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="repr" aria-labelledby="repr-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="repr-title">Как объект печатается: __str__ и __repr__</h2>
+            <p>Без этих методов <code>print</code> покажет что-то вроде <code>&lt;__main__.Product object at 0x…&gt;</code>. <code>__str__</code> — текст для человека, <code>__repr__</code> — для программиста: по нему видно, что это за объект.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Товар в корзине</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>class Product:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+    def __repr__(self):              # для программиста: в списках и отладке
+        return f"Product({self.name!r}, {self.price})"
+
+    def __str__(self):               # для человека: print и f-строки
+        return f"{self.name} — {self.price} тг"
+
+
+tea = Product("Чай", 1200)
+print(tea)
+print([tea, Product("Кофе", 2500)])
+print(f"В корзине: {tea}")</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>print(tea)</code> и f-строка используют <code>__str__</code>: <code>Чай — 1200 тг</code>.</li>
+            <li>Список печатает свои элементы через <code>__repr__</code>: <code>[Product('Чай', 1200), ...]</code>. Если написать только один метод, пишите <code>__repr__</code>: он подойдёт и для <code>print</code>.</li>
+            <li><code>!r</code> в f-строке ставит кавычки вокруг строки — так видно, что это текст.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="compare" aria-labelledby="compare-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="compare-title">Сравнение и сортировка: __eq__ и __lt__</h2>
+            <p>Чтобы <code>==</code> сравнивал содержимое, а <code>sorted</code>, <code>min</code> и <code>max</code> работали с вашими объектами, нужны методы <code>__eq__</code> и <code>__lt__</code> («меньше»).</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Студенты по баллам</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>class Student:
+    def __init__(self, name, score):
+        self.name = name
+        self.score = score
+
+    def __repr__(self):
+        return f"{self.name}({self.score})"
+
+    def __eq__(self, other):         # когда два объекта «равны»
+        return (self.name, self.score) == (other.name, other.score)
+
+    def __lt__(self, other):         # «меньше» — для sorted, min и max
+        return self.score &lt; other.score
+
+
+group = [Student("Аян", 87), Student("Дана", 92), Student("Ерлан", 78)]
+print(sorted(group))
+print(max(group))
+print(Student("Аян", 87) == Student("Аян", 87))
+print(Student("Аян", 87) is Student("Аян", 87))   # это два разных объекта</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>sorted</code> расставил студентов по баллам, потому что <code>__lt__</code> сравнивает <code>score</code>.</li>
+            <li><code>==</code> вернул <code>True</code>: имена и баллы совпали. А <code>is</code> проверяет, тот ли это самый объект, — здесь объекта два.</li>
+            <li>Если сортировать нужно по-разному, проще не писать <code>__lt__</code>, а передавать <code>key</code>: <code>sorted(group, key=lambda s: s.name)</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="property" aria-labelledby="property-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="property-title">Свойства: @property</h2>
+            <p><code>@property</code> превращает метод в атрибут, который читают без скобок. Так делают вычисляемые значения и проверку при записи: код снаружи пишет <code>phone.price = 120000</code>, а класс проверяет значение.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Цена со скидкой и проверкой</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>class Product:
+    def __init__(self, name, price, discount=0):
+        self.name = name
+        self.price = price           # здесь уже работает проверка ниже
+        self.discount = discount
+
+    @property
+    def price(self):
+        return self._price
+
+    @price.setter
+    def price(self, value):
+        if value &lt; 0:
+            raise ValueError("цена не может быть отрицательной")
+        self._price = value
+
+    @property
+    def final_price(self):           # вычисляется при каждом обращении
+        return self.price * (100 - self.discount) // 100
+
+
+phone = Product("Телефон", 150000, discount=10)
+print(phone.final_price)             # без скобок, как обычный атрибут
+phone.price = 120000
+print(phone.final_price)
+
+try:
+    phone.price = -5
+except ValueError as error:
+    print("Ошибка:", error)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>final_price</code> пересчитывается при каждом обращении: после смены цены он стал <code>108000</code>.</li>
+            <li><code>@price.setter</code> срабатывает при каждой записи <code>price</code>, даже внутри <code>__init__</code>. Само значение хранится в <code>_price</code>: подчёркивание означает «внутреннее, снаружи не трогать».</li>
+            <li>У <code>final_price</code> нет сеттера, поэтому записать его нельзя — так значение защищено от случайной правки.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="class-attr" aria-labelledby="class-attr-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="class-attr-title">Атрибуты класса</h2>
+            <p>Переменная, объявленная прямо в теле класса, — общая для всех объектов. Переменная через <code>self</code> — у каждого объекта своя.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Номера заказов</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>class Order:
+    count = 0                        # атрибут класса: один на все объекты
+    tax = 10                         # налог в процентах (для примера)
+
+    def __init__(self, total):
+        self.total = total           # атрибут объекта: у каждого свой
+        Order.count += 1
+        self.number = Order.count
+
+    def with_tax(self):
+        return self.total * (100 + self.tax) / 100
+
+
+first = Order(1000)
+second = Order(2500)
+print(first.number, second.number, Order.count)
+print(second.with_tax())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>Order.count</code> один на весь класс, поэтому каждый новый заказ получил следующий номер.</li>
+            <li><code>self.tax</code> сначала ищется у объекта, потом у класса — поэтому метод видит общее значение <code>10</code>.</li>
+            <li>Общие изменяемые данные (списки, словари) в атрибуте класса — частая ошибка, см. ниже.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="classmethod" aria-labelledby="classmethod-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="classmethod-title">classmethod и staticmethod</h2>
+            <p><code>@classmethod</code> получает вместо объекта сам класс (<code>cls</code>). Обычно так делают дополнительные «конструкторы»: создать объект из строки, словаря или строки файла. <code>@staticmethod</code> — обычная функция, которую положили в класс, потому что она к нему относится.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Студент из строки</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>class Student:
+    def __init__(self, name, score):
+        self.name = name
+        self.score = score
+
+    @classmethod
+    def from_line(cls, line):        # ещё один способ создать объект
+        name, score = line.split(";")
+        return cls(name.strip(), int(score))
+
+    @staticmethod
+    def is_valid_score(value):       # просто функция, которая живёт в классе
+        return 0 &lt;= value &lt;= 100
+
+    def __repr__(self):
+        return f"Student({self.name!r}, {self.score})"
+
+
+rows = ["Аян; 87", "Дана; 92"]
+print([Student.from_line(row) for row in rows])
+print(Student.is_valid_score(105))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>Student.from_line("Аян; 87")</code> сам разобрал строку и вызвал <code>cls(...)</code>, то есть <code>__init__</code>.</li>
+            <li><code>is_valid_score</code> не нужен ни объект, ни класс — это просто проверка числа.</li>
+            <li>Так устроены, например, <code>dict.fromkeys</code> и <code>datetime.fromisoformat</code> со страницы <a href="dates.html">«Даты и время»</a>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="dataclass" aria-labelledby="dataclass-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="dataclass-title">dataclass: меньше шаблонного кода</h2>
+            <p>Если класс в основном хранит данные, <code>@dataclass</code> сам напишет <code>__init__</code>, <code>__repr__</code> и <code>__eq__</code>, а с <code>order=True</code> — ещё и сравнение. Поля перечисляют с аннотациями типов, как на странице <a href="types.html">«Аннотации типов»</a>.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Задачи с приоритетом</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>from dataclasses import dataclass, field
+
+
+@dataclass(order=True)
+class Task:
+    priority: int
+    title: str
+    tags: list[str] = field(default_factory=list)   # у каждой задачи свой список
+
+
+tasks = [Task(2, "Сдать отчёт"), Task(1, "Позвонить", ["срочно"]), Task(3, "Почта")]
+print(tasks[1])                      # __repr__ готов
+print(sorted(tasks)[0].title)        # сравнение по полям сверху вниз
+print(Task(1, "Позвонить", ["срочно"]) == tasks[1])</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Готовый <code>__repr__</code> показывает все поля: <code>Task(priority=1, title='Позвонить', tags=['срочно'])</code>.</li>
+            <li><code>order=True</code> сравнивает поля по порядку объявления: сначала <code>priority</code>, при равенстве — <code>title</code>.</li>
+            <li>Список по умолчанию задают через <code>field(default_factory=list)</code>: тогда у каждого объекта свой список. Просто <code>= []</code> dataclass не разрешит.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Частые ошибки</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Один список на все объекты</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>class Cart:
+    items = []                       # ошибка: один список на все корзины
+
+    def add(self, item):
+        self.items.append(item)
+
+
+mine, yours = Cart(), Cart()
+mine.add("чай")
+print(yours.items)                   # чужой товар в вашей корзине
+
+
+class FixedCart:
+    def __init__(self):
+        self.items = []              # свой список у каждой корзины
+
+    def add(self, item):
+        self.items.append(item)
+
+
+mine, yours = FixedCart(), FixedCart()
+mine.add("чай")
+print(yours.items)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Список, объявленный в теле класса, общий: товар из одной корзины появился в другой.</li>
+            <li>Изменяемые данные создавайте в <code>__init__</code> через <code>self</code>.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>TypeError: Product.show() takes 0 positional arguments but 1 was given</summary>
+              <p>Забыли <code>self</code> первым параметром метода. Python сам передаёт объект при вызове <code>tea.show()</code>, поэтому метод должен его принять: <code>def show(self):</code>.</p>
+            </details>
+            <details>
+              <summary>TypeError: '&lt;' not supported between instances of 'Student' and 'Student'</summary>
+              <p><code>sorted</code> или <code>max</code> не знают, как сравнивать ваши объекты. Добавьте <code>__lt__</code> или передайте <code>key=</code>.</p>
+            </details>
+            <details>
+              <summary>AttributeError: property 'final_price' of 'Product' object has no setter</summary>
+              <p>Свойство без <code>@….setter</code> можно только читать. Если запись нужна, добавьте сеттер; если нет — значит, менять нужно исходные данные (<code>price</code>, <code>discount</code>).</p>
+            </details>
+            <details>
+              <summary>RecursionError в property</summary>
+              <p>Внутри свойства <code>price</code> написали <code>self.price</code> вместо <code>self._price</code>: свойство вызывает само себя без конца.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Источники</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/tutorial/classes.html" rel="noopener">Classes</a> — учебник Python (на английском).</li>
+            <li><a href="https://docs.python.org/3/library/dataclasses.html" rel="noopener">dataclasses — Data Classes</a> — модуль dataclasses (на английском).</li>
+            <li><a href="https://docs.python.org/3/reference/datamodel.html#special-method-names" rel="noopener">Special method names</a> — все методы с двойным подчёркиванием (на английском).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Дальше: задачи на классы</h2>
+              <p class="lead cta-lead">Девять задач с автопроверкой: счётчик посещений, корзина, счёт без минуса, фигуры, свойство с проверкой и декораторы.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="practice.html#classes">Решать задачи</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-04">04.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+</body>
+</html>

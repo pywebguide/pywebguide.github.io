@@ -1,0 +1,587 @@
+<!doctype html>
+<!-- Перевод собран tools/translate.py из oop.html. Правьте tools/i18n/kk.json, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python кластары: property, dataclass — PyWeb Guide</title>
+  <meta name="description" content="ООП негіздерінен кейінгі қадам: __str__ және __repr__, нысандарды салыстыру мен сұрыптау, тексерісі бар @property, класс атрибуттары, classmethod, dataclass.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/oop.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/oop.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/oop.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/oop.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/en/oop.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python кластары: property, dataclass">
+  <meta property="og:description" content="ООП негіздерінен кейінгі қадам: __str__ және __repr__, нысандарды салыстыру мен сұрыптау, тексерісі бар @property, класс атрибуттары, classmethod, dataclass.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/oop.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/oop.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Кластар тереңірек — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/oop.png">
+  <meta name="twitter:image:alt" content="Кластар тереңірек — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="../manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/oop.html#resource",
+     "name": "Кластар: келесі қадам",
+     "description": "ООП негіздерінен кейінгі қадам: __str__ және __repr__, нысандарды салыстыру мен сұрыптау, тексерісі бар @property, класс атрибуттары, classmethod, dataclass.",
+     "url": "https://pywebguide.github.io/kk/oop.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Сабақ",
+     "timeRequired": "PT25M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-04",
+     "image": "https://pywebguide.github.io/assets/og/kk/oop.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/oop.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Кластар тереңірек",
+       "item": "https://pywebguide.github.io/kk/oop.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/kk/oop.html#faq",
+     "url": "https://pywebguide.github.io/kk/oop.html",
+     "inLanguage": "kk",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "TypeError: Product.show() takes 0 positional arguments but 1 was given",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Әдістің бірінші параметрі ретінде self жазу ұмытылған. tea.show() шақырғанда Python нысанды өзі береді, сондықтан әдіс оны қабылдауы керек: def show(self):."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "TypeError: '<' not supported between instances of 'Student' and 'Student'",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "sorted немесе max сіздің нысандарыңызды қалай салыстыру керегін білмейді. __lt__ қосыңыз немесе key= беріңіз."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "AttributeError: property 'final_price' of 'Product' object has no setter",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "@….setter жоқ қасиетті тек оқуға болады. Жазу керек болса, сеттер қосыңыз; керек болмаса — бастапқы деректерді (price, discount) өзгерту керек."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "property ішіндегі RecursionError",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "price қасиетінің ішінде self._price орнына self.price жазылған: қасиет өзін-өзі шексіз шақырады."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="orange" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="idioms.html">Python тәсілдері</a></li>
+              <li><a href="generators.html">Генераторлар</a></li>
+              <li><a href="oop.html" aria-current="page">Кластар тереңірек</a></li>
+              <li><a href="types.html">Түр аннотациялары</a></li>
+              <li><a href="async.html">Асинхрондылық</a></li>
+              <li><a href="regex.html">Тұрақты өрнектер</a></li>
+              <li><a href="files.html">Файлдар мен қалталар</a></li>
+              <li><a href="dates.html">Күн мен уақыт</a></li>
+              <li><a href="csv.html">CSV және кестелер</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="debugging.html">Қате іздеу</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Сыртқы API</a></li>
+              <li><a href="parser.html">Сайт парсері</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../oop.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="oop.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/oop.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Навигациялық тізбек">
+          <a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <span>Кластар тереңірек</span>
+        </nav>
+        <h1>Кластар: келесі қадам</h1>
+        <p class="lead">
+          Сіз <code>__init__</code> және әдістері бар класты жаза аласыз. Мұнда — әр жобада және фреймворктерде кездесетін нәрселер: нысан қалай басылады, нысандар қалай салыстырылады және сұрыпталады, тексерісі бар есептелетін қасиеттер, кластың ортақ деректері, нысан жасаудың басқа жолдары және <code>dataclass</code>. Шамамен 25 минут.
+        </p>
+        <p class="note">Алдымен <a href="start-5.html#lesson-classes">«Кластар»</a> және <a href="start-5.html#lesson-inherit">«Мұрагерлік»</a> сабақтарынан өтіңіз.</p>
+
+        <nav class="page-toc" aria-label="Бет мазмұны">
+          <a href="#repr">Нысанды басып шығару</a> <a href="#compare">Салыстыру</a> <a href="#property">property</a> <a href="#class-attr">Класс атрибуттары</a> <a href="#classmethod">classmethod</a> <a href="#dataclass">dataclass</a> <a href="#errors">Жиі қателер</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="repr" aria-labelledby="repr-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="repr-title">Нысан қалай басылады: __str__ және __repr__</h2>
+            <p>Бұл әдістерсіз <code>print</code> <code>&lt;__main__.Product object at 0x…&gt;</code> сияқты бірдеңе көрсетеді. <code>__str__</code> — адамға арналған мәтін, <code>__repr__</code> — бағдарламашыға: одан бұл қандай нысан екені көрінеді.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Себеттегі тауар</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>class Product:
+    def __init__(self, name, price):
+        self.name = name
+        self.price = price
+
+    def __repr__(self):              # бағдарламашыға: тізімдер мен қате іздеуде
+        return f"Product({self.name!r}, {self.price})"
+
+    def __str__(self):               # адамға: print және f-жолдар
+        return f"{self.name} — {self.price} тг"
+
+
+tea = Product("Шай", 1200)
+print(tea)
+print([tea, Product("Кофе", 2500)])
+print(f"Себетте: {tea}")</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>print(tea)</code> және f-жол <code>__str__</code> қолданады: <code>Шай — 1200 тг</code>.</li>
+            <li>Тізім өз элементтерін <code>__repr__</code> арқылы басады: <code>[Product('Шай', 1200), ...]</code>. Тек бір әдіс жазсаңыз, <code>__repr__</code> жазыңыз: ол <code>print</code> үшін де жарайды.</li>
+            <li>f-жолдағы <code>!r</code> жолдың айналасына тырнақша қояды — мәтін екені көрініп тұрады.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="compare" aria-labelledby="compare-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="compare-title">Салыстыру және сұрыптау: __eq__ және __lt__</h2>
+            <p><code>==</code> мазмұнды салыстыруы үшін, ал <code>sorted</code>, <code>min</code> және <code>max</code> сіздің нысандарыңызбен жұмыс істеуі үшін <code>__eq__</code> және <code>__lt__</code> («кіші») әдістері керек.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Студенттер балы бойынша</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>class Student:
+    def __init__(self, name, score):
+        self.name = name
+        self.score = score
+
+    def __repr__(self):
+        return f"{self.name}({self.score})"
+
+    def __eq__(self, other):         # екі нысан қашан «тең»
+        return (self.name, self.score) == (other.name, other.score)
+
+    def __lt__(self, other):         # «кіші» — sorted, min және max үшін
+        return self.score &lt; other.score
+
+
+group = [Student("Аян", 87), Student("Дана", 92), Student("Ерлан", 78)]
+print(sorted(group))
+print(max(group))
+print(Student("Аян", 87) == Student("Аян", 87))
+print(Student("Аян", 87) is Student("Аян", 87))   # бұл екі бөлек нысан</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>sorted</code> студенттерді балл бойынша орналастырды, себебі <code>__lt__</code> <code>score</code> мәнін салыстырады.</li>
+            <li><code>==</code> <code>True</code> қайтарды: аттары мен баллдары сәйкес келді. Ал <code>is</code> дәл сол нысан ма екенін тексереді — мұнда нысан екеу.</li>
+            <li>Әртүрлі тәртіппен сұрыптау керек болса, <code>__lt__</code> жазбай, <code>key</code> берген оңай: <code>sorted(group, key=lambda s: s.name)</code>.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="property" aria-labelledby="property-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="property-title">Қасиеттер: @property</h2>
+            <p><code>@property</code> әдісті жақшасыз оқылатын атрибутқа айналдырады. Есептелетін мәндер мен жазу кезіндегі тексеріс осылай жасалады: сырттағы код <code>phone.price = 120000</code> деп жазады, ал класс мәнді тексереді.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Жеңілдігі мен тексерісі бар баға</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>class Product:
+    def __init__(self, name, price, discount=0):
+        self.name = name
+        self.price = price           # мұнда төмендегі тексеріс жұмыс істеп тұр
+        self.discount = discount
+
+    @property
+    def price(self):
+        return self._price
+
+    @price.setter
+    def price(self, value):
+        if value &lt; 0:
+            raise ValueError("баға теріс болмауы керек")
+        self._price = value
+
+    @property
+    def final_price(self):           # әр жолы қайта есептеледі
+        return self.price * (100 - self.discount) // 100
+
+
+phone = Product("Телефон", 150000, discount=10)
+print(phone.final_price)             # жақшасыз, кәдімгі атрибут сияқты
+phone.price = 120000
+print(phone.final_price)
+
+try:
+    phone.price = -5
+except ValueError as error:
+    print("Қате:", error)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>final_price</code> әр жолы қайта есептеледі: баға өзгергеннен кейін ол <code>108000</code> болды.</li>
+            <li><code>@price.setter</code> <code>price</code> әр жазылған сайын іске қосылады, тіпті <code>__init__</code> ішінде де. Мәннің өзі <code>_price</code> ішінде сақталады: астын сызу «ішкі, сырттан тиіспеңіз» дегенді білдіреді.</li>
+            <li><code>final_price</code>-тың сеттері жоқ, сондықтан оны жазуға болмайды — мән кездейсоқ өзгерістен қорғалған.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="class-attr" aria-labelledby="class-attr-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="class-attr-title">Класс атрибуттары</h2>
+            <p>Класс денесінде тікелей жарияланған айнымалы барлық нысанға ортақ. <code>self</code> арқылы берілген айнымалы әр нысанда өзінікі.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Тапсырыс нөмірлері</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>class Order:
+    count = 0                        # класс атрибуты: барлық нысанға біреу
+    tax = 10                         # салық пайызбен (мысал үшін)
+
+    def __init__(self, total):
+        self.total = total           # нысан атрибуты: әрқайсысында өзінікі
+        Order.count += 1
+        self.number = Order.count
+
+    def with_tax(self):
+        return self.total * (100 + self.tax) / 100
+
+
+first = Order(1000)
+second = Order(2500)
+print(first.number, second.number, Order.count)
+print(second.with_tax())</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>Order.count</code> бүкіл класқа біреу, сондықтан әр жаңа тапсырыс келесі нөмірді алды.</li>
+            <li><code>self.tax</code> алдымен нысаннан, сосын кластан ізделеді — сондықтан әдіс ортақ <code>10</code> мәнін көреді.</li>
+            <li>Класс атрибутындағы ортақ өзгермелі деректер (тізімдер, сөздіктер) — жиі қате, төменде қараңыз.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="classmethod" aria-labelledby="classmethod-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="classmethod-title">classmethod және staticmethod</h2>
+            <p><code>@classmethod</code> нысанның орнына класстың өзін (<code>cls</code>) алады. Әдетте осылай қосымша «конструкторлар» жасайды: нысанды жолдан, сөздіктен немесе файл жолынан құру. <code>@staticmethod</code> — класқа қатысты болғандықтан соның ішіне қойылған кәдімгі функция.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Жолдан жасалған студент</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>class Student:
+    def __init__(self, name, score):
+        self.name = name
+        self.score = score
+
+    @classmethod
+    def from_line(cls, line):        # нысан жасаудың тағы бір жолы
+        name, score = line.split(";")
+        return cls(name.strip(), int(score))
+
+    @staticmethod
+    def is_valid_score(value):       # класта тұратын жай функция
+        return 0 &lt;= value &lt;= 100
+
+    def __repr__(self):
+        return f"Student({self.name!r}, {self.score})"
+
+
+rows = ["Аян; 87", "Дана; 92"]
+print([Student.from_line(row) for row in rows])
+print(Student.is_valid_score(105))</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li><code>Student.from_line("Аян; 87")</code> жолды өзі талдап, <code>cls(...)</code>, яғни <code>__init__</code> шақырды.</li>
+            <li><code>is_valid_score</code>-қа нысан да, класс та керек емес — бұл жай ғана санды тексеру.</li>
+            <li>Мысалы, <code>dict.fromkeys</code> және <a href="dates.html">«Күн мен уақыт»</a> бетіндегі <code>datetime.fromisoformat</code> осылай жасалған.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="dataclass" aria-labelledby="dataclass-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="dataclass-title">dataclass: үлгілік код азырақ</h2>
+            <p>Класс негізінен деректерді сақтаса, <code>@dataclass</code> <code>__init__</code>, <code>__repr__</code> және <code>__eq__</code> әдістерін өзі жазады, ал <code>order=True</code> болса — салыстыруды да. Өрістерді <a href="types.html">«Түр аннотациялары»</a> бетіндегідей түр аннотацияларымен тізіп жазады.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Басымдығы бар тапсырмалар</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>from dataclasses import dataclass, field
+
+
+@dataclass(order=True)
+class Task:
+    priority: int
+    title: str
+    tags: list[str] = field(default_factory=list)   # әр тапсырманың өз тізімі
+
+
+tasks = [Task(2, "Есеп тапсыру"), Task(1, "Қоңырау шалу", ["шұғыл"]), Task(3, "Пошта")]
+print(tasks[1])                      # __repr__ дайын
+print(sorted(tasks)[0].title)        # өрістер бойынша жоғарыдан төмен салыстыру
+print(Task(1, "Қоңырау шалу", ["шұғыл"]) == tasks[1])</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Дайын <code>__repr__</code> барлық өрісті көрсетеді: <code>Task(priority=1, title='Қоңырау шалу', tags=['шұғыл'])</code>.</li>
+            <li><code>order=True</code> өрістерді жарияланған ретімен салыстырады: алдымен <code>priority</code>, тең болса — <code>title</code>.</li>
+            <li>Әдепкі тізімді <code>field(default_factory=list)</code> арқылы береді: сонда әр нысанның өз тізімі болады. Жай <code>= []</code> жазуға dataclass рұқсат бермейді.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Жиі қателер</h2>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Барлық нысанға бір тізім</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>class Cart:
+    items = []                       # қате: барлық себетке бір тізім
+
+    def add(self, item):
+        self.items.append(item)
+
+
+mine, yours = Cart(), Cart()
+mine.add("шай")
+print(yours.items)                   # сіздің себетіңізде бөтен тауар
+
+
+class FixedCart:
+    def __init__(self):
+        self.items = []              # әр себеттің өз тізімі
+
+    def add(self, item):
+        self.items.append(item)
+
+
+mine, yours = FixedCart(), FixedCart()
+mine.add("шай")
+print(yours.items)</code></pre>
+</div>
+          <ul class="list stack-gap">
+            <li>Класс денесінде жарияланған тізім ортақ: бір себеттегі тауар екіншісінде пайда болды.</li>
+            <li>Өзгермелі деректерді <code>__init__</code> ішінде <code>self</code> арқылы жасаңыз.</li>
+          </ul>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>TypeError: Product.show() takes 0 positional arguments but 1 was given</summary>
+              <p>Әдістің бірінші параметрі ретінде <code>self</code> жазу ұмытылған. <code>tea.show()</code> шақырғанда Python нысанды өзі береді, сондықтан әдіс оны қабылдауы керек: <code>def show(self):</code>.</p>
+            </details>
+            <details>
+              <summary>TypeError: '&lt;' not supported between instances of 'Student' and 'Student'</summary>
+              <p><code>sorted</code> немесе <code>max</code> сіздің нысандарыңызды қалай салыстыру керегін білмейді. <code>__lt__</code> қосыңыз немесе <code>key=</code> беріңіз.</p>
+            </details>
+            <details>
+              <summary>AttributeError: property 'final_price' of 'Product' object has no setter</summary>
+              <p><code>@….setter</code> жоқ қасиетті тек оқуға болады. Жазу керек болса, сеттер қосыңыз; керек болмаса — бастапқы деректерді (<code>price</code>, <code>discount</code>) өзгерту керек.</p>
+            </details>
+            <details>
+              <summary>property ішіндегі RecursionError</summary>
+              <p><code>price</code> қасиетінің ішінде <code>self._price</code> орнына <code>self.price</code> жазылған: қасиет өзін-өзі шексіз шақырады.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Дереккөздер</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://docs.python.org/3/tutorial/classes.html" rel="noopener">Classes</a> — Python оқулығы (ағылшынша).</li>
+            <li><a href="https://docs.python.org/3/library/dataclasses.html" rel="noopener">dataclasses — Data Classes</a> — dataclasses модулі (ағылшынша).</li>
+            <li><a href="https://docs.python.org/3/reference/datamodel.html#special-method-names" rel="noopener">Special method names</a> — қос астын сызуы бар барлық әдістер (ағылшынша).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Әрі қарай: кластарға есептер</h2>
+              <p class="lead cta-lead">Автотексерісі бар тоғыз есеп: кірулер санағышы, себет, минуссыз шот, фигуралар, тексерісі бар қасиет және декораторлар.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="practice.html#classes">Есептерді шешу</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="idioms.html">Python тәсілдері</a></li><li><a href="generators.html">Генераторлар</a></li><li><a href="oop.html">Кластар тереңірек</a></li><li><a href="types.html">Түр аннотациялары</a></li><li><a href="async.html">Асинхрондылық</a></li><li><a href="regex.html">Тұрақты өрнектер</a></li><li><a href="files.html">Файлдар мен қалталар</a></li><li><a href="dates.html">Күн мен уақыт</a></li><li><a href="csv.html">CSV және кестелер</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="debugging.html">Қате іздеу</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Сыртқы API</a></li><li><a href="parser.html">Сайт парсері</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-04">04.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+</body>
+</html>

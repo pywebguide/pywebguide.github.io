@@ -84,9 +84,9 @@ SECTIONS = [
     {
         "id": "classes",
         "title": {"ru": "Классы и декораторы", "kk": "Кластар және декораторлар", "en": "Classes and decorators"},
-        "lead": {"ru": "Объекты со своими данными и методами, наследование и функции-обёртки — на них построены фреймворки.",
-                 "kk": "Өз деректері мен әдістері бар объектілер, мұрагерлік және орауыш функциялар — фреймворктер солардан құралған.",
-                 "en": "Objects with their own data and methods, inheritance and wrapper functions — frameworks are built on them."},
+        "lead": {"ru": "Объекты со своими данными и методами, наследование и функции-обёртки — на них построены фреймворки. После основ — урок <a href=\"oop.html\">«Классы: следующий шаг»</a>.",
+                 "kk": "Өз деректері мен әдістері бар объектілер, мұрагерлік және орауыш функциялар — фреймворктер солардан құралған. Негіздерден кейін — <a href=\"oop.html\">«Кластар: келесі қадам»</a> сабағы.",
+                 "en": "Objects with their own data and methods, inheritance and wrapper functions — frameworks are built on them. After the basics — the lesson <a href=\"oop.html\">“Classes: the next step”</a>."},
         "tasks": ["counter", "task_str", "cart", "account", "shapes", "book", "temperature", "count_calls", "retry_deco"],
     },
     {
