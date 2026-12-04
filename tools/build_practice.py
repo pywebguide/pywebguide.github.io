@@ -105,6 +105,14 @@ SECTIONS = [
                  "en": "Short patterns for finding and replacing text: phone numbers, dates, email addresses, log lines."},
         "tasks": ["numbers", "hashtags", "phone", "snake", "parse_date", "norm_phone", "mask_email", "parse_log", "tokens"],
     },
+    {
+        "id": "exceptions",
+        "title": {"ru": "Ошибки и исключения", "kk": "Қателер мен ерекше жағдайлар", "en": "Errors and exceptions"},
+        "lead": {"ru": "Сервер не должен падать из-за одного плохого запроса: ловим нужные ошибки, свои описываем классами, ресурсы закрываем всегда.",
+                 "kk": "Сервер бір нашар сұрау үшін құламауы керек: қажетті қателерді ұстаймыз, өз қателерімізді кластармен сипаттаймыз, ресурстарды әрқашан жабамыз.",
+                 "en": "A server must not crash because of one bad request: catch the errors you expect, describe your own with classes, always close resources."},
+        "tasks": ["safe_div", "parse_age", "split_numbers", "not_found", "app_errors", "respond", "run_query", "config_error", "transaction"],
+    },
 ]
 
 TASKS = {
@@ -1294,6 +1302,214 @@ TASKS = {
                  "case('raises(lambda: tokenize(\"2 + x\"))', \"ValueError\", \"Незнакомый символ: raise ValueError\")\n"
                  "case('raises(lambda: tokenize(\"1.2.3\"))', \"ValueError\", \"У числа не бывает двух точек\")\n"
                  "case('tokenize(\"\")', [])",
+    },
+    "safe_div": {
+        "level": "easy",
+        "title": {"ru": "Деление без падения"},
+        "text": {"ru": "Напишите <code>safe_div(a, b)</code>: верните <code>a / b</code>. При делении на ноль Python бросает <code>ZeroDivisionError</code> — перехватите её и верните <code>None</code>."},
+        "starter": "def safe_div(a, b):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Код, который может упасть, кладут в блок <code>try:</code>, а реакцию на ошибку — в <code>except ZeroDivisionError:</code>.",
+            "Ловите только ту ошибку, которую ждёте. Голый <code>except:</code> спрячет и опечатки в вашем коде.",
+        ]},
+        "solution": "def safe_div(a, b):\n    try:\n        return a / b\n    except ZeroDivisionError:\n        return None",
+        "tests": "case('safe_div(10, 4)', 2.5)\n"
+                 "case('safe_div(1, 0)', None, \"Деление на ноль: except ZeroDivisionError\")\n"
+                 "case('safe_div(0, 5)', 0.0)",
+    },
+    "parse_age": {
+        "level": "easy",
+        "title": {"ru": "Возраст из формы"},
+        "text": {"ru": "Напишите <code>parse_age(text)</code>: превратите строку в целое число и верните его. Если это не число, <code>int()</code> сам бросит <code>ValueError</code> — пусть она уходит дальше. Если число меньше 0 или больше 150, бросьте <code>ValueError</code> сами."},
+        "starter": "def parse_age(text):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Ошибку бросают так: <code>raise ValueError(\"age out of range\")</code>. Функция на этом заканчивается.",
+            "Ловить ошибку от <code>int()</code> здесь не нужно: вызывающий код сам решит, что с ней делать.",
+        ]},
+        "solution": "def parse_age(text):\n    age = int(text)\n    if age < 0 or age > 150:\n        raise ValueError(\"age out of range\")\n    return age",
+        "tests": "def raises(fn):\n"
+                 "    try:\n"
+                 "        fn()\n"
+                 "    except Exception as error:\n"
+                 "        return type(error).__name__\n"
+                 "    return \"no error\"\n"
+                 "case('parse_age(\"25\")', 25)\n"
+                 "case('parse_age(\" 7 \")', 7, \"int() сам убирает пробелы по краям\")\n"
+                 "case('parse_age(\"150\")', 150, \"150 ещё можно\")\n"
+                 "case('raises(lambda: parse_age(\"abc\"))', \"ValueError\", \"Не число — ValueError от int(), её не нужно ловить\")\n"
+                 "case('raises(lambda: parse_age(\"-1\"))', \"ValueError\", \"Отрицательный возраст: raise ValueError(...)\")\n"
+                 "case('raises(lambda: parse_age(\"200\"))', \"ValueError\", \"Больше 150 — тоже ошибка\")",
+    },
+    "split_numbers": {
+        "level": "easy",
+        "title": {"ru": "Хорошие и плохие строки"},
+        "text": {"ru": "Из файла пришли строки. Напишите <code>split_numbers(items)</code>: верните пару <code>(numbers, bad)</code>, где <code>numbers</code> — целые числа из строк, которые <code>int()</code> смог разобрать, а <code>bad</code> — строки, которые не смог. Порядок сохраняйте."},
+        "starter": "def split_numbers(items):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Заведите два пустых списка и пройдите по <code>items</code>. Внутри цикла — <code>try</code> / <code>except ValueError</code>.",
+            "Ошибка в одной строке не должна останавливать цикл: <code>except</code> стоит внутри <code>for</code>, а не снаружи.",
+            "Пару возвращают так: <code>return numbers, bad</code>.",
+        ]},
+        "solution": "def split_numbers(items):\n    numbers, bad = [], []\n    for item in items:\n        try:\n            numbers.append(int(item))\n        except ValueError:\n            bad.append(item)\n    return numbers, bad",
+        "tests": "case('split_numbers([\"1\", \"x\", \"20\", \"3.5\", \"-4\"])', ([1, 20, -4], [\"x\", \"3.5\"]), \"3.5 — не целое число, int() его не примет\")\n"
+                 "case('split_numbers([\"7\"])', ([7], []))\n"
+                 "case('split_numbers([])', ([], []), \"Для пустого списка — два пустых списка\")",
+    },
+    "not_found": {
+        "level": "medium",
+        "title": {"ru": "Своя ошибка"},
+        "text": {"ru": "Создайте класс ошибки <code>NotFound</code> — наследник <code>Exception</code>. Затем напишите <code>find_user(users, user_id)</code>: в списке словарей с ключами <code>id</code> и <code>name</code> найдите и верните пользователя с нужным <code>id</code>. Если такого нет, бросьте <code>NotFound</code> с текстом <code>user 7 not found</code> (вместо 7 — искомый id)."},
+        "starter": "def find_user(users, user_id):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Своя ошибка — обычный класс: <code>class NotFound(Exception):</code> и внутри <code>pass</code>.",
+            "Текст передают при создании ошибки: <code>raise NotFound(f\"user {user_id} not found\")</code>.",
+            "<code>raise</code> ставьте после цикла: до него дело дойдёт, только если <code>return</code> в цикле не сработал.",
+        ]},
+        "solution": "class NotFound(Exception):\n    pass\n\n\ndef find_user(users, user_id):\n    for user in users:\n        if user[\"id\"] == user_id:\n            return user\n    raise NotFound(f\"user {user_id} not found\")",
+        "tests": "U = [{\"id\": 1, \"name\": \"Ali\"}, {\"id\": 2, \"name\": \"Dana\"}]\n"
+                 "def error_text(fn):\n"
+                 "    try:\n"
+                 "        fn()\n"
+                 "    except Exception as error:\n"
+                 "        return type(error).__name__ + \": \" + str(error)\n"
+                 "    return \"no error\"\n"
+                 "case('find_user(U, 2)', {\"id\": 2, \"name\": \"Dana\"})\n"
+                 "case('error_text(lambda: find_user(U, 7))', \"NotFound: user 7 not found\", \"Нужен класс NotFound и текст user 7 not found\")\n"
+                 "case('issubclass(NotFound, Exception)', True, \"NotFound — наследник Exception\")",
+    },
+    "app_errors": {
+        "level": "medium",
+        "title": {"ru": "Ошибки с HTTP-кодом"},
+        "text": {"ru": "У ошибок веб-приложения есть HTTP-код. Базовый класс <code>AppError</code> уже есть, у него <code>status = 500</code>. Добавьте наследников <code>NotFoundError</code> со <code>status = 404</code> и <code>ValidationError</code> со <code>status = 400</code>. Затем напишите <code>status_for(error)</code>: для любой ошибки приложения верните её <code>status</code>, для всех остальных исключений — <code>500</code>."},
+        "starter": "class AppError(Exception):\n    status = 500\n\n\ndef status_for(error):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Наследник переопределяет атрибут класса: <code>class NotFoundError(AppError):</code> и внутри <code>status = 404</code>.",
+            "<code>isinstance(error, AppError)</code> вернёт <code>True</code> и для наследников <code>AppError</code>.",
+            "Не проверяйте, есть ли у ошибки атрибут <code>status</code>: у чужого исключения он тоже может быть.",
+        ]},
+        "solution": "class AppError(Exception):\n    status = 500\n\n\nclass NotFoundError(AppError):\n    status = 404\n\n\nclass ValidationError(AppError):\n    status = 400\n\n\ndef status_for(error):\n    if isinstance(error, AppError):\n        return error.status\n    return 500",
+        "tests": "class Teapot(Exception):\n"
+                 "    status = 418\n"
+                 "case('status_for(NotFoundError(\"no page\"))', 404)\n"
+                 "case('status_for(ValidationError(\"bad email\"))', 400)\n"
+                 "case('status_for(AppError(\"oops\"))', 500)\n"
+                 "case('issubclass(NotFoundError, AppError) and issubclass(ValidationError, AppError)', True, \"Оба класса — наследники AppError\")\n"
+                 "case('status_for(KeyError(\"x\"))', 500, \"Чужие ошибки — 500\")\n"
+                 "case('status_for(Teapot())', 500, \"Проверяйте isinstance(error, AppError), а не наличие status\")",
+    },
+    "respond": {
+        "level": "medium",
+        "title": {"ru": "Ответ вместо падения"},
+        "text": {"ru": "Напишите <code>respond(handler)</code>: вызовите <code>handler()</code> без аргументов. Если всё хорошо, верните <code>{\"status\": 200, \"data\": результат}</code>. Если брошена <code>AppError</code> или её наследник, верните <code>{\"status\": код ошибки, \"error\": текст ошибки}</code>. При любом другом исключении верните <code>{\"status\": 500, \"error\": \"Internal Server Error\"}</code>: подробности чужих ошибок пользователю не показывают."},
+        "starter": "class AppError(Exception):\n    status = 500\n\n\nclass NotFoundError(AppError):\n    status = 404\n\n\ndef respond(handler):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "У одного <code>try</code> может быть несколько <code>except</code>. Python проверяет их сверху вниз, поэтому <code>except AppError as error:</code> ставьте раньше <code>except Exception:</code>.",
+            "<code>as error</code> даёт сам объект ошибки: код — <code>error.status</code>, текст — <code>str(error)</code>.",
+        ]},
+        "solution": "class AppError(Exception):\n    status = 500\n\n\nclass NotFoundError(AppError):\n    status = 404\n\n\ndef respond(handler):\n    try:\n        result = handler()\n    except AppError as error:\n        return {\"status\": error.status, \"error\": str(error)}\n    except Exception:\n        return {\"status\": 500, \"error\": \"Internal Server Error\"}\n    return {\"status\": 200, \"data\": result}",
+        "tests": "def ok():\n"
+                 "    return [1, 2]\n"
+                 "def missing():\n"
+                 "    raise NotFoundError(\"no such page\")\n"
+                 "def broken():\n"
+                 "    return 1 / 0\n"
+                 "case('respond(ok)', {\"status\": 200, \"data\": [1, 2]})\n"
+                 "case('respond(missing)', {\"status\": 404, \"error\": \"no such page\"}, \"Текст ошибки — str(error)\")\n"
+                 "case('respond(broken)', {\"status\": 500, \"error\": \"Internal Server Error\"}, \"Чужие ошибки: except Exception, без подробностей\")",
+    },
+    "run_query": {
+        "level": "medium",
+        "title": {"ru": "Закрыть в любом случае"},
+        "text": {"ru": "Соединение с базой нужно закрыть, даже если запрос упал. Напишите <code>run_query(conn, sql)</code>: вызовите <code>conn.open()</code>, затем верните результат <code>conn.execute(sql)</code>. <code>conn.close()</code> должен выполниться в любом случае, а ошибка запроса — уйти дальше к вызывающему коду."},
+        "starter": "def run_query(conn, sql):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Блок <code>finally:</code> выполняется всегда: и после <code>return</code>, и после ошибки.",
+            "<code>except</code> здесь не нужен: <code>try</code> / <code>finally</code> закрывает соединение и не глушит ошибку.",
+        ]},
+        "solution": "def run_query(conn, sql):\n    conn.open()\n    try:\n        return conn.execute(sql)\n    finally:\n        conn.close()",
+        "tests": "def raises(fn):\n"
+                 "    try:\n"
+                 "        fn()\n"
+                 "    except Exception as error:\n"
+                 "        return type(error).__name__\n"
+                 "    return \"no error\"\n"
+                 "class Conn:\n"
+                 "    def __init__(self):\n"
+                 "        self.log = []\n"
+                 "    def open(self):\n"
+                 "        self.log.append(\"open\")\n"
+                 "    def execute(self, sql):\n"
+                 "        if sql == \"BAD\":\n"
+                 "            raise RuntimeError(\"syntax error\")\n"
+                 "        self.log.append(\"execute\")\n"
+                 "        return [(\"Ali\",)]\n"
+                 "    def close(self):\n"
+                 "        self.log.append(\"close\")\n"
+                 "c = Conn()\n"
+                 "d = Conn()\n"
+                 "case('run_query(c, \"SELECT name FROM users\")', [(\"Ali\",)])\n"
+                 "case('c.log', [\"open\", \"execute\", \"close\"])\n"
+                 "case('raises(lambda: run_query(d, \"BAD\"))', \"RuntimeError\", \"Ошибку не глушите: она должна уйти дальше\")\n"
+                 "case('d.log', [\"open\", \"close\"], \"close() вызывается и при ошибке: try / finally\")",
+    },
+    "config_error": {
+        "level": "medium",
+        "title": {"ru": "Ошибка с причиной"},
+        "text": {"ru": "Создайте класс <code>ConfigError</code> — наследник <code>Exception</code>. Напишите <code>load_config(text)</code>: разберите JSON-строку через <code>json.loads</code> и верните результат. Если JSON сломан, бросьте <code>ConfigError(\"bad config\")</code> так, чтобы исходная ошибка <code>json.JSONDecodeError</code> сохранилась как причина."},
+        "starter": "import json\n\n\ndef load_config(text):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Ошибку разбора ловит <code>except json.JSONDecodeError as error:</code>.",
+            "<code>raise ConfigError(\"bad config\") from error</code> бросает новую ошибку и записывает старую в её <code>__cause__</code>. В трассировке будут видны обе.",
+        ]},
+        "solution": "import json\n\n\nclass ConfigError(Exception):\n    pass\n\n\ndef load_config(text):\n    try:\n        return json.loads(text)\n    except json.JSONDecodeError as error:\n        raise ConfigError(\"bad config\") from error",
+        "tests": "def raises(fn):\n"
+                 "    try:\n"
+                 "        fn()\n"
+                 "    except Exception as error:\n"
+                 "        return type(error).__name__\n"
+                 "    return \"no error\"\n"
+                 "def cause(fn):\n"
+                 "    try:\n"
+                 "        fn()\n"
+                 "    except Exception as error:\n"
+                 "        return type(error.__cause__).__name__\n"
+                 "    return \"no error\"\n"
+                 "GOOD = '{\"debug\": true, \"port\": 8000}'\n"
+                 "BAD = '{\"debug\": tru'\n"
+                 "case('load_config(GOOD)', {\"debug\": True, \"port\": 8000})\n"
+                 "case('raises(lambda: load_config(BAD))', \"ConfigError\", \"Поймайте json.JSONDecodeError и бросьте ConfigError\")\n"
+                 "case('cause(lambda: load_config(BAD))', \"JSONDecodeError\", \"Причину сохраняет raise ... from error\")",
+    },
+    "transaction": {
+        "level": "hard",
+        "title": {"ru": "Откат изменений"},
+        "text": {"ru": "Напишите контекстный менеджер <code>Transaction(store)</code>, где <code>store</code> — словарь. Код внутри <code>with Transaction(store):</code> меняет <code>store</code>. Если блок закончился ошибкой, верните словарь в состояние, каким он был при входе в <code>with</code>, а ошибку пропустите дальше. Если ошибки не было, изменения остаются."},
+        "starter": "class Transaction:\n    def __init__(self, store):\n        self.store = store\n\n    # ваш код",
+        "hints": {"ru": [
+            "<code>with</code> вызывает у объекта <code>__enter__(self)</code> при входе и <code>__exit__(self, exc_type, exc, tb)</code> при выходе.",
+            "В <code>__enter__</code> сохраните копию: <code>self.snapshot = dict(self.store)</code>.",
+            "Если <code>exc_type is not None</code>, была ошибка: <code>self.store.clear()</code>, затем <code>self.store.update(self.snapshot)</code>. Менять нужно тот же словарь, а не создавать новый.",
+            "<code>__exit__</code> возвращает <code>False</code> — тогда ошибка идёт дальше. <code>True</code> её бы заглушил.",
+        ]},
+        "solution": "class Transaction:\n    def __init__(self, store):\n        self.store = store\n\n    def __enter__(self):\n        self.snapshot = dict(self.store)\n        return self.store\n\n    def __exit__(self, exc_type, exc, tb):\n        if exc_type is not None:\n            self.store.clear()\n            self.store.update(self.snapshot)\n        return False",
+        "tests": "def raises(fn):\n"
+                 "    try:\n"
+                 "        fn()\n"
+                 "    except Exception as error:\n"
+                 "        return type(error).__name__\n"
+                 "    return \"no error\"\n"
+                 "S = {\"Ali\": 100, \"Dana\": 50}\n"
+                 "def transfer(store, src, dst, amount):\n"
+                 "    with Transaction(store):\n"
+                 "        store[src] -= amount\n"
+                 "        if store[src] < 0:\n"
+                 "            raise ValueError(\"not enough money\")\n"
+                 "        store[dst] += amount\n"
+                 "case('(transfer(S, \"Ali\", \"Dana\", 30), S)[1]', {\"Ali\": 70, \"Dana\": 80}, \"Без ошибки изменения остаются\")\n"
+                 "case('raises(lambda: transfer(S, \"Dana\", \"Ali\", 500))', \"ValueError\", \"__exit__ возвращает False, чтобы ошибка ушла дальше\")\n"
+                 "case('S', {\"Ali\": 70, \"Dana\": 80}, \"После ошибки словарь возвращается к копии из __enter__\")\n"
+                 "case('raises(lambda: transfer(S, \"Ali\", \"Erlan\", 10))', \"KeyError\")\n"
+                 "case('S', {\"Ali\": 70, \"Dana\": 80}, \"Откат нужен при любой ошибке, не только ValueError\")",
     },
 }
 

@@ -644,6 +644,83 @@
      "Үлгілерді <code>|</code> біріктіреді: <code>\\d+(?:\\.\\d+)?|[-+*/()]|\\S</code>. Соңғы <code>\\S</code> нұсқасы кез келген бос емес таңбаны, соның ішінде артығын да ұстайды.",
      "Токендерді аралаңыз: токен сан да, белгі де болмаса (<code>re.fullmatch</code>), <code>raise ValueError(token)</code> орындаңыз."
     ]
+   },
+   "safe_div": {
+    "title": "Құламайтын бөлу",
+    "text": "<code>safe_div(a, b)</code> функциясын жазыңыз: <code>a / b</code> қайтарыңыз. Нөлге бөлгенде Python <code>ZeroDivisionError</code> шығарады — оны ұстап, <code>None</code> қайтарыңыз.",
+    "hints": [
+     "Құлауы мүмкін кодты <code>try:</code> блогына, ал қатеге жауапты <code>except ZeroDivisionError:</code> ішіне жазады.",
+     "Тек күткен қатеңізді ұстаңыз. Жалаң <code>except:</code> кодыңыздағы қателерді де жасырып қояды."
+    ]
+   },
+   "parse_age": {
+    "title": "Формадағы жас",
+    "text": "<code>parse_age(text)</code> функциясын жазыңыз: жолды бүтін санға айналдырып, қайтарыңыз. Бұл сан болмаса, <code>int()</code> өзі <code>ValueError</code> шығарады — ол әрі қарай кетсін. Сан 0-ден кіші немесе 150-ден үлкен болса, <code>ValueError</code> қатесін өзіңіз шығарыңыз.",
+    "hints": [
+     "Қатені былай шығарады: <code>raise ValueError(\"age out of range\")</code>. Функция осымен аяқталады.",
+     "Мұнда <code>int()</code> қатесін ұстаудың қажеті жоқ: онымен не істеу керегін шақырған код өзі шешеді."
+    ]
+   },
+   "split_numbers": {
+    "title": "Жақсы және жаман жолдар",
+    "text": "Файлдан жолдар келді. <code>split_numbers(items)</code> функциясын жазыңыз: <code>(numbers, bad)</code> жұбын қайтарыңыз, мұнда <code>numbers</code> — <code>int()</code> талдай алған жолдардан шыққан бүтін сандар, ал <code>bad</code> — талдай алмаған жолдар. Ретін сақтаңыз.",
+    "hints": [
+     "Екі бос тізім жасап, <code>items</code> аралаңыз. Цикл ішінде — <code>try</code> / <code>except ValueError</code>.",
+     "Бір жолдағы қате циклді тоқтатпауы керек: <code>except</code> сыртында емес, <code>for</code> ішінде тұрады.",
+     "Жұпты былай қайтарады: <code>return numbers, bad</code>."
+    ]
+   },
+   "not_found": {
+    "title": "Өз қатеңіз",
+    "text": "<code>Exception</code> класының мұрагері <code>NotFound</code> қате класын жасаңыз. Содан кейін <code>find_user(users, user_id)</code> функциясын жазыңыз: <code>id</code> және <code>name</code> кілттері бар сөздіктер тізімінен керекті <code>id</code> бар пайдаланушыны тауып, қайтарыңыз. Ондай болмаса, <code>user 7 not found</code> мәтінімен <code>NotFound</code> шығарыңыз (7 орнына — ізделген id).",
+    "hints": [
+     "Өз қатеңіз — кәдімгі класс: <code>class NotFound(Exception):</code> және ішінде <code>pass</code>.",
+     "Мәтінді қатені жасағанда береді: <code>raise NotFound(f\"user {user_id} not found\")</code>.",
+     "<code>raise</code> циклден кейін тұрсын: оған циклдегі <code>return</code> орындалмаған жағдайда ғана жетеді."
+    ]
+   },
+   "app_errors": {
+    "title": "HTTP коды бар қателер",
+    "text": "Веб-қосымша қателерінің HTTP коды болады. <code>AppError</code> базалық класы бар, оның <code>status = 500</code>. <code>status = 404</code> бар <code>NotFoundError</code> және <code>status = 400</code> бар <code>ValidationError</code> мұрагерлерін қосыңыз. Содан кейін <code>status_for(error)</code> функциясын жазыңыз: қосымшаның кез келген қатесі үшін оның <code>status</code> мәнін, ал қалған барлық ерекше жағдайлар үшін <code>500</code> қайтарыңыз.",
+    "hints": [
+     "Мұрагер класс атрибутын қайта анықтайды: <code>class NotFoundError(AppError):</code> және ішінде <code>status = 404</code>.",
+     "<code>isinstance(error, AppError)</code> <code>AppError</code> мұрагерлері үшін де <code>True</code> қайтарады.",
+     "Қатеде <code>status</code> атрибуты бар-жоғын тексермеңіз: ол бөгде ерекше жағдайда да болуы мүмкін."
+    ]
+   },
+   "respond": {
+    "title": "Құлаудың орнына жауап",
+    "text": "<code>respond(handler)</code> функциясын жазыңыз: <code>handler()</code> функциясын аргументсіз шақырыңыз. Бәрі жақсы болса, <code>{\"status\": 200, \"data\": нәтиже}</code> қайтарыңыз. <code>AppError</code> немесе оның мұрагері шықса, <code>{\"status\": қате коды, \"error\": қате мәтіні}</code> қайтарыңыз. Басқа кез келген ерекше жағдайда <code>{\"status\": 500, \"error\": \"Internal Server Error\"}</code> қайтарыңыз: бөгде қателердің егжей-тегжейін пайдаланушыға көрсетпейді.",
+    "hints": [
+     "Бір <code>try</code> блогының бірнеше <code>except</code> блогы болуы мүмкін. Python оларды жоғарыдан төмен тексереді, сондықтан <code>except AppError as error:</code> блогын <code>except Exception:</code> алдына қойыңыз.",
+     "<code>as error</code> қате объектісінің өзін береді: коды — <code>error.status</code>, мәтіні — <code>str(error)</code>."
+    ]
+   },
+   "run_query": {
+    "title": "Кез келген жағдайда жабу",
+    "text": "Дерекқормен байланысты сұрау құласа да жабу керек. <code>run_query(conn, sql)</code> функциясын жазыңыз: <code>conn.open()</code> шақырып, содан кейін <code>conn.execute(sql)</code> нәтижесін қайтарыңыз. <code>conn.close()</code> кез келген жағдайда орындалуы керек, ал сұрау қатесі шақырған кодқа әрі қарай кетуі керек.",
+    "hints": [
+     "<code>finally:</code> блогы әрқашан орындалады: <code>return</code> кейін де, қатеден кейін де.",
+     "Мұнда <code>except</code> қажет емес: <code>try</code> / <code>finally</code> байланысты жабады және қатені баспайды."
+    ]
+   },
+   "config_error": {
+    "title": "Себебі бар қате",
+    "text": "<code>Exception</code> класының мұрагері <code>ConfigError</code> класын жасаңыз. <code>load_config(text)</code> функциясын жазыңыз: JSON жолын <code>json.loads</code> арқылы талдап, нәтижесін қайтарыңыз. JSON бұзылған болса, бастапқы <code>json.JSONDecodeError</code> қатесі себеп ретінде сақталатындай етіп <code>ConfigError(\"bad config\")</code> шығарыңыз.",
+    "hints": [
+     "Талдау қатесін <code>except json.JSONDecodeError as error:</code> ұстайды.",
+     "<code>raise ConfigError(\"bad config\") from error</code> жаңа қате шығарып, ескісін оның <code>__cause__</code> ішіне жазады. Трассировкада екеуі де көрінеді."
+    ]
+   },
+   "transaction": {
+    "title": "Өзгерістерді кері қайтару",
+    "text": "<code>Transaction(store)</code> контекст менеджерін жазыңыз, мұнда <code>store</code> — сөздік. <code>with Transaction(store):</code> ішіндегі код <code>store</code> сөздігін өзгертеді. Блок қатемен аяқталса, сөздікті <code>with</code> ішіне кірген кездегі күйіне қайтарып, қатені әрі қарай жіберіңіз. Қате болмаса, өзгерістер қалады.",
+    "hints": [
+     "<code>with</code> кірерде объектінің <code>__enter__(self)</code>, ал шығарда <code>__exit__(self, exc_type, exc, tb)</code> әдісін шақырады.",
+     "<code>__enter__</code> ішінде көшірмені сақтаңыз: <code>self.snapshot = dict(self.store)</code>.",
+     "<code>exc_type is not None</code> болса, қате болған: <code>self.store.clear()</code>, содан кейін <code>self.store.update(self.snapshot)</code>. Жаңа сөздік жасамай, сол сөздікті өзгерту керек.",
+     "<code>__exit__</code> <code>False</code> қайтарады — сонда қате әрі қарай кетеді. <code>True</code> оны басып қояр еді."
+    ]
    }
   },
   "code": [
@@ -1398,6 +1475,98 @@
    [
     "\"У числа не бывает двух точек\"",
     "\"Санда екі нүкте болмайды\""
+   ],
+   [
+    "\"Деление на ноль: except ZeroDivisionError\"",
+    "\"Нөлге бөлу: except ZeroDivisionError\""
+   ],
+   [
+    "\"int() сам убирает пробелы по краям\"",
+    "\"int() шеттердегі бос орындарды өзі алып тастайды\""
+   ],
+   [
+    "\"150 ещё можно\"",
+    "\"150 әлі болады\""
+   ],
+   [
+    "\"Не число — ValueError от int(), её не нужно ловить\"",
+    "\"Сан емес — int() шығарған ValueError, оны ұстаудың қажеті жоқ\""
+   ],
+   [
+    "\"Отрицательный возраст: raise ValueError(...)\"",
+    "\"Теріс жас: raise ValueError(...)\""
+   ],
+   [
+    "\"Больше 150 — тоже ошибка\"",
+    "\"150-ден көп — бұл да қате\""
+   ],
+   [
+    "\"3.5 — не целое число, int() его не примет\"",
+    "\"3.5 — бүтін сан емес, int() оны қабылдамайды\""
+   ],
+   [
+    "\"Для пустого списка — два пустых списка\"",
+    "\"Бос тізім үшін — екі бос тізім\""
+   ],
+   [
+    "\"Нужен класс NotFound и текст user 7 not found\"",
+    "\"NotFound класы және user 7 not found мәтіні керек\""
+   ],
+   [
+    "\"NotFound — наследник Exception\"",
+    "\"NotFound — Exception класының мұрагері\""
+   ],
+   [
+    "\"Оба класса — наследники AppError\"",
+    "\"Екі класс та AppError мұрагерлері\""
+   ],
+   [
+    "\"Чужие ошибки — 500\"",
+    "\"Бөгде қателер — 500\""
+   ],
+   [
+    "\"Проверяйте isinstance(error, AppError), а не наличие status\"",
+    "\"status бар-жоғын емес, isinstance(error, AppError) тексеріңіз\""
+   ],
+   [
+    "\"Текст ошибки — str(error)\"",
+    "\"Қате мәтіні — str(error)\""
+   ],
+   [
+    "\"Чужие ошибки: except Exception, без подробностей\"",
+    "\"Бөгде қателер: except Exception, егжей-тегжейсіз\""
+   ],
+   [
+    "\"Ошибку не глушите: она должна уйти дальше\"",
+    "\"Қатені баспаңыз: ол әрі қарай кетуі керек\""
+   ],
+   [
+    "\"close() вызывается и при ошибке: try / finally\"",
+    "\"close() қате болғанда да шақырылады: try / finally\""
+   ],
+   [
+    "\"Поймайте json.JSONDecodeError и бросьте ConfigError\"",
+    "\"json.JSONDecodeError қатесін ұстап, ConfigError шығарыңыз\""
+   ],
+   [
+    "\"Причину сохраняет raise ... from error\"",
+    "\"Себебін raise ... from error сақтайды\""
+   ],
+   [
+    "\"Без ошибки изменения остаются\"",
+    "\"Қате болмаса, өзгерістер қалады\""
+   ],
+   [
+    "\"__exit__ возвращает False, чтобы ошибка ушла дальше\"",
+    "\"Қате әрі қарай кетуі үшін __exit__ False қайтарады\""
+   ],
+   [
+    "\"После ошибки словарь возвращается к копии из __enter__\"",
+    "\"Қатеден кейін сөздік __enter__ ішіндегі көшірмеге қайтады\""
+   ],
+   [
+    "\"Откат нужен при любой ошибке, не только ValueError\"",
+    "\"Кері қайтару тек ValueError үшін емес, кез келген қатеде керек\""
    ]
   ]
  },
@@ -2045,6 +2214,83 @@
      "A number with an optional fractional part: <code>\\d+(?:\\.\\d+)?</code>. The parentheses <code>(?:...)</code> group without making a group — otherwise <code>findall</code> would return only that group.",
      "<code>|</code> joins patterns: <code>\\d+(?:\\.\\d+)?|[-+*/()]|\\S</code>. The last option <code>\\S</code> catches any non-space character, including a wrong one.",
      "Go through the tokens: if a token is neither a number nor a sign (<code>re.fullmatch</code>), <code>raise ValueError(token)</code>."
+    ]
+   },
+   "safe_div": {
+    "title": "Division without crashing",
+    "text": "Write <code>safe_div(a, b)</code>: return <code>a / b</code>. On division by zero Python raises <code>ZeroDivisionError</code> — catch it and return <code>None</code>.",
+    "hints": [
+     "Code that may fail goes in a <code>try:</code> block, and the reaction to the error goes in <code>except ZeroDivisionError:</code>.",
+     "Catch only the error you expect. A bare <code>except:</code> will also hide typos in your code."
+    ]
+   },
+   "parse_age": {
+    "title": "Age from a form",
+    "text": "Write <code>parse_age(text)</code>: turn the string into a whole number and return it. If it is not a number, <code>int()</code> raises <code>ValueError</code> by itself — let it go further. If the number is less than 0 or greater than 150, raise <code>ValueError</code> yourself.",
+    "hints": [
+     "An error is raised like this: <code>raise ValueError(\"age out of range\")</code>. The function ends there.",
+     "There is no need to catch the error from <code>int()</code> here: the calling code will decide what to do with it."
+    ]
+   },
+   "split_numbers": {
+    "title": "Good and bad strings",
+    "text": "Strings came from a file. Write <code>split_numbers(items)</code>: return the pair <code>(numbers, bad)</code>, where <code>numbers</code> are the whole numbers from the strings <code>int()</code> could parse, and <code>bad</code> are the strings it could not. Keep the order.",
+    "hints": [
+     "Make two empty lists and go through <code>items</code>. Inside the loop — <code>try</code> / <code>except ValueError</code>.",
+     "An error in one string must not stop the loop: <code>except</code> is inside the <code>for</code>, not outside it.",
+     "A pair is returned like this: <code>return numbers, bad</code>."
+    ]
+   },
+   "not_found": {
+    "title": "Your own error",
+    "text": "Create an error class <code>NotFound</code>, a subclass of <code>Exception</code>. Then write <code>find_user(users, user_id)</code>: in a list of dictionaries with the keys <code>id</code> and <code>name</code>, find and return the user with the given <code>id</code>. If there is none, raise <code>NotFound</code> with the text <code>user 7 not found</code> (with the requested id instead of 7).",
+    "hints": [
+     "Your own error is an ordinary class: <code>class NotFound(Exception):</code> with <code>pass</code> inside.",
+     "The text is passed when the error is created: <code>raise NotFound(f\"user {user_id} not found\")</code>.",
+     "Put <code>raise</code> after the loop: it is reached only if the <code>return</code> in the loop did not happen."
+    ]
+   },
+   "app_errors": {
+    "title": "Errors with an HTTP code",
+    "text": "Errors in a web application have an HTTP code. The base class <code>AppError</code> already exists, with <code>status = 500</code>. Add the subclasses <code>NotFoundError</code> with <code>status = 404</code> and <code>ValidationError</code> with <code>status = 400</code>. Then write <code>status_for(error)</code>: for any application error return its <code>status</code>, for all other exceptions — <code>500</code>.",
+    "hints": [
+     "A subclass overrides a class attribute: <code>class NotFoundError(AppError):</code> with <code>status = 404</code> inside.",
+     "<code>isinstance(error, AppError)</code> returns <code>True</code> for subclasses of <code>AppError</code> too.",
+     "Do not check whether the error has a <code>status</code> attribute: another exception may have one too."
+    ]
+   },
+   "respond": {
+    "title": "A response instead of a crash",
+    "text": "Write <code>respond(handler)</code>: call <code>handler()</code> with no arguments. If all goes well, return <code>{\"status\": 200, \"data\": result}</code>. If <code>AppError</code> or a subclass of it is raised, return <code>{\"status\": error code, \"error\": error text}</code>. On any other exception return <code>{\"status\": 500, \"error\": \"Internal Server Error\"}</code>: the details of other errors are not shown to the user.",
+    "hints": [
+     "One <code>try</code> can have several <code>except</code> blocks. Python checks them from top to bottom, so put <code>except AppError as error:</code> before <code>except Exception:</code>.",
+     "<code>as error</code> gives the error object itself: the code is <code>error.status</code>, the text is <code>str(error)</code>."
+    ]
+   },
+   "run_query": {
+    "title": "Close no matter what",
+    "text": "A database connection must be closed even if the query failed. Write <code>run_query(conn, sql)</code>: call <code>conn.open()</code>, then return the result of <code>conn.execute(sql)</code>. <code>conn.close()</code> must run in any case, and a query error must go further to the calling code.",
+    "hints": [
+     "A <code>finally:</code> block always runs: after a <code>return</code> and after an error.",
+     "<code>except</code> is not needed here: <code>try</code> / <code>finally</code> closes the connection and does not swallow the error."
+    ]
+   },
+   "config_error": {
+    "title": "An error with a cause",
+    "text": "Create a class <code>ConfigError</code>, a subclass of <code>Exception</code>. Write <code>load_config(text)</code>: parse the JSON string with <code>json.loads</code> and return the result. If the JSON is broken, raise <code>ConfigError(\"bad config\")</code> so that the original <code>json.JSONDecodeError</code> is kept as its cause.",
+    "hints": [
+     "A parsing error is caught by <code>except json.JSONDecodeError as error:</code>.",
+     "<code>raise ConfigError(\"bad config\") from error</code> raises a new error and stores the old one in its <code>__cause__</code>. The traceback will show both."
+    ]
+   },
+   "transaction": {
+    "title": "Rolling back changes",
+    "text": "Write a context manager <code>Transaction(store)</code>, where <code>store</code> is a dictionary. Code inside <code>with Transaction(store):</code> changes <code>store</code>. If the block ended with an error, put the dictionary back the way it was on entering <code>with</code> and let the error go further. If there was no error, the changes stay.",
+    "hints": [
+     "<code>with</code> calls the object’s <code>__enter__(self)</code> on entry and <code>__exit__(self, exc_type, exc, tb)</code> on exit.",
+     "In <code>__enter__</code> save a copy: <code>self.snapshot = dict(self.store)</code>.",
+     "If <code>exc_type is not None</code>, there was an error: <code>self.store.clear()</code>, then <code>self.store.update(self.snapshot)</code>. Change the same dictionary, do not create a new one.",
+     "<code>__exit__</code> returns <code>False</code> — then the error goes further. <code>True</code> would swallow it."
     ]
    }
   },
@@ -2832,6 +3078,98 @@
    [
     "\"У числа не бывает двух точек\"",
     "\"A number never has two dots\""
+   ],
+   [
+    "\"Деление на ноль: except ZeroDivisionError\"",
+    "\"Division by zero: except ZeroDivisionError\""
+   ],
+   [
+    "\"int() сам убирает пробелы по краям\"",
+    "\"int() removes the spaces at the edges by itself\""
+   ],
+   [
+    "\"150 ещё можно\"",
+    "\"150 is still allowed\""
+   ],
+   [
+    "\"Не число — ValueError от int(), её не нужно ловить\"",
+    "\"Not a number — ValueError from int(), no need to catch it\""
+   ],
+   [
+    "\"Отрицательный возраст: raise ValueError(...)\"",
+    "\"A negative age: raise ValueError(...)\""
+   ],
+   [
+    "\"Больше 150 — тоже ошибка\"",
+    "\"More than 150 is an error too\""
+   ],
+   [
+    "\"3.5 — не целое число, int() его не примет\"",
+    "\"3.5 is not a whole number, int() will not accept it\""
+   ],
+   [
+    "\"Для пустого списка — два пустых списка\"",
+    "\"An empty list gives two empty lists\""
+   ],
+   [
+    "\"Нужен класс NotFound и текст user 7 not found\"",
+    "\"You need the NotFound class and the text user 7 not found\""
+   ],
+   [
+    "\"NotFound — наследник Exception\"",
+    "\"NotFound is a subclass of Exception\""
+   ],
+   [
+    "\"Оба класса — наследники AppError\"",
+    "\"Both classes are subclasses of AppError\""
+   ],
+   [
+    "\"Чужие ошибки — 500\"",
+    "\"Other errors give 500\""
+   ],
+   [
+    "\"Проверяйте isinstance(error, AppError), а не наличие status\"",
+    "\"Check isinstance(error, AppError), not whether status exists\""
+   ],
+   [
+    "\"Текст ошибки — str(error)\"",
+    "\"The error text is str(error)\""
+   ],
+   [
+    "\"Чужие ошибки: except Exception, без подробностей\"",
+    "\"Other errors: except Exception, without details\""
+   ],
+   [
+    "\"Ошибку не глушите: она должна уйти дальше\"",
+    "\"Do not swallow the error: it must go further\""
+   ],
+   [
+    "\"close() вызывается и при ошибке: try / finally\"",
+    "\"close() is called on an error too: try / finally\""
+   ],
+   [
+    "\"Поймайте json.JSONDecodeError и бросьте ConfigError\"",
+    "\"Catch json.JSONDecodeError and raise ConfigError\""
+   ],
+   [
+    "\"Причину сохраняет raise ... from error\"",
+    "\"raise ... from error keeps the cause\""
+   ],
+   [
+    "\"Без ошибки изменения остаются\"",
+    "\"Without an error the changes stay\""
+   ],
+   [
+    "\"__exit__ возвращает False, чтобы ошибка ушла дальше\"",
+    "\"__exit__ returns False so the error goes further\""
+   ],
+   [
+    "\"После ошибки словарь возвращается к копии из __enter__\"",
+    "\"After an error the dictionary goes back to the copy from __enter__\""
+   ],
+   [
+    "\"Откат нужен при любой ошибке, не только ValueError\"",
+    "\"Roll back on any error, not just ValueError\""
    ]
   ]
  }

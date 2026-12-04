@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Задачи по Python с автопроверкой: 76 заданий — PyWeb Guide</title>
-  <meta name="description" content="76 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.">
+  <title>Задачи по Python с автопроверкой: 85 заданий — PyWeb Guide</title>
+  <meta name="description" content="85 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.">
   <link rel="canonical" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/practice.html">
@@ -15,8 +15,8 @@
   <meta property="og:locale:alternate" content="kk_KZ">
   <meta property="og:locale:alternate" content="en_GB">
   <meta property="og:site_name" content="PyWeb Guide">
-  <meta property="og:title" content="Задачи по Python с автопроверкой: 76 заданий">
-  <meta property="og:description" content="76 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.">
+  <meta property="og:title" content="Задачи по Python с автопроверкой: 85 заданий">
+  <meta property="og:description" content="85 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.">
   <meta property="og:url" content="https://pywebguide.github.io/practice.html">
   <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/practice.png">
   <meta property="og:image:type" content="image/png">
@@ -58,7 +58,7 @@
      "@type": "LearningResource",
      "@id": "https://pywebguide.github.io/practice.html#resource",
      "name": "Задачи с автопроверкой",
-     "description": "76 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.",
+     "description": "85 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.",
      "url": "https://pywebguide.github.io/practice.html",
      "inLanguage": "ru",
      "educationalLevel": "Начальный",
@@ -192,7 +192,7 @@
 <p>Первая проверка загрузит Python: около 5 МБ, это занимает несколько секунд.</p>
 </div>
 <div class="progress-box reveal">
-<p class="progress-label" role="status"><span data-tasks-count>0</span> из <span data-tasks-total="76">76</span> задач решено</p>
+<p class="progress-label" role="status"><span data-tasks-count>0</span> из <span data-tasks-total="85">85</span> задач решено</p>
 <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-tasks-fill></div></div>
 </div>
 </div>
@@ -208,6 +208,7 @@
 <a href="#classes">Классы и декораторы (9)</a>
 <a href="#data">Обработка данных (9)</a>
 <a href="#regex">Регулярные выражения (9)</a>
+<a href="#exceptions">Ошибки и исключения (9)</a>
 </nav></div>
 <section class="section task-section" id="basics" aria-labelledby="basics-title">
 <div class="container">
@@ -2609,6 +2610,374 @@ case('tokenize(" 2.5 / 10 - 1 ")', ["2.5", "/", "10", "-", "1"], "Пробелы
 case('raises(lambda: tokenize("2 + x"))', "ValueError", "Незнакомый символ: raise ValueError")
 case('raises(lambda: tokenize("1.2.3"))', "ValueError", "У числа не бывает двух точек")
 case('tokenize("")', [])</template>
+</article>
+</div>
+</section>
+<section class="section task-section" id="exceptions" aria-labelledby="exceptions-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="exceptions-title">Ошибки и исключения</h2>
+<p>Сервер не должен падать из-за одного плохого запроса: ловим нужные ошибки, свои описываем классами, ресурсы закрываем всегда.</p>
+</div>
+<article class="task reveal" data-task="safe_div" data-level="easy">
+<div class="task-head"><h3>77. Деление без падения</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите <code>safe_div(a, b)</code>: верните <code>a / b</code>. При делении на ноль Python бросает <code>ZeroDivisionError</code> — перехватите её и верните <code>None</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 77. Деление без падения">def safe_div(a, b):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Код, который может упасть, кладут в блок <code>try:</code>, а реакцию на ошибку — в <code>except ZeroDivisionError:</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Ловите только ту ошибку, которую ждёте. Голый <code>except:</code> спрячет и опечатки в вашем коде.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def safe_div(a, b):
+    try:
+        return a / b
+    except ZeroDivisionError:
+        return None</code></pre></details>
+<template data-kind="tests">case('safe_div(10, 4)', 2.5)
+case('safe_div(1, 0)', None, "Деление на ноль: except ZeroDivisionError")
+case('safe_div(0, 5)', 0.0)</template>
+</article>
+<article class="task reveal" data-task="parse_age" data-level="easy">
+<div class="task-head"><h3>78. Возраст из формы</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите <code>parse_age(text)</code>: превратите строку в целое число и верните его. Если это не число, <code>int()</code> сам бросит <code>ValueError</code> — пусть она уходит дальше. Если число меньше 0 или больше 150, бросьте <code>ValueError</code> сами.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 78. Возраст из формы">def parse_age(text):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Ошибку бросают так: <code>raise ValueError("age out of range")</code>. Функция на этом заканчивается.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Ловить ошибку от <code>int()</code> здесь не нужно: вызывающий код сам решит, что с ней делать.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def parse_age(text):
+    age = int(text)
+    if age &lt; 0 or age &gt; 150:
+        raise ValueError("age out of range")
+    return age</code></pre></details>
+<template data-kind="tests">def raises(fn):
+    try:
+        fn()
+    except Exception as error:
+        return type(error).__name__
+    return "no error"
+case('parse_age("25")', 25)
+case('parse_age(" 7 ")', 7, "int() сам убирает пробелы по краям")
+case('parse_age("150")', 150, "150 ещё можно")
+case('raises(lambda: parse_age("abc"))', "ValueError", "Не число — ValueError от int(), её не нужно ловить")
+case('raises(lambda: parse_age("-1"))', "ValueError", "Отрицательный возраст: raise ValueError(...)")
+case('raises(lambda: parse_age("200"))', "ValueError", "Больше 150 — тоже ошибка")</template>
+</article>
+<article class="task reveal" data-task="split_numbers" data-level="easy">
+<div class="task-head"><h3>79. Хорошие и плохие строки</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Из файла пришли строки. Напишите <code>split_numbers(items)</code>: верните пару <code>(numbers, bad)</code>, где <code>numbers</code> — целые числа из строк, которые <code>int()</code> смог разобрать, а <code>bad</code> — строки, которые не смог. Порядок сохраняйте.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 79. Хорошие и плохие строки">def split_numbers(items):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Заведите два пустых списка и пройдите по <code>items</code>. Внутри цикла — <code>try</code> / <code>except ValueError</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Ошибка в одной строке не должна останавливать цикл: <code>except</code> стоит внутри <code>for</code>, а не снаружи.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Пару возвращают так: <code>return numbers, bad</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def split_numbers(items):
+    numbers, bad = [], []
+    for item in items:
+        try:
+            numbers.append(int(item))
+        except ValueError:
+            bad.append(item)
+    return numbers, bad</code></pre></details>
+<template data-kind="tests">case('split_numbers(["1", "x", "20", "3.5", "-4"])', ([1, 20, -4], ["x", "3.5"]), "3.5 — не целое число, int() его не примет")
+case('split_numbers(["7"])', ([7], []))
+case('split_numbers([])', ([], []), "Для пустого списка — два пустых списка")</template>
+</article>
+<article class="task reveal" data-task="not_found" data-level="medium">
+<div class="task-head"><h3>80. Своя ошибка</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Создайте класс ошибки <code>NotFound</code> — наследник <code>Exception</code>. Затем напишите <code>find_user(users, user_id)</code>: в списке словарей с ключами <code>id</code> и <code>name</code> найдите и верните пользователя с нужным <code>id</code>. Если такого нет, бросьте <code>NotFound</code> с текстом <code>user 7 not found</code> (вместо 7 — искомый id).</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 80. Своя ошибка">def find_user(users, user_id):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Своя ошибка — обычный класс: <code>class NotFound(Exception):</code> и внутри <code>pass</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Текст передают при создании ошибки: <code>raise NotFound(f"user {user_id} not found")</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> <code>raise</code> ставьте после цикла: до него дело дойдёт, только если <code>return</code> в цикле не сработал.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>class NotFound(Exception):
+    pass
+
+
+def find_user(users, user_id):
+    for user in users:
+        if user["id"] == user_id:
+            return user
+    raise NotFound(f"user {user_id} not found")</code></pre></details>
+<template data-kind="tests">U = [{"id": 1, "name": "Ali"}, {"id": 2, "name": "Dana"}]
+def error_text(fn):
+    try:
+        fn()
+    except Exception as error:
+        return type(error).__name__ + ": " + str(error)
+    return "no error"
+case('find_user(U, 2)', {"id": 2, "name": "Dana"})
+case('error_text(lambda: find_user(U, 7))', "NotFound: user 7 not found", "Нужен класс NotFound и текст user 7 not found")
+case('issubclass(NotFound, Exception)', True, "NotFound — наследник Exception")</template>
+</article>
+<article class="task reveal" data-task="app_errors" data-level="medium">
+<div class="task-head"><h3>81. Ошибки с HTTP-кодом</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>У ошибок веб-приложения есть HTTP-код. Базовый класс <code>AppError</code> уже есть, у него <code>status = 500</code>. Добавьте наследников <code>NotFoundError</code> со <code>status = 404</code> и <code>ValidationError</code> со <code>status = 400</code>. Затем напишите <code>status_for(error)</code>: для любой ошибки приложения верните её <code>status</code>, для всех остальных исключений — <code>500</code>.</p>
+<textarea class="editor-area" rows="9" spellcheck="false" aria-label="Решение: 81. Ошибки с HTTP-кодом">class AppError(Exception):
+    status = 500
+
+
+def status_for(error):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Наследник переопределяет атрибут класса: <code>class NotFoundError(AppError):</code> и внутри <code>status = 404</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> <code>isinstance(error, AppError)</code> вернёт <code>True</code> и для наследников <code>AppError</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Не проверяйте, есть ли у ошибки атрибут <code>status</code>: у чужого исключения он тоже может быть.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>class AppError(Exception):
+    status = 500
+
+
+class NotFoundError(AppError):
+    status = 404
+
+
+class ValidationError(AppError):
+    status = 400
+
+
+def status_for(error):
+    if isinstance(error, AppError):
+        return error.status
+    return 500</code></pre></details>
+<template data-kind="tests">class Teapot(Exception):
+    status = 418
+case('status_for(NotFoundError("no page"))', 404)
+case('status_for(ValidationError("bad email"))', 400)
+case('status_for(AppError("oops"))', 500)
+case('issubclass(NotFoundError, AppError) and issubclass(ValidationError, AppError)', True, "Оба класса — наследники AppError")
+case('status_for(KeyError("x"))', 500, "Чужие ошибки — 500")
+case('status_for(Teapot())', 500, "Проверяйте isinstance(error, AppError), а не наличие status")</template>
+</article>
+<article class="task reveal" data-task="respond" data-level="medium">
+<div class="task-head"><h3>82. Ответ вместо падения</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите <code>respond(handler)</code>: вызовите <code>handler()</code> без аргументов. Если всё хорошо, верните <code>{"status": 200, "data": результат}</code>. Если брошена <code>AppError</code> или её наследник, верните <code>{"status": код ошибки, "error": текст ошибки}</code>. При любом другом исключении верните <code>{"status": 500, "error": "Internal Server Error"}</code>: подробности чужих ошибок пользователю не показывают.</p>
+<textarea class="editor-area" rows="13" spellcheck="false" aria-label="Решение: 82. Ответ вместо падения">class AppError(Exception):
+    status = 500
+
+
+class NotFoundError(AppError):
+    status = 404
+
+
+def respond(handler):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> У одного <code>try</code> может быть несколько <code>except</code>. Python проверяет их сверху вниз, поэтому <code>except AppError as error:</code> ставьте раньше <code>except Exception:</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> <code>as error</code> даёт сам объект ошибки: код — <code>error.status</code>, текст — <code>str(error)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>class AppError(Exception):
+    status = 500
+
+
+class NotFoundError(AppError):
+    status = 404
+
+
+def respond(handler):
+    try:
+        result = handler()
+    except AppError as error:
+        return {"status": error.status, "error": str(error)}
+    except Exception:
+        return {"status": 500, "error": "Internal Server Error"}
+    return {"status": 200, "data": result}</code></pre></details>
+<template data-kind="tests">def ok():
+    return [1, 2]
+def missing():
+    raise NotFoundError("no such page")
+def broken():
+    return 1 / 0
+case('respond(ok)', {"status": 200, "data": [1, 2]})
+case('respond(missing)', {"status": 404, "error": "no such page"}, "Текст ошибки — str(error)")
+case('respond(broken)', {"status": 500, "error": "Internal Server Error"}, "Чужие ошибки: except Exception, без подробностей")</template>
+</article>
+<article class="task reveal" data-task="run_query" data-level="medium">
+<div class="task-head"><h3>83. Закрыть в любом случае</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Соединение с базой нужно закрыть, даже если запрос упал. Напишите <code>run_query(conn, sql)</code>: вызовите <code>conn.open()</code>, затем верните результат <code>conn.execute(sql)</code>. <code>conn.close()</code> должен выполниться в любом случае, а ошибка запроса — уйти дальше к вызывающему коду.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 83. Закрыть в любом случае">def run_query(conn, sql):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Блок <code>finally:</code> выполняется всегда: и после <code>return</code>, и после ошибки.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> <code>except</code> здесь не нужен: <code>try</code> / <code>finally</code> закрывает соединение и не глушит ошибку.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def run_query(conn, sql):
+    conn.open()
+    try:
+        return conn.execute(sql)
+    finally:
+        conn.close()</code></pre></details>
+<template data-kind="tests">def raises(fn):
+    try:
+        fn()
+    except Exception as error:
+        return type(error).__name__
+    return "no error"
+class Conn:
+    def __init__(self):
+        self.log = []
+    def open(self):
+        self.log.append("open")
+    def execute(self, sql):
+        if sql == "BAD":
+            raise RuntimeError("syntax error")
+        self.log.append("execute")
+        return [("Ali",)]
+    def close(self):
+        self.log.append("close")
+c = Conn()
+d = Conn()
+case('run_query(c, "SELECT name FROM users")', [("Ali",)])
+case('c.log', ["open", "execute", "close"])
+case('raises(lambda: run_query(d, "BAD"))', "RuntimeError", "Ошибку не глушите: она должна уйти дальше")
+case('d.log', ["open", "close"], "close() вызывается и при ошибке: try / finally")</template>
+</article>
+<article class="task reveal" data-task="config_error" data-level="medium">
+<div class="task-head"><h3>84. Ошибка с причиной</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Создайте класс <code>ConfigError</code> — наследник <code>Exception</code>. Напишите <code>load_config(text)</code>: разберите JSON-строку через <code>json.loads</code> и верните результат. Если JSON сломан, бросьте <code>ConfigError("bad config")</code> так, чтобы исходная ошибка <code>json.JSONDecodeError</code> сохранилась как причина.</p>
+<textarea class="editor-area" rows="8" spellcheck="false" aria-label="Решение: 84. Ошибка с причиной">import json
+
+
+def load_config(text):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Ошибку разбора ловит <code>except json.JSONDecodeError as error:</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> <code>raise ConfigError("bad config") from error</code> бросает новую ошибку и записывает старую в её <code>__cause__</code>. В трассировке будут видны обе.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>import json
+
+
+class ConfigError(Exception):
+    pass
+
+
+def load_config(text):
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as error:
+        raise ConfigError("bad config") from error</code></pre></details>
+<template data-kind="tests">def raises(fn):
+    try:
+        fn()
+    except Exception as error:
+        return type(error).__name__
+    return "no error"
+def cause(fn):
+    try:
+        fn()
+    except Exception as error:
+        return type(error.__cause__).__name__
+    return "no error"
+GOOD = '{"debug": true, "port": 8000}'
+BAD = '{"debug": tru'
+case('load_config(GOOD)', {"debug": True, "port": 8000})
+case('raises(lambda: load_config(BAD))', "ConfigError", "Поймайте json.JSONDecodeError и бросьте ConfigError")
+case('cause(lambda: load_config(BAD))', "JSONDecodeError", "Причину сохраняет raise ... from error")</template>
+</article>
+<article class="task reveal" data-task="transaction" data-level="hard">
+<div class="task-head"><h3>85. Откат изменений</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p>Напишите контекстный менеджер <code>Transaction(store)</code>, где <code>store</code> — словарь. Код внутри <code>with Transaction(store):</code> меняет <code>store</code>. Если блок закончился ошибкой, верните словарь в состояние, каким он был при входе в <code>with</code>, а ошибку пропустите дальше. Если ошибки не было, изменения остаются.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Решение: 85. Откат изменений">class Transaction:
+    def __init__(self, store):
+        self.store = store
+
+    # ваш код</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 4</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> <code>with</code> вызывает у объекта <code>__enter__(self)</code> при входе и <code>__exit__(self, exc_type, exc, tb)</code> при выходе.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> В <code>__enter__</code> сохраните копию: <code>self.snapshot = dict(self.store)</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Если <code>exc_type is not None</code>, была ошибка: <code>self.store.clear()</code>, затем <code>self.store.update(self.snapshot)</code>. Менять нужно тот же словарь, а не создавать новый.</li>
+<li hidden tabindex="-1"><strong>Подсказка 4.</strong> <code>__exit__</code> возвращает <code>False</code> — тогда ошибка идёт дальше. <code>True</code> её бы заглушил.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>class Transaction:
+    def __init__(self, store):
+        self.store = store
+
+    def __enter__(self):
+        self.snapshot = dict(self.store)
+        return self.store
+
+    def __exit__(self, exc_type, exc, tb):
+        if exc_type is not None:
+            self.store.clear()
+            self.store.update(self.snapshot)
+        return False</code></pre></details>
+<template data-kind="tests">def raises(fn):
+    try:
+        fn()
+    except Exception as error:
+        return type(error).__name__
+    return "no error"
+S = {"Ali": 100, "Dana": 50}
+def transfer(store, src, dst, amount):
+    with Transaction(store):
+        store[src] -= amount
+        if store[src] &lt; 0:
+            raise ValueError("not enough money")
+        store[dst] += amount
+case('(transfer(S, "Ali", "Dana", 30), S)[1]', {"Ali": 70, "Dana": 80}, "Без ошибки изменения остаются")
+case('raises(lambda: transfer(S, "Dana", "Ali", 500))', "ValueError", "__exit__ возвращает False, чтобы ошибка ушла дальше")
+case('S', {"Ali": 70, "Dana": 80}, "После ошибки словарь возвращается к копии из __enter__")
+case('raises(lambda: transfer(S, "Ali", "Erlan", 10))', "KeyError")
+case('S', {"Ali": 70, "Dana": 80}, "Откат нужен при любой ошибке, не только ValueError")</template>
 </article>
 </div>
 </section>
