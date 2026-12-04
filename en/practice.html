@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Python exercises with auto-checking: 40 tasks — PyWeb Guide</title>
-  <meta name="description" content="40 beginner exercises on Python, HTTP, SQL, forms and Flask: solve them right in the browser and see at once whether the tests pass. With hints.">
+  <title>Python exercises with auto-checking: 49 tasks — PyWeb Guide</title>
+  <meta name="description" content="49 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <link rel="canonical" href="https://pywebguide.github.io/en/practice.html">
   <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/practice.html">
@@ -16,8 +16,8 @@
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:locale:alternate" content="kk_KZ">
   <meta property="og:site_name" content="PyWeb Guide">
-  <meta property="og:title" content="Python exercises with auto-checking: 40 tasks">
-  <meta property="og:description" content="40 beginner exercises on Python, HTTP, SQL, forms and Flask: solve them right in the browser and see at once whether the tests pass. With hints.">
+  <meta property="og:title" content="Python exercises with auto-checking: 49 tasks">
+  <meta property="og:description" content="49 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <meta property="og:url" content="https://pywebguide.github.io/en/practice.html">
   <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/practice.png">
   <meta property="og:image:type" content="image/png">
@@ -59,14 +59,14 @@
      "@type": "LearningResource",
      "@id": "https://pywebguide.github.io/en/practice.html#resource",
      "name": "Exercises with automatic checking",
-     "description": "40 beginner exercises on Python, HTTP, SQL, forms and Flask: solve them right in the browser and see at once whether the tests pass. With hints.",
+     "description": "49 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.",
      "url": "https://pywebguide.github.io/en/practice.html",
      "inLanguage": "en",
      "educationalLevel": "Beginner",
      "learningResourceType": "Exercises",
      "timeRequired": "PT3H",
      "isAccessibleForFree": true,
-     "dateModified": "2026-11-11",
+     "dateModified": "2026-12-04",
      "image": "https://pywebguide.github.io/assets/og/en/practice.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -191,7 +191,7 @@
 <p>The first check loads Python: about 5 MB, which takes a few seconds.</p>
 </div>
 <div class="progress-box reveal">
-<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="40">40</span> exercises solved</p>
+<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="49">49</span> exercises solved</p>
 <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-tasks-fill></div></div>
 </div>
 </div>
@@ -1395,6 +1395,287 @@ case('client.get("/tasks/2").status_code', 405)</template>
 </article>
 </div>
 </section>
+<section class="section" id="net" aria-labelledby="net-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="net-title">Data from the web: APIs and HTML</h2>
+<p>API responses, links and tables — without the internet: the data is already in a string or a dictionary.</p>
+</div>
+<article class="task reveal" data-task="open_titles" data-level="easy">
+<div class="task-head"><h3>41. Tasks from an API response</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>An API response came as a JSON string: a list of tasks like <code>{"title": ..., "done": ...}</code>. Write <code>open_titles(text)</code>: return a list of the titles of unfinished tasks in the same order.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 41. Tasks from an API response">import json
+
+def open_titles(text):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>json.loads(text)</code> turns a JSON string into a Python list.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> JSON has <code>false</code>, Python has <code>False</code>: after <code>json.loads</code> check <code>not task["done"]</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> A list of titles is easy to build with a comprehension: <code>[task["title"] for task in tasks if ...]</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import json
+
+def open_titles(text):
+    tasks = json.loads(text)
+    return [task["title"] for task in tasks if not task["done"]]</code></pre></details>
+<template data-kind="tests">DATA = '[{"title": "Flask", "done": true}, {"title": "Django", "done": false}, {"title": "FastAPI", "done": false}]'
+case('open_titles(DATA)', ["Django", "FastAPI"])
+case('open_titles("[]")', [], "An empty task list needs an empty list")
+case('open_titles(\'[{"title": "Git", "done": true}]\')', [], "Finished tasks do not go into the answer")</template>
+</article>
+<article class="task reveal" data-task="retry" data-level="easy">
+<div class="task-head"><h3>42. Retry the request?</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Not every error is worth retrying. Write <code>should_retry(status)</code>: return <code>True</code> for code <code>429</code> (too many requests) and for all server errors <code>500</code>–<code>599</code>. For any other code return <code>False</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 42. Retry the request?">def should_retry(status):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>or</code> joins two conditions: the code equals 429 or lies in the range of server errors.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> A double comparison checks a range: <code>500 &lt;= status &lt;= 599</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def should_retry(status):
+    return status == 429 or 500 &lt;= status &lt;= 599</code></pre></details>
+<template data-kind="tests">case('should_retry(503)', True)
+case('should_retry(429)', True, "429 Too Many Requests: the server asks you to wait and retry")
+case('should_retry(404)', False, "404 will not be fixed by retrying: the address does not exist")
+case('should_retry(200)', False)
+case('should_retry(599)', True, "All 5xx codes are server errors")
+case('should_retry(600)', False, "Code 600 is no longer a server error")</template>
+</article>
+<article class="task reveal" data-task="price" data-level="easy">
+<div class="task-head"><h3>43. A price from a page</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>A scraper got a price as text: <code>4 500 ₸</code>. Write <code>parse_price(text)</code> that returns the number <code>4500</code>. Between the digits there can be an ordinary space or a non-breaking one (<code>\xa0</code>).</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 43. A price from a page">def parse_price(text):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> It is easiest to keep only the digits: <code>ch.isdigit()</code> tells whether a character is a digit.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>"".join(ch for ch in text if ch.isdigit())</code> glues the digits into a string, and <code>int(...)</code> turns it into a number.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def parse_price(text):
+    digits = "".join(ch for ch in text if ch.isdigit())
+    return int(digits)</code></pre></details>
+<template data-kind="tests">case('parse_price("4 500 ₸")', 4500)
+case('parse_price("990 ₸")', 990)
+case('parse_price("12\xa0900 ₸")', 12900, "The non-breaking space must go too: keep only the digits")
+case('parse_price("1 250 000 ₸")', 1250000)</template>
+</article>
+<article class="task reveal" data-task="dig" data-level="medium">
+<div class="task-head"><h3>44. A value by path</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>In API responses dictionaries are nested inside each other. Write <code>dig(data, path)</code>: the path <code>"user.address.city"</code> means <code>data["user"]["address"]["city"]</code>. If any key is missing, return <code>None</code> instead of an error.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 44. A value by path">def dig(data, path):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Split the path into keys with <code>path.split(".")</code> and go through them in a loop, one level down each time.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Before each step check that the current value is a dictionary (<code>isinstance(value, dict)</code>) and has the key.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> If the check fails, return <code>None</code> right away.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def dig(data, path):
+    value = data
+    for key in path.split("."):
+        if not isinstance(value, dict) or key not in value:
+            return None
+        value = value[key]
+    return value</code></pre></details>
+<template data-kind="tests">DATA = {"user": {"name": "Aruzhan", "address": {"city": "Almaty"}}}
+case('dig(DATA, "user.address.city")', "Almaty")
+case('dig(DATA, "user.name")', "Aruzhan")
+case('dig(DATA, "user.phone")', None, "The key is missing — return None, not an error")
+case('dig(DATA, "user.name.first")', None, "You cannot go inside a string: check that the value is a dictionary")
+case('dig(DATA, "user")', {"name": "Aruzhan", "address": {"city": "Almaty"}})</template>
+</article>
+<article class="task reveal" data-task="collect" data-level="medium">
+<div class="task-head"><h3>45. All pages of an API</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>An API returns a list in parts: a response has <code>results</code> and the address of the next part in <code>next</code> (<code>None</code> on the last one). The responses are already in the <code>pages</code> dictionary: address → response. Write <code>collect(pages, url)</code>: start from <code>url</code>, follow <code>next</code> to the end and return all <code>results</code> as one list.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 45. All pages of an API">def collect(pages, url):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> A <code>while url:</code> loop runs until the address becomes <code>None</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Inside the loop: <code>page = pages[url]</code>, add <code>page["results"]</code> to the common list with <code>extend</code>, then <code>url = page["next"]</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def collect(pages, url):
+    items = []
+    while url:
+        page = pages[url]
+        items.extend(page["results"])
+        url = page["next"]
+    return items</code></pre></details>
+<template data-kind="tests">PAGES = {
+    "/items?page=1": {"results": [1, 2], "next": "/items?page=2"},
+    "/items?page=2": {"results": [3], "next": "/items?page=3"},
+    "/items?page=3": {"results": [], "next": None},
+}
+case('collect(PAGES, "/items?page=1")', [1, 2, 3])
+case('collect(PAGES, "/items?page=2")', [3], "Start from the address you were given")
+case('collect(PAGES, "/items?page=3")', [], "An empty last page gives an empty list")</template>
+</article>
+<article class="task reveal" data-task="abs_links" data-level="medium">
+<div class="task-head"><h3>46. Full link addresses</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Links on a page are written in short form: <code>books-2.html</code>, <code>/about</code>. Write <code>absolute_links(page_url, hrefs)</code>: return a list of full addresses relative to the page <code>page_url</code>. Skip anchors (starting with <code>#</code>), email links (<code>mailto:</code>) and empty links.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 46. Full link addresses">from urllib.parse import urljoin
+
+def absolute_links(page_url, hrefs):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>urljoin(page_url, href)</code> completes a short link to a full address and leaves a full address as it is.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>if not href or href.startswith(("#", "mailto:")): continue</code> helps skip what is not needed.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>from urllib.parse import urljoin
+
+def absolute_links(page_url, hrefs):
+    links = []
+    for href in hrefs:
+        if not href or href.startswith(("#", "mailto:")):
+            continue
+        links.append(urljoin(page_url, href))
+    return links</code></pre></details>
+<template data-kind="tests">BASE = "https://example.com/shop/books.html"
+case('absolute_links(BASE, ["books-2.html"])', ["https://example.com/shop/books-2.html"])
+case('absolute_links(BASE, ["/about", "https://python.org/"])', ["https://example.com/about", "https://python.org/"], "urljoin also understands an address from the site root and a full address")
+case('absolute_links(BASE, ["../index.html"])', ["https://example.com/index.html"])
+case('absolute_links(BASE, ["#top", "mailto:hi@example.com", ""])', [], "Anchors, email links and empty links must be skipped")</template>
+</article>
+<article class="task reveal" data-task="to_csv" data-level="medium">
+<div class="task-head"><h3>47. A CSV table as a string</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Write <code>to_csv(rows)</code>: turn a list of dictionaries with the same keys into CSV text. The first line holds the column names in the order of the first dictionary’s keys, and every line ends with <code>\n</code>. For an empty list return an empty string.</p>
+<textarea class="editor-area" rows="8" spellcheck="false" aria-label="Solution: 47. A CSV table as a string">import csv
+import io
+
+def to_csv(rows):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>io.StringIO()</code> is a “file” in memory: <code>csv.DictWriter</code> writes into it, and <code>getvalue()</code> returns the text.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> The columns are <code>fieldnames=list(rows[0])</code>, and <code>lineterminator="\n"</code> sets the line ending.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> The <code>csv</code> module puts a comma inside a value in quotes by itself — no need to glue strings by hand.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import csv
+import io
+
+def to_csv(rows):
+    if not rows:
+        return ""
+    out = io.StringIO()
+    writer = csv.DictWriter(out, fieldnames=list(rows[0]), lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    return out.getvalue()</code></pre></details>
+<template data-kind="tests">case('to_csv([{"title": "Flask", "price": 3900}])', "title,price\nFlask,3900\n")
+case('to_csv([{"a": 1, "b": 2}, {"a": 3, "b": 4}])', "a,b\n1,2\n3,4\n")
+case('to_csv([{"title": "Hello, world", "price": 1}])', 'title,price\n"Hello, world",1\n', "A comma inside a value must be put in quotes — the csv module does this")
+case('to_csv([])', "", "For an empty list — an empty string")</template>
+</article>
+<article class="task reveal" data-task="robots" data-level="medium">
+<div class="task-head"><h3>48. May it be downloaded</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Write <code>allowed(robots_text, url)</code>: using the text of a <code>robots.txt</code> file, answer whether any program (<code>User-agent: *</code>) may download the address <code>url</code>. <code>RobotFileParser</code> from the standard library will help.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 48. May it be downloaded">from urllib.robotparser import RobotFileParser
+
+def allowed(robots_text, url):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Create <code>rules = RobotFileParser()</code> and give it the lines of the file: <code>rules.parse(robots_text.splitlines())</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>rules.can_fetch("*", url)</code> returns <code>True</code> or <code>False</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>from urllib.robotparser import RobotFileParser
+
+def allowed(robots_text, url):
+    rules = RobotFileParser()
+    rules.parse(robots_text.splitlines())
+    return rules.can_fetch("*", url)</code></pre></details>
+<template data-kind="tests">ROBOTS = "User-agent: *\nDisallow: /admin/\nDisallow: /tmp/"
+case('allowed(ROBOTS, "https://example.com/books.html")', True)
+case('allowed(ROBOTS, "https://example.com/admin/users")', False, "Everything that starts with /admin/ is closed")
+case('allowed(ROBOTS, "https://example.com/tmp/report.csv")', False)
+case('allowed("", "https://example.com/admin/")', True, "An empty robots.txt forbids nothing")</template>
+</article>
+<article class="task reveal" data-task="find_links" data-level="hard">
+<div class="task-head"><h3>49. Links from HTML</h3><span class="level level-hard"><span class="visually-hidden">Level: </span>Hard</span></div>
+<p>You can do without Beautiful Soup too: the standard library has <code>HTMLParser</code>. Write <code>find_links(html)</code>: return the <code>href</code> values of all <code>&lt;a&gt;</code> tags in order. Skip <code>&lt;a&gt;</code> tags without <code>href</code>.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 49. Links from HTML">from html.parser import HTMLParser
+
+def find_links(html):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Create your own class based on <code>HTMLParser</code> and override the <code>handle_starttag(self, tag, attrs)</code> method: it is called for every opening tag.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>attrs</code> is a list of <code>(name, value)</code> pairs, <code>dict(attrs)</code> makes a dictionary from it. Tag and attribute names are already in lower case.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Collect the links in a list inside the object: <code>self.links = []</code> in <code>__init__</code> (do not forget <code>super().__init__()</code>), then <code>parser.feed(html)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>from html.parser import HTMLParser
+
+
+class LinkParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            href = dict(attrs).get("href")
+            if href:
+                self.links.append(href)
+
+
+def find_links(html):
+    parser = LinkParser()
+    parser.feed(html)
+    return parser.links</code></pre></details>
+<template data-kind="tests">case('find_links(\'&lt;p&gt;&lt;a href="/a"&gt;A&lt;/a&gt; &lt;a name="b"&gt;B&lt;/a&gt; &lt;A HREF="/c"&gt;C&lt;/A&gt;&lt;/p&gt;\')', ["/a", "/c"], "Skip a tag without href; HTMLParser turns capital letters in tags into small ones")
+case('find_links("&lt;p&gt;No links&lt;/p&gt;")', [])
+case('find_links(\'&lt;a href="x.html"&gt;&lt;img src="i.png"&gt;&lt;/a&gt;\')', ["x.html"], "Only the href of a tags is needed, not the src of images")</template>
+</article>
+</div>
+</section>
 <!-- tasks:end -->
 <section class="section" aria-label="Next">
 <div class="container">
@@ -1422,7 +1703,7 @@ case('client.get("/tasks/2").status_code', 405)</template>
         <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, a learning project about Python in web development</p>
-      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-11-11">11.11.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
+      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-04">04.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
       <p class="note footer-note">Photo: <a href="https://commons.wikimedia.org/wiki/File:Girls_in_Typing_Class(GN08967).jpg" rel="noopener">typing class, around 1945, CC0</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
       <p class="note footer-note">This is a learning site. Messages from the form are sent through the public Issues section on GitHub. No GitHub account? <a href="contacts.html#no-github">Write directly</a>.</p>

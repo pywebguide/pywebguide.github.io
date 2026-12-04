@@ -336,6 +336,82 @@
      "Жою маршруты <code>@app.delete(...)</code> арқылы жарияланады. Сөздіктен элементті <code>del TASKS[task_id]</code> алып тастайды.",
      "Коды бар бос жауап: <code>return \"\", 204</code>."
     ]
+   },
+   "open_titles": {
+    "title": "API жауабындағы тапсырмалар",
+    "text": "API жауабы JSON пішіміндегі жол болып келді: <code>{\"title\": ..., \"done\": ...}</code> түріндегі тапсырмалар тізімі. <code>open_titles(text)</code> функциясын жазыңыз: орындалмаған тапсырмалардың атауларын сол ретпен тізім етіп қайтарыңыз.",
+    "hints": [
+     "JSON жолын Python тізіміне <code>json.loads(text)</code> айналдырады.",
+     "JSON-да <code>false</code>, ал Python-да <code>False</code>: <code>json.loads</code>-тан кейін <code>not task[\"done\"]</code> тексеріңіз.",
+     "Атаулар тізімін генератормен жинау ыңғайлы: <code>[task[\"title\"] for task in tasks if ...]</code>."
+    ]
+   },
+   "retry": {
+    "title": "Сұрауды қайталау керек пе?",
+    "text": "Әр қатені қайталаудың мәні жоқ. <code>should_retry(status)</code> функциясын жазыңыз: <code>429</code> коды (сұраулар тым көп) және барлық сервер қателері <code>500</code>–<code>599</code> үшін <code>True</code> қайтарыңыз. Қалған кодтар үшін — <code>False</code>.",
+    "hints": [
+     "Екі шартты <code>or</code> біріктіреді: код 429-ға тең немесе сервер қателерінің ауқымында жатыр.",
+     "Ауқымды қос салыстыру тексереді: <code>500 &lt;= status &lt;= 599</code>."
+    ]
+   },
+   "price": {
+    "title": "Беттегі баға",
+    "text": "Парсер бағаны мәтін түрінде алды: <code>4 500 ₸</code>. <code>4500</code> санын қайтаратын <code>parse_price(text)</code> функциясын жазыңыз. Цифрлар арасында қарапайым бос орын да, бөлінбейтін бос орын да (<code>\\xa0</code>) тұруы мүмкін.",
+    "hints": [
+     "Тек цифрларды қалдырған оңай: <code>ch.isdigit()</code> таңбаның цифр екенін айтады.",
+     "<code>\"\".join(ch for ch in text if ch.isdigit())</code> цифрларды жолға біріктіреді, ал <code>int(...)</code> оны санға айналдырады."
+    ]
+   },
+   "dig": {
+    "title": "Жол бойынша мән",
+    "text": "API жауаптарында сөздіктер бір-бірінің ішіне салынған. <code>dig(data, path)</code> функциясын жазыңыз: <code>\"user.address.city\"</code> жолы <code>data[\"user\"][\"address\"][\"city\"]</code> дегенді білдіреді. Қандай да бір кілт жоқ болса, қатенің орнына <code>None</code> қайтарыңыз.",
+    "hints": [
+     "Жолды кілттерге бөліңіз: <code>path.split(\".\")</code>, және олар бойынша циклмен бір деңгей төмен түсіп отырыңыз.",
+     "Әр қадам алдында ағымдағы мәннің сөздік екенін (<code>isinstance(value, dict)</code>) және онда кілт бар екенін тексеріңіз.",
+     "Тексеру өтпесе, бірден <code>None</code> қайтарыңыз."
+    ]
+   },
+   "collect": {
+    "title": "API-дің барлық беттері",
+    "text": "API тізімді бөліктермен береді: жауапта <code>results</code> және келесі бөліктің мекенжайы <code>next</code> бар (соңғысында — <code>None</code>). Жауаптар <code>pages</code> сөздігінде дайын тұр: мекенжай → жауап. <code>collect(pages, url)</code> функциясын жазыңыз: <code>url</code> мекенжайынан бастап, <code>next</code> бойынша соңына дейін өтіп, барлық <code>results</code> мәндерін бір тізім етіп қайтарыңыз.",
+    "hints": [
+     "<code>while url:</code> циклі мекенжай <code>None</code> болғанша жүреді.",
+     "Цикл ішінде: <code>page = pages[url]</code>, <code>page[\"results\"]</code> мәнін ортақ тізімге <code>extend</code> арқылы қосыңыз, содан кейін <code>url = page[\"next\"]</code>."
+    ]
+   },
+   "abs_links": {
+    "title": "Сілтемелердің толық мекенжайлары",
+    "text": "Беттегі сілтемелер қысқа жазылған: <code>books-2.html</code>, <code>/about</code>. <code>absolute_links(page_url, hrefs)</code> функциясын жазыңыз: <code>page_url</code> бетіне қатысты толық мекенжайлар тізімін қайтарыңыз. Якорьлерді (<code>#</code> белгісінен басталады), поштаға сілтемелерді (<code>mailto:</code>) және бос сілтемелерді өткізіп жіберіңіз.",
+    "hints": [
+     "<code>urljoin(page_url, href)</code> қысқа сілтемені толық мекенжайға дейін толықтырады, ал толық мекенжайды сол күйінде қалдырады.",
+     "Керексізін өткізіп жіберуге <code>if not href or href.startswith((\"#\", \"mailto:\")): continue</code> көмектеседі."
+    ]
+   },
+   "to_csv": {
+    "title": "Жол түріндегі CSV кестесі",
+    "text": "<code>to_csv(rows)</code> функциясын жазыңыз: кілттері бірдей сөздіктер тізімін CSV мәтініне айналдырыңыз. Бірінші жол — бірінші сөздіктің кілттері ретіндегі баған атаулары, әр жол <code>\\n</code> белгісімен аяқталады. Бос тізім үшін бос жол қайтарыңыз.",
+    "hints": [
+     "<code>io.StringIO()</code> — жадтағы «файл»: <code>csv.DictWriter</code> соған жазады, ал <code>getvalue()</code> мәтінді қайтарады.",
+     "Бағандар — <code>fieldnames=list(rows[0])</code>, ал жол соңын <code>lineterminator=\"\\n\"</code> анықтайды.",
+     "Мән ішіндегі үтірді <code>csv</code> модулі өзі тырнақшаға алады — жолдарды қолмен біріктірудің керегі жоқ."
+    ]
+   },
+   "robots": {
+    "title": "Жүктеуге бола ма",
+    "text": "<code>allowed(robots_text, url)</code> функциясын жазыңыз: <code>robots.txt</code> файлының мәтіні бойынша кез келген бағдарламаға (<code>User-agent: *</code>) <code>url</code> мекенжайын жүктеуге бола ма, соны айтыңыз. Стандартты кітапханадағы <code>RobotFileParser</code> пайдалы болады.",
+    "hints": [
+     "<code>rules = RobotFileParser()</code> жасап, оған файл жолдарын беріңіз: <code>rules.parse(robots_text.splitlines())</code>.",
+     "<code>rules.can_fetch(\"*\", url)</code> <code>True</code> немесе <code>False</code> қайтарады."
+    ]
+   },
+   "find_links": {
+    "title": "HTML-дегі сілтемелер",
+    "text": "Beautiful Soup-сыз да болады: стандартты кітапханада <code>HTMLParser</code> бар. <code>find_links(html)</code> функциясын жазыңыз: барлық <code>&lt;a&gt;</code> тегтерінің <code>href</code> мәндерін ретімен қайтарыңыз. <code>href</code> жоқ <code>&lt;a&gt;</code> тегтерін өткізіп жіберіңіз.",
+    "hints": [
+     "<code>HTMLParser</code>-ден өз класыңызды жасап, <code>handle_starttag(self, tag, attrs)</code> әдісін қайта анықтаңыз: ол әр ашылатын тег үшін шақырылады.",
+     "<code>attrs</code> — <code>(атау, мән)</code> жұптарының тізімі, одан сөздікті <code>dict(attrs)</code> жасайды. Тегтер мен атрибуттардың атаулары кіші әріппен келеді.",
+     "Сілтемелерді объект ішіндегі тізімге жинаңыз: <code>__init__</code> ішінде <code>self.links = []</code> (<code>super().__init__()</code> ұмытпаңыз), содан кейін <code>parser.feed(html)</code>."
+    ]
    }
   },
   "code": [
@@ -618,6 +694,82 @@
    [
     "\"<int:...> пропускает только числа\"",
     "\"<int:...> тек сандарды өткізеді\""
+   ],
+   [
+    "\"404 не исправится повтором: такого адреса нет\"",
+    "\"404 қайталаумен түзелмейді: мұндай мекенжай жоқ\""
+   ],
+   [
+    "\"429 Too Many Requests: сервер просит подождать и повторить\"",
+    "\"429 Too Many Requests: сервер күтіп, қайталауды сұрайды\""
+   ],
+   [
+    "\"Адрес от корня сайта и полный адрес urljoin тоже понимает\"",
+    "\"urljoin сайт түбірінен басталатын мекенжайды да, толық мекенжайды да түсінеді\""
+   ],
+   [
+    "\"Внутрь строки идти нельзя: проверьте, что значение — словарь\"",
+    "\"Жолдың ішіне кіруге болмайды: мәннің сөздік екенін тексеріңіз\""
+   ],
+   [
+    "\"Все коды 5xx — ошибки сервера\"",
+    "\"Барлық 5xx кодтары — сервер қателері\""
+   ],
+   [
+    "\"Всё, что начинается с /admin/, закрыто\"",
+    "\"/admin/ деп басталатынның бәрі жабық\""
+   ],
+   [
+    "\"Выполненные задачи в ответ не попадают\"",
+    "\"Орындалған тапсырмалар жауапқа кірмейді\""
+   ],
+   [
+    "\"Для пустого списка задач нужен пустой список\"",
+    "\"Бос тапсырмалар тізімі үшін бос тізім керек\""
+   ],
+   [
+    "\"Для пустого списка — пустая строка\"",
+    "\"Бос тізім үшін — бос жол\""
+   ],
+   [
+    "\"Запятую внутри значения нужно взять в кавычки — это делает модуль csv\"",
+    "\"Мән ішіндегі үтірді тырнақшаға алу керек — мұны csv модулі істейді\""
+   ],
+   [
+    "\"Ключа нет — верните None, а не ошибку\"",
+    "\"Кілт жоқ — қате емес, None қайтарыңыз\""
+   ],
+   [
+    "\"Код 600 уже не ошибка сервера\"",
+    "\"600 коды енді сервер қатесі емес\""
+   ],
+   [
+    "\"Начинайте с переданного адреса\"",
+    "\"Берілген мекенжайдан бастаңыз\""
+   ],
+   [
+    "\"Неразрывный пробел тоже нужно убрать: оставьте только цифры\"",
+    "\"Бөлінбейтін бос орынды да алып тастау керек: тек цифрларды қалдырыңыз\""
+   ],
+   [
+    "\"Нужны только href тегов a, не src картинок\"",
+    "\"Тек a тегтерінің href мәні керек, суреттердің src мәні емес\""
+   ],
+   [
+    "\"Пустая последняя страница — пустой список\"",
+    "\"Бос соңғы бет — бос тізім\""
+   ],
+   [
+    "\"Пустой robots.txt ничего не запрещает\"",
+    "\"Бос robots.txt ештеңеге тыйым салмайды\""
+   ],
+   [
+    "\"Тег без href пропустите; большие буквы в тегах HTMLParser приводит к маленьким\"",
+    "\"href жоқ тегті өткізіп жіберіңіз; HTMLParser тегтердегі бас әріптерді кішіге айналдырады\""
+   ],
+   [
+    "\"Якоря, почту и пустые ссылки нужно пропустить\"",
+    "\"Якорьлерді, поштаны және бос сілтемелерді өткізіп жіберу керек\""
    ]
   ]
  },
@@ -958,6 +1110,82 @@
      "A delete route is declared with <code>@app.delete(...)</code>. <code>del TASKS[task_id]</code> removes an item from a dictionary.",
      "An empty response with a code: <code>return \"\", 204</code>."
     ]
+   },
+   "open_titles": {
+    "title": "Tasks from an API response",
+    "text": "An API response came as a JSON string: a list of tasks like <code>{\"title\": ..., \"done\": ...}</code>. Write <code>open_titles(text)</code>: return a list of the titles of unfinished tasks in the same order.",
+    "hints": [
+     "<code>json.loads(text)</code> turns a JSON string into a Python list.",
+     "JSON has <code>false</code>, Python has <code>False</code>: after <code>json.loads</code> check <code>not task[\"done\"]</code>.",
+     "A list of titles is easy to build with a comprehension: <code>[task[\"title\"] for task in tasks if ...]</code>."
+    ]
+   },
+   "retry": {
+    "title": "Retry the request?",
+    "text": "Not every error is worth retrying. Write <code>should_retry(status)</code>: return <code>True</code> for code <code>429</code> (too many requests) and for all server errors <code>500</code>–<code>599</code>. For any other code return <code>False</code>.",
+    "hints": [
+     "<code>or</code> joins two conditions: the code equals 429 or lies in the range of server errors.",
+     "A double comparison checks a range: <code>500 &lt;= status &lt;= 599</code>."
+    ]
+   },
+   "price": {
+    "title": "A price from a page",
+    "text": "A scraper got a price as text: <code>4 500 ₸</code>. Write <code>parse_price(text)</code> that returns the number <code>4500</code>. Between the digits there can be an ordinary space or a non-breaking one (<code>\\xa0</code>).",
+    "hints": [
+     "It is easiest to keep only the digits: <code>ch.isdigit()</code> tells whether a character is a digit.",
+     "<code>\"\".join(ch for ch in text if ch.isdigit())</code> glues the digits into a string, and <code>int(...)</code> turns it into a number."
+    ]
+   },
+   "dig": {
+    "title": "A value by path",
+    "text": "In API responses dictionaries are nested inside each other. Write <code>dig(data, path)</code>: the path <code>\"user.address.city\"</code> means <code>data[\"user\"][\"address\"][\"city\"]</code>. If any key is missing, return <code>None</code> instead of an error.",
+    "hints": [
+     "Split the path into keys with <code>path.split(\".\")</code> and go through them in a loop, one level down each time.",
+     "Before each step check that the current value is a dictionary (<code>isinstance(value, dict)</code>) and has the key.",
+     "If the check fails, return <code>None</code> right away."
+    ]
+   },
+   "collect": {
+    "title": "All pages of an API",
+    "text": "An API returns a list in parts: a response has <code>results</code> and the address of the next part in <code>next</code> (<code>None</code> on the last one). The responses are already in the <code>pages</code> dictionary: address → response. Write <code>collect(pages, url)</code>: start from <code>url</code>, follow <code>next</code> to the end and return all <code>results</code> as one list.",
+    "hints": [
+     "A <code>while url:</code> loop runs until the address becomes <code>None</code>.",
+     "Inside the loop: <code>page = pages[url]</code>, add <code>page[\"results\"]</code> to the common list with <code>extend</code>, then <code>url = page[\"next\"]</code>."
+    ]
+   },
+   "abs_links": {
+    "title": "Full link addresses",
+    "text": "Links on a page are written in short form: <code>books-2.html</code>, <code>/about</code>. Write <code>absolute_links(page_url, hrefs)</code>: return a list of full addresses relative to the page <code>page_url</code>. Skip anchors (starting with <code>#</code>), email links (<code>mailto:</code>) and empty links.",
+    "hints": [
+     "<code>urljoin(page_url, href)</code> completes a short link to a full address and leaves a full address as it is.",
+     "<code>if not href or href.startswith((\"#\", \"mailto:\")): continue</code> helps skip what is not needed."
+    ]
+   },
+   "to_csv": {
+    "title": "A CSV table as a string",
+    "text": "Write <code>to_csv(rows)</code>: turn a list of dictionaries with the same keys into CSV text. The first line holds the column names in the order of the first dictionary’s keys, and every line ends with <code>\\n</code>. For an empty list return an empty string.",
+    "hints": [
+     "<code>io.StringIO()</code> is a “file” in memory: <code>csv.DictWriter</code> writes into it, and <code>getvalue()</code> returns the text.",
+     "The columns are <code>fieldnames=list(rows[0])</code>, and <code>lineterminator=\"\\n\"</code> sets the line ending.",
+     "The <code>csv</code> module puts a comma inside a value in quotes by itself — no need to glue strings by hand."
+    ]
+   },
+   "robots": {
+    "title": "May it be downloaded",
+    "text": "Write <code>allowed(robots_text, url)</code>: using the text of a <code>robots.txt</code> file, answer whether any program (<code>User-agent: *</code>) may download the address <code>url</code>. <code>RobotFileParser</code> from the standard library will help.",
+    "hints": [
+     "Create <code>rules = RobotFileParser()</code> and give it the lines of the file: <code>rules.parse(robots_text.splitlines())</code>.",
+     "<code>rules.can_fetch(\"*\", url)</code> returns <code>True</code> or <code>False</code>."
+    ]
+   },
+   "find_links": {
+    "title": "Links from HTML",
+    "text": "You can do without Beautiful Soup too: the standard library has <code>HTMLParser</code>. Write <code>find_links(html)</code>: return the <code>href</code> values of all <code>&lt;a&gt;</code> tags in order. Skip <code>&lt;a&gt;</code> tags without <code>href</code>.",
+    "hints": [
+     "Create your own class based on <code>HTMLParser</code> and override the <code>handle_starttag(self, tag, attrs)</code> method: it is called for every opening tag.",
+     "<code>attrs</code> is a list of <code>(name, value)</code> pairs, <code>dict(attrs)</code> makes a dictionary from it. Tag and attribute names are already in lower case.",
+     "Collect the links in a list inside the object: <code>self.links = []</code> in <code>__init__</code> (do not forget <code>super().__init__()</code>), then <code>parser.feed(html)</code>."
+    ]
    }
   },
   "code": [
@@ -1272,6 +1500,82 @@
    [
     "\"<int:...> пропускает только числа\"",
     "\"<int:...> lets only numbers through\""
+   ],
+   [
+    "\"404 не исправится повтором: такого адреса нет\"",
+    "\"404 will not be fixed by retrying: the address does not exist\""
+   ],
+   [
+    "\"429 Too Many Requests: сервер просит подождать и повторить\"",
+    "\"429 Too Many Requests: the server asks you to wait and retry\""
+   ],
+   [
+    "\"Адрес от корня сайта и полный адрес urljoin тоже понимает\"",
+    "\"urljoin also understands an address from the site root and a full address\""
+   ],
+   [
+    "\"Внутрь строки идти нельзя: проверьте, что значение — словарь\"",
+    "\"You cannot go inside a string: check that the value is a dictionary\""
+   ],
+   [
+    "\"Все коды 5xx — ошибки сервера\"",
+    "\"All 5xx codes are server errors\""
+   ],
+   [
+    "\"Всё, что начинается с /admin/, закрыто\"",
+    "\"Everything that starts with /admin/ is closed\""
+   ],
+   [
+    "\"Выполненные задачи в ответ не попадают\"",
+    "\"Finished tasks do not go into the answer\""
+   ],
+   [
+    "\"Для пустого списка задач нужен пустой список\"",
+    "\"An empty task list needs an empty list\""
+   ],
+   [
+    "\"Для пустого списка — пустая строка\"",
+    "\"For an empty list — an empty string\""
+   ],
+   [
+    "\"Запятую внутри значения нужно взять в кавычки — это делает модуль csv\"",
+    "\"A comma inside a value must be put in quotes — the csv module does this\""
+   ],
+   [
+    "\"Ключа нет — верните None, а не ошибку\"",
+    "\"The key is missing — return None, not an error\""
+   ],
+   [
+    "\"Код 600 уже не ошибка сервера\"",
+    "\"Code 600 is no longer a server error\""
+   ],
+   [
+    "\"Начинайте с переданного адреса\"",
+    "\"Start from the address you were given\""
+   ],
+   [
+    "\"Неразрывный пробел тоже нужно убрать: оставьте только цифры\"",
+    "\"The non-breaking space must go too: keep only the digits\""
+   ],
+   [
+    "\"Нужны только href тегов a, не src картинок\"",
+    "\"Only the href of a tags is needed, not the src of images\""
+   ],
+   [
+    "\"Пустая последняя страница — пустой список\"",
+    "\"An empty last page gives an empty list\""
+   ],
+   [
+    "\"Пустой robots.txt ничего не запрещает\"",
+    "\"An empty robots.txt forbids nothing\""
+   ],
+   [
+    "\"Тег без href пропустите; большие буквы в тегах HTMLParser приводит к маленьким\"",
+    "\"Skip a tag without href; HTMLParser turns capital letters in tags into small ones\""
+   ],
+   [
+    "\"Якоря, почту и пустые ссылки нужно пропустить\"",
+    "\"Anchors, email links and empty links must be skipped\""
    ]
   ]
  }

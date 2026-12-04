@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Задачи по Python с автопроверкой: 40 заданий — PyWeb Guide</title>
-  <meta name="description" content="40 задач по Python, HTTP, SQL, формам и Flask для начинающих: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.">
+  <title>Задачи по Python с автопроверкой: 49 заданий — PyWeb Guide</title>
+  <meta name="description" content="49 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.">
   <link rel="canonical" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/practice.html">
@@ -15,8 +15,8 @@
   <meta property="og:locale:alternate" content="kk_KZ">
   <meta property="og:locale:alternate" content="en_GB">
   <meta property="og:site_name" content="PyWeb Guide">
-  <meta property="og:title" content="Задачи по Python с автопроверкой: 40 заданий">
-  <meta property="og:description" content="40 задач по Python, HTTP, SQL, формам и Flask для начинающих: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.">
+  <meta property="og:title" content="Задачи по Python с автопроверкой: 49 заданий">
+  <meta property="og:description" content="49 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.">
   <meta property="og:url" content="https://pywebguide.github.io/practice.html">
   <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/practice.png">
   <meta property="og:image:type" content="image/png">
@@ -58,14 +58,14 @@
      "@type": "LearningResource",
      "@id": "https://pywebguide.github.io/practice.html#resource",
      "name": "Задачи с автопроверкой",
-     "description": "40 задач по Python, HTTP, SQL, формам и Flask для начинающих: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.",
+     "description": "49 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.",
      "url": "https://pywebguide.github.io/practice.html",
      "inLanguage": "ru",
      "educationalLevel": "Начальный",
      "learningResourceType": "Упражнения",
      "timeRequired": "PT3H",
      "isAccessibleForFree": true,
-     "dateModified": "2026-11-11",
+     "dateModified": "2026-12-04",
      "image": "https://pywebguide.github.io/assets/og/ru/practice.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -192,7 +192,7 @@
 <p>Первая проверка загрузит Python: около 5 МБ, это занимает несколько секунд.</p>
 </div>
 <div class="progress-box reveal">
-<p class="progress-label" role="status"><span data-tasks-count>0</span> из <span data-tasks-total="40">40</span> задач решено</p>
+<p class="progress-label" role="status"><span data-tasks-count>0</span> из <span data-tasks-total="49">49</span> задач решено</p>
 <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-tasks-fill></div></div>
 </div>
 </div>
@@ -1396,6 +1396,287 @@ case('client.get("/tasks/2").status_code', 405)</template>
 </article>
 </div>
 </section>
+<section class="section" id="net" aria-labelledby="net-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="net-title">Данные из сети: API и HTML</h2>
+<p>Ответы API, ссылки и таблицы — без интернета: данные уже лежат в строке или словаре.</p>
+</div>
+<article class="task reveal" data-task="open_titles" data-level="easy">
+<div class="task-head"><h3>41. Задачи из ответа API</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Ответ API пришёл строкой в формате JSON: список задач вида <code>{"title": ..., "done": ...}</code>. Напишите <code>open_titles(text)</code>: верните список названий невыполненных задач в том же порядке.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Решение: 41. Задачи из ответа API">import json
+
+def open_titles(text):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Строку JSON превращает в список Python <code>json.loads(text)</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> В JSON <code>false</code>, а в Python — <code>False</code>: после <code>json.loads</code> проверяйте <code>not task["done"]</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Список названий удобно собрать генератором: <code>[task["title"] for task in tasks if ...]</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>import json
+
+def open_titles(text):
+    tasks = json.loads(text)
+    return [task["title"] for task in tasks if not task["done"]]</code></pre></details>
+<template data-kind="tests">DATA = '[{"title": "Flask", "done": true}, {"title": "Django", "done": false}, {"title": "FastAPI", "done": false}]'
+case('open_titles(DATA)', ["Django", "FastAPI"])
+case('open_titles("[]")', [], "Для пустого списка задач нужен пустой список")
+case('open_titles(\'[{"title": "Git", "done": true}]\')', [], "Выполненные задачи в ответ не попадают")</template>
+</article>
+<article class="task reveal" data-task="retry" data-level="easy">
+<div class="task-head"><h3>42. Повторить запрос?</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Не каждую ошибку стоит повторять. Напишите <code>should_retry(status)</code>: верните <code>True</code> для кода <code>429</code> (слишком много запросов) и для всех ошибок сервера <code>500</code>–<code>599</code>. Для остальных кодов — <code>False</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 42. Повторить запрос?">def should_retry(status):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Два условия соединяет <code>or</code>: код равен 429 или лежит в диапазоне ошибок сервера.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Диапазон проверяет двойное сравнение: <code>500 &lt;= status &lt;= 599</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def should_retry(status):
+    return status == 429 or 500 &lt;= status &lt;= 599</code></pre></details>
+<template data-kind="tests">case('should_retry(503)', True)
+case('should_retry(429)', True, "429 Too Many Requests: сервер просит подождать и повторить")
+case('should_retry(404)', False, "404 не исправится повтором: такого адреса нет")
+case('should_retry(200)', False)
+case('should_retry(599)', True, "Все коды 5xx — ошибки сервера")
+case('should_retry(600)', False, "Код 600 уже не ошибка сервера")</template>
+</article>
+<article class="task reveal" data-task="price" data-level="easy">
+<div class="task-head"><h3>43. Цена со страницы</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Парсер достал цену текстом: <code>4 500 ₸</code>. Напишите <code>parse_price(text)</code>, которая возвращает число <code>4500</code>. Между цифрами может стоять и обычный пробел, и неразрывный (<code>\xa0</code>).</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 43. Цена со страницы">def parse_price(text):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Проще оставить только цифры: <code>ch.isdigit()</code> отвечает, цифра ли символ.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> <code>"".join(ch for ch in text if ch.isdigit())</code> склеит цифры в строку, а <code>int(...)</code> превратит её в число.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def parse_price(text):
+    digits = "".join(ch for ch in text if ch.isdigit())
+    return int(digits)</code></pre></details>
+<template data-kind="tests">case('parse_price("4 500 ₸")', 4500)
+case('parse_price("990 ₸")', 990)
+case('parse_price("12\xa0900 ₸")', 12900, "Неразрывный пробел тоже нужно убрать: оставьте только цифры")
+case('parse_price("1 250 000 ₸")', 1250000)</template>
+</article>
+<article class="task reveal" data-task="dig" data-level="medium">
+<div class="task-head"><h3>44. Значение по пути</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>В ответах API словари вложены друг в друга. Напишите <code>dig(data, path)</code>: путь <code>"user.address.city"</code> означает <code>data["user"]["address"]["city"]</code>. Если какого-то ключа нет, верните <code>None</code> вместо ошибки.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 44. Значение по пути">def dig(data, path):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Разбейте путь на ключи: <code>path.split(".")</code>, и идите по ним циклом, спускаясь на уровень ниже.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Перед каждым шагом проверьте, что текущее значение — словарь (<code>isinstance(value, dict)</code>) и ключ в нём есть.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Если проверка не прошла, сразу верните <code>None</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def dig(data, path):
+    value = data
+    for key in path.split("."):
+        if not isinstance(value, dict) or key not in value:
+            return None
+        value = value[key]
+    return value</code></pre></details>
+<template data-kind="tests">DATA = {"user": {"name": "Aruzhan", "address": {"city": "Almaty"}}}
+case('dig(DATA, "user.address.city")', "Almaty")
+case('dig(DATA, "user.name")', "Aruzhan")
+case('dig(DATA, "user.phone")', None, "Ключа нет — верните None, а не ошибку")
+case('dig(DATA, "user.name.first")', None, "Внутрь строки идти нельзя: проверьте, что значение — словарь")
+case('dig(DATA, "user")', {"name": "Aruzhan", "address": {"city": "Almaty"}})</template>
+</article>
+<article class="task reveal" data-task="collect" data-level="medium">
+<div class="task-head"><h3>45. Все страницы API</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>API отдаёт список частями: в ответе есть <code>results</code> и адрес следующей части <code>next</code> (на последней — <code>None</code>). Ответы уже лежат в словаре <code>pages</code>: адрес → ответ. Напишите <code>collect(pages, url)</code>: начните с адреса <code>url</code>, пройдите по <code>next</code> до конца и верните все <code>results</code> одним списком.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 45. Все страницы API">def collect(pages, url):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Цикл <code>while url:</code> идёт, пока адрес не стал <code>None</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Внутри цикла: <code>page = pages[url]</code>, добавьте <code>page["results"]</code> в общий список через <code>extend</code>, потом <code>url = page["next"]</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def collect(pages, url):
+    items = []
+    while url:
+        page = pages[url]
+        items.extend(page["results"])
+        url = page["next"]
+    return items</code></pre></details>
+<template data-kind="tests">PAGES = {
+    "/items?page=1": {"results": [1, 2], "next": "/items?page=2"},
+    "/items?page=2": {"results": [3], "next": "/items?page=3"},
+    "/items?page=3": {"results": [], "next": None},
+}
+case('collect(PAGES, "/items?page=1")', [1, 2, 3])
+case('collect(PAGES, "/items?page=2")', [3], "Начинайте с переданного адреса")
+case('collect(PAGES, "/items?page=3")', [], "Пустая последняя страница — пустой список")</template>
+</article>
+<article class="task reveal" data-task="abs_links" data-level="medium">
+<div class="task-head"><h3>46. Полные адреса ссылок</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>На странице ссылки записаны коротко: <code>books-2.html</code>, <code>/about</code>. Напишите <code>absolute_links(page_url, hrefs)</code>: верните список полных адресов относительно страницы <code>page_url</code>. Якоря (начинаются с <code>#</code>), ссылки на почту (<code>mailto:</code>) и пустые ссылки пропустите.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Решение: 46. Полные адреса ссылок">from urllib.parse import urljoin
+
+def absolute_links(page_url, hrefs):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> <code>urljoin(page_url, href)</code> достраивает короткую ссылку до полного адреса, а полный адрес оставляет как есть.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Пропустить ненужное помогает <code>if not href or href.startswith(("#", "mailto:")): continue</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>from urllib.parse import urljoin
+
+def absolute_links(page_url, hrefs):
+    links = []
+    for href in hrefs:
+        if not href or href.startswith(("#", "mailto:")):
+            continue
+        links.append(urljoin(page_url, href))
+    return links</code></pre></details>
+<template data-kind="tests">BASE = "https://example.com/shop/books.html"
+case('absolute_links(BASE, ["books-2.html"])', ["https://example.com/shop/books-2.html"])
+case('absolute_links(BASE, ["/about", "https://python.org/"])', ["https://example.com/about", "https://python.org/"], "Адрес от корня сайта и полный адрес urljoin тоже понимает")
+case('absolute_links(BASE, ["../index.html"])', ["https://example.com/index.html"])
+case('absolute_links(BASE, ["#top", "mailto:hi@example.com", ""])', [], "Якоря, почту и пустые ссылки нужно пропустить")</template>
+</article>
+<article class="task reveal" data-task="to_csv" data-level="medium">
+<div class="task-head"><h3>47. Таблица CSV строкой</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите <code>to_csv(rows)</code>: список словарей с одинаковыми ключами превратите в текст CSV. Первая строка — названия столбцов в порядке ключей первого словаря, каждая строка заканчивается <code>\n</code>. Для пустого списка верните пустую строку.</p>
+<textarea class="editor-area" rows="8" spellcheck="false" aria-label="Решение: 47. Таблица CSV строкой">import csv
+import io
+
+def to_csv(rows):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> <code>io.StringIO()</code> — «файл» в памяти: <code>csv.DictWriter</code> пишет в него, а <code>getvalue()</code> возвращает текст.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Столбцы — <code>fieldnames=list(rows[0])</code>, а конец строки задаёт <code>lineterminator="\n"</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Запятую внутри значения модуль <code>csv</code> сам возьмёт в кавычки — склеивать строки вручную не нужно.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>import csv
+import io
+
+def to_csv(rows):
+    if not rows:
+        return ""
+    out = io.StringIO()
+    writer = csv.DictWriter(out, fieldnames=list(rows[0]), lineterminator="\n")
+    writer.writeheader()
+    writer.writerows(rows)
+    return out.getvalue()</code></pre></details>
+<template data-kind="tests">case('to_csv([{"title": "Flask", "price": 3900}])', "title,price\nFlask,3900\n")
+case('to_csv([{"a": 1, "b": 2}, {"a": 3, "b": 4}])', "a,b\n1,2\n3,4\n")
+case('to_csv([{"title": "Hello, world", "price": 1}])', 'title,price\n"Hello, world",1\n', "Запятую внутри значения нужно взять в кавычки — это делает модуль csv")
+case('to_csv([])', "", "Для пустого списка — пустая строка")</template>
+</article>
+<article class="task reveal" data-task="robots" data-level="medium">
+<div class="task-head"><h3>48. Можно ли скачивать</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите <code>allowed(robots_text, url)</code>: по тексту файла <code>robots.txt</code> ответьте, можно ли любой программе (<code>User-agent: *</code>) скачивать адрес <code>url</code>. Пригодится <code>RobotFileParser</code> из стандартной библиотеки.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Решение: 48. Можно ли скачивать">from urllib.robotparser import RobotFileParser
+
+def allowed(robots_text, url):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Создайте <code>rules = RobotFileParser()</code> и передайте ему строки файла: <code>rules.parse(robots_text.splitlines())</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> <code>rules.can_fetch("*", url)</code> вернёт <code>True</code> или <code>False</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>from urllib.robotparser import RobotFileParser
+
+def allowed(robots_text, url):
+    rules = RobotFileParser()
+    rules.parse(robots_text.splitlines())
+    return rules.can_fetch("*", url)</code></pre></details>
+<template data-kind="tests">ROBOTS = "User-agent: *\nDisallow: /admin/\nDisallow: /tmp/"
+case('allowed(ROBOTS, "https://example.com/books.html")', True)
+case('allowed(ROBOTS, "https://example.com/admin/users")', False, "Всё, что начинается с /admin/, закрыто")
+case('allowed(ROBOTS, "https://example.com/tmp/report.csv")', False)
+case('allowed("", "https://example.com/admin/")', True, "Пустой robots.txt ничего не запрещает")</template>
+</article>
+<article class="task reveal" data-task="find_links" data-level="hard">
+<div class="task-head"><h3>49. Ссылки из HTML</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p>Без Beautiful Soup тоже можно: в стандартной библиотеке есть <code>HTMLParser</code>. Напишите <code>find_links(html)</code>: верните значения <code>href</code> всех тегов <code>&lt;a&gt;</code> по порядку. Теги <code>&lt;a&gt;</code> без <code>href</code> пропустите.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Решение: 49. Ссылки из HTML">from html.parser import HTMLParser
+
+def find_links(html):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Создайте свой класс от <code>HTMLParser</code> и переопределите метод <code>handle_starttag(self, tag, attrs)</code>: его вызывают для каждого открывающего тега.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> <code>attrs</code> — список пар <code>(имя, значение)</code>, словарь из него делает <code>dict(attrs)</code>. Имена тегов и атрибутов уже в нижнем регистре.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Ссылки копите в списке внутри объекта: <code>self.links = []</code> в <code>__init__</code> (не забудьте <code>super().__init__()</code>), потом <code>parser.feed(html)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>from html.parser import HTMLParser
+
+
+class LinkParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.links = []
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "a":
+            href = dict(attrs).get("href")
+            if href:
+                self.links.append(href)
+
+
+def find_links(html):
+    parser = LinkParser()
+    parser.feed(html)
+    return parser.links</code></pre></details>
+<template data-kind="tests">case('find_links(\'&lt;p&gt;&lt;a href="/a"&gt;A&lt;/a&gt; &lt;a name="b"&gt;B&lt;/a&gt; &lt;A HREF="/c"&gt;C&lt;/A&gt;&lt;/p&gt;\')', ["/a", "/c"], "Тег без href пропустите; большие буквы в тегах HTMLParser приводит к маленьким")
+case('find_links("&lt;p&gt;No links&lt;/p&gt;")', [])
+case('find_links(\'&lt;a href="x.html"&gt;&lt;img src="i.png"&gt;&lt;/a&gt;\')', ["x.html"], "Нужны только href тегов a, не src картинок")</template>
+</article>
+</div>
+</section>
 <!-- tasks:end -->
 <section class="section" aria-label="Дальше">
 <div class="container">
@@ -1423,7 +1704,7 @@ case('client.get("/tasks/2").status_code', 405)</template>
         <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
-      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-11-11">11.11.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-04">04.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
       <p class="note footer-note">Снимок: <a href="https://commons.wikimedia.org/wiki/File:Girls_in_Typing_Class(GN08967).jpg" rel="noopener">класс машинописи, около 1945, CC0</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
       <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>

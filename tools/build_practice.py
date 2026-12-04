@@ -72,6 +72,14 @@ SECTIONS = [
                  "en": "Real Flask. The first check also downloads the package from PyPI."},
         "tasks": ["route", "filter", "post", "detail", "health", "square", "search_q", "remove"],
     },
+    {
+        "id": "net",
+        "title": {"ru": "Данные из сети: API и HTML", "kk": "Желіден деректер: API және HTML", "en": "Data from the web: APIs and HTML"},
+        "lead": {"ru": "Ответы API, ссылки и таблицы — без интернета: данные уже лежат в строке или словаре.",
+                 "kk": "API жауаптары, сілтемелер мен кестелер — интернетсіз: деректер жолда немесе сөздікте дайын тұр.",
+                 "en": "API responses, links and tables — without the internet: the data is already in a string or a dictionary."},
+        "tasks": ["open_titles", "retry", "price", "dig", "collect", "abs_links", "to_csv", "robots", "find_links"],
+    },
 ]
 
 TASKS = {
@@ -626,6 +634,154 @@ TASKS = {
         ]},
         "solution": "from flask import Flask\n\napp = Flask(__name__)\nTASKS = {1: \"Buy bread\", 2: \"Learn Flask\"}\n\n@app.delete(\"/tasks/<int:task_id>\")\ndef delete_task(task_id):\n    if task_id not in TASKS:\n        return {\"error\": \"not found\"}, 404\n    del TASKS[task_id]\n    return \"\", 204",
         "tests": "client = app.test_client()\ncase('client.delete(\"/tasks/1\").status_code', 204)\ncase('TASKS', {2: \"Learn Flask\"})\ncase('client.delete(\"/tasks/1\").status_code', 404)\ncase('client.delete(\"/tasks/9\").json', {\"error\": \"not found\"})\ncase('client.get(\"/tasks/2\").status_code', 405)",
+    },
+    "open_titles": {
+        "level": "easy",
+        "title": {"ru": "Задачи из ответа API"},
+        "text": {"ru": "Ответ API пришёл строкой в формате JSON: список задач вида <code>{\"title\": ..., \"done\": ...}</code>. Напишите <code>open_titles(text)</code>: верните список названий невыполненных задач в том же порядке."},
+        "starter": "import json\n\ndef open_titles(text):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Строку JSON превращает в список Python <code>json.loads(text)</code>.",
+            "В JSON <code>false</code>, а в Python — <code>False</code>: после <code>json.loads</code> проверяйте <code>not task[\"done\"]</code>.",
+            "Список названий удобно собрать генератором: <code>[task[\"title\"] for task in tasks if ...]</code>.",
+        ]},
+        "solution": "import json\n\ndef open_titles(text):\n    tasks = json.loads(text)\n    return [task[\"title\"] for task in tasks if not task[\"done\"]]",
+        "tests": "DATA = '[{\"title\": \"Flask\", \"done\": true}, {\"title\": \"Django\", \"done\": false}, {\"title\": \"FastAPI\", \"done\": false}]'\n"
+                 "case('open_titles(DATA)', [\"Django\", \"FastAPI\"])\n"
+                 "case('open_titles(\"[]\")', [], \"Для пустого списка задач нужен пустой список\")\n"
+                 "case('open_titles(\\'[{\"title\": \"Git\", \"done\": true}]\\')', [], \"Выполненные задачи в ответ не попадают\")",
+    },
+    "retry": {
+        "level": "easy",
+        "title": {"ru": "Повторить запрос?"},
+        "text": {"ru": "Не каждую ошибку стоит повторять. Напишите <code>should_retry(status)</code>: верните <code>True</code> для кода <code>429</code> (слишком много запросов) и для всех ошибок сервера <code>500</code>–<code>599</code>. Для остальных кодов — <code>False</code>."},
+        "starter": "def should_retry(status):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Два условия соединяет <code>or</code>: код равен 429 или лежит в диапазоне ошибок сервера.",
+            "Диапазон проверяет двойное сравнение: <code>500 &lt;= status &lt;= 599</code>.",
+        ]},
+        "solution": "def should_retry(status):\n    return status == 429 or 500 <= status <= 599",
+        "tests": "case('should_retry(503)', True)\n"
+                 "case('should_retry(429)', True, \"429 Too Many Requests: сервер просит подождать и повторить\")\n"
+                 "case('should_retry(404)', False, \"404 не исправится повтором: такого адреса нет\")\n"
+                 "case('should_retry(200)', False)\n"
+                 "case('should_retry(599)', True, \"Все коды 5xx — ошибки сервера\")\n"
+                 "case('should_retry(600)', False, \"Код 600 уже не ошибка сервера\")",
+    },
+    "price": {
+        "level": "easy",
+        "title": {"ru": "Цена со страницы"},
+        "text": {"ru": "Парсер достал цену текстом: <code>4 500 ₸</code>. Напишите <code>parse_price(text)</code>, которая возвращает число <code>4500</code>. Между цифрами может стоять и обычный пробел, и неразрывный (<code>\\xa0</code>)."},
+        "starter": "def parse_price(text):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Проще оставить только цифры: <code>ch.isdigit()</code> отвечает, цифра ли символ.",
+            "<code>\"\".join(ch for ch in text if ch.isdigit())</code> склеит цифры в строку, а <code>int(...)</code> превратит её в число.",
+        ]},
+        "solution": "def parse_price(text):\n    digits = \"\".join(ch for ch in text if ch.isdigit())\n    return int(digits)",
+        "tests": "case('parse_price(\"4 500 ₸\")', 4500)\n"
+                 "case('parse_price(\"990 ₸\")', 990)\n"
+                 "case('parse_price(\"12\\xa0900 ₸\")', 12900, \"Неразрывный пробел тоже нужно убрать: оставьте только цифры\")\n"
+                 "case('parse_price(\"1 250 000 ₸\")', 1250000)",
+    },
+    "dig": {
+        "level": "medium",
+        "title": {"ru": "Значение по пути"},
+        "text": {"ru": "В ответах API словари вложены друг в друга. Напишите <code>dig(data, path)</code>: путь <code>\"user.address.city\"</code> означает <code>data[\"user\"][\"address\"][\"city\"]</code>. Если какого-то ключа нет, верните <code>None</code> вместо ошибки."},
+        "starter": "def dig(data, path):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Разбейте путь на ключи: <code>path.split(\".\")</code>, и идите по ним циклом, спускаясь на уровень ниже.",
+            "Перед каждым шагом проверьте, что текущее значение — словарь (<code>isinstance(value, dict)</code>) и ключ в нём есть.",
+            "Если проверка не прошла, сразу верните <code>None</code>.",
+        ]},
+        "solution": "def dig(data, path):\n    value = data\n    for key in path.split(\".\"):\n        if not isinstance(value, dict) or key not in value:\n            return None\n        value = value[key]\n    return value",
+        "tests": "DATA = {\"user\": {\"name\": \"Aruzhan\", \"address\": {\"city\": \"Almaty\"}}}\n"
+                 "case('dig(DATA, \"user.address.city\")', \"Almaty\")\n"
+                 "case('dig(DATA, \"user.name\")', \"Aruzhan\")\n"
+                 "case('dig(DATA, \"user.phone\")', None, \"Ключа нет — верните None, а не ошибку\")\n"
+                 "case('dig(DATA, \"user.name.first\")', None, \"Внутрь строки идти нельзя: проверьте, что значение — словарь\")\n"
+                 "case('dig(DATA, \"user\")', {\"name\": \"Aruzhan\", \"address\": {\"city\": \"Almaty\"}})",
+    },
+    "collect": {
+        "level": "medium",
+        "title": {"ru": "Все страницы API"},
+        "text": {"ru": "API отдаёт список частями: в ответе есть <code>results</code> и адрес следующей части <code>next</code> (на последней — <code>None</code>). Ответы уже лежат в словаре <code>pages</code>: адрес → ответ. Напишите <code>collect(pages, url)</code>: начните с адреса <code>url</code>, пройдите по <code>next</code> до конца и верните все <code>results</code> одним списком."},
+        "starter": "def collect(pages, url):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Цикл <code>while url:</code> идёт, пока адрес не стал <code>None</code>.",
+            "Внутри цикла: <code>page = pages[url]</code>, добавьте <code>page[\"results\"]</code> в общий список через <code>extend</code>, потом <code>url = page[\"next\"]</code>.",
+        ]},
+        "solution": "def collect(pages, url):\n    items = []\n    while url:\n        page = pages[url]\n        items.extend(page[\"results\"])\n        url = page[\"next\"]\n    return items",
+        "tests": "PAGES = {\n"
+                 "    \"/items?page=1\": {\"results\": [1, 2], \"next\": \"/items?page=2\"},\n"
+                 "    \"/items?page=2\": {\"results\": [3], \"next\": \"/items?page=3\"},\n"
+                 "    \"/items?page=3\": {\"results\": [], \"next\": None},\n"
+                 "}\n"
+                 "case('collect(PAGES, \"/items?page=1\")', [1, 2, 3])\n"
+                 "case('collect(PAGES, \"/items?page=2\")', [3], \"Начинайте с переданного адреса\")\n"
+                 "case('collect(PAGES, \"/items?page=3\")', [], \"Пустая последняя страница — пустой список\")",
+    },
+    "abs_links": {
+        "level": "medium",
+        "title": {"ru": "Полные адреса ссылок"},
+        "text": {"ru": "На странице ссылки записаны коротко: <code>books-2.html</code>, <code>/about</code>. Напишите <code>absolute_links(page_url, hrefs)</code>: верните список полных адресов относительно страницы <code>page_url</code>. Якоря (начинаются с <code>#</code>), ссылки на почту (<code>mailto:</code>) и пустые ссылки пропустите."},
+        "starter": "from urllib.parse import urljoin\n\ndef absolute_links(page_url, hrefs):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>urljoin(page_url, href)</code> достраивает короткую ссылку до полного адреса, а полный адрес оставляет как есть.",
+            "Пропустить ненужное помогает <code>if not href or href.startswith((\"#\", \"mailto:\")): continue</code>.",
+        ]},
+        "solution": "from urllib.parse import urljoin\n\ndef absolute_links(page_url, hrefs):\n    links = []\n    for href in hrefs:\n        if not href or href.startswith((\"#\", \"mailto:\")):\n            continue\n        links.append(urljoin(page_url, href))\n    return links",
+        "tests": "BASE = \"https://example.com/shop/books.html\"\n"
+                 "case('absolute_links(BASE, [\"books-2.html\"])', [\"https://example.com/shop/books-2.html\"])\n"
+                 "case('absolute_links(BASE, [\"/about\", \"https://python.org/\"])', [\"https://example.com/about\", \"https://python.org/\"], \"Адрес от корня сайта и полный адрес urljoin тоже понимает\")\n"
+                 "case('absolute_links(BASE, [\"../index.html\"])', [\"https://example.com/index.html\"])\n"
+                 "case('absolute_links(BASE, [\"#top\", \"mailto:hi@example.com\", \"\"])', [], \"Якоря, почту и пустые ссылки нужно пропустить\")",
+    },
+    "to_csv": {
+        "level": "medium",
+        "title": {"ru": "Таблица CSV строкой"},
+        "text": {"ru": "Напишите <code>to_csv(rows)</code>: список словарей с одинаковыми ключами превратите в текст CSV. Первая строка — названия столбцов в порядке ключей первого словаря, каждая строка заканчивается <code>\\n</code>. Для пустого списка верните пустую строку."},
+        "starter": "import csv\nimport io\n\ndef to_csv(rows):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>io.StringIO()</code> — «файл» в памяти: <code>csv.DictWriter</code> пишет в него, а <code>getvalue()</code> возвращает текст.",
+            "Столбцы — <code>fieldnames=list(rows[0])</code>, а конец строки задаёт <code>lineterminator=\"\\n\"</code>.",
+            "Запятую внутри значения модуль <code>csv</code> сам возьмёт в кавычки — склеивать строки вручную не нужно.",
+        ]},
+        "solution": "import csv\nimport io\n\ndef to_csv(rows):\n    if not rows:\n        return \"\"\n    out = io.StringIO()\n    writer = csv.DictWriter(out, fieldnames=list(rows[0]), lineterminator=\"\\n\")\n    writer.writeheader()\n    writer.writerows(rows)\n    return out.getvalue()",
+        "tests": "case('to_csv([{\"title\": \"Flask\", \"price\": 3900}])', \"title,price\\nFlask,3900\\n\")\n"
+                 "case('to_csv([{\"a\": 1, \"b\": 2}, {\"a\": 3, \"b\": 4}])', \"a,b\\n1,2\\n3,4\\n\")\n"
+                 "case('to_csv([{\"title\": \"Hello, world\", \"price\": 1}])', 'title,price\\n\"Hello, world\",1\\n', \"Запятую внутри значения нужно взять в кавычки — это делает модуль csv\")\n"
+                 "case('to_csv([])', \"\", \"Для пустого списка — пустая строка\")",
+    },
+    "robots": {
+        "level": "medium",
+        "title": {"ru": "Можно ли скачивать"},
+        "text": {"ru": "Напишите <code>allowed(robots_text, url)</code>: по тексту файла <code>robots.txt</code> ответьте, можно ли любой программе (<code>User-agent: *</code>) скачивать адрес <code>url</code>. Пригодится <code>RobotFileParser</code> из стандартной библиотеки."},
+        "starter": "from urllib.robotparser import RobotFileParser\n\ndef allowed(robots_text, url):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Создайте <code>rules = RobotFileParser()</code> и передайте ему строки файла: <code>rules.parse(robots_text.splitlines())</code>.",
+            "<code>rules.can_fetch(\"*\", url)</code> вернёт <code>True</code> или <code>False</code>.",
+        ]},
+        "solution": "from urllib.robotparser import RobotFileParser\n\ndef allowed(robots_text, url):\n    rules = RobotFileParser()\n    rules.parse(robots_text.splitlines())\n    return rules.can_fetch(\"*\", url)",
+        "tests": "ROBOTS = \"User-agent: *\\nDisallow: /admin/\\nDisallow: /tmp/\"\n"
+                 "case('allowed(ROBOTS, \"https://example.com/books.html\")', True)\n"
+                 "case('allowed(ROBOTS, \"https://example.com/admin/users\")', False, \"Всё, что начинается с /admin/, закрыто\")\n"
+                 "case('allowed(ROBOTS, \"https://example.com/tmp/report.csv\")', False)\n"
+                 "case('allowed(\"\", \"https://example.com/admin/\")', True, \"Пустой robots.txt ничего не запрещает\")",
+    },
+    "find_links": {
+        "level": "hard",
+        "title": {"ru": "Ссылки из HTML"},
+        "text": {"ru": "Без Beautiful Soup тоже можно: в стандартной библиотеке есть <code>HTMLParser</code>. Напишите <code>find_links(html)</code>: верните значения <code>href</code> всех тегов <code>&lt;a&gt;</code> по порядку. Теги <code>&lt;a&gt;</code> без <code>href</code> пропустите."},
+        "starter": "from html.parser import HTMLParser\n\ndef find_links(html):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Создайте свой класс от <code>HTMLParser</code> и переопределите метод <code>handle_starttag(self, tag, attrs)</code>: его вызывают для каждого открывающего тега.",
+            "<code>attrs</code> — список пар <code>(имя, значение)</code>, словарь из него делает <code>dict(attrs)</code>. Имена тегов и атрибутов уже в нижнем регистре.",
+            "Ссылки копите в списке внутри объекта: <code>self.links = []</code> в <code>__init__</code> (не забудьте <code>super().__init__()</code>), потом <code>parser.feed(html)</code>.",
+        ]},
+        "solution": "from html.parser import HTMLParser\n\n\nclass LinkParser(HTMLParser):\n    def __init__(self):\n        super().__init__()\n        self.links = []\n\n    def handle_starttag(self, tag, attrs):\n        if tag == \"a\":\n            href = dict(attrs).get(\"href\")\n            if href:\n                self.links.append(href)\n\n\ndef find_links(html):\n    parser = LinkParser()\n    parser.feed(html)\n    return parser.links",
+        "tests": "case('find_links(\\'<p><a href=\"/a\">A</a> <a name=\"b\">B</a> <A HREF=\"/c\">C</A></p>\\')', [\"/a\", \"/c\"], \"Тег без href пропустите; большие буквы в тегах HTMLParser приводит к маленьким\")\n"
+                 "case('find_links(\"<p>No links</p>\")', [])\n"
+                 "case('find_links(\\'<a href=\"x.html\"><img src=\"i.png\"></a>\\')', [\"x.html\"], \"Нужны только href тегов a, не src картинок\")",
     },
 }
 
