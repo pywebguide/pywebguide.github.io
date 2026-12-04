@@ -1,7 +1,7 @@
 /* Service worker PyWeb Guide: офлайн и быстрые повторные визиты.
    VERSION и PRECACHE вписывает tools/build_sw.py по содержимому файлов сайта: любая правка
    меняет версию, новый worker ставится, а кэш прошлой версии удаляется. Руками не править. */
-const VERSION = "pyweb-57aae707bf";
+const VERSION = "pyweb-8e67f98bc7";
 const PRECACHE = ["/", "/kk/", "/en/", "/about.html", "/api.html", "/assets/demo/books-2.html", "/assets/demo/books.html", "/assets/demo/en/books-2.html", "/assets/demo/en/books.html", "/assets/demo/kk/books-2.html", "/assets/demo/kk/books.html", "/async.html", "/auth.html", "/cheatsheet.html", "/contacts.html", "/course.html", "/csv.html", "/databases.html", "/dates.html", "/debugging.html", "/deploy.html", "/django-next.html", "/en/about.html", "/en/api.html", "/en/async.html", "/en/auth.html", "/en/cheatsheet.html", "/en/contacts.html", "/en/course.html", "/en/csv.html", "/en/databases.html", "/en/dates.html", "/en/debugging.html", "/en/deploy.html", "/en/django-next.html", "/en/exam.html", "/en/exceptions.html", "/en/fastapi.html", "/en/files.html", "/en/frameworks.html", "/en/functions.html", "/en/generators.html", "/en/git.html", "/en/glossary.html", "/en/html-css.html", "/en/idioms.html", "/en/index.html", "/en/javascript.html", "/en/json.html", "/en/modules.html", "/en/oop.html", "/en/parser.html", "/en/playground.html", "/en/practice.html", "/en/privacy.html", "/en/progress.html", "/en/project.html", "/en/project2.html", "/en/regex.html", "/en/requests.html", "/en/setup.html", "/en/start-2.html", "/en/start-3.html", "/en/start-4.html", "/en/start-5.html", "/en/start.html", "/en/telegram-bot.html", "/en/templates.html", "/en/terms.html", "/en/testing.html", "/en/types.html", "/exam.html", "/exceptions.html", "/fastapi.html", "/files.html", "/frameworks.html", "/functions.html", "/generators.html", "/git.html", "/glossary.html", "/html-css.html", "/idioms.html", "/index.html", "/javascript.html", "/json.html", "/kk/about.html", "/kk/api.html", "/kk/async.html", "/kk/auth.html", "/kk/cheatsheet.html", "/kk/contacts.html", "/kk/course.html", "/kk/csv.html", "/kk/databases.html", "/kk/dates.html", "/kk/debugging.html", "/kk/deploy.html", "/kk/django-next.html", "/kk/exam.html", "/kk/exceptions.html", "/kk/fastapi.html", "/kk/files.html", "/kk/frameworks.html", "/kk/functions.html", "/kk/generators.html", "/kk/git.html", "/kk/glossary.html", "/kk/html-css.html", "/kk/idioms.html", "/kk/index.html", "/kk/javascript.html", "/kk/json.html", "/kk/modules.html", "/kk/oop.html", "/kk/parser.html", "/kk/playground.html", "/kk/practice.html", "/kk/privacy.html", "/kk/progress.html", "/kk/project.html", "/kk/project2.html", "/kk/regex.html", "/kk/requests.html", "/kk/setup.html", "/kk/start-2.html", "/kk/start-3.html", "/kk/start-4.html", "/kk/start-5.html", "/kk/start.html", "/kk/telegram-bot.html", "/kk/templates.html", "/kk/terms.html", "/kk/testing.html", "/kk/types.html", "/modules.html", "/oop.html", "/parser.html", "/playground.html", "/practice.html", "/privacy.html", "/progress.html", "/project.html", "/project2.html", "/regex.html", "/requests.html", "/setup.html", "/start-2.html", "/start-3.html", "/start-4.html", "/start-5.html", "/start.html", "/telegram-bot.html", "/templates.html", "/terms.html", "/testing.html", "/types.html", "/styles.css", "/script.js", "/features.js", "/assets/i18n.js", "/assets/checker.py", "/assets/icon.svg", "/assets/icon-192.png", "/manifest.webmanifest"];
 
 const SITE_CACHE = "site-" + VERSION;
@@ -9,10 +9,18 @@ const SITE_CACHE = "site-" + VERSION;
 const RUNTIME_CACHE = "python-runtime-v1";
 const PYTHON_HOSTS = ["cdn.jsdelivr.net", "files.pythonhosted.org", "pypi.org"];
 
+// Экономия трафика или медленная сеть (2G): весь курс заранее не качаем (это около 1,7 МБ),
+// только стили, скрипты и иконки. Страницы попадут в кэш, когда ученик их откроет
+function lowData() {
+  const connection = self.navigator && self.navigator.connection;
+  return Boolean(connection && (connection.saveData || /2g/.test(connection.effectiveType || "")));
+}
+
 self.addEventListener("install", function (event) {
+  const list = lowData() ? PRECACHE.filter(function (url) { return !/(\.html|\/)$/.test(url); }) : PRECACHE;
   event.waitUntil(
     caches.open(SITE_CACHE)
-      .then(function (cache) { return cache.addAll(PRECACHE); })
+      .then(function (cache) { return cache.addAll(list); })
       .then(function () { return self.skipWaiting(); })
   );
 });
@@ -75,13 +83,21 @@ self.addEventListener("fetch", function (event) {
       }));
       return;
     }
-    event.respondWith(fetch(request).then(function (response) {
+    // Страница: сеть, но если она молчит дольше 3 секунд, а копия страницы уже есть — показываем копию.
+    // Свежий ответ всё равно сохранится в кэш и откроется в следующий раз
+    const network = fetch(request).then(function (response) {
       const copy = response.clone();
       if (response.ok) caches.open(SITE_CACHE).then(function (cache) { cache.put(request, copy); });
       return response;
-    }).catch(function () {
-      return caches.match(request, { ignoreSearch: true }).then(function (hit) { return hit || offlinePage(); });
-    }));
+    });
+    const cached = function () { return caches.match(request, { ignoreSearch: true }); };
+    const slow = new Promise(function (resolve) {
+      setTimeout(function () { cached().then(function (hit) { if (hit) resolve(hit); }); }, 3000);
+    });
+    event.respondWith(Promise.race([
+      network.catch(function () { return cached().then(function (hit) { return hit || offlinePage(); }); }),
+      slow
+    ]));
     return;
   }
 

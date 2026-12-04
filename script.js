@@ -790,9 +790,16 @@
   // Офлайн и быстрые повторные визиты: sw.js лежит в корне сайта рядом со script.js
   const swAllowed = location.protocol === "https:" || /^(127\.0\.0\.1|localhost)$/.test(location.hostname);
   if ("serviceWorker" in navigator && swAllowed && document.currentScript) {
-    navigator.serviceWorker.register(new URL("sw.js", document.currentScript.src).href).catch(function () {
-      // Без service worker сайт работает как обычно, только без офлайна
-    });
+    const swUrl = new URL("sw.js", document.currentScript.src).href;
+    // Регистрируем после полной загрузки: фоновая предзагрузка курса не должна отнимать
+    // сеть у картинок и шрифтов открытой страницы
+    const registerSw = function () {
+      navigator.serviceWorker.register(swUrl).catch(function () {
+        // Без service worker сайт работает как обычно, только без офлайна
+      });
+    };
+    if (document.readyState === "complete") registerSw();
+    else window.addEventListener("load", registerSw, { once: true });
   }
 
   // Пока ученик сам не выбрал тему, она следует за системой и меняется вместе с ней
