@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Python exercises with auto-checking: 130 tasks — PyWeb Guide</title>
-  <meta name="description" content="130 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
+  <title>Python exercises with auto-checking: 139 tasks — PyWeb Guide</title>
+  <meta name="description" content="139 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <link rel="canonical" href="https://pywebguide.github.io/en/practice.html">
   <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/practice.html">
@@ -16,8 +16,8 @@
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:locale:alternate" content="kk_KZ">
   <meta property="og:site_name" content="PyWeb Guide">
-  <meta property="og:title" content="Python exercises with auto-checking: 130 tasks">
-  <meta property="og:description" content="130 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
+  <meta property="og:title" content="Python exercises with auto-checking: 139 tasks">
+  <meta property="og:description" content="139 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <meta property="og:url" content="https://pywebguide.github.io/en/practice.html">
   <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/practice.png">
   <meta property="og:image:type" content="image/png">
@@ -59,7 +59,7 @@
      "@type": "LearningResource",
      "@id": "https://pywebguide.github.io/en/practice.html#resource",
      "name": "Exercises with automatic checking",
-     "description": "130 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.",
+     "description": "139 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.",
      "url": "https://pywebguide.github.io/en/practice.html",
      "inLanguage": "en",
      "educationalLevel": "Beginner",
@@ -191,7 +191,7 @@
 <p>The first check loads Python: about 5 MB, which takes a few seconds.</p>
 </div>
 <div class="progress-box reveal">
-<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="130">130</span> exercises solved</p>
+<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="139">139</span> exercises solved</p>
 <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-tasks-fill></div></div>
 </div>
 </div>
@@ -213,6 +213,7 @@
 <a href="#generators">Generators and iterators (9)</a>
 <a href="#sql2">SQL: relations and reports (9)</a>
 <a href="#dates">Dates and time (9)</a>
+<a href="#functions">Functions: arguments and closures (9)</a>
 </nav></div>
 <section class="section task-section" id="basics" aria-labelledby="basics-title">
 <div class="container">
@@ -4651,6 +4652,280 @@ case('free_slots([("10:00", "15:00"), ("11:00", "12:00")])', [("09:00", "10:00")
 case('free_slots([("08:00", "09:30"), ("17:00", "19:00")])', [("09:30", "17:00")], "Time before start and after end does not count")
 case('free_slots([])', [("09:00", "18:00")])
 case('free_slots([("09:00", "18:00")])', [])</template>
+</article>
+</div>
+</section>
+<section class="section task-section" id="functions" aria-labelledby="functions-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="functions-title">Functions: arguments and closures</h2>
+<p>*args and **kwargs, functions that return functions, and one classic trap with a default value.</p>
+</div>
+<article class="task reveal" data-task="sum_prices" data-level="easy">
+<div class="task-head"><h3>131. Any number of prices</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Write <code>total_price(*prices, discount=0)</code>: add up all the prices passed and apply the discount <code>discount</code> in percent. Round the result down to a whole number. The discount is passed only by name.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 131. Any number of prices">def total_price(*prices, discount=0):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>*prices</code> collects all positional arguments into a tuple. The total is <code>sum(prices)</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> A parameter after <code>*prices</code> can be passed only by name: <code>total_price(1000, discount=10)</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> The discount and rounding down in whole numbers: <code>sum(prices) * (100 - discount) // 100</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def total_price(*prices, discount=0):
+    return sum(prices) * (100 - discount) // 100</code></pre></details>
+<template data-kind="tests">case('total_price(1000, 2500)', 3500)
+case('total_price()', 0, "With no prices the total is 0")
+case('total_price(1000, 1000, discount=10)', 1800)
+case('total_price(1000, 10)', 1010, "Everything passed without a name is a price")
+case('total_price(999, discount=50)', 499, "Round down: //")</template>
+</article>
+<article class="task reveal" data-task="make_price" data-level="easy">
+<div class="task-head"><h3>132. A function with memory</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Write <code>make_price(currency)</code>: it returns a new function. The new function takes an amount and returns the string <code>amount currency</code>, for example <code>4500 ₸</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 132. A function with memory">def make_price(currency):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> A function can be defined inside another function and returned: <code>return show</code> — without parentheses.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> The inner function sees the outer <code>currency</code> and remembers it even after <code>make_price</code> has finished. That is a closure.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def make_price(currency):
+    def show(amount):
+        return f"{amount} {currency}"
+    return show</code></pre></details>
+<template data-kind="tests">tenge = make_price("₸")
+usd = make_price("$")
+case('tenge(4500)', "4500 ₸")
+case('usd(10)', "10 $")
+case('tenge(1)', "1 ₸", "Each function remembers its own currency")
+case('callable(make_price("€"))', True, "make_price returns a function")</template>
+</article>
+<article class="task reveal" data-task="default_arg" data-level="easy">
+<div class="task-head"><h3>133. Find the bug: a default list</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>If no list is passed, <code>add_tag(tag, tags)</code> must return a new list with one tag. But for some reason the second call without a list already returns two tags. Fix the function.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 133. Find the bug: a default list">def add_tag(tag, tags=[]):
+    tags.append(tag)
+    return tags</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> A default value is computed once, when Python reads the <code>def</code>. All calls get the very same list.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> The usual fix: <code>tags=None</code>, and inside <code>if tags is None: tags = []</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def add_tag(tag, tags=None):
+    if tags is None:
+        tags = []
+    tags.append(tag)
+    return tags</code></pre></details>
+<template data-kind="tests">case('add_tag("python")', ["python"])
+case('add_tag("web")', ["web"], "The default list is created once and shared by all calls: use tags=None")
+case('add_tag("css", ["html"])', ["html", "css"])</template>
+</article>
+<article class="task reveal" data-task="shortcuts" data-level="easy">
+<div class="task-head"><h3>134. Preset arguments: partial</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>There is a function <code>response(body, status=200, content_type="text/html")</code>. Use <code>functools.partial</code> to make two versions of it: <code>json_response</code> with <code>content_type="application/json"</code> and <code>not_found</code> with <code>status=404</code>. They accept the other arguments as usual.</p>
+<textarea class="editor-area" rows="11" spellcheck="false" aria-label="Solution: 134. Preset arguments: partial">from functools import partial
+
+
+def response(body, status=200, content_type="text/html"):
+    return body, status, content_type
+
+
+# json_response = ...
+# not_found = ...</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>partial(function, name=value)</code> returns a new function in which that argument is already set.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>json_response = partial(response, content_type="application/json")</code>. <code>not_found</code> is made the same way.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>from functools import partial
+
+
+def response(body, status=200, content_type="text/html"):
+    return body, status, content_type
+
+
+json_response = partial(response, content_type="application/json")
+not_found = partial(response, status=404)</code></pre></details>
+<template data-kind="tests">case('json_response("{}")', ("{}", 200, "application/json"))
+case('json_response("[]", status=201)', ("[]", 201, "application/json"), "The other arguments are passed as usual")
+case('not_found("missing")', ("missing", 404, "text/html"))
+case('type(json_response).__name__', "partial", "Make it with functools.partial")</template>
+</article>
+<article class="task reveal" data-task="make_counter" data-level="medium">
+<div class="task-head"><h3>135. A closure counter</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Write <code>make_counter()</code>: it returns a function that returns the next number on every call: 1, 2, 3… Each counter created has its own count.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 135. A closure counter">def make_counter():
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Keep the number in a variable of the outer function: <code>count = 0</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> The inner function can read <code>count</code>, but to change it you need to declare <code>nonlocal count</code>. Without it, <code>count += 1</code> gives <code>UnboundLocalError</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def make_counter():
+    count = 0
+    def next_value():
+        nonlocal count
+        count += 1
+        return count
+    return next_value</code></pre></details>
+<template data-kind="tests">a = make_counter()
+b = make_counter()
+case('[a(), a(), a()]', [1, 2, 3])
+case('b()', 1, "Each counter has its own number")
+case('a()', 4)</template>
+</article>
+<article class="task reveal" data-task="html_tag" data-level="medium">
+<div class="task-head"><h3>136. An HTML tag from arguments</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Write <code>html_tag(name, text, **attrs)</code>: return the tag <code>name</code> with the text <code>text</code> and the attributes from <code>attrs</code> in the order they were passed. Remove a trailing underscore from a name: <code>class_</code> becomes <code>class</code>. An attribute with the value <code>True</code> is written without a value; with <code>False</code> or <code>None</code> it is not written at all. Escape the text and attribute values with <code>html.escape</code>.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 136. An HTML tag from arguments">import html
+
+def html_tag(name, text, **attrs):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>**attrs</code> collects keyword arguments into a dictionary. The key order is the order they were passed in.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>class</code> is a Python keyword and cannot be an argument name. So people write <code>class_</code>, and <code>key.rstrip("_")</code> removes the underscore.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Collect the parts in a list: first <code>name</code>, then <code>key</code> or <code>f'{key}="{html.escape(str(value))}"'</code>. Join them with <code>" ".join(parts)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import html
+
+def html_tag(name, text, **attrs):
+    parts = [name]
+    for key, value in attrs.items():
+        key = key.rstrip("_")
+        if value is True:
+            parts.append(key)
+        elif value is not False and value is not None:
+            parts.append(f'{key}="{html.escape(str(value))}"')
+    opening = " ".join(parts)
+    return f"&lt;{opening}&gt;{html.escape(text)}&lt;/{name}&gt;"</code></pre></details>
+<template data-kind="tests">case('html_tag("p", "Hi")', "&lt;p&gt;Hi&lt;/p&gt;")
+case('html_tag("a", "Home", href="/")', '&lt;a href="/"&gt;Home&lt;/a&gt;')
+case('html_tag("div", "x", class_="card", id="main")', '&lt;div class="card" id="main"&gt;x&lt;/div&gt;', "class_ becomes class, the order of attributes is kept")
+case('html_tag("button", "OK", disabled=True, hidden=False)', "&lt;button disabled&gt;OK&lt;/button&gt;", "True gives an attribute without a value, False gives no attribute")
+case('html_tag("b", "&lt;script&gt;")', "&lt;b&gt;&amp;lt;script&amp;gt;&lt;/b&gt;", "Escape the text: html.escape")
+case('html_tag("a", "x", title=\'"5"\')', '&lt;a title="&amp;quot;5&amp;quot;"&gt;x&lt;/a&gt;', "Quotes in an attribute value are escaped too")</template>
+</article>
+<article class="task reveal" data-task="pipeline" data-level="medium">
+<div class="task-head"><h3>137. A pipeline of functions</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Write <code>pipeline(*funcs)</code>: it returns a function that passes a value through all <code>funcs</code> in turn: the result of one becomes the input of the next. Without functions the value is returned as it is.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 137. A pipeline of functions">def pipeline(*funcs):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Functions are ordinary values: they can be put in a tuple and looped over.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Inside the returned function: <code>for func in funcs: value = func(value)</code>, then <code>return value</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def pipeline(*funcs):
+    def run(value):
+        for func in funcs:
+            value = func(value)
+        return value
+    return run</code></pre></details>
+<template data-kind="tests">clean = pipeline(str.strip, str.lower)
+case('clean("  Hello World ")', "hello world")
+case('pipeline(str.strip, str.title, len)("  ali bek ")', 7, "The functions are applied in order: the result of one is the input of the next")
+case('pipeline()("same")', "same", "Without functions the value is returned as it is")</template>
+</article>
+<article class="task reveal" data-task="natural_sort" data-level="medium">
+<div class="task-head"><h3>138. Natural sorting</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Ordinary sorting puts <code>file10.txt</code> before <code>file2.txt</code>: strings are compared character by character. Write <code>natural_key(name)</code> — a key for <code>sorted</code> with which numbers inside a name are compared as numbers, and letters without regard to case.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 138. Natural sorting">import re
+
+def natural_key(name):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>sorted(items, key=function)</code> compares not the items themselves but what the function returns for them.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>re.split(r"(\d+)", "file10.txt")</code> gives <code>['file', '10', '.txt']</code>: the parentheses in the pattern keep the numbers in the list.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Turn the numbers into <code>int</code>, the rest into lowercase. Lists are compared item by item, and the same positions will always hold numbers, the others strings.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import re
+
+def natural_key(name):
+    return [int(part) if part.isdigit() else part.lower() for part in re.split(r"(\d+)", name)]</code></pre></details>
+<template data-kind="tests">FILES = ["file10.txt", "file2.txt", "File1.txt", "file1b.txt"]
+case('sorted(FILES, key=natural_key)', ["File1.txt", "file1b.txt", "file2.txt", "file10.txt"], "10 is greater than 2 if you compare numbers, not strings")
+case('sorted(["v1.10", "v1.9", "v1.2"], key=natural_key)', ["v1.2", "v1.9", "v1.10"])
+case('sorted(["b2", "A10", "a2"], key=natural_key)', ["a2", "A10", "b2"], "Letter case does not matter: lower()")</template>
+</article>
+<article class="task reveal" data-task="validator" data-level="hard">
+<div class="task-head"><h3>139. A check builder</h3><span class="level level-hard"><span class="visually-hidden">Level: </span>Hard</span></div>
+<p>Write <code>make_validator(*rules)</code>. Each rule is a pair <code>(check, message)</code>, where <code>check(value)</code> returns <code>True</code> if all is well. <code>make_validator</code> returns a function that checks a value against all the rules and returns the list of messages of the broken rules in order. If a check itself raised an exception, the rule counts as broken.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 139. A check builder">def make_validator(*rules):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> The inner function sees <code>rules</code> from the closure: <code>for check, message in rules:</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Do not stop at the first error: it is more convenient for the user to see them all at once.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Wrap the call <code>check(value)</code> in <code>try</code> / <code>except Exception</code>: for example, <code>v[0]</code> of an empty string raises <code>IndexError</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def make_validator(*rules):
+    def validate(value):
+        errors = []
+        for check, message in rules:
+            try:
+                ok = check(value)
+            except Exception:
+                ok = False
+            if not ok:
+                errors.append(message)
+        return errors
+    return validate</code></pre></details>
+<template data-kind="tests">username = make_validator(
+    (lambda v: len(v) &gt;= 3, "too short"),
+    (lambda v: v.isalnum(), "letters and digits only"),
+    (lambda v: not v[0].isdigit(), "must not start with a digit"),
+)
+case('username("ali")', [])
+case('username("a!")', ["too short", "letters and digits only"], "Check all the rules, not just until the first error")
+case('username("7up")', ["must not start with a digit"])
+case('username("")', ["too short", "letters and digits only", "must not start with a digit"], "v[0] of an empty string raises IndexError: such a rule is broken")
+case('username(None)', ["too short", "letters and digits only", "must not start with a digit"], "An exception inside a check is a violation too")</template>
 </article>
 </div>
 </section>

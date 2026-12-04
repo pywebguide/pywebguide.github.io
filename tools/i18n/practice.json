@@ -1113,6 +1113,82 @@
      "Кездесуден кейін <code>current = max(current, кездесудің соңы)</code>: басқасының ішіндегі кездесу соңын кері жылжытпауы керек.",
      "<code>end</code> шегінен шықпаңыз: аралықты <code>min(кездесудің басы, end)</code> қиып тастайды, ал циклден кейін күннің қалғанын, бар болса, қосыңыз."
     ]
+   },
+   "sum_prices": {
+    "title": "Кез келген санды баға",
+    "text": "<code>total_price(*prices, discount=0)</code> функциясын жазыңыз: берілген барлық бағаны қосып, пайызбен берілген <code>discount</code> жеңілдігін қолданыңыз. Нәтижені бүтін санға дейін төменге дөңгелектеңіз. Жеңілдік тек атауымен беріледі.",
+    "hints": [
+     "<code>*prices</code> барлық позициялық аргументті кортежге жинайды. Қосынды — <code>sum(prices)</code>.",
+     "<code>*prices</code> кейінгі параметрді тек атауымен беруге болады: <code>total_price(1000, discount=10)</code>.",
+     "Бүтін сандардағы жеңілдік пен төменге дөңгелектеу: <code>sum(prices) * (100 - discount) // 100</code>."
+    ]
+   },
+   "make_price": {
+    "title": "Жады бар функция",
+    "text": "<code>make_price(currency)</code> функциясын жазыңыз: ол жаңа функция қайтарады. Жаңа функция соманы қабылдап, <code>сома валюта</code> жолын қайтарады, мысалы <code>4500 ₸</code>.",
+    "hints": [
+     "Функцияны басқа функцияның ішінде жариялап, қайтаруға болады: <code>return show</code> — жақшасыз.",
+     "Ішкі функция сыртқы функцияның <code>currency</code> мәнін көреді және <code>make_price</code> жұмысын аяқтағаннан кейін де есте сақтайды. Бұл — тұйықталу."
+    ]
+   },
+   "default_arg": {
+    "title": "Қатені табыңыз: әдепкі тізім",
+    "text": "Тізім берілмесе, <code>add_tag(tag, tags)</code> бір тегі бар жаңа тізім қайтаруы керек. Бірақ тізімсіз екінші шақыру неге екені белгісіз, екі тег қайтарады. Функцияны түзетіңіз.",
+    "hints": [
+     "Әдепкі мән Python <code>def</code> жолын оқығанда бір рет есептеледі. Барлық шақыру бір ғана тізімді алады.",
+     "Әдеттегі шешім: <code>tags=None</code>, ал ішінде <code>if tags is None: tags = []</code>."
+    ]
+   },
+   "shortcuts": {
+    "title": "Дайын баптаулар: partial",
+    "text": "<code>response(body, status=200, content_type=\"text/html\")</code> функциясы бар. <code>functools.partial</code> арқылы оның екі нұсқасын жасаңыз: <code>content_type=\"application/json\"</code> бар <code>json_response</code> және <code>status=404</code> бар <code>not_found</code>. Қалған аргументтерді олар әдеттегідей қабылдайды.",
+    "hints": [
+     "<code>partial(функция, атау=мән)</code> осы аргументі берілген жаңа функция қайтарады.",
+     "<code>json_response = partial(response, content_type=\"application/json\")</code>. <code>not_found</code> да осылай жасалады."
+    ]
+   },
+   "make_counter": {
+    "title": "Тұйықталу-санауыш",
+    "text": "<code>make_counter()</code> функциясын жазыңыз: ол әр шақырылғанда келесі санды қайтаратын функция қайтарады: 1, 2, 3… Жасалған әр санауыштың өз санағы бар.",
+    "hints": [
+     "Санды сыртқы функцияның айнымалысында сақтаңыз: <code>count = 0</code>.",
+     "Ішкі функция <code>count</code> мәнін оқи алады, бірақ оны өзгерту үшін <code>nonlocal count</code> деп жариялау керек. Онсыз <code>count += 1</code> <code>UnboundLocalError</code> береді."
+    ]
+   },
+   "html_tag": {
+    "title": "Аргументтерден HTML тегі",
+    "text": "<code>html_tag(name, text, **attrs)</code> функциясын жазыңыз: <code>text</code> мәтіні мен <code>attrs</code> ішіндегі атрибуттары берілген ретпен тұрған <code>name</code> тегін қайтарыңыз. Атаудың соңындағы астын сызуды алып тастаңыз: <code>class_</code> <code>class</code> болады. Мәні <code>True</code> атрибут мәнсіз жазылады, <code>False</code> немесе <code>None</code> болса — мүлде жазылмайды. Мәтін мен атрибут мәндерін <code>html.escape</code> арқылы экрандаңыз.",
+    "hints": [
+     "<code>**attrs</code> аталған аргументтерді сөздікке жинайды. Кілттер реті — берілу реті.",
+     "<code>class</code> — Python сөзі, оны аргумент атауы етіп жазуға болмайды. Сондықтан <code>class_</code> деп жазады, ал астын сызуды <code>key.rstrip(\"_\")</code> алып тастайды.",
+     "Бөліктерді тізімге жинаңыз: алдымен <code>name</code>, содан кейін <code>key</code> немесе <code>f'{key}=\"{html.escape(str(value))}\"'</code>. Оларды <code>\" \".join(parts)</code> арқылы біріктіріңіз."
+    ]
+   },
+   "pipeline": {
+    "title": "Функциялар конвейері",
+    "text": "<code>pipeline(*funcs)</code> функциясын жазыңыз: ол мәнді барлық <code>funcs</code> арқылы кезекпен өткізетін функция қайтарады: біреуінің нәтижесі келесісінің кірісі болады. Функциялар болмаса, мән сол күйінде қайтарылады.",
+    "hints": [
+     "Функциялар — кәдімгі мәндер: оларды кортежге салып, циклмен аралауға болады.",
+     "Қайтарылатын функцияның ішінде: <code>for func in funcs: value = func(value)</code>, содан кейін <code>return value</code>."
+    ]
+   },
+   "natural_sort": {
+    "title": "Табиғи сұрыптау",
+    "text": "Кәдімгі сұрыптау <code>file10.txt</code> файлын <code>file2.txt</code> алдына қояды: жолдар таңба бойынша салыстырылады. <code>natural_key(name)</code> функциясын жазыңыз — <code>sorted</code> үшін кілт, онымен атау ішіндегі сандар сан ретінде, ал әріптер регистрге қарамай салыстырылады.",
+    "hints": [
+     "<code>sorted(items, key=функция)</code> элементтердің өзін емес, функция олар үшін қайтарған мәнді салыстырады.",
+     "<code>re.split(r\"(\\d+)\", \"file10.txt\")</code> <code>['file', '10', '.txt']</code> береді: үлгідегі жақшалар сандарды тізімде қалдырады.",
+     "Сандарды <code>int</code> түріне, қалғанын кіші әріпке айналдырыңыз. Тізімдер элемент бойынша салыстырылады, ал бір орындарда әрқашан сандар, басқаларында жолдар тұрады."
+    ]
+   },
+   "validator": {
+    "title": "Тексерістер құрастырушысы",
+    "text": "<code>make_validator(*rules)</code> функциясын жазыңыз. Әр ереже — <code>(check, message)</code> жұбы, мұнда бәрі дұрыс болса, <code>check(value)</code> <code>True</code> қайтарады. <code>make_validator</code> мәнді барлық ереже бойынша тексеріп, бұзылған ережелердің хабарламалар тізімін ретімен қайтаратын функция қайтарады. Тексерістің өзі ерекше жағдай шығарса, ереже бұзылған саналады.",
+    "hints": [
+     "Ішкі функция тұйықталудан <code>rules</code> көреді: <code>for check, message in rules:</code>.",
+     "Бірінші қатеде тоқтамаңыз: пайдаланушыға бәрін бірден көрген ыңғайлы.",
+     "<code>check(value)</code> шақыруын <code>try</code> / <code>except Exception</code> ішіне алыңыз: мысалы, бос жолдағы <code>v[0]</code> <code>IndexError</code> шығарады."
+    ]
    }
   },
   "code": [
@@ -2375,6 +2451,86 @@
    [
     "\"Время до start и после end не считается\"",
     "\"start алдындағы және end кейінгі уақыт саналмайды\""
+   ],
+   [
+    "\"Без цен сумма — 0\"",
+    "\"Баға болмаса, қосынды — 0\""
+   ],
+   [
+    "\"Всё, что передано без имени, — цены\"",
+    "\"Атаусыз берілгеннің бәрі — бағалар\""
+   ],
+   [
+    "\"Округляйте вниз: //\"",
+    "\"Төменге дөңгелектеңіз: //\""
+   ],
+   [
+    "\"Каждая функция помнит свою валюту\"",
+    "\"Әр функция өз валютасын есте сақтайды\""
+   ],
+   [
+    "\"make_price возвращает функцию\"",
+    "\"make_price функция қайтарады\""
+   ],
+   [
+    "\"Список по умолчанию создаётся один раз и общий для всех вызовов: используйте tags=None\"",
+    "\"Әдепкі тізім бір рет жасалады және барлық шақыруға ортақ: tags=None қолданыңыз\""
+   ],
+   [
+    "\"Остальные аргументы передаются как обычно\"",
+    "\"Қалған аргументтер әдеттегідей беріледі\""
+   ],
+   [
+    "\"Сделайте её через functools.partial\"",
+    "\"Оны functools.partial арқылы жасаңыз\""
+   ],
+   [
+    "\"У каждого счётчика своё число\"",
+    "\"Әр санауыштың өз саны бар\""
+   ],
+   [
+    "\"class_ превращается в class, порядок атрибутов сохраняется\"",
+    "\"class_ class болады, атрибуттар реті сақталады\""
+   ],
+   [
+    "\"True — атрибут без значения, False — без атрибута\"",
+    "\"True — мәнсіз атрибут, False — атрибутсыз\""
+   ],
+   [
+    "\"Текст экранируйте: html.escape\"",
+    "\"Мәтінді экрандаңыз: html.escape\""
+   ],
+   [
+    "\"Кавычки в значении атрибута тоже экранируются\"",
+    "\"Атрибут мәніндегі тырнақшалар да экрандалады\""
+   ],
+   [
+    "\"Функции применяются по порядку: результат одной — вход следующей\"",
+    "\"Функциялар ретімен қолданылады: біреуінің нәтижесі — келесісінің кірісі\""
+   ],
+   [
+    "\"Без функций значение возвращается как есть\"",
+    "\"Функциялар болмаса, мән сол күйінде қайтарылады\""
+   ],
+   [
+    "\"10 больше 2, если сравнивать числа, а не строки\"",
+    "\"Жолдарды емес, сандарды салыстырсаңыз, 10 саны 2-ден үлкен\""
+   ],
+   [
+    "\"Регистр букв не важен: lower()\"",
+    "\"Әріп регистрі маңызды емес: lower()\""
+   ],
+   [
+    "\"Проверяйте все правила, а не до первой ошибки\"",
+    "\"Бірінші қатеге дейін емес, барлық ережені тексеріңіз\""
+   ],
+   [
+    "\"v[0] у пустой строки бросает IndexError: такое правило нарушено\"",
+    "\"Бос жолдағы v[0] IndexError шығарады: мұндай ереже бұзылған\""
+   ],
+   [
+    "\"Исключение внутри проверки — тоже нарушение\"",
+    "\"Тексеріс ішіндегі ерекше жағдай да — бұзушылық\""
    ]
   ]
  },
@@ -3491,6 +3647,82 @@
      "Keep <code>current</code> — the moment up to which the day is already busy or handled. If a meeting starts later than <code>current</code>, there is a free gap between them.",
      "After a meeting <code>current = max(current, meeting end)</code>: a meeting inside another must not move the end back.",
      "Do not go past <code>end</code>: <code>min(meeting start, end)</code> cuts the gap, and after the loop add the rest of the day if there is any."
+    ]
+   },
+   "sum_prices": {
+    "title": "Any number of prices",
+    "text": "Write <code>total_price(*prices, discount=0)</code>: add up all the prices passed and apply the discount <code>discount</code> in percent. Round the result down to a whole number. The discount is passed only by name.",
+    "hints": [
+     "<code>*prices</code> collects all positional arguments into a tuple. The total is <code>sum(prices)</code>.",
+     "A parameter after <code>*prices</code> can be passed only by name: <code>total_price(1000, discount=10)</code>.",
+     "The discount and rounding down in whole numbers: <code>sum(prices) * (100 - discount) // 100</code>."
+    ]
+   },
+   "make_price": {
+    "title": "A function with memory",
+    "text": "Write <code>make_price(currency)</code>: it returns a new function. The new function takes an amount and returns the string <code>amount currency</code>, for example <code>4500 ₸</code>.",
+    "hints": [
+     "A function can be defined inside another function and returned: <code>return show</code> — without parentheses.",
+     "The inner function sees the outer <code>currency</code> and remembers it even after <code>make_price</code> has finished. That is a closure."
+    ]
+   },
+   "default_arg": {
+    "title": "Find the bug: a default list",
+    "text": "If no list is passed, <code>add_tag(tag, tags)</code> must return a new list with one tag. But for some reason the second call without a list already returns two tags. Fix the function.",
+    "hints": [
+     "A default value is computed once, when Python reads the <code>def</code>. All calls get the very same list.",
+     "The usual fix: <code>tags=None</code>, and inside <code>if tags is None: tags = []</code>."
+    ]
+   },
+   "shortcuts": {
+    "title": "Preset arguments: partial",
+    "text": "There is a function <code>response(body, status=200, content_type=\"text/html\")</code>. Use <code>functools.partial</code> to make two versions of it: <code>json_response</code> with <code>content_type=\"application/json\"</code> and <code>not_found</code> with <code>status=404</code>. They accept the other arguments as usual.",
+    "hints": [
+     "<code>partial(function, name=value)</code> returns a new function in which that argument is already set.",
+     "<code>json_response = partial(response, content_type=\"application/json\")</code>. <code>not_found</code> is made the same way."
+    ]
+   },
+   "make_counter": {
+    "title": "A closure counter",
+    "text": "Write <code>make_counter()</code>: it returns a function that returns the next number on every call: 1, 2, 3… Each counter created has its own count.",
+    "hints": [
+     "Keep the number in a variable of the outer function: <code>count = 0</code>.",
+     "The inner function can read <code>count</code>, but to change it you need to declare <code>nonlocal count</code>. Without it, <code>count += 1</code> gives <code>UnboundLocalError</code>."
+    ]
+   },
+   "html_tag": {
+    "title": "An HTML tag from arguments",
+    "text": "Write <code>html_tag(name, text, **attrs)</code>: return the tag <code>name</code> with the text <code>text</code> and the attributes from <code>attrs</code> in the order they were passed. Remove a trailing underscore from a name: <code>class_</code> becomes <code>class</code>. An attribute with the value <code>True</code> is written without a value; with <code>False</code> or <code>None</code> it is not written at all. Escape the text and attribute values with <code>html.escape</code>.",
+    "hints": [
+     "<code>**attrs</code> collects keyword arguments into a dictionary. The key order is the order they were passed in.",
+     "<code>class</code> is a Python keyword and cannot be an argument name. So people write <code>class_</code>, and <code>key.rstrip(\"_\")</code> removes the underscore.",
+     "Collect the parts in a list: first <code>name</code>, then <code>key</code> or <code>f'{key}=\"{html.escape(str(value))}\"'</code>. Join them with <code>\" \".join(parts)</code>."
+    ]
+   },
+   "pipeline": {
+    "title": "A pipeline of functions",
+    "text": "Write <code>pipeline(*funcs)</code>: it returns a function that passes a value through all <code>funcs</code> in turn: the result of one becomes the input of the next. Without functions the value is returned as it is.",
+    "hints": [
+     "Functions are ordinary values: they can be put in a tuple and looped over.",
+     "Inside the returned function: <code>for func in funcs: value = func(value)</code>, then <code>return value</code>."
+    ]
+   },
+   "natural_sort": {
+    "title": "Natural sorting",
+    "text": "Ordinary sorting puts <code>file10.txt</code> before <code>file2.txt</code>: strings are compared character by character. Write <code>natural_key(name)</code> — a key for <code>sorted</code> with which numbers inside a name are compared as numbers, and letters without regard to case.",
+    "hints": [
+     "<code>sorted(items, key=function)</code> compares not the items themselves but what the function returns for them.",
+     "<code>re.split(r\"(\\d+)\", \"file10.txt\")</code> gives <code>['file', '10', '.txt']</code>: the parentheses in the pattern keep the numbers in the list.",
+     "Turn the numbers into <code>int</code>, the rest into lowercase. Lists are compared item by item, and the same positions will always hold numbers, the others strings."
+    ]
+   },
+   "validator": {
+    "title": "A check builder",
+    "text": "Write <code>make_validator(*rules)</code>. Each rule is a pair <code>(check, message)</code>, where <code>check(value)</code> returns <code>True</code> if all is well. <code>make_validator</code> returns a function that checks a value against all the rules and returns the list of messages of the broken rules in order. If a check itself raised an exception, the rule counts as broken.",
+    "hints": [
+     "The inner function sees <code>rules</code> from the closure: <code>for check, message in rules:</code>.",
+     "Do not stop at the first error: it is more convenient for the user to see them all at once.",
+     "Wrap the call <code>check(value)</code> in <code>try</code> / <code>except Exception</code>: for example, <code>v[0]</code> of an empty string raises <code>IndexError</code>."
     ]
    }
   },
@@ -4786,6 +5018,86 @@
    [
     "\"Время до start и после end не считается\"",
     "\"Time before start and after end does not count\""
+   ],
+   [
+    "\"Без цен сумма — 0\"",
+    "\"With no prices the total is 0\""
+   ],
+   [
+    "\"Всё, что передано без имени, — цены\"",
+    "\"Everything passed without a name is a price\""
+   ],
+   [
+    "\"Округляйте вниз: //\"",
+    "\"Round down: //\""
+   ],
+   [
+    "\"Каждая функция помнит свою валюту\"",
+    "\"Each function remembers its own currency\""
+   ],
+   [
+    "\"make_price возвращает функцию\"",
+    "\"make_price returns a function\""
+   ],
+   [
+    "\"Список по умолчанию создаётся один раз и общий для всех вызовов: используйте tags=None\"",
+    "\"The default list is created once and shared by all calls: use tags=None\""
+   ],
+   [
+    "\"Остальные аргументы передаются как обычно\"",
+    "\"The other arguments are passed as usual\""
+   ],
+   [
+    "\"Сделайте её через functools.partial\"",
+    "\"Make it with functools.partial\""
+   ],
+   [
+    "\"У каждого счётчика своё число\"",
+    "\"Each counter has its own number\""
+   ],
+   [
+    "\"class_ превращается в class, порядок атрибутов сохраняется\"",
+    "\"class_ becomes class, the order of attributes is kept\""
+   ],
+   [
+    "\"True — атрибут без значения, False — без атрибута\"",
+    "\"True gives an attribute without a value, False gives no attribute\""
+   ],
+   [
+    "\"Текст экранируйте: html.escape\"",
+    "\"Escape the text: html.escape\""
+   ],
+   [
+    "\"Кавычки в значении атрибута тоже экранируются\"",
+    "\"Quotes in an attribute value are escaped too\""
+   ],
+   [
+    "\"Функции применяются по порядку: результат одной — вход следующей\"",
+    "\"The functions are applied in order: the result of one is the input of the next\""
+   ],
+   [
+    "\"Без функций значение возвращается как есть\"",
+    "\"Without functions the value is returned as it is\""
+   ],
+   [
+    "\"10 больше 2, если сравнивать числа, а не строки\"",
+    "\"10 is greater than 2 if you compare numbers, not strings\""
+   ],
+   [
+    "\"Регистр букв не важен: lower()\"",
+    "\"Letter case does not matter: lower()\""
+   ],
+   [
+    "\"Проверяйте все правила, а не до первой ошибки\"",
+    "\"Check all the rules, not just until the first error\""
+   ],
+   [
+    "\"v[0] у пустой строки бросает IndexError: такое правило нарушено\"",
+    "\"v[0] of an empty string raises IndexError: such a rule is broken\""
+   ],
+   [
+    "\"Исключение внутри проверки — тоже нарушение\"",
+    "\"An exception inside a check is a violation too\""
    ]
   ]
  }

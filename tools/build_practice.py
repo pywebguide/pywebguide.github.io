@@ -153,6 +153,14 @@ SECTIONS = [
                  "en": "Age, “5 minutes ago”, time zones and working days: the datetime module in tasks that almost every site has."},
         "tasks": ["is_weekend", "human_date", "duration", "age", "time_ago", "to_local", "month_end", "add_workdays", "free_slots"],
     },
+    {
+        "id": "functions",
+        "title": {"ru": "Функции: аргументы и замыкания", "kk": "Функциялар: аргументтер мен тұйықталулар", "en": "Functions: arguments and closures"},
+        "lead": {"ru": "*args и **kwargs, функции, которые возвращают функции, и одна классическая ловушка со значением по умолчанию.",
+                 "kk": "*args пен **kwargs, функция қайтаратын функциялар және әдепкі мәнмен байланысты бір классикалық тұзақ.",
+                 "en": "*args and **kwargs, functions that return functions, and one classic trap with a default value."},
+        "tasks": ["sum_prices", "make_price", "default_arg", "shortcuts", "make_counter", "html_tag", "pipeline", "natural_sort", "validator"],
+    },
 ]
 
 TASKS = {
@@ -2334,6 +2342,156 @@ TASKS = {
                  "case('free_slots([(\"08:00\", \"09:30\"), (\"17:00\", \"19:00\")])', [(\"09:30\", \"17:00\")], \"Время до start и после end не считается\")\n"
                  "case('free_slots([])', [(\"09:00\", \"18:00\")])\n"
                  "case('free_slots([(\"09:00\", \"18:00\")])', [])",
+    },
+    "sum_prices": {
+        "level": "easy",
+        "title": {"ru": "Сколько угодно цен"},
+        "text": {"ru": "Напишите <code>total_price(*prices, discount=0)</code>: сложите все переданные цены и примените скидку <code>discount</code> в процентах. Результат округлите вниз до целого. Скидку передают только по имени."},
+        "starter": "def total_price(*prices, discount=0):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>*prices</code> собирает все позиционные аргументы в кортеж. Сумма — <code>sum(prices)</code>.",
+            "Параметр после <code>*prices</code> можно передать только по имени: <code>total_price(1000, discount=10)</code>.",
+            "Скидка и округление вниз в целых числах: <code>sum(prices) * (100 - discount) // 100</code>.",
+        ]},
+        "solution": "def total_price(*prices, discount=0):\n    return sum(prices) * (100 - discount) // 100",
+        "tests": "case('total_price(1000, 2500)', 3500)\n"
+                 "case('total_price()', 0, \"Без цен сумма — 0\")\n"
+                 "case('total_price(1000, 1000, discount=10)', 1800)\n"
+                 "case('total_price(1000, 10)', 1010, \"Всё, что передано без имени, — цены\")\n"
+                 "case('total_price(999, discount=50)', 499, \"Округляйте вниз: //\")",
+    },
+    "make_price": {
+        "level": "easy",
+        "title": {"ru": "Функция с памятью"},
+        "text": {"ru": "Напишите <code>make_price(currency)</code>: она возвращает новую функцию. Новая функция принимает сумму и возвращает строку <code>сумма валюта</code>, например <code>4500 ₸</code>."},
+        "starter": "def make_price(currency):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Функцию можно объявить внутри другой функции и вернуть: <code>return show</code> — без скобок.",
+            "Внутренняя функция видит <code>currency</code> внешней и помнит её даже после того, как <code>make_price</code> закончила работу. Это и есть замыкание.",
+        ]},
+        "solution": "def make_price(currency):\n    def show(amount):\n        return f\"{amount} {currency}\"\n    return show",
+        "tests": "tenge = make_price(\"₸\")\n"
+                 "usd = make_price(\"$\")\n"
+                 "case('tenge(4500)', \"4500 ₸\")\n"
+                 "case('usd(10)', \"10 $\")\n"
+                 "case('tenge(1)', \"1 ₸\", \"Каждая функция помнит свою валюту\")\n"
+                 "case('callable(make_price(\"€\"))', True, \"make_price возвращает функцию\")",
+    },
+    "default_arg": {
+        "level": "easy",
+        "title": {"ru": "Найдите ошибку: список по умолчанию"},
+        "text": {"ru": "Если список не передали, <code>add_tag(tag, tags)</code> должна вернуть новый список с одним тегом. Но второй вызов без списка почему-то возвращает уже два тега. Исправьте функцию."},
+        "starter": "def add_tag(tag, tags=[]):\n    tags.append(tag)\n    return tags",
+        "hints": {"ru": [
+            "Значение по умолчанию вычисляется один раз, когда Python читает <code>def</code>. Все вызовы получают один и тот же список.",
+            "Обычное решение: <code>tags=None</code>, а внутри <code>if tags is None: tags = []</code>.",
+        ]},
+        "solution": "def add_tag(tag, tags=None):\n    if tags is None:\n        tags = []\n    tags.append(tag)\n    return tags",
+        "tests": "case('add_tag(\"python\")', [\"python\"])\n"
+                 "case('add_tag(\"web\")', [\"web\"], \"Список по умолчанию создаётся один раз и общий для всех вызовов: используйте tags=None\")\n"
+                 "case('add_tag(\"css\", [\"html\"])', [\"html\", \"css\"])",
+    },
+    "shortcuts": {
+        "level": "easy",
+        "title": {"ru": "Готовые настройки: partial"},
+        "text": {"ru": "Есть функция <code>response(body, status=200, content_type=\"text/html\")</code>. Сделайте через <code>functools.partial</code> две её версии: <code>json_response</code> с <code>content_type=\"application/json\"</code> и <code>not_found</code> со <code>status=404</code>. Остальные аргументы они принимают как обычно."},
+        "starter": "from functools import partial\n\n\ndef response(body, status=200, content_type=\"text/html\"):\n    return body, status, content_type\n\n\n# json_response = ...\n# not_found = ...",
+        "hints": {"ru": [
+            "<code>partial(функция, имя=значение)</code> возвращает новую функцию, в которой этот аргумент уже задан.",
+            "<code>json_response = partial(response, content_type=\"application/json\")</code>. Так же делается <code>not_found</code>.",
+        ]},
+        "solution": "from functools import partial\n\n\ndef response(body, status=200, content_type=\"text/html\"):\n    return body, status, content_type\n\n\njson_response = partial(response, content_type=\"application/json\")\nnot_found = partial(response, status=404)",
+        "tests": "case('json_response(\"{}\")', (\"{}\", 200, \"application/json\"))\n"
+                 "case('json_response(\"[]\", status=201)', (\"[]\", 201, \"application/json\"), \"Остальные аргументы передаются как обычно\")\n"
+                 "case('not_found(\"missing\")', (\"missing\", 404, \"text/html\"))\n"
+                 "case('type(json_response).__name__', \"partial\", \"Сделайте её через functools.partial\")",
+    },
+    "make_counter": {
+        "level": "medium",
+        "title": {"ru": "Счётчик-замыкание"},
+        "text": {"ru": "Напишите <code>make_counter()</code>: она возвращает функцию, которая при каждом вызове возвращает следующее число: 1, 2, 3… У каждого созданного счётчика свой отсчёт."},
+        "starter": "def make_counter():\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Число храните в переменной внешней функции: <code>count = 0</code>.",
+            "Внутренняя функция может читать <code>count</code>, но чтобы изменить его, нужно объявить <code>nonlocal count</code>. Без этого <code>count += 1</code> даст <code>UnboundLocalError</code>.",
+        ]},
+        "solution": "def make_counter():\n    count = 0\n    def next_value():\n        nonlocal count\n        count += 1\n        return count\n    return next_value",
+        "tests": "a = make_counter()\n"
+                 "b = make_counter()\n"
+                 "case('[a(), a(), a()]', [1, 2, 3])\n"
+                 "case('b()', 1, \"У каждого счётчика своё число\")\n"
+                 "case('a()', 4)",
+    },
+    "html_tag": {
+        "level": "medium",
+        "title": {"ru": "HTML-тег из аргументов"},
+        "text": {"ru": "Напишите <code>html_tag(name, text, **attrs)</code>: верните тег <code>name</code> с текстом <code>text</code> и атрибутами из <code>attrs</code> в том порядке, в каком их передали. Подчёркивание в конце имени убирайте: <code>class_</code> становится <code>class</code>. Атрибут со значением <code>True</code> пишется без значения, с <code>False</code> или <code>None</code> — не пишется вовсе. Текст и значения атрибутов экранируйте через <code>html.escape</code>."},
+        "starter": "import html\n\ndef html_tag(name, text, **attrs):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>**attrs</code> собирает именованные аргументы в словарь. Порядок ключей — порядок передачи.",
+            "<code>class</code> — слово Python, его нельзя написать как имя аргумента. Поэтому пишут <code>class_</code>, а убирает подчёркивание <code>key.rstrip(\"_\")</code>.",
+            "Соберите части в список: сначала <code>name</code>, затем <code>key</code> или <code>f'{key}=\"{html.escape(str(value))}\"'</code>. Соедините их через <code>\" \".join(parts)</code>.",
+        ]},
+        "solution": "import html\n\ndef html_tag(name, text, **attrs):\n    parts = [name]\n    for key, value in attrs.items():\n        key = key.rstrip(\"_\")\n        if value is True:\n            parts.append(key)\n        elif value is not False and value is not None:\n            parts.append(f'{key}=\"{html.escape(str(value))}\"')\n    opening = \" \".join(parts)\n    return f\"<{opening}>{html.escape(text)}</{name}>\"",
+        "tests": "case('html_tag(\"p\", \"Hi\")', \"<p>Hi</p>\")\n"
+                 "case('html_tag(\"a\", \"Home\", href=\"/\")', '<a href=\"/\">Home</a>')\n"
+                 "case('html_tag(\"div\", \"x\", class_=\"card\", id=\"main\")', '<div class=\"card\" id=\"main\">x</div>', \"class_ превращается в class, порядок атрибутов сохраняется\")\n"
+                 "case('html_tag(\"button\", \"OK\", disabled=True, hidden=False)', \"<button disabled>OK</button>\", \"True — атрибут без значения, False — без атрибута\")\n"
+                 "case('html_tag(\"b\", \"<script>\")', \"<b>&lt;script&gt;</b>\", \"Текст экранируйте: html.escape\")\n"
+                 "case('html_tag(\"a\", \"x\", title=\\'\"5\"\\')', '<a title=\"&quot;5&quot;\">x</a>', \"Кавычки в значении атрибута тоже экранируются\")",
+    },
+    "pipeline": {
+        "level": "medium",
+        "title": {"ru": "Конвейер функций"},
+        "text": {"ru": "Напишите <code>pipeline(*funcs)</code>: она возвращает функцию, которая пропускает значение через все <code>funcs</code> по очереди: результат одной становится входом следующей. Без функций значение возвращается как есть."},
+        "starter": "def pipeline(*funcs):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Функции — обычные значения: их можно положить в кортеж и перебрать циклом.",
+            "Внутри возвращаемой функции: <code>for func in funcs: value = func(value)</code>, затем <code>return value</code>.",
+        ]},
+        "solution": "def pipeline(*funcs):\n    def run(value):\n        for func in funcs:\n            value = func(value)\n        return value\n    return run",
+        "tests": "clean = pipeline(str.strip, str.lower)\n"
+                 "case('clean(\"  Hello World \")', \"hello world\")\n"
+                 "case('pipeline(str.strip, str.title, len)(\"  ali bek \")', 7, \"Функции применяются по порядку: результат одной — вход следующей\")\n"
+                 "case('pipeline()(\"same\")', \"same\", \"Без функций значение возвращается как есть\")",
+    },
+    "natural_sort": {
+        "level": "medium",
+        "title": {"ru": "Естественная сортировка"},
+        "text": {"ru": "Обычная сортировка ставит <code>file10.txt</code> раньше <code>file2.txt</code>: строки сравниваются посимвольно. Напишите <code>natural_key(name)</code> — ключ для <code>sorted</code>, с которым числа внутри имени сравниваются как числа, а буквы — без учёта регистра."},
+        "starter": "import re\n\ndef natural_key(name):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>sorted(items, key=функция)</code> сравнивает не сами элементы, а то, что функция для них вернёт.",
+            "<code>re.split(r\"(\\d+)\", \"file10.txt\")</code> даёт <code>['file', '10', '.txt']</code>: скобки в шаблоне оставляют числа в списке.",
+            "Числа превратите в <code>int</code>, остальное — в нижний регистр. Списки сравниваются поэлементно, и на одних местах всегда окажутся числа, на других — строки.",
+        ]},
+        "solution": "import re\n\ndef natural_key(name):\n    return [int(part) if part.isdigit() else part.lower() for part in re.split(r\"(\\d+)\", name)]",
+        "tests": "FILES = [\"file10.txt\", \"file2.txt\", \"File1.txt\", \"file1b.txt\"]\n"
+                 "case('sorted(FILES, key=natural_key)', [\"File1.txt\", \"file1b.txt\", \"file2.txt\", \"file10.txt\"], \"10 больше 2, если сравнивать числа, а не строки\")\n"
+                 "case('sorted([\"v1.10\", \"v1.9\", \"v1.2\"], key=natural_key)', [\"v1.2\", \"v1.9\", \"v1.10\"])\n"
+                 "case('sorted([\"b2\", \"A10\", \"a2\"], key=natural_key)', [\"a2\", \"A10\", \"b2\"], \"Регистр букв не важен: lower()\")",
+    },
+    "validator": {
+        "level": "hard",
+        "title": {"ru": "Конструктор проверок"},
+        "text": {"ru": "Напишите <code>make_validator(*rules)</code>. Каждое правило — пара <code>(check, message)</code>, где <code>check(value)</code> возвращает <code>True</code>, если всё хорошо. <code>make_validator</code> возвращает функцию, которая проверяет значение по всем правилам и возвращает список сообщений нарушенных правил по порядку. Если проверка сама бросила исключение, правило считается нарушенным."},
+        "starter": "def make_validator(*rules):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Внутренняя функция видит <code>rules</code> из замыкания: <code>for check, message in rules:</code>.",
+            "Не останавливайтесь на первой ошибке: пользователю удобнее увидеть все сразу.",
+            "Вызов <code>check(value)</code> оберните в <code>try</code> / <code>except Exception</code>: например, <code>v[0]</code> у пустой строки бросает <code>IndexError</code>.",
+        ]},
+        "solution": "def make_validator(*rules):\n    def validate(value):\n        errors = []\n        for check, message in rules:\n            try:\n                ok = check(value)\n            except Exception:\n                ok = False\n            if not ok:\n                errors.append(message)\n        return errors\n    return validate",
+        "tests": "username = make_validator(\n"
+                 "    (lambda v: len(v) >= 3, \"too short\"),\n"
+                 "    (lambda v: v.isalnum(), \"letters and digits only\"),\n"
+                 "    (lambda v: not v[0].isdigit(), \"must not start with a digit\"),\n"
+                 ")\n"
+                 "case('username(\"ali\")', [])\n"
+                 "case('username(\"a!\")', [\"too short\", \"letters and digits only\"], \"Проверяйте все правила, а не до первой ошибки\")\n"
+                 "case('username(\"7up\")', [\"must not start with a digit\"])\n"
+                 "case('username(\"\")', [\"too short\", \"letters and digits only\", \"must not start with a digit\"], \"v[0] у пустой строки бросает IndexError: такое правило нарушено\")\n"
+                 "case('username(None)', [\"too short\", \"letters and digits only\", \"must not start with a digit\"], \"Исключение внутри проверки — тоже нарушение\")",
     },
 }
 
