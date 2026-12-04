@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Python exercises with auto-checking: 139 tasks — PyWeb Guide</title>
-  <meta name="description" content="139 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
+  <title>Python exercises with auto-checking: 148 tasks — PyWeb Guide</title>
+  <meta name="description" content="148 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <link rel="canonical" href="https://pywebguide.github.io/en/practice.html">
   <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/practice.html">
@@ -16,8 +16,8 @@
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:locale:alternate" content="kk_KZ">
   <meta property="og:site_name" content="PyWeb Guide">
-  <meta property="og:title" content="Python exercises with auto-checking: 139 tasks">
-  <meta property="og:description" content="139 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
+  <meta property="og:title" content="Python exercises with auto-checking: 148 tasks">
+  <meta property="og:description" content="148 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.">
   <meta property="og:url" content="https://pywebguide.github.io/en/practice.html">
   <meta property="og:image" content="https://pywebguide.github.io/assets/og/en/practice.png">
   <meta property="og:image:type" content="image/png">
@@ -59,7 +59,7 @@
      "@type": "LearningResource",
      "@id": "https://pywebguide.github.io/en/practice.html#resource",
      "name": "Exercises with automatic checking",
-     "description": "139 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.",
+     "description": "148 beginner exercises on Python, HTTP, SQL, forms, Flask and web data: solve them right in the browser and see at once whether the tests pass.",
      "url": "https://pywebguide.github.io/en/practice.html",
      "inLanguage": "en",
      "educationalLevel": "Beginner",
@@ -191,7 +191,7 @@
 <p>The first check loads Python: about 5 MB, which takes a few seconds.</p>
 </div>
 <div class="progress-box reveal">
-<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="139">139</span> exercises solved</p>
+<p class="progress-label" role="status"><span data-tasks-count>0</span> of <span data-tasks-total="148">148</span> exercises solved</p>
 <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-tasks-fill></div></div>
 </div>
 </div>
@@ -214,6 +214,7 @@
 <a href="#sql2">SQL: relations and reports (9)</a>
 <a href="#dates">Dates and time (9)</a>
 <a href="#functions">Functions: arguments and closures (9)</a>
+<a href="#jsondata">JSON and API data (9)</a>
 </nav></div>
 <section class="section task-section" id="basics" aria-labelledby="basics-title">
 <div class="container">
@@ -4926,6 +4927,305 @@ case('username("a!")', ["too short", "letters and digits only"], "Check all the 
 case('username("7up")', ["must not start with a digit"])
 case('username("")', ["too short", "letters and digits only", "must not start with a digit"], "v[0] of an empty string raises IndexError: such a rule is broken")
 case('username(None)', ["too short", "letters and digits only", "must not start with a digit"], "An exception inside a check is a violation too")</template>
+</article>
+</div>
+</section>
+<section class="section task-section" id="jsondata" aria-labelledby="jsondata-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="jsondata-title">JSON and API data</h2>
+<p>An API response rarely arrives in the shape you need: fields are picked, keys renamed, nesting unfolded and types checked.</p>
+</div>
+<article class="task reveal" data-task="pick" data-level="easy">
+<div class="task-head"><h3>140. Only the allowed fields</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Before sending a record to the client, only the allowed fields are taken so that, for example, a password hash does not leak out. Write <code>pick(data, fields)</code>: return a new dictionary with only the keys from the list <code>fields</code>, in the order of that list. Keys that are not in <code>data</code> must not be in the answer.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 140. Only the allowed fields">def pick(data, fields):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> A dictionary comprehension: <code>{field: data[field] for field in fields}</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> A condition at the end cuts off the missing keys: <code>if field in data</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def pick(data, fields):
+    return {field: data[field] for field in fields if field in data}</code></pre></details>
+<template data-kind="tests">USER = {"id": 1, "name": "Ali", "password_hash": "x9f3"}
+case('pick(USER, ["id", "name"])', {"id": 1, "name": "Ali"})
+case('pick(USER, ["id", "email"])', {"id": 1}, "There is no email key in the data — so there is none in the answer")
+case('list(pick(USER, ["name", "id"]))', ["name", "id"], "The key order is as in fields")
+case('pick({}, ["id"])', {})</template>
+</article>
+<article class="task reveal" data-task="safe_loads" data-level="easy">
+<div class="task-head"><h3>141. JSON with a clear error</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p>Write <code>safe_loads(text)</code>: if the string is valid JSON, return the pair <code>(data, None)</code>. If not, return the pair <code>(None, message)</code>, where the message looks like this: <code>line 1, column 8: error text</code>.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Solution: 141. JSON with a clear error">import json
+
+def safe_loads(text):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> A parsing error is caught by <code>except json.JSONDecodeError as error:</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> This error has the attributes <code>error.lineno</code>, <code>error.colno</code> and <code>error.msg</code>: the line, the column and the text.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import json
+
+def safe_loads(text):
+    try:
+        return json.loads(text), None
+    except json.JSONDecodeError as error:
+        return None, f"line {error.lineno}, column {error.colno}: {error.msg}"</code></pre></details>
+<template data-kind="tests">GOOD = '{"a": 1}'
+COMMA = '{"a": 1,}'
+MULTI = '{\n  "a": tru\n}'
+case('safe_loads(GOOD)', ({"a": 1}, None))
+case('safe_loads(COMMA)', (None, "line 1, column 8: Illegal trailing comma before end of object"), "The format: line row, column column: error.msg")
+case('safe_loads(MULTI)', (None, "line 2, column 8: Expecting value"), "Take the line number from error.lineno")
+case('safe_loads("")', (None, "line 1, column 1: Expecting value"))</template>
+</article>
+<article class="task reveal" data-task="to_json" data-level="easy">
+<div class="task-head"><h3>142. Dates and sets in JSON</h3><span class="level level-easy"><span class="visually-hidden">Level: </span>Easy</span></div>
+<p><code>json.dumps</code> cannot save dates and sets. Write <code>to_json(data)</code>: turn a date or a date with time into the string <code>isoformat()</code>, a set into a sorted list, and raise <code>TypeError</code> for other unknown types. Leave non-Latin letters as they are.</p>
+<textarea class="editor-area" rows="8" spellcheck="false" aria-label="Solution: 142. Dates and sets in JSON">import json
+from datetime import date, datetime
+
+def to_json(data):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>json.dumps(data, default=function)</code> calls the function for every value it cannot save by itself and saves what the function returned.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>datetime</code> is a subclass of <code>date</code>, so the check <code>isinstance(value, date)</code> is enough for both types.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> <code>ensure_ascii=False</code> gives letters without <code>\u</code> codes.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import json
+from datetime import date, datetime
+
+
+def convert(value):
+    if isinstance(value, date):
+        return value.isoformat()
+    if isinstance(value, set):
+        return sorted(value)
+    raise TypeError(f"cannot convert {type(value).__name__}")
+
+
+def to_json(data):
+    return json.dumps(data, default=convert, ensure_ascii=False)</code></pre></details>
+<template data-kind="tests">def raises(fn):
+    try:
+        fn()
+    except Exception as error:
+        return type(error).__name__
+    return "no error"
+case('to_json({"day": date(2026, 12, 4)})', '{"day": "2026-12-04"}')
+case('to_json([datetime(2026, 12, 4, 9, 30)])', '["2026-12-04T09:30:00"]', "datetime has isoformat() too")
+case('to_json({"tags": {"web", "api"}})', '{"tags": ["api", "web"]}', "A set becomes a sorted list")
+case('to_json({"name": "café"})', '{"name": "café"}', "ensure_ascii=False")
+case('raises(lambda: to_json({"x": object()}))', "TypeError", "An unknown type: raise TypeError")</template>
+</article>
+<article class="task reveal" data-task="flatten_keys" data-level="medium">
+<div class="task-head"><h3>143. Nested keys in one line</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>For a table or a CSV, a nested dictionary is unfolded into a flat one. Write <code>flatten_keys(data)</code>: join the keys of nested dictionaries with a dot: <code>{"user": {"name": "Ali"}}</code> → <code>{"user.name": "Ali"}</code>. Leave lists and other values as they are.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 143. Nested keys in one line">def flatten_keys(data, prefix=""):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> If a value is a dictionary (<code>isinstance(value, dict)</code>), the function can unfold it by calling itself with the prefix <code>prefix + key + "."</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>result.update(...)</code> adds the result of the nested call to the common dictionary.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def flatten_keys(data, prefix=""):
+    result = {}
+    for key, value in data.items():
+        if isinstance(value, dict):
+            result.update(flatten_keys(value, prefix + key + "."))
+        else:
+            result[prefix + key] = value
+    return result</code></pre></details>
+<template data-kind="tests">D = {"user": {"name": "Ali", "address": {"city": "Almaty"}}, "active": True}
+case('flatten_keys(D)', {"user.name": "Ali", "user.address.city": "Almaty", "active": True})
+case('flatten_keys({"tags": ["a", "b"]})', {"tags": ["a", "b"]}, "Lists are not unfolded")
+case('flatten_keys({})', {})</template>
+</article>
+<article class="task reveal" data-task="unflatten" data-level="medium">
+<div class="task-head"><h3>144. Flat keys back into nested ones</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>An HTML form sends flat field names like <code>address.city</code>. Write <code>unflatten(flat)</code>: build a nested dictionary from them: <code>{"user.name": "Ali"}</code> → <code>{"user": {"name": "Ali"}}</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 144. Flat keys back into nested ones">def unflatten(flat):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Split the key: <code>*parents, last = key.split(".")</code> — all parts except the last one, and the last one.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Go down through the dictionaries, creating the missing ones: <code>node = node.setdefault(part, {})</code>. At the end <code>node[last] = value</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def unflatten(flat):
+    result = {}
+    for key, value in flat.items():
+        *parents, last = key.split(".")
+        node = result
+        for part in parents:
+            node = node.setdefault(part, {})
+        node[last] = value
+    return result</code></pre></details>
+<template data-kind="tests">case('unflatten({"user.name": "Ali", "user.age": 19, "active": True})', {"user": {"name": "Ali", "age": 19}, "active": True})
+case('unflatten({"a.b.c": 1, "a.b.d": 2, "a.e": 3})', {"a": {"b": {"c": 1, "d": 2}, "e": 3}}, "Keys with a common start go into one nested dictionary: setdefault")
+case('unflatten({})', {})</template>
+</article>
+<article class="task reveal" data-task="snake_keys" data-level="medium">
+<div class="task-head"><h3>145. Python-style keys at every level</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>A JavaScript API sends keys like <code>userName</code>. The function <code>to_snake</code> for one key already exists. Write <code>snake_keys(data)</code>: rename the keys of all dictionaries at any depth, including dictionaries inside lists. Do not change the values.</p>
+<textarea class="editor-area" rows="12" spellcheck="false" aria-label="Solution: 145. Python-style keys at every level">import re
+
+
+def to_snake(name):
+    return re.sub(r"(?&lt;!^)([A-Z])", r"_\1", name).lower()
+
+
+def snake_keys(data):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Three cases: a dictionary, a list and everything else. Everything else is returned as it is.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> A dictionary: <code>{to_snake(key): snake_keys(value) for key, value in data.items()}</code> — the same call handles the values.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> A list: <code>[snake_keys(item) for item in data]</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>import re
+
+
+def to_snake(name):
+    return re.sub(r"(?&lt;!^)([A-Z])", r"_\1", name).lower()
+
+
+def snake_keys(data):
+    if isinstance(data, dict):
+        return {to_snake(key): snake_keys(value) for key, value in data.items()}
+    if isinstance(data, list):
+        return [snake_keys(item) for item in data]
+    return data</code></pre></details>
+<template data-kind="tests">case('snake_keys({"userName": "Ali", "lastLogin": {"ipAddress": "1.2.3.4"}})', {"user_name": "Ali", "last_login": {"ip_address": "1.2.3.4"}})
+case('snake_keys({"orderItems": [{"itemId": 1}, {"itemId": 2}]})', {"order_items": [{"item_id": 1}, {"item_id": 2}]}, "Dictionaries inside lists are renamed too")
+case('snake_keys({"title": "helloWorld"})', {"title": "helloWorld"}, "Only keys change, values do not")
+case('snake_keys([1, "a"])', [1, "a"])</template>
+</article>
+<article class="task reveal" data-task="check_schema" data-level="medium">
+<div class="task-head"><h3>146. Checking field types</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>A schema is a “field → type” dictionary, for example <code>{"name": str, "age": int}</code>. Write <code>check_schema(data, schema)</code>: return a list of errors in the order of the schema fields: <code>name: missing</code> if a field is missing, and <code>age: expected int</code> if the type does not match exactly. Extra fields do no harm.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 146. Checking field types">def check_schema(data, schema):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>expected.__name__</code> gives the name of a type: for <code>int</code> it is <code>"int"</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> <code>isinstance(True, int)</code> is true: <code>bool</code> is a subclass of <code>int</code>. So that <code>True</code> does not pass as an age, compare exactly: <code>type(value) is expected</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def check_schema(data, schema):
+    errors = []
+    for field, expected in schema.items():
+        if field not in data:
+            errors.append(f"{field}: missing")
+        elif type(data[field]) is not expected:
+            errors.append(f"{field}: expected {expected.__name__}")
+    return errors</code></pre></details>
+<template data-kind="tests">S = {"name": str, "age": int, "tags": list}
+case('check_schema({"name": "Ali", "age": 19, "tags": []}, S)', [])
+case('check_schema({"name": "Ali", "age": "19"}, S)', ["age: expected int", "tags: missing"])
+case('check_schema({"name": "Ali", "age": True, "tags": []}, S)', ["age: expected int"], "True is not an age, even though isinstance(True, int) is true")
+case('check_schema({}, S)', ["name: missing", "age: missing", "tags: missing"], "Errors go in the order of the schema fields")
+case('check_schema({"name": "A", "age": 1, "tags": [], "x": 0}, S)', [], "Extra fields do no harm")</template>
+</article>
+<article class="task reveal" data-task="diff_keys" data-level="medium">
+<div class="task-head"><h3>147. What changed</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>For a change log, a record is compared before and after. Write <code>diff_keys(old, new)</code>: return a dictionary with three sorted lists of keys: <code>added</code> — only in <code>new</code>, <code>removed</code> — only in <code>old</code>, <code>changed</code> — in both, but with different values.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 147. What changed">def diff_keys(old, new):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Dictionary keys behave like a set: <code>new.keys() - old.keys()</code> are the keys that were not there.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> The common keys are <code>old.keys() &amp; new.keys()</code>. Keep those where <code>old[key] != new[key]</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Sort each list: <code>sorted(...)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def diff_keys(old, new):
+    common = old.keys() &amp; new.keys()
+    return {
+        "added": sorted(new.keys() - old.keys()),
+        "removed": sorted(old.keys() - new.keys()),
+        "changed": sorted(key for key in common if old[key] != new[key]),
+    }</code></pre></details>
+<template data-kind="tests">case('diff_keys({"a": 1, "b": 2, "c": 3}, {"b": 2, "c": 4, "d": 5})', {"added": ["d"], "removed": ["a"], "changed": ["c"]})
+case('diff_keys({"x": 1}, {"x": 1})', {"added": [], "removed": [], "changed": []}, "Nothing changed — three empty lists")
+case('diff_keys({"p": {"y": 1}}, {"p": {"y": 2}})', {"added": [], "removed": [], "changed": ["p"]}, "Nested dictionaries are compared as a whole")
+case('diff_keys({}, {"b": 1, "a": 2})', {"added": ["a", "b"], "removed": [], "changed": []}, "The lists are sorted")</template>
+</article>
+<article class="task reveal" data-task="merge_patch" data-level="hard">
+<div class="task-head"><h3>148. A partial update: PATCH</h3><span class="level level-hard"><span class="visually-hidden">Level: </span>Hard</span></div>
+<p>A <code>PATCH</code> request sends only the changes. Write <code>merge_patch(target, patch)</code> following the JSON Merge Patch rules: a key with the value <code>None</code> is removed, a nested dictionary is merged with the current one recursively, and any other value (a list too) replaces the current one entirely. If <code>patch</code> is not a dictionary, it replaces <code>target</code>. Return a new dictionary and do not change the original.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 148. A partial update: PATCH">def merge_patch(target, patch):
+    # your code
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
+<ol class="hint-list" aria-label="Hints" aria-live="polite">
+<li hidden tabindex="-1"><strong>Hint 1.</strong> If <code>patch</code> is not a dictionary, the answer is <code>patch</code> itself. If <code>target</code> is not a dictionary, start from an empty one.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Make a copy <code>result = dict(target)</code> and go through <code>patch.items()</code>: <code>None</code> means <code>result.pop(key, None)</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Otherwise <code>result[key] = merge_patch(result.get(key), value)</code>: the recursion itself decides whether to merge dictionaries or replace the value.</li>
+</ol>
+</div>
+<details class="solution"><summary>Show solution</summary><pre><code>def merge_patch(target, patch):
+    if not isinstance(patch, dict):
+        return patch
+    if not isinstance(target, dict):
+        target = {}
+    result = dict(target)
+    for key, value in patch.items():
+        if value is None:
+            result.pop(key, None)
+        else:
+            result[key] = merge_patch(result.get(key), value)
+    return result</code></pre></details>
+<template data-kind="tests">DOC = {"title": "Post", "author": {"name": "Ali", "email": "a@x.kz"}, "tags": ["a", "b"]}
+case('merge_patch(DOC, {"title": "New"})', {"title": "New", "author": {"name": "Ali", "email": "a@x.kz"}, "tags": ["a", "b"]})
+case('merge_patch(DOC, {"author": {"email": None}})', {"title": "Post", "author": {"name": "Ali"}, "tags": ["a", "b"]}, "None removes a key, and a nested dictionary is merged, not replaced")
+case('merge_patch(DOC, {"tags": ["c"]})', {"title": "Post", "author": {"name": "Ali", "email": "a@x.kz"}, "tags": ["c"]}, "A list is replaced as a whole")
+case('merge_patch(DOC, {"author": "Dana"})', {"title": "Post", "author": "Dana", "tags": ["a", "b"]})
+case('merge_patch({"a": 1}, {"b": {"c": None, "d": 2}})', {"a": 1, "b": {"d": 2}}, "The new dictionary does not exist yet — it is created")
+case('DOC["author"]', {"name": "Ali", "email": "a@x.kz"}, "The original dictionary must not change: work with copies")</template>
 </article>
 </div>
 </section>

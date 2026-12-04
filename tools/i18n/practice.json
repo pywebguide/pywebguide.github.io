@@ -1189,6 +1189,82 @@
      "Бірінші қатеде тоқтамаңыз: пайдаланушыға бәрін бірден көрген ыңғайлы.",
      "<code>check(value)</code> шақыруын <code>try</code> / <code>except Exception</code> ішіне алыңыз: мысалы, бос жолдағы <code>v[0]</code> <code>IndexError</code> шығарады."
     ]
+   },
+   "pick": {
+    "title": "Тек рұқсат етілген өрістер",
+    "text": "Жазбаны клиентке жібермес бұрын одан тек рұқсат етілген өрістерді алады, мысалы, құпиясөз хеші сыртқа шықпауы үшін. <code>pick(data, fields)</code> функциясын жазыңыз: <code>fields</code> тізіміндегі кілттер ғана бар жаңа сөздікті осы тізімнің ретімен қайтарыңыз. <code>data</code> ішінде жоқ кілттер жауапта болмауы керек.",
+    "hints": [
+     "Сөздік генераторы: <code>{field: data[field] for field in fields}</code>.",
+     "Жоқ кілттерді соңындағы шарт кесіп тастайды: <code>if field in data</code>."
+    ]
+   },
+   "safe_loads": {
+    "title": "Түсінікті қатесі бар JSON",
+    "text": "<code>safe_loads(text)</code> функциясын жазыңыз: жол дұрыс JSON болса, <code>(деректер, None)</code> жұбын қайтарыңыз. Олай болмаса — <code>(None, хабарлама)</code> жұбын қайтарыңыз, мұнда хабарлама былай көрінеді: <code>line 1, column 8: қате мәтіні</code>.",
+    "hints": [
+     "Талдау қатесін <code>except json.JSONDecodeError as error:</code> ұстайды.",
+     "Бұл қатенің <code>error.lineno</code>, <code>error.colno</code> және <code>error.msg</code> атрибуттары бар: жол, баған және мәтін."
+    ]
+   },
+   "to_json": {
+    "title": "JSON ішіндегі күндер мен жиындар",
+    "text": "<code>json.dumps</code> күндер мен жиындарды сақтай алмайды. <code>to_json(data)</code> функциясын жазыңыз: күнді және уақыты бар күнді <code>isoformat()</code> жолына, жиынды сұрыпталған тізімге айналдырыңыз, ал басқа бейтаныс түрлер үшін <code>TypeError</code> шығарыңыз. Латын емес әріптерді сол күйінде қалдырыңыз.",
+    "hints": [
+     "<code>json.dumps(data, default=функция)</code> өзі сақтай алмайтын әр мән үшін функцияны шақырып, ол қайтарғанды сақтайды.",
+     "<code>datetime</code> — <code>date</code> мұрагері, сондықтан екі түрге де <code>isinstance(value, date)</code> тексерісі жеткілікті.",
+     "Әріптерді <code>\\u</code> кодтарынсыз <code>ensure_ascii=False</code> береді."
+    ]
+   },
+   "flatten_keys": {
+    "title": "Ішкі кілттер бір жолға",
+    "text": "Кесте немесе CSV үшін ішкі сөздікті жалпақ сөздікке ашады. <code>flatten_keys(data)</code> функциясын жазыңыз: ішкі сөздіктердің кілттерін нүкте арқылы біріктіріңіз: <code>{\"user\": {\"name\": \"Ali\"}}</code> → <code>{\"user.name\": \"Ali\"}</code>. Тізімдер мен басқа мәндерді сол күйінде қалдырыңыз.",
+    "hints": [
+     "Мән сөздік болса (<code>isinstance(value, dict)</code>), функция оны <code>prefix + key + \".\"</code> префиксімен өзін-өзі шақырып аша алады.",
+     "Ішкі шақырудың нәтижесін ортақ сөздікке <code>result.update(...)</code> қосады."
+    ]
+   },
+   "unflatten": {
+    "title": "Жалпақ кілттерді қайтадан ішкі кілттерге",
+    "text": "HTML форма <code>address.city</code> сияқты жалпақ өріс атауларын жібереді. <code>unflatten(flat)</code> функциясын жазыңыз: олардан ішкі сөздік құрастырыңыз: <code>{\"user.name\": \"Ali\"}</code> → <code>{\"user\": {\"name\": \"Ali\"}}</code>.",
+    "hints": [
+     "Кілтті бөліңіз: <code>*parents, last = key.split(\".\")</code> — соңғысынан басқа барлық бөлік және соңғысы.",
+     "Жетіспейтіндерін жасай отырып, сөздіктер бойынша төмен түсіңіз: <code>node = node.setdefault(part, {})</code>. Соңында <code>node[last] = value</code>."
+    ]
+   },
+   "snake_keys": {
+    "title": "Барлық деңгейде Python стиліндегі кілттер",
+    "text": "JavaScript-тегі API <code>userName</code> сияқты кілттер жібереді. Бір кілтке арналған <code>to_snake</code> функциясы бар. <code>snake_keys(data)</code> функциясын жазыңыз: кез келген тереңдіктегі барлық сөздіктің, соның ішінде тізімдердегі сөздіктердің кілттерін өзгертіңіз. Мәндерді өзгертпеңіз.",
+    "hints": [
+     "Үш жағдай: сөздік, тізім және қалғанының бәрі. Қалғаны сол күйінде қайтарылады.",
+     "Сөздік: <code>{to_snake(key): snake_keys(value) for key, value in data.items()}</code> — мәндерді сол шақыру өңдейді.",
+     "Тізім: <code>[snake_keys(item) for item in data]</code>."
+    ]
+   },
+   "check_schema": {
+    "title": "Өрістер түрлерін тексеру",
+    "text": "Схема — «өріс → түр» сөздігі, мысалы <code>{\"name\": str, \"age\": int}</code>. <code>check_schema(data, schema)</code> функциясын жазыңыз: схема өрістерінің ретімен қателер тізімін қайтарыңыз: өріс жоқ болса — <code>name: missing</code>, түр дәл сәйкес келмесе — <code>age: expected int</code>. Артық өрістер кедергі болмайды.",
+    "hints": [
+     "Түрдің атауын <code>expected.__name__</code> береді: <code>int</code> үшін бұл <code>\"int\"</code>.",
+     "<code>isinstance(True, int)</code> ақиқат: <code>bool</code> — <code>int</code> мұрагері. <code>True</code> жас ретінде өтіп кетпеуі үшін дәл салыстырыңыз: <code>type(value) is expected</code>."
+    ]
+   },
+   "diff_keys": {
+    "title": "Не өзгерді",
+    "text": "Өзгерістер журналы үшін жазбаны өзгеріске дейін және кейін салыстырады. <code>diff_keys(old, new)</code> функциясын жазыңыз: кілттердің үш сұрыпталған тізімі бар сөздікті қайтарыңыз: <code>added</code> — тек <code>new</code> ішінде бар, <code>removed</code> — тек <code>old</code> ішінде бар, <code>changed</code> — екеуінде де бар, бірақ мәндері әртүрлі.",
+    "hints": [
+     "Сөздік кілттері жиын сияқты жұмыс істейді: <code>new.keys() - old.keys()</code> — бұрын болмаған кілттер.",
+     "Ортақ кілттер — <code>old.keys() &amp; new.keys()</code>. Олардан <code>old[key] != new[key]</code> болатындарын қалдырыңыз.",
+     "Әр тізімді сұрыптаңыз: <code>sorted(...)</code>."
+    ]
+   },
+   "merge_patch": {
+    "title": "Ішінара жаңарту: PATCH",
+    "text": "<code>PATCH</code> сұрауы тек өзгерістерді жібереді. JSON Merge Patch ережелері бойынша <code>merge_patch(target, patch)</code> функциясын жазыңыз: мәні <code>None</code> кілт өшіріледі, ішкі сөздік ағымдағысымен рекурсивті түрде біріктіріледі, ал кез келген басқа мән (тізім де) ағымдағыны толығымен ауыстырады. <code>patch</code> сөздік болмаса, ол <code>target</code> мәнін ауыстырады. Жаңа сөздік қайтарыңыз, бастапқысын өзгертпеңіз.",
+    "hints": [
+     "<code>patch</code> сөздік болмаса, жауап — <code>patch</code> өзі. <code>target</code> сөздік болмаса, бос сөздіктен бастаңыз.",
+     "<code>result = dict(target)</code> көшірмесін жасап, <code>patch.items()</code> бойынша жүріңіз: <code>None</code> болса — <code>result.pop(key, None)</code>.",
+     "Әйтпесе <code>result[key] = merge_patch(result.get(key), value)</code>: сөздіктерді біріктіру керек пе, мәнді ауыстыру керек пе — рекурсия өзі шешеді."
+    ]
    }
   },
   "code": [
@@ -2531,6 +2607,90 @@
    [
     "\"Исключение внутри проверки — тоже нарушение\"",
     "\"Тексеріс ішіндегі ерекше жағдай да — бұзушылық\""
+   ],
+   [
+    "\"Ключа email нет в данных — его нет и в ответе\"",
+    "\"Деректерде email кілті жоқ — жауапта да жоқ\""
+   ],
+   [
+    "\"Порядок ключей — как в fields\"",
+    "\"Кілттер реті — fields ішіндегідей\""
+   ],
+   [
+    "\"Формат: line строка, column столбец: error.msg\"",
+    "\"Пішімі: line жол, column баған: error.msg\""
+   ],
+   [
+    "\"Номер строки берите из error.lineno\"",
+    "\"Жол нөмірін error.lineno ішінен алыңыз\""
+   ],
+   [
+    "\"isoformat() есть и у datetime\"",
+    "\"datetime объектісінде де isoformat() бар\""
+   ],
+   [
+    "\"Множество — отсортированный список\"",
+    "\"Жиын — сұрыпталған тізім\""
+   ],
+   [
+    "\"Незнакомый тип: raise TypeError\"",
+    "\"Бейтаныс түр: raise TypeError\""
+   ],
+   [
+    "\"Списки не разворачиваются\"",
+    "\"Тізімдер ашылмайды\""
+   ],
+   [
+    "\"Ключи с общим началом попадают в один вложенный словарь: setdefault\"",
+    "\"Басы ортақ кілттер бір ішкі сөздікке түседі: setdefault\""
+   ],
+   [
+    "\"Словари внутри списков тоже переименовываются\"",
+    "\"Тізімдер ішіндегі сөздіктердің де кілттері өзгереді\""
+   ],
+   [
+    "\"Меняются только ключи, значения — нет\"",
+    "\"Тек кілттер өзгереді, мәндер — жоқ\""
+   ],
+   [
+    "\"True — не возраст, хотя isinstance(True, int) истинно\"",
+    "\"isinstance(True, int) ақиқат болса да, True — жас емес\""
+   ],
+   [
+    "\"Ошибки идут в порядке полей схемы\"",
+    "\"Қателер схема өрістерінің ретімен жүреді\""
+   ],
+   [
+    "\"Лишние поля не мешают\"",
+    "\"Артық өрістер кедергі болмайды\""
+   ],
+   [
+    "\"Ничего не изменилось — три пустых списка\"",
+    "\"Ештеңе өзгермеді — үш бос тізім\""
+   ],
+   [
+    "\"Вложенные словари сравниваются целиком\"",
+    "\"Ішкі сөздіктер толығымен салыстырылады\""
+   ],
+   [
+    "\"Списки отсортированы\"",
+    "\"Тізімдер сұрыпталған\""
+   ],
+   [
+    "\"None удаляет ключ, а вложенный словарь сливается, а не заменяется\"",
+    "\"None кілтті өшіреді, ал ішкі сөздік ауыстырылмай, біріктіріледі\""
+   ],
+   [
+    "\"Список заменяется целиком\"",
+    "\"Тізім толығымен ауыстырылады\""
+   ],
+   [
+    "\"Нового словаря ещё нет — его создают\"",
+    "\"Жаңа сөздік әлі жоқ — оны жасайды\""
+   ],
+   [
+    "\"Исходный словарь менять нельзя: работайте с копиями\"",
+    "\"Бастапқы сөздікті өзгертуге болмайды: көшірмелермен жұмыс істеңіз\""
    ]
   ]
  },
@@ -3723,6 +3883,82 @@
      "The inner function sees <code>rules</code> from the closure: <code>for check, message in rules:</code>.",
      "Do not stop at the first error: it is more convenient for the user to see them all at once.",
      "Wrap the call <code>check(value)</code> in <code>try</code> / <code>except Exception</code>: for example, <code>v[0]</code> of an empty string raises <code>IndexError</code>."
+    ]
+   },
+   "pick": {
+    "title": "Only the allowed fields",
+    "text": "Before sending a record to the client, only the allowed fields are taken so that, for example, a password hash does not leak out. Write <code>pick(data, fields)</code>: return a new dictionary with only the keys from the list <code>fields</code>, in the order of that list. Keys that are not in <code>data</code> must not be in the answer.",
+    "hints": [
+     "A dictionary comprehension: <code>{field: data[field] for field in fields}</code>.",
+     "A condition at the end cuts off the missing keys: <code>if field in data</code>."
+    ]
+   },
+   "safe_loads": {
+    "title": "JSON with a clear error",
+    "text": "Write <code>safe_loads(text)</code>: if the string is valid JSON, return the pair <code>(data, None)</code>. If not, return the pair <code>(None, message)</code>, where the message looks like this: <code>line 1, column 8: error text</code>.",
+    "hints": [
+     "A parsing error is caught by <code>except json.JSONDecodeError as error:</code>.",
+     "This error has the attributes <code>error.lineno</code>, <code>error.colno</code> and <code>error.msg</code>: the line, the column and the text."
+    ]
+   },
+   "to_json": {
+    "title": "Dates and sets in JSON",
+    "text": "<code>json.dumps</code> cannot save dates and sets. Write <code>to_json(data)</code>: turn a date or a date with time into the string <code>isoformat()</code>, a set into a sorted list, and raise <code>TypeError</code> for other unknown types. Leave non-Latin letters as they are.",
+    "hints": [
+     "<code>json.dumps(data, default=function)</code> calls the function for every value it cannot save by itself and saves what the function returned.",
+     "<code>datetime</code> is a subclass of <code>date</code>, so the check <code>isinstance(value, date)</code> is enough for both types.",
+     "<code>ensure_ascii=False</code> gives letters without <code>\\u</code> codes."
+    ]
+   },
+   "flatten_keys": {
+    "title": "Nested keys in one line",
+    "text": "For a table or a CSV, a nested dictionary is unfolded into a flat one. Write <code>flatten_keys(data)</code>: join the keys of nested dictionaries with a dot: <code>{\"user\": {\"name\": \"Ali\"}}</code> → <code>{\"user.name\": \"Ali\"}</code>. Leave lists and other values as they are.",
+    "hints": [
+     "If a value is a dictionary (<code>isinstance(value, dict)</code>), the function can unfold it by calling itself with the prefix <code>prefix + key + \".\"</code>.",
+     "<code>result.update(...)</code> adds the result of the nested call to the common dictionary."
+    ]
+   },
+   "unflatten": {
+    "title": "Flat keys back into nested ones",
+    "text": "An HTML form sends flat field names like <code>address.city</code>. Write <code>unflatten(flat)</code>: build a nested dictionary from them: <code>{\"user.name\": \"Ali\"}</code> → <code>{\"user\": {\"name\": \"Ali\"}}</code>.",
+    "hints": [
+     "Split the key: <code>*parents, last = key.split(\".\")</code> — all parts except the last one, and the last one.",
+     "Go down through the dictionaries, creating the missing ones: <code>node = node.setdefault(part, {})</code>. At the end <code>node[last] = value</code>."
+    ]
+   },
+   "snake_keys": {
+    "title": "Python-style keys at every level",
+    "text": "A JavaScript API sends keys like <code>userName</code>. The function <code>to_snake</code> for one key already exists. Write <code>snake_keys(data)</code>: rename the keys of all dictionaries at any depth, including dictionaries inside lists. Do not change the values.",
+    "hints": [
+     "Three cases: a dictionary, a list and everything else. Everything else is returned as it is.",
+     "A dictionary: <code>{to_snake(key): snake_keys(value) for key, value in data.items()}</code> — the same call handles the values.",
+     "A list: <code>[snake_keys(item) for item in data]</code>."
+    ]
+   },
+   "check_schema": {
+    "title": "Checking field types",
+    "text": "A schema is a “field → type” dictionary, for example <code>{\"name\": str, \"age\": int}</code>. Write <code>check_schema(data, schema)</code>: return a list of errors in the order of the schema fields: <code>name: missing</code> if a field is missing, and <code>age: expected int</code> if the type does not match exactly. Extra fields do no harm.",
+    "hints": [
+     "<code>expected.__name__</code> gives the name of a type: for <code>int</code> it is <code>\"int\"</code>.",
+     "<code>isinstance(True, int)</code> is true: <code>bool</code> is a subclass of <code>int</code>. So that <code>True</code> does not pass as an age, compare exactly: <code>type(value) is expected</code>."
+    ]
+   },
+   "diff_keys": {
+    "title": "What changed",
+    "text": "For a change log, a record is compared before and after. Write <code>diff_keys(old, new)</code>: return a dictionary with three sorted lists of keys: <code>added</code> — only in <code>new</code>, <code>removed</code> — only in <code>old</code>, <code>changed</code> — in both, but with different values.",
+    "hints": [
+     "Dictionary keys behave like a set: <code>new.keys() - old.keys()</code> are the keys that were not there.",
+     "The common keys are <code>old.keys() &amp; new.keys()</code>. Keep those where <code>old[key] != new[key]</code>.",
+     "Sort each list: <code>sorted(...)</code>."
+    ]
+   },
+   "merge_patch": {
+    "title": "A partial update: PATCH",
+    "text": "A <code>PATCH</code> request sends only the changes. Write <code>merge_patch(target, patch)</code> following the JSON Merge Patch rules: a key with the value <code>None</code> is removed, a nested dictionary is merged with the current one recursively, and any other value (a list too) replaces the current one entirely. If <code>patch</code> is not a dictionary, it replaces <code>target</code>. Return a new dictionary and do not change the original.",
+    "hints": [
+     "If <code>patch</code> is not a dictionary, the answer is <code>patch</code> itself. If <code>target</code> is not a dictionary, start from an empty one.",
+     "Make a copy <code>result = dict(target)</code> and go through <code>patch.items()</code>: <code>None</code> means <code>result.pop(key, None)</code>.",
+     "Otherwise <code>result[key] = merge_patch(result.get(key), value)</code>: the recursion itself decides whether to merge dictionaries or replace the value."
     ]
    }
   },
@@ -5098,6 +5334,90 @@
    [
     "\"Исключение внутри проверки — тоже нарушение\"",
     "\"An exception inside a check is a violation too\""
+   ],
+   [
+    "\"Ключа email нет в данных — его нет и в ответе\"",
+    "\"There is no email key in the data — so there is none in the answer\""
+   ],
+   [
+    "\"Порядок ключей — как в fields\"",
+    "\"The key order is as in fields\""
+   ],
+   [
+    "\"Формат: line строка, column столбец: error.msg\"",
+    "\"The format: line row, column column: error.msg\""
+   ],
+   [
+    "\"Номер строки берите из error.lineno\"",
+    "\"Take the line number from error.lineno\""
+   ],
+   [
+    "\"isoformat() есть и у datetime\"",
+    "\"datetime has isoformat() too\""
+   ],
+   [
+    "\"Множество — отсортированный список\"",
+    "\"A set becomes a sorted list\""
+   ],
+   [
+    "\"Незнакомый тип: raise TypeError\"",
+    "\"An unknown type: raise TypeError\""
+   ],
+   [
+    "\"Списки не разворачиваются\"",
+    "\"Lists are not unfolded\""
+   ],
+   [
+    "\"Ключи с общим началом попадают в один вложенный словарь: setdefault\"",
+    "\"Keys with a common start go into one nested dictionary: setdefault\""
+   ],
+   [
+    "\"Словари внутри списков тоже переименовываются\"",
+    "\"Dictionaries inside lists are renamed too\""
+   ],
+   [
+    "\"Меняются только ключи, значения — нет\"",
+    "\"Only keys change, values do not\""
+   ],
+   [
+    "\"True — не возраст, хотя isinstance(True, int) истинно\"",
+    "\"True is not an age, even though isinstance(True, int) is true\""
+   ],
+   [
+    "\"Ошибки идут в порядке полей схемы\"",
+    "\"Errors go in the order of the schema fields\""
+   ],
+   [
+    "\"Лишние поля не мешают\"",
+    "\"Extra fields do no harm\""
+   ],
+   [
+    "\"Ничего не изменилось — три пустых списка\"",
+    "\"Nothing changed — three empty lists\""
+   ],
+   [
+    "\"Вложенные словари сравниваются целиком\"",
+    "\"Nested dictionaries are compared as a whole\""
+   ],
+   [
+    "\"Списки отсортированы\"",
+    "\"The lists are sorted\""
+   ],
+   [
+    "\"None удаляет ключ, а вложенный словарь сливается, а не заменяется\"",
+    "\"None removes a key, and a nested dictionary is merged, not replaced\""
+   ],
+   [
+    "\"Список заменяется целиком\"",
+    "\"A list is replaced as a whole\""
+   ],
+   [
+    "\"Нового словаря ещё нет — его создают\"",
+    "\"The new dictionary does not exist yet — it is created\""
+   ],
+   [
+    "\"Исходный словарь менять нельзя: работайте с копиями\"",
+    "\"The original dictionary must not change: work with copies\""
    ]
   ]
  }

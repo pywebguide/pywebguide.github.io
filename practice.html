@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Задачи по Python с автопроверкой: 139 заданий — PyWeb Guide</title>
-  <meta name="description" content="139 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.">
+  <title>Задачи по Python с автопроверкой: 148 заданий — PyWeb Guide</title>
+  <meta name="description" content="148 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.">
   <link rel="canonical" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/practice.html">
@@ -15,8 +15,8 @@
   <meta property="og:locale:alternate" content="kk_KZ">
   <meta property="og:locale:alternate" content="en_GB">
   <meta property="og:site_name" content="PyWeb Guide">
-  <meta property="og:title" content="Задачи по Python с автопроверкой: 139 заданий">
-  <meta property="og:description" content="139 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.">
+  <meta property="og:title" content="Задачи по Python с автопроверкой: 148 заданий">
+  <meta property="og:description" content="148 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.">
   <meta property="og:url" content="https://pywebguide.github.io/practice.html">
   <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/practice.png">
   <meta property="og:image:type" content="image/png">
@@ -58,7 +58,7 @@
      "@type": "LearningResource",
      "@id": "https://pywebguide.github.io/practice.html#resource",
      "name": "Задачи с автопроверкой",
-     "description": "139 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.",
+     "description": "148 задач по Python, HTTP, SQL, формам, Flask и данным из сети: решаете прямо в браузере и сразу видите, прошли ли тесты. С подсказками.",
      "url": "https://pywebguide.github.io/practice.html",
      "inLanguage": "ru",
      "educationalLevel": "Начальный",
@@ -192,7 +192,7 @@
 <p>Первая проверка загрузит Python: около 5 МБ, это занимает несколько секунд.</p>
 </div>
 <div class="progress-box reveal">
-<p class="progress-label" role="status"><span data-tasks-count>0</span> из <span data-tasks-total="139">139</span> задач решено</p>
+<p class="progress-label" role="status"><span data-tasks-count>0</span> из <span data-tasks-total="148">148</span> задач решено</p>
 <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-tasks-fill></div></div>
 </div>
 </div>
@@ -215,6 +215,7 @@
 <a href="#sql2">SQL: связи и отчёты (9)</a>
 <a href="#dates">Даты и время (9)</a>
 <a href="#functions">Функции: аргументы и замыкания (9)</a>
+<a href="#jsondata">JSON и данные API (9)</a>
 </nav></div>
 <section class="section task-section" id="basics" aria-labelledby="basics-title">
 <div class="container">
@@ -4927,6 +4928,305 @@ case('username("a!")', ["too short", "letters and digits only"], "Проверя
 case('username("7up")', ["must not start with a digit"])
 case('username("")', ["too short", "letters and digits only", "must not start with a digit"], "v[0] у пустой строки бросает IndexError: такое правило нарушено")
 case('username(None)', ["too short", "letters and digits only", "must not start with a digit"], "Исключение внутри проверки — тоже нарушение")</template>
+</article>
+</div>
+</section>
+<section class="section task-section" id="jsondata" aria-labelledby="jsondata-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="jsondata-title">JSON и данные API</h2>
+<p>Ответ API редко приходит в том виде, который нужен: поля отбирают, ключи переименовывают, вложенность раскрывают и проверяют типы.</p>
+</div>
+<article class="task reveal" data-task="pick" data-level="easy">
+<div class="task-head"><h3>140. Только разрешённые поля</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Перед отправкой клиенту из записи берут только разрешённые поля, чтобы наружу не попал, например, хеш пароля. Напишите <code>pick(data, fields)</code>: верните новый словарь только с ключами из списка <code>fields</code>, в порядке этого списка. Ключей, которых нет в <code>data</code>, в ответе быть не должно.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 140. Только разрешённые поля">def pick(data, fields):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Словарное включение: <code>{field: data[field] for field in fields}</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Отсутствующие ключи отсекает условие в конце: <code>if field in data</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def pick(data, fields):
+    return {field: data[field] for field in fields if field in data}</code></pre></details>
+<template data-kind="tests">USER = {"id": 1, "name": "Ali", "password_hash": "x9f3"}
+case('pick(USER, ["id", "name"])', {"id": 1, "name": "Ali"})
+case('pick(USER, ["id", "email"])', {"id": 1}, "Ключа email нет в данных — его нет и в ответе")
+case('list(pick(USER, ["name", "id"]))', ["name", "id"], "Порядок ключей — как в fields")
+case('pick({}, ["id"])', {})</template>
+</article>
+<article class="task reveal" data-task="safe_loads" data-level="easy">
+<div class="task-head"><h3>141. JSON с понятной ошибкой</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите <code>safe_loads(text)</code>: если строка — правильный JSON, верните пару <code>(данные, None)</code>. Если нет — пару <code>(None, сообщение)</code>, где сообщение выглядит так: <code>line 1, column 8: текст ошибки</code>.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Решение: 141. JSON с понятной ошибкой">import json
+
+def safe_loads(text):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Ошибку разбора ловит <code>except json.JSONDecodeError as error:</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> У этой ошибки есть атрибуты <code>error.lineno</code>, <code>error.colno</code> и <code>error.msg</code>: строка, столбец и текст.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>import json
+
+def safe_loads(text):
+    try:
+        return json.loads(text), None
+    except json.JSONDecodeError as error:
+        return None, f"line {error.lineno}, column {error.colno}: {error.msg}"</code></pre></details>
+<template data-kind="tests">GOOD = '{"a": 1}'
+COMMA = '{"a": 1,}'
+MULTI = '{\n  "a": tru\n}'
+case('safe_loads(GOOD)', ({"a": 1}, None))
+case('safe_loads(COMMA)', (None, "line 1, column 8: Illegal trailing comma before end of object"), "Формат: line строка, column столбец: error.msg")
+case('safe_loads(MULTI)', (None, "line 2, column 8: Expecting value"), "Номер строки берите из error.lineno")
+case('safe_loads("")', (None, "line 1, column 1: Expecting value"))</template>
+</article>
+<article class="task reveal" data-task="to_json" data-level="easy">
+<div class="task-head"><h3>142. Даты и множества в JSON</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p><code>json.dumps</code> не умеет сохранять даты и множества. Напишите <code>to_json(data)</code>: дату и дату со временем превращайте в строку <code>isoformat()</code>, множество — в отсортированный список, для остальных незнакомых типов бросайте <code>TypeError</code>. Не латинские буквы оставляйте как есть.</p>
+<textarea class="editor-area" rows="8" spellcheck="false" aria-label="Решение: 142. Даты и множества в JSON">import json
+from datetime import date, datetime
+
+def to_json(data):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> <code>json.dumps(data, default=функция)</code> вызывает функцию для каждого значения, которое не умеет сохранить сам, и сохраняет то, что она вернула.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> <code>datetime</code> — наследник <code>date</code>, поэтому проверки <code>isinstance(value, date)</code> хватит на оба типа.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Буквы без <code>\u</code>-кодов даёт <code>ensure_ascii=False</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>import json
+from datetime import date, datetime
+
+
+def convert(value):
+    if isinstance(value, date):
+        return value.isoformat()
+    if isinstance(value, set):
+        return sorted(value)
+    raise TypeError(f"cannot convert {type(value).__name__}")
+
+
+def to_json(data):
+    return json.dumps(data, default=convert, ensure_ascii=False)</code></pre></details>
+<template data-kind="tests">def raises(fn):
+    try:
+        fn()
+    except Exception as error:
+        return type(error).__name__
+    return "no error"
+case('to_json({"day": date(2026, 12, 4)})', '{"day": "2026-12-04"}')
+case('to_json([datetime(2026, 12, 4, 9, 30)])', '["2026-12-04T09:30:00"]', "isoformat() есть и у datetime")
+case('to_json({"tags": {"web", "api"}})', '{"tags": ["api", "web"]}', "Множество — отсортированный список")
+case('to_json({"name": "café"})', '{"name": "café"}', "ensure_ascii=False")
+case('raises(lambda: to_json({"x": object()}))', "TypeError", "Незнакомый тип: raise TypeError")</template>
+</article>
+<article class="task reveal" data-task="flatten_keys" data-level="medium">
+<div class="task-head"><h3>143. Вложенные ключи в одну строку</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Для таблицы или CSV вложенный словарь разворачивают в плоский. Напишите <code>flatten_keys(data)</code>: ключи вложенных словарей соединяйте через точку: <code>{"user": {"name": "Ali"}}</code> → <code>{"user.name": "Ali"}</code>. Списки и другие значения оставляйте как есть.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 143. Вложенные ключи в одну строку">def flatten_keys(data, prefix=""):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Если значение — словарь (<code>isinstance(value, dict)</code>), функция может развернуть его, вызвав сама себя с префиксом <code>prefix + key + "."</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Результат вложенного вызова добавляет в общий словарь <code>result.update(...)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def flatten_keys(data, prefix=""):
+    result = {}
+    for key, value in data.items():
+        if isinstance(value, dict):
+            result.update(flatten_keys(value, prefix + key + "."))
+        else:
+            result[prefix + key] = value
+    return result</code></pre></details>
+<template data-kind="tests">D = {"user": {"name": "Ali", "address": {"city": "Almaty"}}, "active": True}
+case('flatten_keys(D)', {"user.name": "Ali", "user.address.city": "Almaty", "active": True})
+case('flatten_keys({"tags": ["a", "b"]})', {"tags": ["a", "b"]}, "Списки не разворачиваются")
+case('flatten_keys({})', {})</template>
+</article>
+<article class="task reveal" data-task="unflatten" data-level="medium">
+<div class="task-head"><h3>144. Плоские ключи обратно во вложенные</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>HTML-форма присылает плоские имена полей вроде <code>address.city</code>. Напишите <code>unflatten(flat)</code>: соберите из них вложенный словарь: <code>{"user.name": "Ali"}</code> → <code>{"user": {"name": "Ali"}}</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 144. Плоские ключи обратно во вложенные">def unflatten(flat):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Разбейте ключ: <code>*parents, last = key.split(".")</code> — все части, кроме последней, и последняя.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Спускайтесь по словарям, создавая недостающие: <code>node = node.setdefault(part, {})</code>. В конце <code>node[last] = value</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def unflatten(flat):
+    result = {}
+    for key, value in flat.items():
+        *parents, last = key.split(".")
+        node = result
+        for part in parents:
+            node = node.setdefault(part, {})
+        node[last] = value
+    return result</code></pre></details>
+<template data-kind="tests">case('unflatten({"user.name": "Ali", "user.age": 19, "active": True})', {"user": {"name": "Ali", "age": 19}, "active": True})
+case('unflatten({"a.b.c": 1, "a.b.d": 2, "a.e": 3})', {"a": {"b": {"c": 1, "d": 2}, "e": 3}}, "Ключи с общим началом попадают в один вложенный словарь: setdefault")
+case('unflatten({})', {})</template>
+</article>
+<article class="task reveal" data-task="snake_keys" data-level="medium">
+<div class="task-head"><h3>145. Ключи в стиле Python на всех уровнях</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>API на JavaScript присылает ключи вроде <code>userName</code>. Функция <code>to_snake</code> для одного ключа уже есть. Напишите <code>snake_keys(data)</code>: переименуйте ключи всех словарей на любой глубине, в том числе словарей внутри списков. Значения не меняйте.</p>
+<textarea class="editor-area" rows="12" spellcheck="false" aria-label="Решение: 145. Ключи в стиле Python на всех уровнях">import re
+
+
+def to_snake(name):
+    return re.sub(r"(?&lt;!^)([A-Z])", r"_\1", name).lower()
+
+
+def snake_keys(data):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Три случая: словарь, список и всё остальное. Остальное возвращается как есть.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Словарь: <code>{to_snake(key): snake_keys(value) for key, value in data.items()}</code> — значения обрабатывает тот же вызов.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Список: <code>[snake_keys(item) for item in data]</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>import re
+
+
+def to_snake(name):
+    return re.sub(r"(?&lt;!^)([A-Z])", r"_\1", name).lower()
+
+
+def snake_keys(data):
+    if isinstance(data, dict):
+        return {to_snake(key): snake_keys(value) for key, value in data.items()}
+    if isinstance(data, list):
+        return [snake_keys(item) for item in data]
+    return data</code></pre></details>
+<template data-kind="tests">case('snake_keys({"userName": "Ali", "lastLogin": {"ipAddress": "1.2.3.4"}})', {"user_name": "Ali", "last_login": {"ip_address": "1.2.3.4"}})
+case('snake_keys({"orderItems": [{"itemId": 1}, {"itemId": 2}]})', {"order_items": [{"item_id": 1}, {"item_id": 2}]}, "Словари внутри списков тоже переименовываются")
+case('snake_keys({"title": "helloWorld"})', {"title": "helloWorld"}, "Меняются только ключи, значения — нет")
+case('snake_keys([1, "a"])', [1, "a"])</template>
+</article>
+<article class="task reveal" data-task="check_schema" data-level="medium">
+<div class="task-head"><h3>146. Проверка типов полей</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Схема — словарь «поле → тип», например <code>{"name": str, "age": int}</code>. Напишите <code>check_schema(data, schema)</code>: верните список ошибок в порядке полей схемы: <code>name: missing</code>, если поля нет, и <code>age: expected int</code>, если тип не совпадает точно. Лишние поля не мешают.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 146. Проверка типов полей">def check_schema(data, schema):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Имя типа даёт <code>expected.__name__</code>: у <code>int</code> это <code>"int"</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> <code>isinstance(True, int)</code> истинно: <code>bool</code> — наследник <code>int</code>. Чтобы <code>True</code> не прошёл как возраст, сравнивайте точно: <code>type(value) is expected</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def check_schema(data, schema):
+    errors = []
+    for field, expected in schema.items():
+        if field not in data:
+            errors.append(f"{field}: missing")
+        elif type(data[field]) is not expected:
+            errors.append(f"{field}: expected {expected.__name__}")
+    return errors</code></pre></details>
+<template data-kind="tests">S = {"name": str, "age": int, "tags": list}
+case('check_schema({"name": "Ali", "age": 19, "tags": []}, S)', [])
+case('check_schema({"name": "Ali", "age": "19"}, S)', ["age: expected int", "tags: missing"])
+case('check_schema({"name": "Ali", "age": True, "tags": []}, S)', ["age: expected int"], "True — не возраст, хотя isinstance(True, int) истинно")
+case('check_schema({}, S)', ["name: missing", "age: missing", "tags: missing"], "Ошибки идут в порядке полей схемы")
+case('check_schema({"name": "A", "age": 1, "tags": [], "x": 0}, S)', [], "Лишние поля не мешают")</template>
+</article>
+<article class="task reveal" data-task="diff_keys" data-level="medium">
+<div class="task-head"><h3>147. Что изменилось</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Для журнала изменений сравнивают запись до и после. Напишите <code>diff_keys(old, new)</code>: верните словарь с тремя отсортированными списками ключей: <code>added</code> — есть только в <code>new</code>, <code>removed</code> — есть только в <code>old</code>, <code>changed</code> — есть в обоих, но значения разные.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 147. Что изменилось">def diff_keys(old, new):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Ключи словаря ведут себя как множество: <code>new.keys() - old.keys()</code> — ключи, которых не было.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Общие ключи — <code>old.keys() &amp; new.keys()</code>. Из них оставьте те, где <code>old[key] != new[key]</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Каждый список отсортируйте: <code>sorted(...)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def diff_keys(old, new):
+    common = old.keys() &amp; new.keys()
+    return {
+        "added": sorted(new.keys() - old.keys()),
+        "removed": sorted(old.keys() - new.keys()),
+        "changed": sorted(key for key in common if old[key] != new[key]),
+    }</code></pre></details>
+<template data-kind="tests">case('diff_keys({"a": 1, "b": 2, "c": 3}, {"b": 2, "c": 4, "d": 5})', {"added": ["d"], "removed": ["a"], "changed": ["c"]})
+case('diff_keys({"x": 1}, {"x": 1})', {"added": [], "removed": [], "changed": []}, "Ничего не изменилось — три пустых списка")
+case('diff_keys({"p": {"y": 1}}, {"p": {"y": 2}})', {"added": [], "removed": [], "changed": ["p"]}, "Вложенные словари сравниваются целиком")
+case('diff_keys({}, {"b": 1, "a": 2})', {"added": ["a", "b"], "removed": [], "changed": []}, "Списки отсортированы")</template>
+</article>
+<article class="task reveal" data-task="merge_patch" data-level="hard">
+<div class="task-head"><h3>148. Частичное обновление: PATCH</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p>Запрос <code>PATCH</code> присылает только изменения. Напишите <code>merge_patch(target, patch)</code> по правилам JSON Merge Patch: ключ со значением <code>None</code> удаляется, вложенный словарь сливается с текущим рекурсивно, любое другое значение (и список тоже) заменяет текущее целиком. Если <code>patch</code> не словарь, он заменяет <code>target</code>. Верните новый словарь, исходный не меняйте.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 148. Частичное обновление: PATCH">def merge_patch(target, patch):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Если <code>patch</code> не словарь, ответ — сам <code>patch</code>. Если <code>target</code> не словарь, начните с пустого.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Сделайте копию <code>result = dict(target)</code> и пройдите по <code>patch.items()</code>: <code>None</code> — <code>result.pop(key, None)</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Иначе <code>result[key] = merge_patch(result.get(key), value)</code>: рекурсия сама разберётся, сливать словари или заменять значение.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def merge_patch(target, patch):
+    if not isinstance(patch, dict):
+        return patch
+    if not isinstance(target, dict):
+        target = {}
+    result = dict(target)
+    for key, value in patch.items():
+        if value is None:
+            result.pop(key, None)
+        else:
+            result[key] = merge_patch(result.get(key), value)
+    return result</code></pre></details>
+<template data-kind="tests">DOC = {"title": "Post", "author": {"name": "Ali", "email": "a@x.kz"}, "tags": ["a", "b"]}
+case('merge_patch(DOC, {"title": "New"})', {"title": "New", "author": {"name": "Ali", "email": "a@x.kz"}, "tags": ["a", "b"]})
+case('merge_patch(DOC, {"author": {"email": None}})', {"title": "Post", "author": {"name": "Ali"}, "tags": ["a", "b"]}, "None удаляет ключ, а вложенный словарь сливается, а не заменяется")
+case('merge_patch(DOC, {"tags": ["c"]})', {"title": "Post", "author": {"name": "Ali", "email": "a@x.kz"}, "tags": ["c"]}, "Список заменяется целиком")
+case('merge_patch(DOC, {"author": "Dana"})', {"title": "Post", "author": "Dana", "tags": ["a", "b"]})
+case('merge_patch({"a": 1}, {"b": {"c": None, "d": 2}})', {"a": 1, "b": {"d": 2}}, "Нового словаря ещё нет — его создают")
+case('DOC["author"]', {"name": "Ali", "email": "a@x.kz"}, "Исходный словарь менять нельзя: работайте с копиями")</template>
 </article>
 </div>
 </section>

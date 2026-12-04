@@ -161,6 +161,14 @@ SECTIONS = [
                  "en": "*args and **kwargs, functions that return functions, and one classic trap with a default value."},
         "tasks": ["sum_prices", "make_price", "default_arg", "shortcuts", "make_counter", "html_tag", "pipeline", "natural_sort", "validator"],
     },
+    {
+        "id": "jsondata",
+        "title": {"ru": "JSON и данные API", "kk": "JSON және API деректері", "en": "JSON and API data"},
+        "lead": {"ru": "Ответ API редко приходит в том виде, который нужен: поля отбирают, ключи переименовывают, вложенность раскрывают и проверяют типы.",
+                 "kk": "API жауабы сирек қажетті түрде келеді: өрістерді іріктейді, кілттердің атын өзгертеді, ұя салуды ашады және түрлерін тексереді.",
+                 "en": "An API response rarely arrives in the shape you need: fields are picked, keys renamed, nesting unfolded and types checked."},
+        "tasks": ["pick", "safe_loads", "to_json", "flatten_keys", "unflatten", "snake_keys", "check_schema", "diff_keys", "merge_patch"],
+    },
 ]
 
 TASKS = {
@@ -2492,6 +2500,160 @@ TASKS = {
                  "case('username(\"7up\")', [\"must not start with a digit\"])\n"
                  "case('username(\"\")', [\"too short\", \"letters and digits only\", \"must not start with a digit\"], \"v[0] у пустой строки бросает IndexError: такое правило нарушено\")\n"
                  "case('username(None)', [\"too short\", \"letters and digits only\", \"must not start with a digit\"], \"Исключение внутри проверки — тоже нарушение\")",
+    },
+    "pick": {
+        "level": "easy",
+        "title": {"ru": "Только разрешённые поля"},
+        "text": {"ru": "Перед отправкой клиенту из записи берут только разрешённые поля, чтобы наружу не попал, например, хеш пароля. Напишите <code>pick(data, fields)</code>: верните новый словарь только с ключами из списка <code>fields</code>, в порядке этого списка. Ключей, которых нет в <code>data</code>, в ответе быть не должно."},
+        "starter": "def pick(data, fields):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Словарное включение: <code>{field: data[field] for field in fields}</code>.",
+            "Отсутствующие ключи отсекает условие в конце: <code>if field in data</code>.",
+        ]},
+        "solution": "def pick(data, fields):\n    return {field: data[field] for field in fields if field in data}",
+        "tests": "USER = {\"id\": 1, \"name\": \"Ali\", \"password_hash\": \"x9f3\"}\n"
+                 "case('pick(USER, [\"id\", \"name\"])', {\"id\": 1, \"name\": \"Ali\"})\n"
+                 "case('pick(USER, [\"id\", \"email\"])', {\"id\": 1}, \"Ключа email нет в данных — его нет и в ответе\")\n"
+                 "case('list(pick(USER, [\"name\", \"id\"]))', [\"name\", \"id\"], \"Порядок ключей — как в fields\")\n"
+                 "case('pick({}, [\"id\"])', {})",
+    },
+    "safe_loads": {
+        "level": "easy",
+        "title": {"ru": "JSON с понятной ошибкой"},
+        "text": {"ru": "Напишите <code>safe_loads(text)</code>: если строка — правильный JSON, верните пару <code>(данные, None)</code>. Если нет — пару <code>(None, сообщение)</code>, где сообщение выглядит так: <code>line 1, column 8: текст ошибки</code>."},
+        "starter": "import json\n\ndef safe_loads(text):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Ошибку разбора ловит <code>except json.JSONDecodeError as error:</code>.",
+            "У этой ошибки есть атрибуты <code>error.lineno</code>, <code>error.colno</code> и <code>error.msg</code>: строка, столбец и текст.",
+        ]},
+        "solution": "import json\n\ndef safe_loads(text):\n    try:\n        return json.loads(text), None\n    except json.JSONDecodeError as error:\n        return None, f\"line {error.lineno}, column {error.colno}: {error.msg}\"",
+        "tests": "GOOD = '{\"a\": 1}'\n"
+                 "COMMA = '{\"a\": 1,}'\n"
+                 "MULTI = '{\\n  \"a\": tru\\n}'\n"
+                 "case('safe_loads(GOOD)', ({\"a\": 1}, None))\n"
+                 "case('safe_loads(COMMA)', (None, \"line 1, column 8: Illegal trailing comma before end of object\"), \"Формат: line строка, column столбец: error.msg\")\n"
+                 "case('safe_loads(MULTI)', (None, \"line 2, column 8: Expecting value\"), \"Номер строки берите из error.lineno\")\n"
+                 "case('safe_loads(\"\")', (None, \"line 1, column 1: Expecting value\"))",
+    },
+    "to_json": {
+        "level": "easy",
+        "title": {"ru": "Даты и множества в JSON"},
+        "text": {"ru": "<code>json.dumps</code> не умеет сохранять даты и множества. Напишите <code>to_json(data)</code>: дату и дату со временем превращайте в строку <code>isoformat()</code>, множество — в отсортированный список, для остальных незнакомых типов бросайте <code>TypeError</code>. Не латинские буквы оставляйте как есть."},
+        "starter": "import json\nfrom datetime import date, datetime\n\ndef to_json(data):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "<code>json.dumps(data, default=функция)</code> вызывает функцию для каждого значения, которое не умеет сохранить сам, и сохраняет то, что она вернула.",
+            "<code>datetime</code> — наследник <code>date</code>, поэтому проверки <code>isinstance(value, date)</code> хватит на оба типа.",
+            "Буквы без <code>\\u</code>-кодов даёт <code>ensure_ascii=False</code>.",
+        ]},
+        "solution": "import json\nfrom datetime import date, datetime\n\n\ndef convert(value):\n    if isinstance(value, date):\n        return value.isoformat()\n    if isinstance(value, set):\n        return sorted(value)\n    raise TypeError(f\"cannot convert {type(value).__name__}\")\n\n\ndef to_json(data):\n    return json.dumps(data, default=convert, ensure_ascii=False)",
+        "tests": "def raises(fn):\n"
+                 "    try:\n"
+                 "        fn()\n"
+                 "    except Exception as error:\n"
+                 "        return type(error).__name__\n"
+                 "    return \"no error\"\n"
+                 "case('to_json({\"day\": date(2026, 12, 4)})', '{\"day\": \"2026-12-04\"}')\n"
+                 "case('to_json([datetime(2026, 12, 4, 9, 30)])', '[\"2026-12-04T09:30:00\"]', \"isoformat() есть и у datetime\")\n"
+                 "case('to_json({\"tags\": {\"web\", \"api\"}})', '{\"tags\": [\"api\", \"web\"]}', \"Множество — отсортированный список\")\n"
+                 "case('to_json({\"name\": \"café\"})', '{\"name\": \"café\"}', \"ensure_ascii=False\")\n"
+                 "case('raises(lambda: to_json({\"x\": object()}))', \"TypeError\", \"Незнакомый тип: raise TypeError\")",
+    },
+    "flatten_keys": {
+        "level": "medium",
+        "title": {"ru": "Вложенные ключи в одну строку"},
+        "text": {"ru": "Для таблицы или CSV вложенный словарь разворачивают в плоский. Напишите <code>flatten_keys(data)</code>: ключи вложенных словарей соединяйте через точку: <code>{\"user\": {\"name\": \"Ali\"}}</code> → <code>{\"user.name\": \"Ali\"}</code>. Списки и другие значения оставляйте как есть."},
+        "starter": "def flatten_keys(data, prefix=\"\"):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Если значение — словарь (<code>isinstance(value, dict)</code>), функция может развернуть его, вызвав сама себя с префиксом <code>prefix + key + \".\"</code>.",
+            "Результат вложенного вызова добавляет в общий словарь <code>result.update(...)</code>.",
+        ]},
+        "solution": "def flatten_keys(data, prefix=\"\"):\n    result = {}\n    for key, value in data.items():\n        if isinstance(value, dict):\n            result.update(flatten_keys(value, prefix + key + \".\"))\n        else:\n            result[prefix + key] = value\n    return result",
+        "tests": "D = {\"user\": {\"name\": \"Ali\", \"address\": {\"city\": \"Almaty\"}}, \"active\": True}\n"
+                 "case('flatten_keys(D)', {\"user.name\": \"Ali\", \"user.address.city\": \"Almaty\", \"active\": True})\n"
+                 "case('flatten_keys({\"tags\": [\"a\", \"b\"]})', {\"tags\": [\"a\", \"b\"]}, \"Списки не разворачиваются\")\n"
+                 "case('flatten_keys({})', {})",
+    },
+    "unflatten": {
+        "level": "medium",
+        "title": {"ru": "Плоские ключи обратно во вложенные"},
+        "text": {"ru": "HTML-форма присылает плоские имена полей вроде <code>address.city</code>. Напишите <code>unflatten(flat)</code>: соберите из них вложенный словарь: <code>{\"user.name\": \"Ali\"}</code> → <code>{\"user\": {\"name\": \"Ali\"}}</code>."},
+        "starter": "def unflatten(flat):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Разбейте ключ: <code>*parents, last = key.split(\".\")</code> — все части, кроме последней, и последняя.",
+            "Спускайтесь по словарям, создавая недостающие: <code>node = node.setdefault(part, {})</code>. В конце <code>node[last] = value</code>.",
+        ]},
+        "solution": "def unflatten(flat):\n    result = {}\n    for key, value in flat.items():\n        *parents, last = key.split(\".\")\n        node = result\n        for part in parents:\n            node = node.setdefault(part, {})\n        node[last] = value\n    return result",
+        "tests": "case('unflatten({\"user.name\": \"Ali\", \"user.age\": 19, \"active\": True})', {\"user\": {\"name\": \"Ali\", \"age\": 19}, \"active\": True})\n"
+                 "case('unflatten({\"a.b.c\": 1, \"a.b.d\": 2, \"a.e\": 3})', {\"a\": {\"b\": {\"c\": 1, \"d\": 2}, \"e\": 3}}, \"Ключи с общим началом попадают в один вложенный словарь: setdefault\")\n"
+                 "case('unflatten({})', {})",
+    },
+    "snake_keys": {
+        "level": "medium",
+        "title": {"ru": "Ключи в стиле Python на всех уровнях"},
+        "text": {"ru": "API на JavaScript присылает ключи вроде <code>userName</code>. Функция <code>to_snake</code> для одного ключа уже есть. Напишите <code>snake_keys(data)</code>: переименуйте ключи всех словарей на любой глубине, в том числе словарей внутри списков. Значения не меняйте."},
+        "starter": "import re\n\n\ndef to_snake(name):\n    return re.sub(r\"(?<!^)([A-Z])\", r\"_\\1\", name).lower()\n\n\ndef snake_keys(data):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Три случая: словарь, список и всё остальное. Остальное возвращается как есть.",
+            "Словарь: <code>{to_snake(key): snake_keys(value) for key, value in data.items()}</code> — значения обрабатывает тот же вызов.",
+            "Список: <code>[snake_keys(item) for item in data]</code>.",
+        ]},
+        "solution": "import re\n\n\ndef to_snake(name):\n    return re.sub(r\"(?<!^)([A-Z])\", r\"_\\1\", name).lower()\n\n\ndef snake_keys(data):\n    if isinstance(data, dict):\n        return {to_snake(key): snake_keys(value) for key, value in data.items()}\n    if isinstance(data, list):\n        return [snake_keys(item) for item in data]\n    return data",
+        "tests": "case('snake_keys({\"userName\": \"Ali\", \"lastLogin\": {\"ipAddress\": \"1.2.3.4\"}})', {\"user_name\": \"Ali\", \"last_login\": {\"ip_address\": \"1.2.3.4\"}})\n"
+                 "case('snake_keys({\"orderItems\": [{\"itemId\": 1}, {\"itemId\": 2}]})', {\"order_items\": [{\"item_id\": 1}, {\"item_id\": 2}]}, \"Словари внутри списков тоже переименовываются\")\n"
+                 "case('snake_keys({\"title\": \"helloWorld\"})', {\"title\": \"helloWorld\"}, \"Меняются только ключи, значения — нет\")\n"
+                 "case('snake_keys([1, \"a\"])', [1, \"a\"])",
+    },
+    "check_schema": {
+        "level": "medium",
+        "title": {"ru": "Проверка типов полей"},
+        "text": {"ru": "Схема — словарь «поле → тип», например <code>{\"name\": str, \"age\": int}</code>. Напишите <code>check_schema(data, schema)</code>: верните список ошибок в порядке полей схемы: <code>name: missing</code>, если поля нет, и <code>age: expected int</code>, если тип не совпадает точно. Лишние поля не мешают."},
+        "starter": "def check_schema(data, schema):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Имя типа даёт <code>expected.__name__</code>: у <code>int</code> это <code>\"int\"</code>.",
+            "<code>isinstance(True, int)</code> истинно: <code>bool</code> — наследник <code>int</code>. Чтобы <code>True</code> не прошёл как возраст, сравнивайте точно: <code>type(value) is expected</code>.",
+        ]},
+        "solution": "def check_schema(data, schema):\n    errors = []\n    for field, expected in schema.items():\n        if field not in data:\n            errors.append(f\"{field}: missing\")\n        elif type(data[field]) is not expected:\n            errors.append(f\"{field}: expected {expected.__name__}\")\n    return errors",
+        "tests": "S = {\"name\": str, \"age\": int, \"tags\": list}\n"
+                 "case('check_schema({\"name\": \"Ali\", \"age\": 19, \"tags\": []}, S)', [])\n"
+                 "case('check_schema({\"name\": \"Ali\", \"age\": \"19\"}, S)', [\"age: expected int\", \"tags: missing\"])\n"
+                 "case('check_schema({\"name\": \"Ali\", \"age\": True, \"tags\": []}, S)', [\"age: expected int\"], \"True — не возраст, хотя isinstance(True, int) истинно\")\n"
+                 "case('check_schema({}, S)', [\"name: missing\", \"age: missing\", \"tags: missing\"], \"Ошибки идут в порядке полей схемы\")\n"
+                 "case('check_schema({\"name\": \"A\", \"age\": 1, \"tags\": [], \"x\": 0}, S)', [], \"Лишние поля не мешают\")",
+    },
+    "diff_keys": {
+        "level": "medium",
+        "title": {"ru": "Что изменилось"},
+        "text": {"ru": "Для журнала изменений сравнивают запись до и после. Напишите <code>diff_keys(old, new)</code>: верните словарь с тремя отсортированными списками ключей: <code>added</code> — есть только в <code>new</code>, <code>removed</code> — есть только в <code>old</code>, <code>changed</code> — есть в обоих, но значения разные."},
+        "starter": "def diff_keys(old, new):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Ключи словаря ведут себя как множество: <code>new.keys() - old.keys()</code> — ключи, которых не было.",
+            "Общие ключи — <code>old.keys() &amp; new.keys()</code>. Из них оставьте те, где <code>old[key] != new[key]</code>.",
+            "Каждый список отсортируйте: <code>sorted(...)</code>.",
+        ]},
+        "solution": "def diff_keys(old, new):\n    common = old.keys() & new.keys()\n    return {\n        \"added\": sorted(new.keys() - old.keys()),\n        \"removed\": sorted(old.keys() - new.keys()),\n        \"changed\": sorted(key for key in common if old[key] != new[key]),\n    }",
+        "tests": "case('diff_keys({\"a\": 1, \"b\": 2, \"c\": 3}, {\"b\": 2, \"c\": 4, \"d\": 5})', {\"added\": [\"d\"], \"removed\": [\"a\"], \"changed\": [\"c\"]})\n"
+                 "case('diff_keys({\"x\": 1}, {\"x\": 1})', {\"added\": [], \"removed\": [], \"changed\": []}, \"Ничего не изменилось — три пустых списка\")\n"
+                 "case('diff_keys({\"p\": {\"y\": 1}}, {\"p\": {\"y\": 2}})', {\"added\": [], \"removed\": [], \"changed\": [\"p\"]}, \"Вложенные словари сравниваются целиком\")\n"
+                 "case('diff_keys({}, {\"b\": 1, \"a\": 2})', {\"added\": [\"a\", \"b\"], \"removed\": [], \"changed\": []}, \"Списки отсортированы\")",
+    },
+    "merge_patch": {
+        "level": "hard",
+        "title": {"ru": "Частичное обновление: PATCH"},
+        "text": {"ru": "Запрос <code>PATCH</code> присылает только изменения. Напишите <code>merge_patch(target, patch)</code> по правилам JSON Merge Patch: ключ со значением <code>None</code> удаляется, вложенный словарь сливается с текущим рекурсивно, любое другое значение (и список тоже) заменяет текущее целиком. Если <code>patch</code> не словарь, он заменяет <code>target</code>. Верните новый словарь, исходный не меняйте."},
+        "starter": "def merge_patch(target, patch):\n    # ваш код\n    pass",
+        "hints": {"ru": [
+            "Если <code>patch</code> не словарь, ответ — сам <code>patch</code>. Если <code>target</code> не словарь, начните с пустого.",
+            "Сделайте копию <code>result = dict(target)</code> и пройдите по <code>patch.items()</code>: <code>None</code> — <code>result.pop(key, None)</code>.",
+            "Иначе <code>result[key] = merge_patch(result.get(key), value)</code>: рекурсия сама разберётся, сливать словари или заменять значение.",
+        ]},
+        "solution": "def merge_patch(target, patch):\n    if not isinstance(patch, dict):\n        return patch\n    if not isinstance(target, dict):\n        target = {}\n    result = dict(target)\n    for key, value in patch.items():\n        if value is None:\n            result.pop(key, None)\n        else:\n            result[key] = merge_patch(result.get(key), value)\n    return result",
+        "tests": "DOC = {\"title\": \"Post\", \"author\": {\"name\": \"Ali\", \"email\": \"a@x.kz\"}, \"tags\": [\"a\", \"b\"]}\n"
+                 "case('merge_patch(DOC, {\"title\": \"New\"})', {\"title\": \"New\", \"author\": {\"name\": \"Ali\", \"email\": \"a@x.kz\"}, \"tags\": [\"a\", \"b\"]})\n"
+                 "case('merge_patch(DOC, {\"author\": {\"email\": None}})', {\"title\": \"Post\", \"author\": {\"name\": \"Ali\"}, \"tags\": [\"a\", \"b\"]}, \"None удаляет ключ, а вложенный словарь сливается, а не заменяется\")\n"
+                 "case('merge_patch(DOC, {\"tags\": [\"c\"]})', {\"title\": \"Post\", \"author\": {\"name\": \"Ali\", \"email\": \"a@x.kz\"}, \"tags\": [\"c\"]}, \"Список заменяется целиком\")\n"
+                 "case('merge_patch(DOC, {\"author\": \"Dana\"})', {\"title\": \"Post\", \"author\": \"Dana\", \"tags\": [\"a\", \"b\"]})\n"
+                 "case('merge_patch({\"a\": 1}, {\"b\": {\"c\": None, \"d\": 2}})', {\"a\": 1, \"b\": {\"d\": 2}}, \"Нового словаря ещё нет — его создают\")\n"
+                 "case('DOC[\"author\"]', {\"name\": \"Ali\", \"email\": \"a@x.kz\"}, \"Исходный словарь менять нельзя: работайте с копиями\")",
     },
 }
 

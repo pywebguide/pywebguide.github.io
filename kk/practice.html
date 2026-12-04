@@ -4,8 +4,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Автотексерілетін Python есептері: 139 есеп — PyWeb Guide</title>
-  <meta name="description" content="Python, HTTP, SQL, формалар, Flask және желі деректері бойынша 139 есеп: тікелей браузерде шешесіз және тесттен өткеніңізді бірден көресіз.">
+  <title>Автотексерілетін Python есептері: 148 есеп — PyWeb Guide</title>
+  <meta name="description" content="Python, HTTP, SQL, формалар, Flask және желі деректері бойынша 148 есеп: тікелей браузерде шешесіз және тесттен өткеніңізді бірден көресіз.">
   <link rel="canonical" href="https://pywebguide.github.io/kk/practice.html">
   <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/practice.html">
   <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/practice.html">
@@ -16,8 +16,8 @@
   <meta property="og:locale:alternate" content="ru_RU">
   <meta property="og:locale:alternate" content="en_GB">
   <meta property="og:site_name" content="PyWeb Guide">
-  <meta property="og:title" content="Автотексерілетін Python есептері: 139 есеп">
-  <meta property="og:description" content="Python, HTTP, SQL, формалар, Flask және желі деректері бойынша 139 есеп: тікелей браузерде шешесіз және тесттен өткеніңізді бірден көресіз.">
+  <meta property="og:title" content="Автотексерілетін Python есептері: 148 есеп">
+  <meta property="og:description" content="Python, HTTP, SQL, формалар, Flask және желі деректері бойынша 148 есеп: тікелей браузерде шешесіз және тесттен өткеніңізді бірден көресіз.">
   <meta property="og:url" content="https://pywebguide.github.io/kk/practice.html">
   <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/practice.png">
   <meta property="og:image:type" content="image/png">
@@ -60,7 +60,7 @@
      "@type": "LearningResource",
      "@id": "https://pywebguide.github.io/kk/practice.html#resource",
      "name": "Автоматты тексерілетін есептер",
-     "description": "Python, HTTP, SQL, формалар, Flask және желі деректері бойынша 139 есеп: тікелей браузерде шешесіз және тесттен өткеніңізді бірден көресіз.",
+     "description": "Python, HTTP, SQL, формалар, Flask және желі деректері бойынша 148 есеп: тікелей браузерде шешесіз және тесттен өткеніңізді бірден көресіз.",
      "url": "https://pywebguide.github.io/kk/practice.html",
      "inLanguage": "kk",
      "educationalLevel": "Бастауыш",
@@ -192,7 +192,7 @@
 <p>Алғашқы тексеру Python-ды жүктейді: шамамен 5 МБ, бұл бірнеше секундқа созылады.</p>
 </div>
 <div class="progress-box reveal">
-<p class="progress-label" role="status"><span data-tasks-total="139">139</span> есептің <span data-tasks-count>0</span> есебі шешілді</p>
+<p class="progress-label" role="status"><span data-tasks-total="148">148</span> есептің <span data-tasks-count>0</span> есебі шешілді</p>
 <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-tasks-fill></div></div>
 </div>
 </div>
@@ -215,6 +215,7 @@
 <a href="#sql2">SQL: байланыстар мен есептер (9)</a>
 <a href="#dates">Күндер мен уақыт (9)</a>
 <a href="#functions">Функциялар: аргументтер мен тұйықталулар (9)</a>
+<a href="#jsondata">JSON және API деректері (9)</a>
 </nav></div>
 <section class="section task-section" id="basics" aria-labelledby="basics-title">
 <div class="container">
@@ -4927,6 +4928,305 @@ case('username("a!")', ["too short", "letters and digits only"], "Бірінші
 case('username("7up")', ["must not start with a digit"])
 case('username("")', ["too short", "letters and digits only", "must not start with a digit"], "Бос жолдағы v[0] IndexError шығарады: мұндай ереже бұзылған")
 case('username(None)', ["too short", "letters and digits only", "must not start with a digit"], "Тексеріс ішіндегі ерекше жағдай да — бұзушылық")</template>
+</article>
+</div>
+</section>
+<section class="section task-section" id="jsondata" aria-labelledby="jsondata-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="jsondata-title">JSON және API деректері</h2>
+<p>API жауабы сирек қажетті түрде келеді: өрістерді іріктейді, кілттердің атын өзгертеді, ұя салуды ашады және түрлерін тексереді.</p>
+</div>
+<article class="task reveal" data-task="pick" data-level="easy">
+<div class="task-head"><h3>140. Тек рұқсат етілген өрістер</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
+<p>Жазбаны клиентке жібермес бұрын одан тек рұқсат етілген өрістерді алады, мысалы, құпиясөз хеші сыртқа шықпауы үшін. <code>pick(data, fields)</code> функциясын жазыңыз: <code>fields</code> тізіміндегі кілттер ғана бар жаңа сөздікті осы тізімнің ретімен қайтарыңыз. <code>data</code> ішінде жоқ кілттер жауапта болмауы керек.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Шешім: 140. Тек рұқсат етілген өрістер">def pick(data, fields):
+    # сіздің кодыңыз
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> Сөздік генераторы: <code>{field: data[field] for field in fields}</code>.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> Жоқ кілттерді соңындағы шарт кесіп тастайды: <code>if field in data</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def pick(data, fields):
+    return {field: data[field] for field in fields if field in data}</code></pre></details>
+<template data-kind="tests">USER = {"id": 1, "name": "Ali", "password_hash": "x9f3"}
+case('pick(USER, ["id", "name"])', {"id": 1, "name": "Ali"})
+case('pick(USER, ["id", "email"])', {"id": 1}, "Деректерде email кілті жоқ — жауапта да жоқ")
+case('list(pick(USER, ["name", "id"]))', ["name", "id"], "Кілттер реті — fields ішіндегідей")
+case('pick({}, ["id"])', {})</template>
+</article>
+<article class="task reveal" data-task="safe_loads" data-level="easy">
+<div class="task-head"><h3>141. Түсінікті қатесі бар JSON</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
+<p><code>safe_loads(text)</code> функциясын жазыңыз: жол дұрыс JSON болса, <code>(деректер, None)</code> жұбын қайтарыңыз. Олай болмаса — <code>(None, хабарлама)</code> жұбын қайтарыңыз, мұнда хабарлама былай көрінеді: <code>line 1, column 8: қате мәтіні</code>.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Шешім: 141. Түсінікті қатесі бар JSON">import json
+
+def safe_loads(text):
+    # сіздің кодыңыз
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> Талдау қатесін <code>except json.JSONDecodeError as error:</code> ұстайды.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> Бұл қатенің <code>error.lineno</code>, <code>error.colno</code> және <code>error.msg</code> атрибуттары бар: жол, баған және мәтін.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>import json
+
+def safe_loads(text):
+    try:
+        return json.loads(text), None
+    except json.JSONDecodeError as error:
+        return None, f"line {error.lineno}, column {error.colno}: {error.msg}"</code></pre></details>
+<template data-kind="tests">GOOD = '{"a": 1}'
+COMMA = '{"a": 1,}'
+MULTI = '{\n  "a": tru\n}'
+case('safe_loads(GOOD)', ({"a": 1}, None))
+case('safe_loads(COMMA)', (None, "line 1, column 8: Illegal trailing comma before end of object"), "Пішімі: line жол, column баған: error.msg")
+case('safe_loads(MULTI)', (None, "line 2, column 8: Expecting value"), "Жол нөмірін error.lineno ішінен алыңыз")
+case('safe_loads("")', (None, "line 1, column 1: Expecting value"))</template>
+</article>
+<article class="task reveal" data-task="to_json" data-level="easy">
+<div class="task-head"><h3>142. JSON ішіндегі күндер мен жиындар</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
+<p><code>json.dumps</code> күндер мен жиындарды сақтай алмайды. <code>to_json(data)</code> функциясын жазыңыз: күнді және уақыты бар күнді <code>isoformat()</code> жолына, жиынды сұрыпталған тізімге айналдырыңыз, ал басқа бейтаныс түрлер үшін <code>TypeError</code> шығарыңыз. Латын емес әріптерді сол күйінде қалдырыңыз.</p>
+<textarea class="editor-area" rows="8" spellcheck="false" aria-label="Шешім: 142. JSON ішіндегі күндер мен жиындар">import json
+from datetime import date, datetime
+
+def to_json(data):
+    # сіздің кодыңыз
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> <code>json.dumps(data, default=функция)</code> өзі сақтай алмайтын әр мән үшін функцияны шақырып, ол қайтарғанды сақтайды.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> <code>datetime</code> — <code>date</code> мұрагері, сондықтан екі түрге де <code>isinstance(value, date)</code> тексерісі жеткілікті.</li>
+<li hidden tabindex="-1"><strong>Кеңес 3.</strong> Әріптерді <code>\u</code> кодтарынсыз <code>ensure_ascii=False</code> береді.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>import json
+from datetime import date, datetime
+
+
+def convert(value):
+    if isinstance(value, date):
+        return value.isoformat()
+    if isinstance(value, set):
+        return sorted(value)
+    raise TypeError(f"cannot convert {type(value).__name__}")
+
+
+def to_json(data):
+    return json.dumps(data, default=convert, ensure_ascii=False)</code></pre></details>
+<template data-kind="tests">def raises(fn):
+    try:
+        fn()
+    except Exception as error:
+        return type(error).__name__
+    return "no error"
+case('to_json({"day": date(2026, 12, 4)})', '{"day": "2026-12-04"}')
+case('to_json([datetime(2026, 12, 4, 9, 30)])', '["2026-12-04T09:30:00"]', "datetime объектісінде де isoformat() бар")
+case('to_json({"tags": {"web", "api"}})', '{"tags": ["api", "web"]}', "Жиын — сұрыпталған тізім")
+case('to_json({"name": "café"})', '{"name": "café"}', "ensure_ascii=False")
+case('raises(lambda: to_json({"x": object()}))', "TypeError", "Бейтаныс түр: raise TypeError")</template>
+</article>
+<article class="task reveal" data-task="flatten_keys" data-level="medium">
+<div class="task-head"><h3>143. Ішкі кілттер бір жолға</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p>Кесте немесе CSV үшін ішкі сөздікті жалпақ сөздікке ашады. <code>flatten_keys(data)</code> функциясын жазыңыз: ішкі сөздіктердің кілттерін нүкте арқылы біріктіріңіз: <code>{"user": {"name": "Ali"}}</code> → <code>{"user.name": "Ali"}</code>. Тізімдер мен басқа мәндерді сол күйінде қалдырыңыз.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Шешім: 143. Ішкі кілттер бір жолға">def flatten_keys(data, prefix=""):
+    # сіздің кодыңыз
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> Мән сөздік болса (<code>isinstance(value, dict)</code>), функция оны <code>prefix + key + "."</code> префиксімен өзін-өзі шақырып аша алады.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> Ішкі шақырудың нәтижесін ортақ сөздікке <code>result.update(...)</code> қосады.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def flatten_keys(data, prefix=""):
+    result = {}
+    for key, value in data.items():
+        if isinstance(value, dict):
+            result.update(flatten_keys(value, prefix + key + "."))
+        else:
+            result[prefix + key] = value
+    return result</code></pre></details>
+<template data-kind="tests">D = {"user": {"name": "Ali", "address": {"city": "Almaty"}}, "active": True}
+case('flatten_keys(D)', {"user.name": "Ali", "user.address.city": "Almaty", "active": True})
+case('flatten_keys({"tags": ["a", "b"]})', {"tags": ["a", "b"]}, "Тізімдер ашылмайды")
+case('flatten_keys({})', {})</template>
+</article>
+<article class="task reveal" data-task="unflatten" data-level="medium">
+<div class="task-head"><h3>144. Жалпақ кілттерді қайтадан ішкі кілттерге</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p>HTML форма <code>address.city</code> сияқты жалпақ өріс атауларын жібереді. <code>unflatten(flat)</code> функциясын жазыңыз: олардан ішкі сөздік құрастырыңыз: <code>{"user.name": "Ali"}</code> → <code>{"user": {"name": "Ali"}}</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Шешім: 144. Жалпақ кілттерді қайтадан ішкі кілттерге">def unflatten(flat):
+    # сіздің кодыңыз
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> Кілтті бөліңіз: <code>*parents, last = key.split(".")</code> — соңғысынан басқа барлық бөлік және соңғысы.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> Жетіспейтіндерін жасай отырып, сөздіктер бойынша төмен түсіңіз: <code>node = node.setdefault(part, {})</code>. Соңында <code>node[last] = value</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def unflatten(flat):
+    result = {}
+    for key, value in flat.items():
+        *parents, last = key.split(".")
+        node = result
+        for part in parents:
+            node = node.setdefault(part, {})
+        node[last] = value
+    return result</code></pre></details>
+<template data-kind="tests">case('unflatten({"user.name": "Ali", "user.age": 19, "active": True})', {"user": {"name": "Ali", "age": 19}, "active": True})
+case('unflatten({"a.b.c": 1, "a.b.d": 2, "a.e": 3})', {"a": {"b": {"c": 1, "d": 2}, "e": 3}}, "Басы ортақ кілттер бір ішкі сөздікке түседі: setdefault")
+case('unflatten({})', {})</template>
+</article>
+<article class="task reveal" data-task="snake_keys" data-level="medium">
+<div class="task-head"><h3>145. Барлық деңгейде Python стиліндегі кілттер</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p>JavaScript-тегі API <code>userName</code> сияқты кілттер жібереді. Бір кілтке арналған <code>to_snake</code> функциясы бар. <code>snake_keys(data)</code> функциясын жазыңыз: кез келген тереңдіктегі барлық сөздіктің, соның ішінде тізімдердегі сөздіктердің кілттерін өзгертіңіз. Мәндерді өзгертпеңіз.</p>
+<textarea class="editor-area" rows="12" spellcheck="false" aria-label="Шешім: 145. Барлық деңгейде Python стиліндегі кілттер">import re
+
+
+def to_snake(name):
+    return re.sub(r"(?&lt;!^)([A-Z])", r"_\1", name).lower()
+
+
+def snake_keys(data):
+    # сіздің кодыңыз
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> Үш жағдай: сөздік, тізім және қалғанының бәрі. Қалғаны сол күйінде қайтарылады.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> Сөздік: <code>{to_snake(key): snake_keys(value) for key, value in data.items()}</code> — мәндерді сол шақыру өңдейді.</li>
+<li hidden tabindex="-1"><strong>Кеңес 3.</strong> Тізім: <code>[snake_keys(item) for item in data]</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>import re
+
+
+def to_snake(name):
+    return re.sub(r"(?&lt;!^)([A-Z])", r"_\1", name).lower()
+
+
+def snake_keys(data):
+    if isinstance(data, dict):
+        return {to_snake(key): snake_keys(value) for key, value in data.items()}
+    if isinstance(data, list):
+        return [snake_keys(item) for item in data]
+    return data</code></pre></details>
+<template data-kind="tests">case('snake_keys({"userName": "Ali", "lastLogin": {"ipAddress": "1.2.3.4"}})', {"user_name": "Ali", "last_login": {"ip_address": "1.2.3.4"}})
+case('snake_keys({"orderItems": [{"itemId": 1}, {"itemId": 2}]})', {"order_items": [{"item_id": 1}, {"item_id": 2}]}, "Тізімдер ішіндегі сөздіктердің де кілттері өзгереді")
+case('snake_keys({"title": "helloWorld"})', {"title": "helloWorld"}, "Тек кілттер өзгереді, мәндер — жоқ")
+case('snake_keys([1, "a"])', [1, "a"])</template>
+</article>
+<article class="task reveal" data-task="check_schema" data-level="medium">
+<div class="task-head"><h3>146. Өрістер түрлерін тексеру</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p>Схема — «өріс → түр» сөздігі, мысалы <code>{"name": str, "age": int}</code>. <code>check_schema(data, schema)</code> функциясын жазыңыз: схема өрістерінің ретімен қателер тізімін қайтарыңыз: өріс жоқ болса — <code>name: missing</code>, түр дәл сәйкес келмесе — <code>age: expected int</code>. Артық өрістер кедергі болмайды.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Шешім: 146. Өрістер түрлерін тексеру">def check_schema(data, schema):
+    # сіздің кодыңыз
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> Түрдің атауын <code>expected.__name__</code> береді: <code>int</code> үшін бұл <code>"int"</code>.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> <code>isinstance(True, int)</code> ақиқат: <code>bool</code> — <code>int</code> мұрагері. <code>True</code> жас ретінде өтіп кетпеуі үшін дәл салыстырыңыз: <code>type(value) is expected</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def check_schema(data, schema):
+    errors = []
+    for field, expected in schema.items():
+        if field not in data:
+            errors.append(f"{field}: missing")
+        elif type(data[field]) is not expected:
+            errors.append(f"{field}: expected {expected.__name__}")
+    return errors</code></pre></details>
+<template data-kind="tests">S = {"name": str, "age": int, "tags": list}
+case('check_schema({"name": "Ali", "age": 19, "tags": []}, S)', [])
+case('check_schema({"name": "Ali", "age": "19"}, S)', ["age: expected int", "tags: missing"])
+case('check_schema({"name": "Ali", "age": True, "tags": []}, S)', ["age: expected int"], "isinstance(True, int) ақиқат болса да, True — жас емес")
+case('check_schema({}, S)', ["name: missing", "age: missing", "tags: missing"], "Қателер схема өрістерінің ретімен жүреді")
+case('check_schema({"name": "A", "age": 1, "tags": [], "x": 0}, S)', [], "Артық өрістер кедергі болмайды")</template>
+</article>
+<article class="task reveal" data-task="diff_keys" data-level="medium">
+<div class="task-head"><h3>147. Не өзгерді</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p>Өзгерістер журналы үшін жазбаны өзгеріске дейін және кейін салыстырады. <code>diff_keys(old, new)</code> функциясын жазыңыз: кілттердің үш сұрыпталған тізімі бар сөздікті қайтарыңыз: <code>added</code> — тек <code>new</code> ішінде бар, <code>removed</code> — тек <code>old</code> ішінде бар, <code>changed</code> — екеуінде де бар, бірақ мәндері әртүрлі.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Шешім: 147. Не өзгерді">def diff_keys(old, new):
+    # сіздің кодыңыз
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> Сөздік кілттері жиын сияқты жұмыс істейді: <code>new.keys() - old.keys()</code> — бұрын болмаған кілттер.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> Ортақ кілттер — <code>old.keys() &amp; new.keys()</code>. Олардан <code>old[key] != new[key]</code> болатындарын қалдырыңыз.</li>
+<li hidden tabindex="-1"><strong>Кеңес 3.</strong> Әр тізімді сұрыптаңыз: <code>sorted(...)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def diff_keys(old, new):
+    common = old.keys() &amp; new.keys()
+    return {
+        "added": sorted(new.keys() - old.keys()),
+        "removed": sorted(old.keys() - new.keys()),
+        "changed": sorted(key for key in common if old[key] != new[key]),
+    }</code></pre></details>
+<template data-kind="tests">case('diff_keys({"a": 1, "b": 2, "c": 3}, {"b": 2, "c": 4, "d": 5})', {"added": ["d"], "removed": ["a"], "changed": ["c"]})
+case('diff_keys({"x": 1}, {"x": 1})', {"added": [], "removed": [], "changed": []}, "Ештеңе өзгермеді — үш бос тізім")
+case('diff_keys({"p": {"y": 1}}, {"p": {"y": 2}})', {"added": [], "removed": [], "changed": ["p"]}, "Ішкі сөздіктер толығымен салыстырылады")
+case('diff_keys({}, {"b": 1, "a": 2})', {"added": ["a", "b"], "removed": [], "changed": []}, "Тізімдер сұрыпталған")</template>
+</article>
+<article class="task reveal" data-task="merge_patch" data-level="hard">
+<div class="task-head"><h3>148. Ішінара жаңарту: PATCH</h3><span class="level level-hard"><span class="visually-hidden">Деңгейі: </span>Күрделі</span></div>
+<p><code>PATCH</code> сұрауы тек өзгерістерді жібереді. JSON Merge Patch ережелері бойынша <code>merge_patch(target, patch)</code> функциясын жазыңыз: мәні <code>None</code> кілт өшіріледі, ішкі сөздік ағымдағысымен рекурсивті түрде біріктіріледі, ал кез келген басқа мән (тізім де) ағымдағыны толығымен ауыстырады. <code>patch</code> сөздік болмаса, ол <code>target</code> мәнін ауыстырады. Жаңа сөздік қайтарыңыз, бастапқысын өзгертпеңіз.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Шешім: 148. Ішінара жаңарту: PATCH">def merge_patch(target, patch):
+    # сіздің кодыңыз
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> <code>patch</code> сөздік болмаса, жауап — <code>patch</code> өзі. <code>target</code> сөздік болмаса, бос сөздіктен бастаңыз.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> <code>result = dict(target)</code> көшірмесін жасап, <code>patch.items()</code> бойынша жүріңіз: <code>None</code> болса — <code>result.pop(key, None)</code>.</li>
+<li hidden tabindex="-1"><strong>Кеңес 3.</strong> Әйтпесе <code>result[key] = merge_patch(result.get(key), value)</code>: сөздіктерді біріктіру керек пе, мәнді ауыстыру керек пе — рекурсия өзі шешеді.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def merge_patch(target, patch):
+    if not isinstance(patch, dict):
+        return patch
+    if not isinstance(target, dict):
+        target = {}
+    result = dict(target)
+    for key, value in patch.items():
+        if value is None:
+            result.pop(key, None)
+        else:
+            result[key] = merge_patch(result.get(key), value)
+    return result</code></pre></details>
+<template data-kind="tests">DOC = {"title": "Post", "author": {"name": "Ali", "email": "a@x.kz"}, "tags": ["a", "b"]}
+case('merge_patch(DOC, {"title": "New"})', {"title": "New", "author": {"name": "Ali", "email": "a@x.kz"}, "tags": ["a", "b"]})
+case('merge_patch(DOC, {"author": {"email": None}})', {"title": "Post", "author": {"name": "Ali"}, "tags": ["a", "b"]}, "None кілтті өшіреді, ал ішкі сөздік ауыстырылмай, біріктіріледі")
+case('merge_patch(DOC, {"tags": ["c"]})', {"title": "Post", "author": {"name": "Ali", "email": "a@x.kz"}, "tags": ["c"]}, "Тізім толығымен ауыстырылады")
+case('merge_patch(DOC, {"author": "Dana"})', {"title": "Post", "author": "Dana", "tags": ["a", "b"]})
+case('merge_patch({"a": 1}, {"b": {"c": None, "d": 2}})', {"a": 1, "b": {"d": 2}}, "Жаңа сөздік әлі жоқ — оны жасайды")
+case('DOC["author"]', {"name": "Ali", "email": "a@x.kz"}, "Бастапқы сөздікті өзгертуге болмайды: көшірмелермен жұмыс істеңіз")</template>
 </article>
 </div>
 </section>
