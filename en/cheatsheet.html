@@ -353,6 +353,41 @@ breakpoint()  # debugger: p x, n, s, c, ll, q</code></pre>
 </div>
 </div>
 </section>
+<section class="section" id="async" aria-labelledby="async-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="async-title">Async</h2>
+<p>More in the section <a href="async.html">“Async”</a>. <code>TaskGroup</code> and <code>asyncio.timeout</code> — from Python 3.11.</p>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>async_demo.py</span>
+    <button class="copy-btn" type="button">Copy</button>
+  </div>
+  <pre><code>import asyncio
+
+
+async def fetch(name):          # a coroutine
+    await asyncio.sleep(1)      # wait without blocking the others
+    return name
+
+
+async def main():
+    one = await fetch("a")                                # one
+    both = await asyncio.gather(fetch("b"), fetch("c"))  # several at once
+    task = asyncio.create_task(fetch("d"))               # in the background
+    async with asyncio.timeout(2):                       # no longer than 2 s
+        await task
+    limit = asyncio.Semaphore(3)                         # no more than 3 at once
+    async with limit:
+        await fetch("e")
+    print(one, both, task.result())
+
+
+asyncio.run(main())  # entry point; in Jupyter: await main()</code></pre>
+</div>
+</div>
+</section>
 <section class="section" id="git" aria-labelledby="git-title">
 <div class="container">
 <div class="section-head reveal">

@@ -354,6 +354,41 @@ breakpoint()  # жөндеуіш: p x, n, s, c, ll, q</code></pre>
 </div>
 </div>
 </section>
+<section class="section" id="async" aria-labelledby="async-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="async-title">Асинхрондылық</h2>
+<p>Толығырақ <a href="async.html">«Асинхрондылық»</a> бөлімінде. <code>TaskGroup</code> және <code>asyncio.timeout</code> — Python 3.11-ден бастап.</p>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>async_demo.py</span>
+    <button class="copy-btn" type="button">Көшіру</button>
+  </div>
+  <pre><code>import asyncio
+
+
+async def fetch(name):          # корутина
+    await asyncio.sleep(1)      # басқаларға кедергі жасамай күту
+    return name
+
+
+async def main():
+    one = await fetch("a")                                # біреуі
+    both = await asyncio.gather(fetch("b"), fetch("c"))  # бірнешеуі бірден
+    task = asyncio.create_task(fetch("d"))               # фонда
+    async with asyncio.timeout(2):                       # 2 секундтан артық емес
+        await task
+    limit = asyncio.Semaphore(3)                         # бірден 3-тен артық емес
+    async with limit:
+        await fetch("e")
+    print(one, both, task.result())
+
+
+asyncio.run(main())  # кіру нүктесі; Jupyter-де: await main()</code></pre>
+</div>
+</div>
+</section>
 <section class="section" id="git" aria-labelledby="git-title">
 <div class="container">
 <div class="section-head reveal">

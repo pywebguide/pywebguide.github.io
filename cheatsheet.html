@@ -354,6 +354,41 @@ breakpoint()  # отладчик: p x, n, s, c, ll, q</code></pre>
 </div>
 </div>
 </section>
+<section class="section" id="async" aria-labelledby="async-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="async-title">Асинхронность</h2>
+<p>Подробнее в разделе <a href="async.html">«Асинхронность»</a>. <code>TaskGroup</code> и <code>asyncio.timeout</code> — с Python 3.11.</p>
+</div>
+<div class="code-block reveal">
+  <div class="code-head">
+    <span>async_demo.py</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>import asyncio
+
+
+async def fetch(name):          # корутина
+    await asyncio.sleep(1)      # ждать, не мешая другим
+    return name
+
+
+async def main():
+    one = await fetch("a")                                # одна
+    both = await asyncio.gather(fetch("b"), fetch("c"))  # несколько сразу
+    task = asyncio.create_task(fetch("d"))               # в фоне
+    async with asyncio.timeout(2):                       # не дольше 2 с
+        await task
+    limit = asyncio.Semaphore(3)                         # не больше 3 сразу
+    async with limit:
+        await fetch("e")
+    print(one, both, task.result())
+
+
+asyncio.run(main())  # точка входа; в Jupyter: await main()</code></pre>
+</div>
+</div>
+</section>
 <section class="section" id="git" aria-labelledby="git-title">
 <div class="container">
 <div class="section-head reveal">
