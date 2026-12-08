@@ -46,3 +46,19 @@ jobs:
           path: .
       - id: deployment
         uses: actions/deploy-pages@v4
+
+  # Сообщить Bing, Яндексу и другим поисковикам об изменённых страницах (IndexNow).
+  # Сбой поисковика не роняет публикацию: tools/indexnow.py только печатает ошибку.
+  indexnow:
+    needs: deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: python tools/indexnow.py "${{ github.event.before }}" "${{ github.sha }}"

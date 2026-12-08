@@ -12,6 +12,7 @@ import build_practice  # noqa: E402
 import build_sw  # noqa: E402
 import check_site  # noqa: E402
 import codeblocks  # noqa: E402
+import indexnow  # noqa: E402
 import layout  # noqa: E402
 import sync_examples  # noqa: E402
 import translate  # noqa: E402
@@ -177,6 +178,20 @@ class StepSnapshots(unittest.TestCase):
         a = sync_examples.pack_files("x", {"b.py": b"1", "A.txt": b"2\r\n"})
         b = sync_examples.pack_files("x", {"A.txt": b"2\n", "b.py": b"1"})
         self.assertEqual(a, b)
+
+
+class IndexNow(unittest.TestCase):
+    def test_key_file_and_urls(self):
+        key = indexnow.key()
+        self.assertTrue((ROOT / f"{key}.txt").exists())
+        self.assertEqual(indexnow.url_for("index.html"), "https://pywebguide.github.io/")
+        self.assertEqual(indexnow.url_for("kk/index.html"), "https://pywebguide.github.io/kk/")
+        self.assertEqual(indexnow.url_for("en/start.html"), "https://pywebguide.github.io/en/start.html")
+        # Каждая страница из sitemap.xml получается из какого-то файла
+        urls = indexnow.sitemap_urls()
+        files = {indexnow.url_for(p.relative_to(ROOT).as_posix())
+                 for p in [*ROOT.glob("*.html"), *ROOT.glob("kk/*.html"), *ROOT.glob("en/*.html")]}
+        self.assertLessEqual(urls, files)
 
 
 class StartParts(unittest.TestCase):

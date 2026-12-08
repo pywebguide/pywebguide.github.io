@@ -159,6 +159,14 @@
 - [ ] Хабр (pywebguide) — отправлено в «Песочницу» 03.12.2026, на модерации (04.12.2026 в профиле ещё нет публикаций). Черновик убран из репозитория,
   чтобы не мешать проверке уникальности; вернуть: `git show 1b5464f^:docs/habr-article.md`
   (там же `habr-ready.md` и `habr-ready.html`).
+- [ ] Dev.to, статьи 2–3: `docs/devto/errors.md` (6 ошибок новичка) и `docs/devto/telegram-bot.md`
+  (бот и тесты без Telegram). Код и вывод — с настоящих запусков (Python 3.13, aiogram 3.34).
+  Публиковать по одной в неделю, только после согласия автора.
+- [ ] IndexNow: ключ `<ключ>.txt` в корне, `tools/indexnow.py`, задание `indexnow` в `pages.yml`
+  после публикации сообщает Bing и Яндексу об изменённых страницах (08.12.2026, в ветке).
+- [ ] Bing Webmaster Tools: импорт сайта из Search Console (делает автор).
+- [ ] Telegram-канал и бот: бот создан 07.12.2026, токен нужно отозвать (`/revoke`) и положить
+  новый в секрет GitHub `TELEGRAM_BOT_TOKEN`; канал — за автором.
 - [ ] Telegram и чаты вузов — `docs/promo.md`, разделы 6–7.
 - [ ] Reddit: r/flask, затем r/learnpython — `docs/reddit-ready.md` (после «прогрева» аккаунта).
 - [ ] Show HN — после Reddit.
