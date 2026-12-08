@@ -129,7 +129,7 @@ if __name__ == "__main__":
     asyncio.run(main())
 ```
 
-The token comes from the `BOT_TOKEN` environment variable, never from the code. If the token lands in a public repository, anyone can take over the bot. (I learned that one the hard way: if a token ever leaks, send `/revoke` to @BotFather.)
+The token comes from the `BOT_TOKEN` environment variable, never from the code. If the token lands in a public repository, anyone can take over the bot. If a token ever leaks, send `/revoke` to @BotFather and you'll get a new one.
 
 ## Testing the logic is easy
 
