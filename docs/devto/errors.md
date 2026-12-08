@@ -1,6 +1,6 @@
 ---
 title: 6 Python errors every beginner hits (and how to read them)
-published: false
+published: true
 description: TypeError, NameError, IndexError, KeyError, IndentationError and the sneaky .sort() bug, with real tracebacks and fixes.
 tags: python, beginners, tutorial, debugging
 cover_image: https://pywebguide.github.io/assets/og/en/debugging.png
