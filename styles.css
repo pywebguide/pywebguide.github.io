@@ -422,6 +422,13 @@ main:focus {
     grid-template-columns: repeat(2, minmax(200px, 1fr));
     gap: 4px 8px;
     min-width: 440px;
+    /* Меню висит под «липкой» шапкой и едет вместе с ней, поэтому прокрутка страницы его не двигает.
+       На невысоком экране низ меню уходил за край, и «Практику» было не достать. Теперь меню
+       не выше экрана и листается само (сверху 64px — шапка и отступ, снизу 16px воздуха) */
+    max-height: calc(100vh - 80px);
+    max-height: calc(100dvh - 80px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
   }
 }
 
