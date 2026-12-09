@@ -167,6 +167,9 @@
 - [ ] Bing Webmaster Tools: импорт сайта из Search Console (делает автор).
 - [ ] Telegram-канал и бот: бот создан 07.12.2026, токен нужно отозвать (`/revoke`) и положить
   новый в секрет GitHub `TELEGRAM_BOT_TOKEN`; канал — за автором.
+- [ ] Пример в шапке «Python с нуля» (09.12.2026). Точка отсчёта по GoatCounter до выкладки:
+  первый урок (ru+kk+en) — 47 просмотров, событий `run-code` — 7, `step-start-1` — 2.
+  Через неделю сравнить долю запусков кода.
 - [ ] Telegram и чаты вузов — `docs/promo.md`, разделы 6–7.
 - [ ] Reddit: r/flask, затем r/learnpython — `docs/reddit-ready.md` (после «прогрева» аккаунта).
 - [ ] Show HN — после Reddit.
