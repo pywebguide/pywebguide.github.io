@@ -1486,7 +1486,7 @@
         el("p", { class: "cert-brand", text: "PYWEB GUIDE" }),
         el("p", { class: "cert-kind", text: t("Сертификат о прохождении") }),
         el("p", { class: "cert-name", text: name || t("Ваше имя") }),
-        el("p", { class: "cert-text", text: t("прошёл(ла) финальный тест курса «Python с нуля»") }),
+        el("p", { class: "cert-text", text: t("прошёл(ла) финальный тест курса «Python для веб-разработки»") }),
         el("p", { class: "cert-score", text: t("Результат: {s} из {n} · {d}", { s: score, n: total, d: date }) }),
         el("p", { class: "cert-note", text: t("Учебный сертификат для самопроверки. Не является официальным документом.") })
       ]);
@@ -1713,7 +1713,7 @@
       return Promise.all([
         document.fonts.load('900 100px "Sofia Sans Extra Condensed"', sample),
         document.fonts.load('900 100px "Fira Sans Extra Condensed"', sample),
-        document.fonts.load("500 30px Onest", t("прошёл(ла) финальный тест курса «Python с нуля»") + name),
+        document.fonts.load("500 30px Onest", t("прошёл(ла) финальный тест курса «Python для веб-разработки»") + name),
         document.fonts.load("700 30px Onest", "0123456789")
       ]).catch(function () {});
     }
@@ -1772,7 +1772,7 @@
 
       ctx.font = "500 34px " + body;
       let y = 310;
-      lines(ctx, t("прошёл(ла) финальный тест курса «Python с нуля»"), w - 2 * pad).forEach(function (line) {
+      lines(ctx, t("прошёл(ла) финальный тест курса «Python для веб-разработки»"), w - 2 * pad).forEach(function (line) {
         ctx.fillText(line, pad, y);
         y += 44;
       });
@@ -1833,7 +1833,7 @@
       }
       draw();
       canvas.toBlob(function (blob) {
-        const data = { title: "PyWeb Guide", text: t("Я прошёл(ла) финальный тест курса «Python с нуля» на PyWeb Guide"), url: url };
+        const data = { title: "PyWeb Guide", text: t("Я прошёл(ла) финальный тест курса «Python для веб-разработки» на PyWeb Guide"), url: url };
         // Картинку прикладываем, если система умеет делиться файлами (телефоны); иначе только ссылка
         try {
           const file = new File([blob], "pyweb-certificate.png", { type: "image/png" });

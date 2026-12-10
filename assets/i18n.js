@@ -167,11 +167,11 @@
       "Это не файл прогресса PyWeb Guide. Текущий прогресс не изменён.": "Бұл PyWeb Guide прогресс файлы емес. Ағымдағы прогресс өзгерген жоқ.",
       "Ваше имя": "Сіздің атыңыз",
       "СЕРТИФИКАТ О ПРОХОЖДЕНИИ": "СЕРТИФИКАТ",
-      "прошёл(ла) финальный тест курса «Python с нуля»": "«Python нөлден» курсының қорытынды тестін тапсырды",
+      "прошёл(ла) финальный тест курса «Python для веб-разработки»": "«Веб-әзірлеуге арналған Python» курсының қорытынды тестін тапсырды",
       "Учебный сертификат, не официальный документ": "Оқу сертификаты, ресми құжат емес",
       "Ссылка на тест скопирована: {x}": "Тестке сілтеме көшірілді: {x}",
       "Скопируйте ссылку: {x}": "Сілтемені көшіріңіз: {x}",
-      "Я прошёл(ла) финальный тест курса «Python с нуля» на PyWeb Guide": "Мен PyWeb Guide сайтындағы «Python нөлден» курсының қорытынды тестін тапсырдым",
+      "Я прошёл(ла) финальный тест курса «Python для веб-разработки» на PyWeb Guide": "Мен PyWeb Guide сайтындағы «Веб-әзірлеуге арналған Python» курсының қорытынды тестін тапсырдым",
       "Результат: {s} из {n} · {d}": "Нәтиже: {s} / {n} · {d}",
       "Учебный сертификат для самопроверки. Не является официальным документом.": "Өзін-өзі тексеруге арналған оқу сертификаты. Ресми құжат емес."
     },
@@ -335,11 +335,11 @@
       "Это не файл прогресса PyWeb Guide. Текущий прогресс не изменён.": "This is not a PyWeb Guide progress file. Your current progress is unchanged.",
       "Ваше имя": "Your name",
       "СЕРТИФИКАТ О ПРОХОЖДЕНИИ": "CERTIFICATE OF COMPLETION",
-      "прошёл(ла) финальный тест курса «Python с нуля»": "has passed the final test of the “Python from scratch” course",
+      "прошёл(ла) финальный тест курса «Python для веб-разработки»": "has passed the final test of the “Python for Web Development” course",
       "Учебный сертификат, не официальный документ": "Learning certificate, not an official document",
       "Ссылка на тест скопирована: {x}": "Link to the test copied: {x}",
       "Скопируйте ссылку: {x}": "Copy the link: {x}",
-      "Я прошёл(ла) финальный тест курса «Python с нуля» на PyWeb Guide": "I passed the final test of the “Python from scratch” course on PyWeb Guide",
+      "Я прошёл(ла) финальный тест курса «Python для веб-разработки» на PyWeb Guide": "I passed the final test of the “Python for Web Development” course on PyWeb Guide",
       "Результат: {s} из {n} · {d}": "Score: {s} of {n} · {d}",
       "Учебный сертификат для самопроверки. Не является официальным документом.": "A learning certificate for self-assessment. Not an official document."
     }
