@@ -96,7 +96,8 @@ def main():
             continue
         items = build(folder)
         target = ROOT / "assets" / name
-        target.write_text("window.PYWEB_SEARCH=" + json.dumps(items, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8")
+        # newline="\n": на Windows иначе в конце файла \r\n, и проверка в CI (Linux) видит разницу
+        target.write_text("window.PYWEB_SEARCH=" + json.dumps(items, ensure_ascii=False, separators=(",", ":")) + ";\n", encoding="utf-8", newline="\n")
         print(f"Индекс {lang}: {len(items)} разделов, {target.stat().st_size // 1024} КБ")
 
 
