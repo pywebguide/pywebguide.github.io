@@ -242,9 +242,9 @@
     }
   }
 
-  // scrollHeight заставляет браузер разложить всю страницу. Поэтому считаем не чаще раза в кадр,
-  // а первый раз — после загрузки: на длинных страницах (задачи, уроки) расчёт при старте
-  // задерживал первую отрисовку на сотни миллисекунд на слабом телефоне
+  // scrollHeight заставляет браузер разложить всю страницу: при прокрутке считаем не чаще раза в кадр.
+  // Первый расчёт — сразу: раскладка всё равно нужна для первой отрисовки, а перенос на load
+  // только сдвигал ту же работу после неё (замер Lighthouse: TBT на start.html 0 → 315 мс)
   let scrollFrame = 0;
   function scheduleScrollUI() {
     if (scrollFrame) return;
@@ -258,8 +258,7 @@
     passive: true
   });
 
-  if (document.readyState === "complete") scheduleScrollUI();
-  else window.addEventListener("load", scheduleScrollUI, { once: true });
+  updateScrollUI();
 
   if (toTop) {
     toTop.addEventListener("click", function () {
