@@ -13,6 +13,7 @@ import html
 import json
 import re
 import sys
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -3310,13 +3311,14 @@ def esc(code):
 
 
 def task_html(slug, number, lang):
+    """number=None — задача без номера и без анимации появления («Задача дня» вставляется на главную скриптом)"""
     task = TASKS[slug]
-    title = f"{number}. {text_of(slug, 'title', lang)}"
+    title = text_of(slug, "title", lang) if number is None else f"{number}. {text_of(slug, 'title', lang)}"
     level = task["level"]
     hints = text_of(slug, "hints", lang)
     rows = max(5, code_of(slug, "starter", lang).count("\n") + 3)
     hint_items = "\n".join(f'<li hidden tabindex="-1"><strong>{pick(UI["hint"], lang)} {i}.</strong> {h}</li>' for i, h in enumerate(hints, 1))
-    return f'''<article class="task reveal" data-task="{slug}" data-level="{level}">
+    return f'''<article class="task{"" if number is None else " reveal"}" data-task="{slug}" data-level="{level}">
 <div class="task-head"><h3>{title}</h3><span class="level level-{level}"><span class="visually-hidden">{pick(UI["level"], lang)}: </span>{LEVELS[level][lang]}</span></div>
 <p>{text_of(slug, "text", lang)}</p>
 <textarea class="editor-area" rows="{rows}" spellcheck="false" aria-label="{pick(UI["answer"], lang)}: {html.escape(title)}">{esc(code_of(slug, "starter", lang))}</textarea>
@@ -3357,14 +3359,35 @@ def total():
     return sum(len(section["tasks"]) for section in SECTIONS)
 
 
+# «Задача дня» на главной (features.js, блок [data-daily]). Номер дня — дни с 1970-01-01 по времени Алматы (UTC+5);
+# в день DAILY_EPOCH показывается первая задача списка. Сначала лёгкие задачи из первых разделов, потом средние,
+# потом сложные. Только чистый Python: без Flask и баз данных, чтобы на главной не грузить лишнего
+DAILY_EPOCH = (date(2026, 12, 10) - date(1970, 1, 1)).days
+DAILY_SKIP = re.compile(r"^\s*(?:from|import)\s+(?:flask|sqlite3)\b", re.M)
+
+
+def daily_pool():
+    order = {"easy": 0, "medium": 1, "hard": 2}
+    pool = [slug for section in SECTIONS for slug in section["tasks"]
+            if not DAILY_SKIP.search(pick(TASKS[slug]["solution"], "ru") + "\n" + pick(TASKS[slug]["tests"], "ru"))]
+    return sorted(pool, key=lambda slug: order[TASKS[slug]["level"]])
+
+
+def daily_files(lang):
+    """Файл на задачу (assets/data/daily/<язык>/<номер>.json): главная скачивает только сегодняшнюю, около 3 КБ"""
+    return {f"{n}.json": json.dumps({"slug": slug, "html": task_html(slug, None, lang)}, ensure_ascii=False) + "\n"
+            for n, slug in enumerate(daily_pool())}
+
+
 def main():
     check = "--check" in sys.argv
     stale = []
 
     def update(path, new):
-        if path.read_text(encoding="utf-8") != new:
+        if not path.exists() or path.read_text(encoding="utf-8") != new:
             stale.append(path.relative_to(ROOT).as_posix())
             if not check:
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(new, encoding="utf-8", newline="\n")
 
     for lang, path in (("ru", ROOT / "practice.html"), ("kk", ROOT / "kk" / "practice.html"), ("en", ROOT / "en" / "practice.html")):
@@ -3378,6 +3401,19 @@ def main():
         # Число стоит и в атрибуте, и в тексте: без JavaScript и для поиска оно должно быть верным
         new = re.sub(r'data-tasks-total="\d+">\d*<', f'data-tasks-total="{total()}">{total()}<', new)
         update(path, new)
+    # «Задача дня»: файлы задач и на главных страницах — сколько их и с какого дня отсчёт
+    for lang, index in (("ru", ROOT / "index.html"), ("kk", ROOT / "kk" / "index.html"), ("en", ROOT / "en" / "index.html")):
+        folder = ROOT / "assets" / "data" / "daily" / lang
+        files = daily_files(lang)
+        for name, content in files.items():
+            update(folder / name, content)
+        for old in sorted(folder.glob("*.json")) if folder.exists() else []:
+            if old.name not in files:
+                stale.append(old.relative_to(ROOT).as_posix())
+                if not check:
+                    old.unlink()
+        update(index, re.sub(r'data-daily-count="\d+" data-daily-epoch="\d+"',
+                             f'data-daily-count="{len(files)}" data-daily-epoch="{DAILY_EPOCH}"', index.read_text(encoding="utf-8")))
     course = ROOT / "course.html"
     update(course, re.sub(r'data-tasks="\d+"', f'data-tasks="{total()}"', course.read_text(encoding="utf-8")))
     if check:

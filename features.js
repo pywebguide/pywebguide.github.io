@@ -1064,83 +1064,155 @@
     return checkerPromise;
   }
 
+  /* Одна задача: редактор с черновиком, «Проверить», «Сбросить», подсказки по одной.
+     Так работают задачи на practice.html и «Задача дня» на главной. onSolved вызывается после верного решения */
+  function setupTask(node, onSolved) {
+    const solved = readJson("pyweb_tasks", {});
+    const id = node.dataset.task;
+    const area = node.querySelector("textarea");
+    const check = node.querySelector("[data-check]");
+    const reset = node.querySelector("[data-reset]");
+    const tests = node.querySelector('template[data-kind="tests"]').content.textContent;
+    const starter = area.value;
+    // Черновик у каждого языка свой: в казахской и английской версиях другие строки в коде и тестах.
+    // Отметка «решено» (pyweb_tasks) общая: сама задача одна и та же
+    const draftKey = "pyweb_task_" + (LANG === "ru" ? "" : LANG + "_") + id;
+    const box = outputBox();
+    const draft = readJson(draftKey, null);
+
+    node.querySelector("[data-output]").appendChild(box);
+    tabInsert(area);
+    if (typeof draft === "string") area.value = draft;
+    node.classList.toggle("is-solved", Boolean(solved[id]));
+
+    area.addEventListener("input", function () { writeJson(draftKey, area.value); });
+
+    confirmTwice(reset, function () {
+      area.value = starter;
+      try { localStorage.removeItem(draftKey); } catch (error) { /* черновик просто останется */ }
+    });
+
+    // Подсказки открываются по одной, перед решением
+    const hintButton = node.querySelector("[data-hint-next]");
+    if (hintButton) {
+      const hintItems = node.querySelectorAll(".hint-list li");
+      let opened = 0;
+      hintButton.addEventListener("click", function () {
+        if (opened >= hintItems.length) return;
+        hintItems[opened].hidden = false;
+        hintItems[opened].focus();
+        opened++;
+        if (opened >= hintItems.length) {
+          hintButton.hidden = true;
+        } else {
+          hintButton.textContent = t("Подсказка") + " " + (opened + 1) + " / " + hintItems.length;
+        }
+      });
+    }
+
+    check.addEventListener("click", function () {
+      checkerSource().then(function (checker) {
+        return runInto(box, { code: area.value, tests: tests, checker: checker, lang: LANG }, check);
+      }).then(function (result) {
+        const status = box.querySelector(".run-status");
+        if (result.ok) {
+          status.textContent = t("Верно! Все проверки пройдены.");
+          box.classList.add("is-ok");
+          // Отметки могли измениться в другой вкладке или в «Задаче дня»: читаем заново
+          const marks = readJson("pyweb_tasks", {});
+          marks[id] = true;
+          writeJson("pyweb_tasks", marks);
+          track("task-" + id);
+          node.classList.add("is-solved", "just-solved");
+          if (onSolved) onSolved(marks);
+        } else {
+          status.textContent = t("Пока не получилось");
+        }
+      });
+    });
+  }
+
   const taskNodes = document.querySelectorAll(".task[data-task]");
 
   if (taskNodes.length) {
-    const solved = readJson("pyweb_tasks", {});
     const counter = document.querySelector("[data-tasks-count]");
     const fill = document.querySelector("[data-tasks-fill]");
 
-    function updateTasks() {
+    function updateTasks(solved) {
       const count = Array.prototype.filter.call(taskNodes, function (node) { return solved[node.dataset.task]; }).length;
       if (counter) counter.textContent = count;
       if (fill) fill.style.transform = "scaleX(" + count / taskNodes.length + ")";
     }
 
-    taskNodes.forEach(function (node) {
-      const id = node.dataset.task;
-      const area = node.querySelector("textarea");
-      const check = node.querySelector("[data-check]");
-      const reset = node.querySelector("[data-reset]");
-      const tests = node.querySelector('template[data-kind="tests"]').content.textContent;
-      const starter = area.value;
-      // Черновик у каждого языка свой: в казахской и английской версиях другие строки в коде и тестах.
-      // Отметка «решено» (pyweb_tasks) общая: сама задача одна и та же
-      const draftKey = "pyweb_task_" + (LANG === "ru" ? "" : LANG + "_") + id;
-      const box = outputBox();
-      const draft = readJson(draftKey, null);
+    taskNodes.forEach(function (node) { setupTask(node, updateTasks); });
+    updateTasks(readJson("pyweb_tasks", {}));
+  }
 
-      node.querySelector("[data-output]").appendChild(box);
-      tabInsert(area);
-      if (typeof draft === "string") area.value = draft;
-      node.classList.toggle("is-solved", Boolean(solved[id]));
+  /* «Задача дня» на главной. Задачи берутся из assets/data/daily/<язык>/<номер>.json (собирает tools/build_practice.py):
+     сначала лёгкие из первых разделов. День считается по времени Алматы (UTC+5), поэтому в один день задача
+     у всех одна. Серия дней подряд хранится только в этом браузере (pyweb_daily) */
+  const daily = document.querySelector("[data-daily]");
 
-      area.addEventListener("input", function () { writeJson(draftKey, area.value); });
+  if (daily) {
+    const DAY = 86400000;
+    const today = Math.floor((Date.now() + 5 * 3600000) / DAY);
+    const holder = daily.querySelector("[data-daily-task]");
+    const status = daily.querySelector("[data-daily-status]");
 
-      confirmTwice(reset, function () {
-        area.value = starter;
-        try { localStorage.removeItem(draftKey); } catch (error) { /* черновик просто останется */ }
-      });
+    function dailyState() {
+      const state = readJson("pyweb_daily", null);
+      return state && typeof state.day === "number" && typeof state.streak === "number" ? state : { day: -1, streak: 0 };
+    }
 
-      // Подсказки открываются по одной, перед решением
-      const hintButton = node.querySelector("[data-hint-next]");
-      if (hintButton) {
-        const hintItems = node.querySelectorAll(".hint-list li");
-        let opened = 0;
-        hintButton.addEventListener("click", function () {
-          if (opened >= hintItems.length) return;
-          hintItems[opened].hidden = false;
-          hintItems[opened].focus();
-          opened++;
-          if (opened >= hintItems.length) {
-            hintButton.hidden = true;
-          } else {
-            hintButton.textContent = t("Подсказка") + " " + (opened + 1) + " / " + hintItems.length;
-          }
+    function showStatus() {
+      const state = dailyState();
+      // Серия жива, если последняя задача решена сегодня или вчера
+      const streak = state.day >= today - 1 ? state.streak : 0;
+      const solvedToday = state.day === today;
+      status.textContent = (solvedToday ? t("Решено! Завтра будет новая.") + " " : "") +
+        (streak ? t("Дней подряд: {n}", { n: streak }) : "");
+      status.hidden = !status.textContent;
+      daily.classList.toggle("is-done", solvedToday);
+    }
+
+    function solvedNow() {
+      const state = dailyState();
+      if (state.day === today) return;
+      writeJson("pyweb_daily", { day: today, streak: state.day === today - 1 ? state.streak + 1 : 1 });
+      track("daily-solved");
+      showStatus();
+    }
+
+    function load() {
+      // Число задач и день отсчёта вписывает в разметку tools/build_practice.py
+      const count = Number(daily.dataset.dailyCount);
+      const index = (((today - Number(daily.dataset.dailyEpoch)) % count) + count) % count;
+      fetch(ROOT + "assets/data/daily/" + LANG + "/" + index + ".json")
+        .then(function (response) { if (!response.ok) throw new Error(response.status); return response.json(); })
+        .then(function (item) {
+          // Разметка задачи собрана tools/build_practice.py: это файл самого сайта
+          holder.innerHTML = item.html;
+          const node = holder.querySelector(".task[data-task]");
+          setupTask(node, solvedNow);
+          warmPython([node], [node.querySelector("[data-check]")]);
+        })
+        .catch(function () {
+          holder.querySelector("[data-daily-wait]").textContent = t("Не удалось загрузить задачу. Попробуйте обновить страницу или откройте все задачи.");
         });
-      }
+    }
 
-      check.addEventListener("click", function () {
-        checkerSource().then(function (checker) {
-          return runInto(box, { code: area.value, tests: tests, checker: checker, lang: LANG }, check);
-        }).then(function (result) {
-          const status = box.querySelector(".run-status");
-          if (result.ok) {
-            status.textContent = t("Верно! Все проверки пройдены.");
-            box.classList.add("is-ok");
-            solved[id] = true;
-            writeJson("pyweb_tasks", solved);
-            track("task-" + id);
-            node.classList.add("is-solved", "just-solved");
-            updateTasks();
-          } else {
-            status.textContent = t("Пока не получилось");
-          }
-        });
-      });
-    });
-
-    updateTasks();
+    showStatus();
+    // Файл с задачами нужен, только когда блок рядом с экраном
+    if ("IntersectionObserver" in window) {
+      const observer = new IntersectionObserver(function (entries) {
+        if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+        observer.disconnect();
+        load();
+      }, { rootMargin: "600px 0px" });
+      observer.observe(daily);
+    } else {
+      load();
+    }
   }
 
   /* ---------- Вкладки Windows / macOS и Linux для команд терминала ---------- */
