@@ -1460,7 +1460,7 @@
         el("p", { class: "cert-brand", text: "PYWEB GUIDE" }),
         el("p", { class: "cert-kind", text: t("Сертификат о прохождении") }),
         el("p", { class: "cert-name", text: name || t("Ваше имя") }),
-        el("p", { class: "cert-text", text: t("прошёл(ла) финальный тест курса «Python для веб-разработки»") }),
+        el("p", { class: "cert-text", text: t("прошёл(ла) финальный тест курса «Python с нуля»") }),
         el("p", { class: "cert-score", text: t("Результат: {s} из {n} · {d}", { s: score, n: total, d: date }) }),
         el("p", { class: "cert-note", text: t("Учебный сертификат для самопроверки. Не является официальным документом.") })
       ]);
@@ -1665,55 +1665,160 @@
     const nameInput = document.getElementById("cert-name");
     const canvas = document.getElementById("cert-canvas");
     const download = document.getElementById("cert-download");
+    const getButton = document.getElementById("cert-get");
+    const certBody = document.getElementById("cert-body");
+    const share = document.getElementById("cert-share");
+    const shareStatus = document.getElementById("cert-share-status");
+    const SITE = "pywebguide.github.io";
     let score = 0;
 
+    // Шрифт заголовков как на картинках превью (assets/og): Sofia Sans Extra Condensed, а для казахских букв
+    // (ә ғ қ ң ө ұ ү һ і) — Fira Sans Extra Condensed: в Sofia их нет. Казахское имя бывает и на русской странице,
+    // поэтому Fira стоит в списке вторым и подхватывает недостающие буквы
+    const display = LANG === "kk"
+      ? '"Fira Sans Extra Condensed", "Sofia Sans Extra Condensed", Impact, sans-serif'
+      : '"Sofia Sans Extra Condensed", "Fira Sans Extra Condensed", Impact, sans-serif';
+    const body = "Onest, Arial, sans-serif";
+
+    // Canvas рисует только уже загруженными шрифтами: перед рисованием загружаем нужные буквы
+    function fontsFor(name) {
+      if (!document.fonts) return Promise.resolve();
+      const sample = t("СЕРТИФИКАТ О ПРОХОЖДЕНИИ") + " PYWEB GUIDE " + name;
+      return Promise.all([
+        document.fonts.load('900 100px "Sofia Sans Extra Condensed"', sample),
+        document.fonts.load('900 100px "Fira Sans Extra Condensed"', sample),
+        document.fonts.load("500 30px Onest", t("прошёл(ла) финальный тест курса «Python с нуля»") + name),
+        document.fonts.load("700 30px Onest", "0123456789")
+      ]).catch(function () {});
+    }
+
+    // Самый крупный размер до max, при котором текст помещается в ширину
+    function fit(ctx, text, weight, max, min, width, family) {
+      let size = max;
+      ctx.font = weight + " " + size + "px " + family;
+      while (ctx.measureText(text).width > width && size > min) {
+        size -= 2;
+        ctx.font = weight + " " + size + "px " + family;
+      }
+      return size;
+    }
+
+    // Перенос по словам: строки не шире width
+    function lines(ctx, text, width) {
+      const out = [];
+      let line = "";
+      text.split(" ").forEach(function (word) {
+        const next = line ? line + " " + word : word;
+        if (line && ctx.measureText(next).width > width) {
+          out.push(line);
+          line = word;
+        } else {
+          line = next;
+        }
+      });
+      if (line) out.push(line);
+      return out;
+    }
+
+    /* Сертификат 1200×630 в стиле превью сайта: жёлтое поле, крупный чёрный заголовок слева,
+       розовая полоса снизу с названием и адресом сайта */
     function draw() {
       const ctx = canvas.getContext("2d");
       const name = nameInput.value.trim() || t("Ваше имя");
       const date = new Date().toLocaleDateString(window.pywebLocale || "ru-RU");
       const w = canvas.width;
       const h = canvas.height;
-
-      const display = '"Sofia Sans Extra Condensed", Impact, sans-serif';
-      const body = "Onest, Arial, sans-serif";
+      const pad = 64;
+      const band = 150;
 
       ctx.fillStyle = "#ffd249";
       ctx.fillRect(0, 0, w, h);
-      ctx.textAlign = "center";
       ctx.fillStyle = "#0a0a0a";
+      ctx.textAlign = "left";
+      ctx.textBaseline = "alphabetic";
 
-      ctx.font = "900 44px " + display;
-      ctx.fillText("PYWEB GUIDE", w / 2, 100);
+      fit(ctx, t("СЕРТИФИКАТ О ПРОХОЖДЕНИИ"), "900", 52, 30, w - 2 * pad, display);
+      ctx.fillText(t("СЕРТИФИКАТ О ПРОХОЖДЕНИИ"), pad, 96);
 
-      // Заголовок уменьшается, если перевод длиннее русского и не помещается по ширине
-      const title = t("СЕРТИФИКАТ О ПРОХОЖДЕНИИ");
-      let titleSize = 110;
-      ctx.font = "900 " + titleSize + "px " + display;
-      while (ctx.measureText(title).width > w - 120 && titleSize > 48) {
-        titleSize -= 2;
-        ctx.font = "900 " + titleSize + "px " + display;
-      }
-      ctx.fillText(title, w / 2, 215);
+      // Имя — главное на картинке, как заголовок на превью страниц
+      fit(ctx, name, "900", 150, 48, w - 2 * pad, display);
+      ctx.fillText(name, pad, 240);
+
+      ctx.font = "500 34px " + body;
+      let y = 310;
+      lines(ctx, t("прошёл(ла) финальный тест курса «Python с нуля»"), w - 2 * pad).forEach(function (line) {
+        ctx.fillText(line, pad, y);
+        y += 44;
+      });
+      ctx.font = "700 34px " + body;
+      ctx.fillText(t("Результат: {s} из {n} · {d}", { s: score, n: EXAM_TOTAL, d: date }), pad, y + 8);
 
       ctx.fillStyle = "#ffc4ef";
-      ctx.fillRect(0, 262, w, 110);
+      ctx.fillRect(0, h - band, w, band);
       ctx.fillStyle = "#0a0a0a";
-
-      let size = 84;
-      ctx.font = "900 " + size + "px " + display;
-      while (ctx.measureText(name).width > w - 120 && size > 28) {
-        size -= 2;
-        ctx.font = "900 " + size + "px " + display;
-      }
-      ctx.fillText(name, w / 2, 345);
-
+      ctx.font = "900 64px " + display;
+      ctx.fillText("PYWEB GUIDE", pad, h - 52);
+      ctx.textAlign = "right";
+      ctx.font = "500 26px " + body;
+      ctx.fillText(t("Учебный сертификат, не официальный документ"), w - pad, h - 92);
       ctx.font = "500 30px " + body;
-      ctx.fillText(t("прошёл(ла) финальный тест курса «Python для веб-разработки»"), w / 2, 435);
-      ctx.fillText(t("Результат: {s} из {n} · {d}", { s: score, n: EXAM_TOTAL, d: date }), w / 2, 485);
-
-      ctx.font = "400 22px " + body;
-      ctx.fillText(t("Учебный сертификат для самопроверки. Не является официальным документом."), w / 2, 565);
+      ctx.fillText(SITE, w - pad, h - 48);
+      ctx.textAlign = "left";
     }
+
+    function redraw() {
+      return fontsFor(nameInput.value.trim()).then(draw);
+    }
+
+    function hideCertificate() {
+      certificate.hidden = true;
+      certBody.hidden = true;
+      getButton.hidden = false;
+      shareStatus.textContent = "";
+    }
+
+    getButton.addEventListener("click", function () {
+      getButton.hidden = true;
+      certBody.hidden = false;
+      track("certificate");
+      redraw();
+      nameInput.focus();
+    });
+
+    // Ссылка, которой делятся: страница теста на языке страницы (canonical), а не адрес из строки браузера
+    function shareUrl() {
+      const canonical = document.querySelector('link[rel="canonical"]');
+      return canonical ? canonical.href : location.href.split("#")[0];
+    }
+
+    function copyLink(url) {
+      const done = function () { shareStatus.textContent = t("Ссылка на тест скопирована: {x}", { x: url }); };
+      const fail = function () { shareStatus.textContent = t("Скопируйте ссылку: {x}", { x: url }); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(url).then(done, fail);
+      else fail();
+    }
+
+    share.addEventListener("click", function () {
+      const url = shareUrl();
+      shareStatus.textContent = "";
+      if (!navigator.share) {
+        copyLink(url);
+        return;
+      }
+      draw();
+      canvas.toBlob(function (blob) {
+        const data = { title: "PyWeb Guide", text: t("Я прошёл(ла) финальный тест курса «Python с нуля» на PyWeb Guide"), url: url };
+        // Картинку прикладываем, если система умеет делиться файлами (телефоны); иначе только ссылка
+        try {
+          const file = new File([blob], "pyweb-certificate.png", { type: "image/png" });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) data.files = [file];
+        } catch (error) { /* старый браузер без File: делимся ссылкой */ }
+        navigator.share(data).catch(function (error) {
+          // Человек закрыл окно — ничего не делаем; другая ошибка — копируем ссылку
+          if (!error || error.name !== "AbortError") copyLink(url);
+        });
+      });
+    });
 
     examForm.addEventListener("submit", function () {
       const groups = examForm.querySelectorAll("fieldset[data-answer]");
@@ -1728,7 +1833,7 @@
       });
 
       if (answered < groups.length) {
-        certificate.hidden = true;
+        hideCertificate();
         return;
       }
 
@@ -1739,21 +1844,16 @@
         writeJson("pyweb_exam", { best: right, total: EXAM_TOTAL, date: new Date().toISOString() });
       }
 
-      certificate.hidden = right < PASS;
-      if (right >= PASS) {
-        (document.fonts
-          ? Promise.all([
-              // Образец текста на языке страницы: для казахского подгрузится и расширенная кириллица
-              document.fonts.load('900 84px "Sofia Sans Extra Condensed"', t("СЕРТИФИКАТ О ПРОХОЖДЕНИИ")),
-              document.fonts.load("500 30px Onest", t("прошёл(ла) финальный тест курса «Python для веб-разработки»"))
-            ]).catch(function () {})
-          : Promise.resolve()
-        ).then(draw);
+      if (right < PASS) {
+        hideCertificate();
+        return;
       }
+      certificate.hidden = false;
+      if (!certBody.hidden) redraw();
     });
 
-    examForm.addEventListener("reset", function () { certificate.hidden = true; });
-    nameInput.addEventListener("input", draw);
+    examForm.addEventListener("reset", hideCertificate);
+    nameInput.addEventListener("input", redraw);
 
     const printButton = document.getElementById("cert-print-btn");
     if (printButton) {
