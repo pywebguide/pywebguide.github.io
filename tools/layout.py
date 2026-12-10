@@ -92,6 +92,7 @@ NAMES = {
     "practice.html": ("Задачи", "Есептер", "Exercises"),
     "cheatsheet.html": ("Шпаргалка", "Қысқаша анықтама", "Cheat sheet"),
     "exam.html": ("Финальный тест", "Қорытынды тест", "Final test"),
+    "ent.html": ("Python для ЕНТ", "ҰБТ-ға арналған Python", "Python for the ENT"),
     "progress.html": ("Мой прогресс", "Менің прогресім", "My progress"),
     "contacts.html": ("Контакты", "Байланыс", "Contact"),
     "privacy.html": ("Политика конфиденциальности", "Құпиялылық саясаты", "Privacy policy"),
@@ -116,7 +117,7 @@ GROUPS = [
     (("Начать", "Бастау", "Start"), ["start.html", "html-css.html", "javascript.html", "glossary.html", "playground.html"], False),
     (("Понять", "Түсіну", "Understand"), ["about.html", "idioms.html", "strings.html", "lists.html", "functions.html", "generators.html", "oop.html", "exceptions.html", "modules.html", "venv.html", "env.html", "types.html", "async.html", "regex.html", "files.html", "json.html", "dates.html", "csv.html", "frameworks.html", "databases.html", "templates.html", "auth.html", "api.html", "algorithms.html", "debugging.html", "testing.html", "git.html"], True),
     (("Сделать", "Жасау", "Build"), ["setup.html", "project.html", "django-next.html", "fastapi.html", "telegram-bot.html", "requests.html", "parser.html", "project2.html", "deploy.html"], True),
-    (("Практика", "Практика", "Practice"), ["practice.html", "cheatsheet.html", "exam.html"], True),
+    (("Практика", "Практика", "Practice"), ["practice.html", "cheatsheet.html", "exam.html", "ent.html"], True),
     (("Сайт", "Сайт", "Site"), ["course.html", "progress.html", "contacts.html"], True),
 ]
 
@@ -217,8 +218,14 @@ def footer_links_html(lang):
     return '      <div class="footer-links">\n' + "\n".join(cols) + "\n      </div>"
 
 
+# Страницы для школьников Казахстана: для тех, чей язык не ru и не en, лучше казахская версия
+KK_DEFAULT = {"ent.html"}
+
+
 def default_lang(slug):
     """Язык для hreflang="x-default" — для тех, чей язык не ru и не kk: английский, если перевод есть."""
+    if slug in KK_DEFAULT and exists("kk", slug):
+        return "kk"
     return "en" if exists("en", slug) else "ru"
 
 

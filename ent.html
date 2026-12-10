@@ -1,0 +1,731 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python для ЕНТ по информатике: разбор заданий — PyWeb Guide</title>
+  <meta name="description" content="Python на ЕНТ по информатике: системы счисления, «что выведет программа», циклы, строки, списки, рекурсия, сортировка, файлы и графы. С разбором.">
+  <link rel="canonical" href="https://pywebguide.github.io/ent.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/ent.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/ent.html">
+  <link rel="alternate" hreflang="en" href="https://pywebguide.github.io/en/ent.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/kk/ent.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:locale:alternate" content="en_GB">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python для ЕНТ по информатике: разбор заданий">
+  <meta property="og:description" content="Python на ЕНТ по информатике: системы счисления, «что выведет программа», циклы, строки, списки, рекурсия, сортировка, файлы и графы. С разбором.">
+  <meta property="og:url" content="https://pywebguide.github.io/ent.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/ent.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Python для ЕНТ — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/ent.png">
+  <meta name="twitter:image:alt" content="Python для ЕНТ — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/ent.html#resource",
+     "name": "Python для ЕНТ по информатике",
+     "description": "Python на ЕНТ по информатике: системы счисления, «что выведет программа», циклы, строки, списки, рекурсия, сортировка, файлы и графы. С разбором.",
+     "url": "https://pywebguide.github.io/ent.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-10",
+     "image": "https://pywebguide.github.io/assets/og/ru/ent.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/ent.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Python для ЕНТ",
+       "item": "https://pywebguide.github.io/ent.html"
+      }
+     ]
+    },
+    {
+     "@type": "FAQPage",
+     "@id": "https://pywebguide.github.io/ent.html#faq",
+     "url": "https://pywebguide.github.io/ent.html",
+     "inLanguage": "ru",
+     "mainEntity": [
+      {
+       "@type": "Question",
+       "name": "range(1, 10) — входит ли 10?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Нет. Конец диапазона не включается: range(1, 10) — числа от 1 до 9, всего 9 штук. range(5) — от 0 до 4."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "7 / 2 и 7 // 2",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "/ всегда даёт дробное число: 3.5, и даже 6 / 2 равно 3.0. // — целая часть с округлением вниз: 3, а для −7 — уже −4."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Срез s[1:3] — сколько символов?",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Два: с номерами 1 и 2. Длина среза — разность границ. Выход за край строки в срезе ошибки не даёт, а обращение s[100] — даёт IndexError."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "print(a.sort()) печатает None",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "sort() сортирует список на месте и ничего не возвращает. Чтобы получить отсортированную копию, нужен sorted(a)."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Что делает print(1, 2, sep=\"-\", end=\"!\")",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Печатает 1-2! и не переходит на новую строку: sep ставится между значениями, end — в конце вместо переноса."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Условие с and и or",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "and выполняется раньше or: True or False and False — это True or (False and False), то есть True. Если сомневаетесь, расставьте скобки."
+       }
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top">
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="strings.html">Строки подробнее</a></li>
+              <li><a href="lists.html">Списки и словари</a></li>
+              <li><a href="functions.html">Функции подробнее</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html">Классы подробнее</a></li>
+              <li><a href="exceptions.html">Исключения</a></li>
+              <li><a href="modules.html">Модули и пакеты</a></li>
+              <li><a href="venv.html">venv и pip</a></li>
+              <li><a href="env.html">Переменные окружения</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="json.html">JSON подробнее</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="algorithms.html">Алгоритмы</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+              <li><a href="ent.html" aria-current="page">Python для ЕНТ</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="ent.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/ent.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/ent.html" hreflang="en" lang="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+      <div class="page-band"><div class="container page-hero">
+        <nav class="breadcrumb" aria-label="Хлебные крошки">
+          <a href="index.html">Главная</a>
+          <span aria-hidden="true">/</span>
+          <span>Python для ЕНТ</span>
+        </nav>
+        <h1>Python для ЕНТ по информатике</h1>
+        <p class="lead">
+          В ЕНТ по информатике есть темы «Программирование алгоритмов на языке Python» и «Алгоритмы и программы». Здесь разобраны типовые задания: системы счисления, «что выведет программа», циклы, строки, списки, функции и рекурсия, сортировка, файлы и графы. Каждый пример можно запустить и изменить. Около 40 минут.
+        </p>
+        <p class="note">На экзамене программу не запустить: её нужно выполнить в голове. Поэтому сначала ответьте сами, потом откройте «Ответ» или нажмите «Запустить» и сверьтесь. Если Python для вас новый, начните с уроков <a href="start.html">«Python с нуля»</a>.</p>
+
+        <nav class="page-toc" aria-label="Содержание страницы">
+          <a href="#spec">Что проверяют</a>
+          <a href="#bases">Системы счисления</a>
+          <a href="#trace">Что выведет программа</a>
+          <a href="#loops">Циклы</a>
+          <a href="#strings">Строки</a>
+          <a href="#lists">Списки</a>
+          <a href="#recursion">Рекурсия</a>
+          <a href="#sorting">Сортировка</a>
+          <a href="#files">Файлы</a>
+          <a href="#graph">Графы</a>
+          <a href="#errors">Ловушки</a>
+        </nav>
+</div></div>
+
+      <section class="section" id="spec" aria-labelledby="spec-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="spec-title">Что проверяют на ЕНТ</h2>
+            <p>По спецификации Национального центра тестирования (для ЕНТ с 2026 года) тест по информатике состоит из 40 заданий: 25 с одним правильным ответом, 5 с одним ответом по общему тексту, 5 с одним или несколькими ответами и 5 на соответствие. На одно задание в среднем 2 минуты.</p>
+          </div>
+          <div class="panel reveal">
+            <p>Из 13 тем спецификации к программированию относятся эти:</p>
+            <ul class="list">
+              <li><strong>Системы счисления</strong> (тема 04) — перевод между двоичной, восьмеричной, десятичной и шестнадцатеричной системами.</li>
+              <li><strong>Программирование алгоритмов на языке Python</strong> (тема 06) — переменные, условия, циклы, строки, списки.</li>
+              <li><strong>Алгоритмы и программы</strong> (тема 07) — функция, рекурсия, работа со строками, работа с файлами, сортировка, граф.</li>
+              <li>Рядом стоят «Реляционная база данных» и «Структурированные запросы» (темы 09–10) — про них страница <a href="databases.html">«Базы данных»</a>.</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="bases" aria-labelledby="bases-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="bases-title">Системы счисления</h2>
+            <p>Типовой вопрос: «Сколько единиц в двоичной записи числа 45?» Вручную число делят на 2 и записывают остатки снизу вверх. В Python это делают <code>bin</code>, <code>oct</code>, <code>hex</code>, а обратно — <code>int(строка, основание)</code>.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Перевод числа 45</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>n = 45
+print(bin(n), oct(n), hex(n))
+print(int("101101", 2), int("55", 8), int("2d", 16))
+
+# Перевод вручную: делим на 2 и собираем остатки
+digits = ""
+x = n
+while x &gt; 0:
+    digits = str(x % 2) + digits
+    x //= 2
+print(digits, digits.count("1"))</code></pre>
+</div>
+          <details class="panel stack-gap">
+            <summary>Ответ</summary>
+            <pre><code>0b101101 0o55 0x2d
+45 45 45
+101101 4</code></pre>
+          </details>
+          <ul class="list stack-gap">
+            <li>Приставки <code>0b</code>, <code>0o</code>, <code>0x</code> Python пишет, чтобы было видно основание. В ответе экзамена их нет: 45 = 101101₂ = 55₈ = 2D₁₆.</li>
+            <li>Остаток <code>x % 2</code> — очередная двоичная цифра, <code>x //= 2</code> — переход к следующей. Новая цифра встаёт слева, поэтому <code>str(x % 2) + digits</code>, а не наоборот.</li>
+            <li>Проверка в уме: 101101₂ = 32 + 8 + 4 + 1 = 45.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="trace" aria-labelledby="trace-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="trace-title">Что выведет программа: трассировка</h2>
+            <p>Самый частый вид заданий: дана программа, нужно найти, что она напечатает. Надёжный способ — таблица: столбец на каждую переменную и строка на каждый шаг цикла.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Цикл for с шагом</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>s = 0
+for i in range(1, 10, 3):
+    s += i
+    print(i, s)
+print("Ответ:", s)</code></pre>
+</div>
+          <div class="table-wrap reveal stack-gap" tabindex="0" role="region" aria-label="Таблица трассировки цикла">
+            <table>
+              <caption>Трассировка: значения после каждого шага</caption>
+              <thead><tr><th scope="col">Шаг</th><th scope="col">i</th><th scope="col">s</th></tr></thead>
+              <tbody>
+                <tr><td>до цикла</td><td>—</td><td>0</td></tr>
+                <tr><td>1</td><td>1</td><td>1</td></tr>
+                <tr><td>2</td><td>4</td><td>5</td></tr>
+                <tr><td>3</td><td>7</td><td>12</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <details class="panel stack-gap">
+            <summary>Ответ</summary>
+            <pre><code>1 1
+4 5
+7 12
+Ответ: 12</code></pre>
+          </details>
+          <ul class="list stack-gap">
+            <li><code>range(1, 10, 3)</code> — от 1 с шагом 3, пока число меньше 10: 1, 4, 7. Само 10 не входит никогда, следующее было бы 10.</li>
+            <li><code>print(i, s)</code> печатает значения через пробел и переходит на новую строку.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="loops" aria-labelledby="loops-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="loops-title">Цикл while, // и %</h2>
+            <p>Задачи «сумма цифр числа» и «сколько цифр в числе» решают одним циклом: <code>n % 10</code> — последняя цифра, <code>n // 10</code> — число без неё.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Цифры числа 2024</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>n = 2024
+total = 0
+count = 0
+while n &gt; 0:
+    total += n % 10
+    n //= 10
+    count += 1
+print(total, count)
+print(7 // 2, 7 % 2, -7 // 2, -7 % 2)</code></pre>
+</div>
+          <details class="panel stack-gap">
+            <summary>Ответ</summary>
+            <pre><code>8 4
+3 1 -4 1</code></pre>
+          </details>
+          <ul class="list stack-gap">
+            <li>2 + 0 + 2 + 4 = 8, цифр 4. После цикла <code>n</code> равно 0: если исходное число ещё нужно, сохраните копию.</li>
+            <li><code>//</code> округляет вниз, а не к нулю: <code>-7 // 2</code> даёт −4. Остаток в Python всегда того же знака, что делитель: <code>-7 % 2</code> равно 1.</li>
+            <li><code>7 / 2</code> — обычное деление, результат дробный: 3.5.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="strings" aria-labelledby="strings-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="strings-title">Строки: индексы и срезы</h2>
+            <p>Номера символов начинаются с 0, отрицательные считают с конца. Срез <code>s[a:b]</code> берёт символы с номера <code>a</code> до <code>b</code>, не включая <code>b</code>; третье число — шаг.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Индексы, срезы и методы</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>s = "информатика"
+print(len(s), s[0], s[-1])
+print(s[2:6], s[::2], s[::-1])
+print(s.count("и"), s.find("форм"), s.replace("а", "А"))
+print(s.upper()[:4] + "!")</code></pre>
+</div>
+          <details class="panel stack-gap">
+            <summary>Ответ</summary>
+            <pre><code>11 и а
+форм ифраиа акитамрофни
+2 2 информАтикА
+ИНФО!</code></pre>
+          </details>
+          <ul class="list stack-gap">
+            <li><code>s[2:6]</code> — символы с номерами 2, 3, 4, 5. Длина среза равна 6 − 2 = 4.</li>
+            <li><code>s[::-1]</code> — строка задом наперёд. Так проверяют палиндромы: <code>s == s[::-1]</code>.</li>
+            <li><code>find</code> возвращает номер первого вхождения или −1, если подстроки нет. <code>replace</code> не меняет <code>s</code>, а возвращает новую строку.</li>
+          </ul>
+          <p class="note">Подробнее — урок <a href="strings.html">«Строки подробнее»</a>.</p>
+        </div>
+      </section>
+      <section class="section" id="lists" aria-labelledby="lists-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="lists-title">Списки</h2>
+            <p>В заданиях со списками важно точно знать, что делает каждый метод: <code>append</code> добавляет в конец, <code>insert(i, x)</code> — на место <code>i</code>, <code>pop(i)</code> удаляет элемент с номером <code>i</code>.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Методы списка</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>a = [5, 2, 8, 1, 9]
+a.append(4)
+a.insert(0, 7)
+a.pop(2)
+print(a, len(a))
+print(sorted(a), a[1:4], a[-2:])
+print(sum(a), max(a), min(a))
+b = [x * x for x in a if x % 2 == 1]
+print(b)</code></pre>
+</div>
+          <details class="panel stack-gap">
+            <summary>Ответ</summary>
+            <pre><code>[7, 5, 8, 1, 9, 4] 6
+[1, 4, 5, 7, 8, 9] [5, 8, 1] [9, 4]
+34 9 1
+[49, 25, 1, 81]</code></pre>
+          </details>
+          <ul class="list stack-gap">
+            <li>После <code>insert(0, 7)</code> список <code>[7, 5, 2, 8, 1, 9, 4]</code>, и <code>pop(2)</code> удаляет 2 — элемент с номером 2, а не число 2.</li>
+            <li><code>sorted(a)</code> возвращает новый список, <code>a</code> не меняется. <code>a.sort()</code> меняет сам список и возвращает <code>None</code>.</li>
+          </ul>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Одна переменная или копия</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>a = [1, 2, 3]
+b = a
+c = a[:]
+b.append(4)
+print(a, b, c)</code></pre>
+</div>
+          <details class="panel stack-gap">
+            <summary>Ответ</summary>
+            <pre><code>[1, 2, 3, 4] [1, 2, 3, 4] [1, 2, 3]</code></pre>
+          </details>
+          <p class="stack-gap"><code>b = a</code> не копирует список: это второе имя того же списка. Копию делает срез <code>a[:]</code>. Подробнее — урок <a href="lists.html">«Списки и словари»</a>.</p>
+        </div>
+      </section>
+      <section class="section" id="recursion" aria-labelledby="recursion-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="recursion-title">Функции и рекурсия</h2>
+            <p>Рекурсивная функция вызывает сама себя для задачи поменьше и останавливается на базовом случае. На экзамене спрашивают, что она вернёт и сколько раз будет вызвана.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Числа Фибоначчи и сумма цифр</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>calls = 0
+
+def f(n):
+    global calls
+    calls += 1
+    if n &lt;= 1:
+        return 1
+    return f(n - 1) + f(n - 2)
+
+print(f(5), calls)
+
+def digits(n):
+    if n &lt; 10:
+        return n
+    return digits(n // 10) + n % 10
+
+print(digits(2024))</code></pre>
+</div>
+          <details class="panel stack-gap">
+            <summary>Ответ</summary>
+            <pre><code>8 15
+8</code></pre>
+          </details>
+          <ul class="list stack-gap">
+            <li>Значения считают снизу вверх: f(0) = f(1) = 1, f(2) = 2, f(3) = 3, f(4) = 5, f(5) = 8.</li>
+            <li>Вызовов больше, чем кажется: f(5) вызывает f(4) и f(3), а f(4) снова вызывает f(3). Всего 15 вызовов — поэтому такую функцию без кэша не применяют для больших <code>n</code>.</li>
+            <li><code>digits(2024)</code> = <code>digits(202) + 4</code> = <code>digits(20) + 2 + 4</code> = <code>2 + 0 + 2 + 4</code> = 8.</li>
+          </ul>
+          <p class="note">Как ускорить рекурсию кэшем — урок <a href="algorithms.html">«Алгоритмы»</a>.</p>
+        </div>
+      </section>
+      <section class="section" id="sorting" aria-labelledby="sorting-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sorting-title">Сортировка пузырьком</h2>
+            <p>Пузырьковая сортировка сравнивает соседей и меняет их местами, если они стоят неправильно. За каждый проход самый большой элемент «всплывает» в конец. Типовые вопросы: как выглядит список после первого прохода и сколько будет обменов.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Проходы и обмены</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>a = [5, 3, 8, 1]
+swaps = 0
+for i in range(len(a) - 1):
+    for j in range(len(a) - 1 - i):
+        if a[j] &gt; a[j + 1]:
+            a[j], a[j + 1] = a[j + 1], a[j]
+            swaps += 1
+    print("проход", i + 1, a)
+print("обменов:", swaps)</code></pre>
+</div>
+          <details class="panel stack-gap">
+            <summary>Ответ</summary>
+            <pre><code>проход 1 [3, 5, 1, 8]
+проход 2 [3, 1, 5, 8]
+проход 3 [1, 3, 5, 8]
+обменов: 4</code></pre>
+          </details>
+          <ul class="list stack-gap">
+            <li>В первом проходе: 5 и 3 меняются, 5 и 8 нет, 8 и 1 меняются — 8 уже на своём месте в конце.</li>
+            <li>Число обменов равно числу пар, стоящих «не по порядку»: (5, 3), (5, 1), (3, 1), (8, 1) — 4.</li>
+            <li><code>a[j], a[j + 1] = a[j + 1], a[j]</code> — обмен в одну строку, без третьей переменной.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="files" aria-labelledby="files-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="files-title">Работа с файлами</h2>
+            <p>Файл открывают через <code>with open(...)</code>: он закроется сам. Режим <code>"w"</code> создаёт файл заново, без режима файл читается. Цикл <code>for line in f</code> идёт по строкам.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Лучший результат из файла</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>with open("scores.txt", "w", encoding="utf-8") as f:
+    f.write("Айгерим 87\nДаурен 64\nМадина 92\n")
+
+best = ""
+top = 0
+with open("scores.txt", encoding="utf-8") as f:
+    for line in f:
+        name, score = line.split()
+        if int(score) &gt; top:
+            best, top = name, int(score)
+print(best, top)</code></pre>
+</div>
+          <details class="panel stack-gap">
+            <summary>Ответ</summary>
+            <pre><code>Мадина 92</code></pre>
+          </details>
+          <ul class="list stack-gap">
+            <li>Из файла приходят строки: перед сравнением балл переводят в число через <code>int</code>. Иначе <code>"9" &gt; "87"</code> — строки сравниваются по символам.</li>
+            <li><code>line.split()</code> делит строку по пробелам и сам убирает перенос строки в конце.</li>
+          </ul>
+          <p class="note">В браузере файл создаётся в памяти страницы и исчезает после перезагрузки. Подробнее — урок <a href="files.html">«Файлы и папки»</a>.</p>
+        </div>
+      </section>
+      <section class="section" id="graph" aria-labelledby="graph-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="graph-title">Графы: кратчайший путь</h2>
+            <p>Граф — города и дороги между ними. В Python его удобно хранить словарём: у каждого города список соседей. Кратчайший путь по числу дорог находит обход в ширину: сначала все города на расстоянии 1, потом 2 и так далее.</p>
+          </div>
+<div class="code-block reveal" data-run="python">
+  <div class="code-head">
+    <span>Обход в ширину</span>
+    <button class="copy-btn" type="button">Копировать</button>
+  </div>
+  <pre><code>from collections import deque
+
+roads = {
+    "A": ["B", "C"],
+    "B": ["A", "D"],
+    "C": ["A", "D", "E"],
+    "D": ["B", "C", "F"],
+    "E": ["C", "F"],
+    "F": ["D", "E"],
+}
+
+def shortest(start, end):
+    steps = {start: 0}
+    queue = deque([start])
+    while queue:
+        town = queue.popleft()
+        for nxt in roads[town]:
+            if nxt not in steps:
+                steps[nxt] = steps[town] + 1
+                queue.append(nxt)
+    return steps.get(end)
+
+print(shortest("A", "F"), shortest("B", "E"))</code></pre>
+</div>
+          <details class="panel stack-gap">
+            <summary>Ответ</summary>
+            <pre><code>3 3</code></pre>
+          </details>
+          <ul class="list stack-gap">
+            <li>Из A за одну дорогу — B и C, за две — D и E, за три — F. Путь A → C → D → F (или A → C → E → F).</li>
+            <li>На экзамене граф часто дают таблицей расстояний. Её тоже можно записать словарём и перебрать пути на бумаге в том же порядке.</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" id="errors" aria-labelledby="errors-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="errors-title">Частые ловушки в заданиях</h2>
+          </div>
+          <div class="panel reveal stack-gap">
+            <details>
+              <summary>range(1, 10) — входит ли 10?</summary>
+              <p>Нет. Конец диапазона не включается: <code>range(1, 10)</code> — числа от 1 до 9, всего 9 штук. <code>range(5)</code> — от 0 до 4.</p>
+            </details>
+            <details>
+              <summary>7 / 2 и 7 // 2</summary>
+              <p><code>/</code> всегда даёт дробное число: 3.5, и даже <code>6 / 2</code> равно 3.0. <code>//</code> — целая часть с округлением вниз: 3, а для −7 — уже −4.</p>
+            </details>
+            <details>
+              <summary>Срез s[1:3] — сколько символов?</summary>
+              <p>Два: с номерами 1 и 2. Длина среза — разность границ. Выход за край строки в срезе ошибки не даёт, а обращение <code>s[100]</code> — даёт IndexError.</p>
+            </details>
+            <details>
+              <summary>print(a.sort()) печатает None</summary>
+              <p><code>sort()</code> сортирует список на месте и ничего не возвращает. Чтобы получить отсортированную копию, нужен <code>sorted(a)</code>.</p>
+            </details>
+            <details>
+              <summary>Что делает print(1, 2, sep="-", end="!")</summary>
+              <p>Печатает <code>1-2!</code> и не переходит на новую строку: <code>sep</code> ставится между значениями, <code>end</code> — в конце вместо переноса.</p>
+            </details>
+            <details>
+              <summary>Условие с and и or</summary>
+              <p><code>and</code> выполняется раньше <code>or</code>: <code>True or False and False</code> — это <code>True or (False and False)</code>, то есть <code>True</code>. Если сомневаетесь, расставьте скобки.</p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="section" id="sources" aria-labelledby="sources-title">
+        <div class="container">
+          <div class="section-head reveal">
+            <h2 id="sources-title">Источники</h2>
+          </div>
+          <ul class="list">
+            <li><a href="https://testcenter.kz/wp-content/uploads/2025/10/29_%D0%98%D0%BD%D1%84%D0%BE%D1%80%D0%BC%D0%B0%D1%82%D0%B8%D0%BA%D0%B0_%D1%80%D1%83%D1%81.pdf" rel="noopener">Спецификация теста по предмету «Информатика» для ЕНТ</a> — Национальный центр тестирования, для использования с 2026 года (PDF).</li>
+            <li><a href="https://docs.python.org/3/library/functions.html" rel="noopener">Built-in Functions</a> — bin, oct, hex, int, range, sorted (на английском).</li>
+            <li><a href="https://docs.python.org/3/library/stdtypes.html#common-sequence-operations" rel="noopener">Common Sequence Operations</a> — индексы и срезы строк и списков (на английском).</li>
+          </ul>
+        </div>
+      </section>
+      <section class="section" aria-labelledby="next-title">
+        <div class="container">
+          <div class="cta-panel reveal">
+            <div>
+              <h2 id="next-title">Дальше: задачи для подготовки к ЕНТ</h2>
+              <p class="lead cta-lead">Перевод в двоичную систему, цифры числа, НОД, палиндромы, пузырьковая сортировка и кратчайший путь — задачи с автопроверкой прямо в браузере.</p>
+            </div>
+            <div class="cta-actions"><a class="btn btn-primary" href="practice.html#ent">Открыть задачи</a></div>
+          </div>
+        </div>
+      </section>
+
+
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="strings.html">Строки подробнее</a></li><li><a href="lists.html">Списки и словари</a></li><li><a href="functions.html">Функции подробнее</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="modules.html">Модули и пакеты</a></li><li><a href="venv.html">venv и pip</a></li><li><a href="env.html">Переменные окружения</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="json.html">JSON подробнее</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="algorithms.html">Алгоритмы</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li><li><a href="ent.html">Python для ЕНТ</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-10">10.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+</body>
+</html>

@@ -210,6 +210,31 @@ SECTIONS = [
                  "en": "A program gets its settings from environment variables and the <code>.env</code> file — as strings. Here a plain dictionary is used instead of <code>os.environ</code> so the tasks can be checked in the browser. The theory is in the lesson <a href=\"env.html\">“Environment variables”</a>."},
         "tasks": ["env_bool", "missing_vars", "mask_secret", "parse_env"],
     },
+    {
+        "id": "ent",
+        "title": {
+                "ru": "Подготовка к ЕНТ",
+                "kk": "ҰБТ-ға дайындық",
+                "en": "ENT exam prep"
+        },
+        "lead": {
+                "ru": "Типовые задания ЕНТ по информатике: системы счисления, цифры числа, делители, строки, сортировка, рекурсия и графы. Разбор — на странице <a href=\"ent.html\">«Python для ЕНТ»</a>.",
+                "kk": "Информатикадан ҰБТ-ның типтік тапсырмалары: санау жүйелері, санның цифрлары, бөлгіштер, жолдар, сұрыптау, рекурсия және графтар. Талдауы — <a href=\"ent.html\">«ҰБТ-ға арналған Python»</a> бетінде.",
+                "en": "Typical tasks of Kazakhstan’s ENT informatics exam: number systems, digits of a number, divisors, strings, sorting, recursion and graphs. Explained on the page <a href=\"ent.html\">“Python for the ENT”</a>."
+        },
+        "tasks": [
+                "ent_binary",
+                "ent_digits",
+                "ent_divisors",
+                "ent_gcd",
+                "ent_palindrome",
+                "ent_from_base",
+                "ent_bubble",
+                "ent_second",
+                "ent_power",
+                "ent_path"
+        ]
+    },
 ]
 
 TASKS = {
@@ -3278,6 +3303,104 @@ TASKS = {
                  "case('type(from_dict(Order, {\"product\": \"Чай\", \"quantity\": \"1\", \"price\": \"5\"}).price).__name__', \"float\")\n"
                  "case('raises(lambda: from_dict(Order, {\"product\": \"Чай\"}))', \"KeyError\", \"Нет поля — KeyError\")\n"
                  "case('raises(lambda: from_dict(Order, {\"product\": \"Чай\", \"quantity\": \"три\", \"price\": \"1\"}))', \"ValueError\")",
+    },
+    "ent_binary": {
+        "level": "easy",
+        "title": {"ru": "В двоичную систему"},
+        "text": {"ru": "Напишите <code>to_binary(n)</code>: верните двоичную запись неотрицательного целого числа <code>n</code> строкой, без приставки <code>0b</code>. Сделайте это делением на 2, без <code>bin()</code> и <code>format()</code>."},
+        "starter": "def to_binary(n):\n    # ваш код\n    pass",
+        "hints": {"ru": ["Остаток <code>n % 2</code> — младшая двоичная цифра, <code>n // 2</code> — число без неё.", "Новую цифру добавляйте слева: <code>digits = str(n % 2) + digits</code>.", "Для нуля цикл не выполнится ни разу — верните <code>\"0\"</code> отдельно."]},
+        "solution": "def to_binary(n):\n    if n == 0:\n        return \"0\"\n    digits = \"\"\n    while n > 0:\n        digits = str(n % 2) + digits\n        n //= 2\n    return digits",
+        "tests": "case('to_binary(45)', \"101101\")\ncase('to_binary(8)', \"1000\")\ncase('to_binary(1)', \"1\")\ncase('to_binary(0)', \"0\")\ncase('to_binary(255)', \"11111111\")"
+    },
+    "ent_digits": {
+        "level": "easy",
+        "title": {"ru": "Цифры числа"},
+        "text": {"ru": "Напишите <code>digit_stats(n)</code>: для неотрицательного целого <code>n</code> верните кортеж <code>(сумма цифр, количество цифр)</code>. Работайте с числом через <code>%</code> и <code>//</code>. У нуля одна цифра."},
+        "starter": "def digit_stats(n):\n    # ваш код\n    pass",
+        "hints": {"ru": ["<code>n % 10</code> — последняя цифра, <code>n //= 10</code> отбрасывает её.", "Цикл <code>while n &gt; 0</code> для нуля не выполнится: проверьте <code>n == 0</code> заранее."]},
+        "solution": "def digit_stats(n):\n    if n == 0:\n        return (0, 1)\n    total = 0\n    count = 0\n    while n > 0:\n        total += n % 10\n        n //= 10\n        count += 1\n    return (total, count)",
+        "tests": "case('digit_stats(2024)', (8, 4))\ncase('digit_stats(7)', (7, 1))\ncase('digit_stats(0)', (0, 1))\ncase('digit_stats(99999)', (45, 5))"
+    },
+    "ent_divisors": {
+        "level": "easy",
+        "title": {"ru": "Количество делителей"},
+        "text": {"ru": "Напишите <code>count_divisors(n)</code>: сколько у натурального числа <code>n</code> делителей, включая 1 и само число. Например, у 12 их шесть: 1, 2, 3, 4, 6, 12."},
+        "starter": "def count_divisors(n):\n    # ваш код\n    pass",
+        "hints": {"ru": ["Делитель — число <code>d</code>, для которого <code>n % d == 0</code>.", "Переберите <code>d</code> в <code>range(1, n + 1)</code>: без <code>+ 1</code> само число не попадёт в проверку."]},
+        "solution": "def count_divisors(n):\n    count = 0\n    for d in range(1, n + 1):\n        if n % d == 0:\n            count += 1\n    return count",
+        "tests": "case('count_divisors(12)', 6)\ncase('count_divisors(1)', 1)\ncase('count_divisors(13)', 2)\ncase('count_divisors(36)', 9)"
+    },
+    "ent_gcd": {
+        "level": "easy",
+        "title": {"ru": "НОД по алгоритму Евклида"},
+        "text": {"ru": "Напишите <code>gcd(a, b)</code> — наибольший общий делитель двух неотрицательных чисел по алгоритму Евклида: пока <code>b</code> не ноль, заменяйте пару <code>(a, b)</code> на <code>(b, a % b)</code>. Модуль <code>math</code> не используйте."},
+        "starter": "def gcd(a, b):\n    # ваш код\n    pass",
+        "hints": {"ru": ["Обе замены делаются одновременно: <code>a, b = b, a % b</code>.", "Когда <code>b</code> стал нулём, ответ лежит в <code>a</code>."]},
+        "solution": "def gcd(a, b):\n    while b != 0:\n        a, b = b, a % b\n    return a",
+        "tests": "case('gcd(48, 18)', 6)\ncase('gcd(17, 5)', 1)\ncase('gcd(0, 7)', 7)\ncase('gcd(100, 10)', 10)"
+    },
+    "ent_palindrome": {
+        "level": "easy",
+        "title": {"ru": "Палиндром"},
+        "text": {"ru": "Напишите <code>is_palindrome(s)</code>: верните <code>True</code>, если строка читается одинаково слева направо и справа налево. Пробелы и регистр букв не учитываются. Пустая строка — палиндром."},
+        "starter": "def is_palindrome(s):\n    # ваш код\n    pass",
+        "hints": {"ru": ["Уберите пробелы и приведите к одному регистру: <code>s.replace(\" \", \"\").lower()</code>.", "Строка задом наперёд — срез <code>s[::-1]</code>."]},
+        "solution": "def is_palindrome(s):\n    s = s.replace(\" \", \"\").lower()\n    return s == s[::-1]",
+        "tests": "case('is_palindrome(\"Қазақ\")', True)\ncase('is_palindrome(\"Never odd or even\")', True)\ncase('is_palindrome(\"Python\")', False)\ncase('is_palindrome(\"\")', True)\ncase('is_palindrome(\"ab\")', False)"
+    },
+    "ent_from_base": {
+        "level": "medium",
+        "title": {"ru": "Из любой системы в десятичную"},
+        "text": {"ru": "Напишите <code>from_base(digits, base)</code>: переведите запись числа <code>digits</code> в системе с основанием <code>base</code> (от 2 до 16) в обычное целое число. Цифры больше 9 — буквы A–F, строчные тоже подходят. <code>int(digits, base)</code> не используйте."},
+        "starter": "def from_base(digits, base):\n    # ваш код\n    pass",
+        "hints": {"ru": ["Значение цифры — её номер в строке <code>\"0123456789ABCDEF\"</code>: <code>\"0123456789ABCDEF\".index(ch)</code>.", "Идите слева направо: <code>result = result * base + значение</code>.", "Строчные буквы переведите в заглавные: <code>digits.upper()</code>."]},
+        "solution": "def from_base(digits, base):\n    alphabet = \"0123456789ABCDEF\"\n    result = 0\n    for ch in digits.upper():\n        result = result * base + alphabet.index(ch)\n    return result",
+        "tests": "case('from_base(\"101101\", 2)', 45)\ncase('from_base(\"55\", 8)', 45)\ncase('from_base(\"2D\", 16)', 45)\ncase('from_base(\"ff\", 16)', 255)\ncase('from_base(\"0\", 2)', 0)\ncase('from_base(\"1000\", 3)', 27)"
+    },
+    "ent_bubble": {
+        "level": "medium",
+        "title": {"ru": "Пузырьковая сортировка"},
+        "text": {"ru": "Напишите <code>bubble_sort(nums)</code>: отсортируйте копию списка по возрастанию пузырьком и верните кортеж <code>(отсортированный список, число обменов)</code>. Исходный список не меняйте, <code>sort()</code> и <code>sorted()</code> не используйте."},
+        "starter": "def bubble_sort(nums):\n    # ваш код\n    pass",
+        "hints": {"ru": ["Копия — <code>a = nums[:]</code>.", "Внешний цикл — проходы, внутренний сравнивает соседей <code>a[j]</code> и <code>a[j + 1]</code>.", "Обмен: <code>a[j], a[j + 1] = a[j + 1], a[j]</code>, и сразу <code>swaps += 1</code>."]},
+        "solution": "def bubble_sort(nums):\n    a = nums[:]\n    swaps = 0\n    for i in range(len(a) - 1):\n        for j in range(len(a) - 1 - i):\n            if a[j] > a[j + 1]:\n                a[j], a[j + 1] = a[j + 1], a[j]\n                swaps += 1\n    return (a, swaps)",
+        "tests": {
+                "ru": "src = [5, 3, 8, 1]\ncase('bubble_sort(src)', ([1, 3, 5, 8], 4))\ncase('src', [5, 3, 8, 1], \"Исходный список менять нельзя: сортируйте копию nums[:]\")\ncase('bubble_sort([1, 2, 3])', ([1, 2, 3], 0))\ncase('bubble_sort([3, 2, 1])', ([1, 2, 3], 3))\ncase('bubble_sort([])', ([], 0))",
+                "kk": "src = [5, 3, 8, 1]\ncase('bubble_sort(src)', ([1, 3, 5, 8], 4))\ncase('src', [5, 3, 8, 1], \"Бастапқы тізімді өзгертуге болмайды: nums[:] көшірмесін сұрыптаңыз\")\ncase('bubble_sort([1, 2, 3])', ([1, 2, 3], 0))\ncase('bubble_sort([3, 2, 1])', ([1, 2, 3], 3))\ncase('bubble_sort([])', ([], 0))",
+                "en": "src = [5, 3, 8, 1]\ncase('bubble_sort(src)', ([1, 3, 5, 8], 4))\ncase('src', [5, 3, 8, 1], \"Do not change the original list: sort the copy nums[:]\")\ncase('bubble_sort([1, 2, 3])', ([1, 2, 3], 0))\ncase('bubble_sort([3, 2, 1])', ([1, 2, 3], 3))\ncase('bubble_sort([])', ([], 0))"
+        }
+    },
+    "ent_second": {
+        "level": "medium",
+        "title": {"ru": "Второй максимум"},
+        "text": {"ru": "Напишите <code>second_max(nums)</code>: верните второе по величине <em>различное</em> значение списка за один проход, без сортировки. Если различных значений меньше двух, верните <code>None</code>. Для <code>[3, 7, 7, 5]</code> ответ 5."},
+        "starter": "def second_max(nums):\n    # ваш код\n    pass",
+        "hints": {"ru": ["Храните две переменные: <code>first</code> и <code>second</code>, обе сначала <code>None</code>.", "Новое число больше <code>first</code> — старый <code>first</code> становится <code>second</code>.", "Число, равное <code>first</code>, пропускайте: нужно различное значение."]},
+        "solution": "def second_max(nums):\n    first = second = None\n    for x in nums:\n        if first is None or x > first:\n            first, second = x, first\n        elif x != first and (second is None or x > second):\n            second = x\n    return second",
+        "tests": "case('second_max([3, 7, 7, 5])', 5)\ncase('second_max([1, 2])', 1)\ncase('second_max([5, 5])', None)\ncase('second_max([9, 1, 8, 9, 2])', 8)\ncase('second_max([-3, -1, -2])', -2)"
+    },
+    "ent_power": {
+        "level": "medium",
+        "title": {"ru": "Рекурсия: быстрая степень"},
+        "text": {"ru": "Напишите рекурсивную <code>power(a, n)</code> — <code>a</code> в степени <code>n</code> (n ≥ 0) без <code>**</code> и <code>pow</code>. Если <code>n</code> чётное, используйте <code>power(a, n // 2)</code> один раз и возведите результат в квадрат: так вызовов будет мало даже для <code>n = 1000</code>."},
+        "starter": "def power(a, n):\n    # ваш код\n    pass",
+        "hints": {"ru": ["Базовый случай: <code>n == 0</code> — ответ 1.", "Чётное <code>n</code>: <code>half = power(a, n // 2)</code>, ответ <code>half * half</code>.", "Нечётное <code>n</code>: <code>a * power(a, n - 1)</code>."]},
+        "solution": "def power(a, n):\n    if n == 0:\n        return 1\n    if n % 2 == 0:\n        half = power(a, n // 2)\n        return half * half\n    return a * power(a, n - 1)",
+        "tests": {
+                "ru": "case('power(2, 10)', 1024)\ncase('power(3, 0)', 1)\ncase('power(5, 3)', 125)\ncase('power(2, 1000) == 2 ** 1000', True, \"Для n = 1000 используйте половину степени: power(a, n // 2) один раз\")",
+                "kk": "case('power(2, 10)', 1024)\ncase('power(3, 0)', 1)\ncase('power(5, 3)', 125)\ncase('power(2, 1000) == 2 ** 1000', True, \"n = 1000 үшін дәреженің жартысын қолданыңыз: power(a, n // 2) бір рет\")",
+                "en": "case('power(2, 10)', 1024)\ncase('power(3, 0)', 1)\ncase('power(5, 3)', 125)\ncase('power(2, 1000) == 2 ** 1000', True, \"For n = 1000 use half the power: call power(a, n // 2) once\")"
+        }
+    },
+    "ent_path": {
+        "level": "hard",
+        "title": {"ru": "Кратчайший путь в графе"},
+        "text": {"ru": "Граф задан словарём: у каждого города список соседей. Напишите <code>shortest(graph, start, end)</code>: наименьшее число дорог от <code>start</code> до <code>end</code>. Если пути нет, верните <code>None</code>, если города совпадают — 0."},
+        "starter": "from collections import deque\n\ndef shortest(graph, start, end):\n    # ваш код\n    pass",
+        "hints": {"ru": ["Обход в ширину: очередь <code>deque([start])</code> и словарь расстояний <code>{start: 0}</code>.", "Берите город из начала очереди (<code>popleft</code>), непосещённым соседям ставьте расстояние на 1 больше и добавляйте их в конец.", "Ответ — <code>steps.get(end)</code>: для недостижимого города это <code>None</code>."]},
+        "solution": "from collections import deque\n\ndef shortest(graph, start, end):\n    steps = {start: 0}\n    queue = deque([start])\n    while queue:\n        town = queue.popleft()\n        for nxt in graph.get(town, []):\n            if nxt not in steps:\n                steps[nxt] = steps[town] + 1\n                queue.append(nxt)\n    return steps.get(end)",
+        "tests": "g = {\"A\": [\"B\", \"C\"], \"B\": [\"A\", \"D\"], \"C\": [\"A\", \"D\", \"E\"], \"D\": [\"B\", \"C\", \"F\"], \"E\": [\"C\", \"F\"], \"F\": [\"D\", \"E\"], \"G\": []}\ncase('shortest(g, \"A\", \"F\")', 3)\ncase('shortest(g, \"B\", \"E\")', 3)\ncase('shortest(g, \"A\", \"A\")', 0)\ncase('shortest(g, \"A\", \"G\")', None)\ncase('shortest(g, \"A\", \"B\")', 1)"
     },
 }
 

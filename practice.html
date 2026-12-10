@@ -65,7 +65,7 @@
      "learningResourceType": "Упражнения",
      "timeRequired": "PT3H",
      "isAccessibleForFree": true,
-     "dateModified": "2026-12-04",
+     "dateModified": "2026-12-10",
      "image": "https://pywebguide.github.io/assets/og/ru/practice.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -171,6 +171,7 @@
               <li><a href="practice.html" aria-current="page">Задачи</a></li>
               <li><a href="cheatsheet.html">Шпаргалка</a></li>
               <li><a href="exam.html">Финальный тест</a></li>
+              <li><a href="ent.html">Python для ЕНТ</a></li>
             </ul></div>
             <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
               <li><a href="progress.html">Мой прогресс</a></li>
@@ -211,7 +212,7 @@
 <p>Первая проверка загрузит Python: около 5 МБ, это занимает несколько секунд.</p>
 </div>
 <div class="progress-box reveal">
-<p class="progress-label" role="status"><span data-tasks-count>0</span> из <span data-tasks-total="187">187</span> задач решено</p>
+<p class="progress-label" role="status"><span data-tasks-count>0</span> из <span data-tasks-total="197">197</span> задач решено</p>
 <div class="progress-track" aria-hidden="true"><div class="progress-fill" data-tasks-fill></div></div>
 </div>
 </div>
@@ -240,6 +241,7 @@
 <a href="#typing">Аннотации типов и dataclass (9)</a>
 <a href="#collections">Списки, словари и множества (8)</a>
 <a href="#settings">Настройки и секреты (4)</a>
+<a href="#ent">Подготовка к ЕНТ (10)</a>
 </nav></div>
 <section class="section task-section" id="basics" aria-labelledby="basics-title">
 <div class="container">
@@ -6412,6 +6414,304 @@ case('parse_env("X=\\"1\\"")', {"X": "1"})</template>
 </article>
 </div>
 </section>
+<section class="section task-section" id="ent" aria-labelledby="ent-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="ent-title">Подготовка к ЕНТ</h2>
+<p>Типовые задания ЕНТ по информатике: системы счисления, цифры числа, делители, строки, сортировка, рекурсия и графы. Разбор — на странице <a href="ent.html">«Python для ЕНТ»</a>.</p>
+</div>
+<article class="task reveal" data-task="ent_binary" data-level="easy">
+<div class="task-head"><h3>188. В двоичную систему</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите <code>to_binary(n)</code>: верните двоичную запись неотрицательного целого числа <code>n</code> строкой, без приставки <code>0b</code>. Сделайте это делением на 2, без <code>bin()</code> и <code>format()</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 188. В двоичную систему">def to_binary(n):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Остаток <code>n % 2</code> — младшая двоичная цифра, <code>n // 2</code> — число без неё.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Новую цифру добавляйте слева: <code>digits = str(n % 2) + digits</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Для нуля цикл не выполнится ни разу — верните <code>"0"</code> отдельно.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def to_binary(n):
+    if n == 0:
+        return "0"
+    digits = ""
+    while n &gt; 0:
+        digits = str(n % 2) + digits
+        n //= 2
+    return digits</code></pre></details>
+<template data-kind="tests">case('to_binary(45)', "101101")
+case('to_binary(8)', "1000")
+case('to_binary(1)', "1")
+case('to_binary(0)', "0")
+case('to_binary(255)', "11111111")</template>
+</article>
+<article class="task reveal" data-task="ent_digits" data-level="easy">
+<div class="task-head"><h3>189. Цифры числа</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите <code>digit_stats(n)</code>: для неотрицательного целого <code>n</code> верните кортеж <code>(сумма цифр, количество цифр)</code>. Работайте с числом через <code>%</code> и <code>//</code>. У нуля одна цифра.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 189. Цифры числа">def digit_stats(n):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> <code>n % 10</code> — последняя цифра, <code>n //= 10</code> отбрасывает её.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Цикл <code>while n &gt; 0</code> для нуля не выполнится: проверьте <code>n == 0</code> заранее.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def digit_stats(n):
+    if n == 0:
+        return (0, 1)
+    total = 0
+    count = 0
+    while n &gt; 0:
+        total += n % 10
+        n //= 10
+        count += 1
+    return (total, count)</code></pre></details>
+<template data-kind="tests">case('digit_stats(2024)', (8, 4))
+case('digit_stats(7)', (7, 1))
+case('digit_stats(0)', (0, 1))
+case('digit_stats(99999)', (45, 5))</template>
+</article>
+<article class="task reveal" data-task="ent_divisors" data-level="easy">
+<div class="task-head"><h3>190. Количество делителей</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите <code>count_divisors(n)</code>: сколько у натурального числа <code>n</code> делителей, включая 1 и само число. Например, у 12 их шесть: 1, 2, 3, 4, 6, 12.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 190. Количество делителей">def count_divisors(n):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Делитель — число <code>d</code>, для которого <code>n % d == 0</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Переберите <code>d</code> в <code>range(1, n + 1)</code>: без <code>+ 1</code> само число не попадёт в проверку.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def count_divisors(n):
+    count = 0
+    for d in range(1, n + 1):
+        if n % d == 0:
+            count += 1
+    return count</code></pre></details>
+<template data-kind="tests">case('count_divisors(12)', 6)
+case('count_divisors(1)', 1)
+case('count_divisors(13)', 2)
+case('count_divisors(36)', 9)</template>
+</article>
+<article class="task reveal" data-task="ent_gcd" data-level="easy">
+<div class="task-head"><h3>191. НОД по алгоритму Евклида</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите <code>gcd(a, b)</code> — наибольший общий делитель двух неотрицательных чисел по алгоритму Евклида: пока <code>b</code> не ноль, заменяйте пару <code>(a, b)</code> на <code>(b, a % b)</code>. Модуль <code>math</code> не используйте.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 191. НОД по алгоритму Евклида">def gcd(a, b):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Обе замены делаются одновременно: <code>a, b = b, a % b</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Когда <code>b</code> стал нулём, ответ лежит в <code>a</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def gcd(a, b):
+    while b != 0:
+        a, b = b, a % b
+    return a</code></pre></details>
+<template data-kind="tests">case('gcd(48, 18)', 6)
+case('gcd(17, 5)', 1)
+case('gcd(0, 7)', 7)
+case('gcd(100, 10)', 10)</template>
+</article>
+<article class="task reveal" data-task="ent_palindrome" data-level="easy">
+<div class="task-head"><h3>192. Палиндром</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите <code>is_palindrome(s)</code>: верните <code>True</code>, если строка читается одинаково слева направо и справа налево. Пробелы и регистр букв не учитываются. Пустая строка — палиндром.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 192. Палиндром">def is_palindrome(s):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Уберите пробелы и приведите к одному регистру: <code>s.replace(" ", "").lower()</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Строка задом наперёд — срез <code>s[::-1]</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def is_palindrome(s):
+    s = s.replace(" ", "").lower()
+    return s == s[::-1]</code></pre></details>
+<template data-kind="tests">case('is_palindrome("Қазақ")', True)
+case('is_palindrome("Never odd or even")', True)
+case('is_palindrome("Python")', False)
+case('is_palindrome("")', True)
+case('is_palindrome("ab")', False)</template>
+</article>
+<article class="task reveal" data-task="ent_from_base" data-level="medium">
+<div class="task-head"><h3>193. Из любой системы в десятичную</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите <code>from_base(digits, base)</code>: переведите запись числа <code>digits</code> в системе с основанием <code>base</code> (от 2 до 16) в обычное целое число. Цифры больше 9 — буквы A–F, строчные тоже подходят. <code>int(digits, base)</code> не используйте.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 193. Из любой системы в десятичную">def from_base(digits, base):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Значение цифры — её номер в строке <code>"0123456789ABCDEF"</code>: <code>"0123456789ABCDEF".index(ch)</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Идите слева направо: <code>result = result * base + значение</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Строчные буквы переведите в заглавные: <code>digits.upper()</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def from_base(digits, base):
+    alphabet = "0123456789ABCDEF"
+    result = 0
+    for ch in digits.upper():
+        result = result * base + alphabet.index(ch)
+    return result</code></pre></details>
+<template data-kind="tests">case('from_base("101101", 2)', 45)
+case('from_base("55", 8)', 45)
+case('from_base("2D", 16)', 45)
+case('from_base("ff", 16)', 255)
+case('from_base("0", 2)', 0)
+case('from_base("1000", 3)', 27)</template>
+</article>
+<article class="task reveal" data-task="ent_bubble" data-level="medium">
+<div class="task-head"><h3>194. Пузырьковая сортировка</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите <code>bubble_sort(nums)</code>: отсортируйте копию списка по возрастанию пузырьком и верните кортеж <code>(отсортированный список, число обменов)</code>. Исходный список не меняйте, <code>sort()</code> и <code>sorted()</code> не используйте.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 194. Пузырьковая сортировка">def bubble_sort(nums):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Копия — <code>a = nums[:]</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Внешний цикл — проходы, внутренний сравнивает соседей <code>a[j]</code> и <code>a[j + 1]</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Обмен: <code>a[j], a[j + 1] = a[j + 1], a[j]</code>, и сразу <code>swaps += 1</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def bubble_sort(nums):
+    a = nums[:]
+    swaps = 0
+    for i in range(len(a) - 1):
+        for j in range(len(a) - 1 - i):
+            if a[j] &gt; a[j + 1]:
+                a[j], a[j + 1] = a[j + 1], a[j]
+                swaps += 1
+    return (a, swaps)</code></pre></details>
+<template data-kind="tests">src = [5, 3, 8, 1]
+case('bubble_sort(src)', ([1, 3, 5, 8], 4))
+case('src', [5, 3, 8, 1], "Исходный список менять нельзя: сортируйте копию nums[:]")
+case('bubble_sort([1, 2, 3])', ([1, 2, 3], 0))
+case('bubble_sort([3, 2, 1])', ([1, 2, 3], 3))
+case('bubble_sort([])', ([], 0))</template>
+</article>
+<article class="task reveal" data-task="ent_second" data-level="medium">
+<div class="task-head"><h3>195. Второй максимум</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите <code>second_max(nums)</code>: верните второе по величине <em>различное</em> значение списка за один проход, без сортировки. Если различных значений меньше двух, верните <code>None</code>. Для <code>[3, 7, 7, 5]</code> ответ 5.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 195. Второй максимум">def second_max(nums):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Храните две переменные: <code>first</code> и <code>second</code>, обе сначала <code>None</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Новое число больше <code>first</code> — старый <code>first</code> становится <code>second</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Число, равное <code>first</code>, пропускайте: нужно различное значение.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def second_max(nums):
+    first = second = None
+    for x in nums:
+        if first is None or x &gt; first:
+            first, second = x, first
+        elif x != first and (second is None or x &gt; second):
+            second = x
+    return second</code></pre></details>
+<template data-kind="tests">case('second_max([3, 7, 7, 5])', 5)
+case('second_max([1, 2])', 1)
+case('second_max([5, 5])', None)
+case('second_max([9, 1, 8, 9, 2])', 8)
+case('second_max([-3, -1, -2])', -2)</template>
+</article>
+<article class="task reveal" data-task="ent_power" data-level="medium">
+<div class="task-head"><h3>196. Рекурсия: быстрая степень</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите рекурсивную <code>power(a, n)</code> — <code>a</code> в степени <code>n</code> (n ≥ 0) без <code>**</code> и <code>pow</code>. Если <code>n</code> чётное, используйте <code>power(a, n // 2)</code> один раз и возведите результат в квадрат: так вызовов будет мало даже для <code>n = 1000</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 196. Рекурсия: быстрая степень">def power(a, n):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Базовый случай: <code>n == 0</code> — ответ 1.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Чётное <code>n</code>: <code>half = power(a, n // 2)</code>, ответ <code>half * half</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Нечётное <code>n</code>: <code>a * power(a, n - 1)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def power(a, n):
+    if n == 0:
+        return 1
+    if n % 2 == 0:
+        half = power(a, n // 2)
+        return half * half
+    return a * power(a, n - 1)</code></pre></details>
+<template data-kind="tests">case('power(2, 10)', 1024)
+case('power(3, 0)', 1)
+case('power(5, 3)', 125)
+case('power(2, 1000) == 2 ** 1000', True, "Для n = 1000 используйте половину степени: power(a, n // 2) один раз")</template>
+</article>
+<article class="task reveal" data-task="ent_path" data-level="hard">
+<div class="task-head"><h3>197. Кратчайший путь в графе</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p>Граф задан словарём: у каждого города список соседей. Напишите <code>shortest(graph, start, end)</code>: наименьшее число дорог от <code>start</code> до <code>end</code>. Если пути нет, верните <code>None</code>, если города совпадают — 0.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Решение: 197. Кратчайший путь в графе">from collections import deque
+
+def shortest(graph, start, end):
+    # ваш код
+    pass</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Обход в ширину: очередь <code>deque([start])</code> и словарь расстояний <code>{start: 0}</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Берите город из начала очереди (<code>popleft</code>), непосещённым соседям ставьте расстояние на 1 больше и добавляйте их в конец.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Ответ — <code>steps.get(end)</code>: для недостижимого города это <code>None</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>from collections import deque
+
+def shortest(graph, start, end):
+    steps = {start: 0}
+    queue = deque([start])
+    while queue:
+        town = queue.popleft()
+        for nxt in graph.get(town, []):
+            if nxt not in steps:
+                steps[nxt] = steps[town] + 1
+                queue.append(nxt)
+    return steps.get(end)</code></pre></details>
+<template data-kind="tests">g = {"A": ["B", "C"], "B": ["A", "D"], "C": ["A", "D", "E"], "D": ["B", "C", "F"], "E": ["C", "F"], "F": ["D", "E"], "G": []}
+case('shortest(g, "A", "F")', 3)
+case('shortest(g, "B", "E")', 3)
+case('shortest(g, "A", "A")', 0)
+case('shortest(g, "A", "G")', None)
+case('shortest(g, "A", "B")', 1)</template>
+</article>
+</div>
+</section>
 <!-- tasks:end -->
 <section class="section" aria-label="Дальше">
 <div class="container">
@@ -6435,11 +6735,11 @@ case('parse_env("X=\\"1\\"")', {"X": "1"})</template>
         <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
         <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="strings.html">Строки подробнее</a></li><li><a href="lists.html">Списки и словари</a></li><li><a href="functions.html">Функции подробнее</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="modules.html">Модули и пакеты</a></li><li><a href="venv.html">venv и pip</a></li><li><a href="env.html">Переменные окружения</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="json.html">JSON подробнее</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="algorithms.html">Алгоритмы</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
         <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
-        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li><li><a href="ent.html">Python для ЕНТ</a></li></ul></div>
         <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
-      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-04">04.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-10">10.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
       <p class="note footer-note">Снимок: <a href="https://commons.wikimedia.org/wiki/File:Girls_in_Typing_Class(GN08967).jpg" rel="noopener">класс машинописи, около 1945, CC0</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
       <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>

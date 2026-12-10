@@ -1584,6 +1584,92 @@
      "<code>text.splitlines()</code> жолдарды береді, <code>line.strip()</code> шеттегі бос орындарды алып тастайды, <code>line.startswith(\"#\")</code> түсініктемелерді табады.",
      "<code>name, value = line.split(\"=\", 1)</code> тек бірінші <code>=</code> бойынша бөледі. Тырнақшалар: егер <code>len(value) &gt;= 2</code>, <code>value[0] == value[-1]</code> және бұл <code>\"</code> немесе <code>'</code> болса, <code>value[1:-1]</code> алыңыз."
     ]
+   },
+   "ent_binary": {
+    "title": "Екілік жүйеге",
+    "text": "<code>to_binary(n)</code> функциясын жазыңыз: теріс емес бүтін <code>n</code> санының екілік жазбасын <code>0b</code> қосымшасыз жол түрінде қайтарыңыз. Мұны <code>bin()</code> мен <code>format()</code> қолданбай, 2-ге бөлу арқылы жасаңыз.",
+    "hints": [
+     "<code>n % 2</code> қалдығы — кіші екілік цифр, <code>n // 2</code> — онсыз сан.",
+     "Жаңа цифрды сол жағынан қосыңыз: <code>digits = str(n % 2) + digits</code>.",
+     "Нөл үшін цикл бір рет те орындалмайды — <code>\"0\"</code> мәнін бөлек қайтарыңыз."
+    ]
+   },
+   "ent_digits": {
+    "title": "Санның цифрлары",
+    "text": "<code>digit_stats(n)</code> функциясын жазыңыз: теріс емес бүтін <code>n</code> үшін <code>(цифрлар қосындысы, цифрлар саны)</code> кортежін қайтарыңыз. Санмен <code>%</code> және <code>//</code> арқылы жұмыс істеңіз. Нөлдің бір цифры бар.",
+    "hints": [
+     "<code>n % 10</code> — соңғы цифр, <code>n //= 10</code> оны алып тастайды.",
+     "<code>while n &gt; 0</code> циклі нөл үшін орындалмайды: <code>n == 0</code> шартын алдын ала тексеріңіз."
+    ]
+   },
+   "ent_divisors": {
+    "title": "Бөлгіштер саны",
+    "text": "<code>count_divisors(n)</code> функциясын жазыңыз: натурал <code>n</code> санының 1 мен санның өзін қоса алғанда қанша бөлгіші бар. Мысалы, 12-нің алтауы бар: 1, 2, 3, 4, 6, 12.",
+    "hints": [
+     "Бөлгіш — <code>n % d == 0</code> болатын <code>d</code> саны.",
+     "<code>d</code> мәнін <code>range(1, n + 1)</code> ішінде қарап шығыңыз: <code>+ 1</code> болмаса, санның өзі тексерілмейді."
+    ]
+   },
+   "ent_gcd": {
+    "title": "Евклид алгоритмі бойынша ЕҮОБ",
+    "text": "<code>gcd(a, b)</code> функциясын жазыңыз — екі теріс емес санның ең үлкен ортақ бөлгіші, Евклид алгоритмі бойынша: <code>b</code> нөл болмағанша <code>(a, b)</code> жұбын <code>(b, a % b)</code> жұбымен ауыстырыңыз. <code>math</code> модулін қолданбаңыз.",
+    "hints": [
+     "Екі ауыстыру бір мезгілде жасалады: <code>a, b = b, a % b</code>.",
+     "<code>b</code> нөлге айналғанда жауап <code>a</code> ішінде болады."
+    ]
+   },
+   "ent_palindrome": {
+    "title": "Палиндром",
+    "text": "<code>is_palindrome(s)</code> функциясын жазыңыз: жол солдан оңға және оңнан солға бірдей оқылса, <code>True</code> қайтарыңыз. Бос орындар мен әріп регистрі ескерілмейді. Бос жол — палиндром.",
+    "hints": [
+     "Бос орындарды алып, бір регистрге келтіріңіз: <code>s.replace(\" \", \"\").lower()</code>.",
+     "Кері жазылған жол — <code>s[::-1]</code> қимасы."
+    ]
+   },
+   "ent_from_base": {
+    "title": "Кез келген жүйеден ондық жүйеге",
+    "text": "<code>from_base(digits, base)</code> функциясын жазыңыз: <code>base</code> негізді (2-ден 16-ға дейін) жүйедегі <code>digits</code> жазбасын кәдімгі бүтін санға аударыңыз. 9-дан үлкен цифрлар — A–F әріптері, кіші әріптер де жарайды. <code>int(digits, base)</code> қолданбаңыз.",
+    "hints": [
+     "Цифрдың мәні — оның <code>\"0123456789ABCDEF\"</code> жолындағы нөмірі: <code>\"0123456789ABCDEF\".index(ch)</code>.",
+     "Солдан оңға қарай жүріңіз: <code>result = result * base + мән</code>.",
+     "Кіші әріптерді бас әріпке айналдырыңыз: <code>digits.upper()</code>."
+    ]
+   },
+   "ent_bubble": {
+    "title": "Көпіршікті сұрыптау",
+    "text": "<code>bubble_sort(nums)</code> функциясын жазыңыз: тізімнің көшірмесін көпіршік әдісімен өсу ретімен сұрыптап, <code>(сұрыпталған тізім, алмастырулар саны)</code> кортежін қайтарыңыз. Бастапқы тізімді өзгертпеңіз, <code>sort()</code> пен <code>sorted()</code> қолданбаңыз.",
+    "hints": [
+     "Көшірме — <code>a = nums[:]</code>.",
+     "Сыртқы цикл — өтулер, ішкі цикл көрші <code>a[j]</code> мен <code>a[j + 1]</code> элементтерін салыстырады.",
+     "Алмастыру: <code>a[j], a[j + 1] = a[j + 1], a[j]</code>, бірден <code>swaps += 1</code>."
+    ]
+   },
+   "ent_second": {
+    "title": "Екінші максимум",
+    "text": "<code>second_max(nums)</code> функциясын жазыңыз: тізімнің шамасы бойынша екінші <em>әртүрлі</em> мәнін сұрыптамай, бір өтуде қайтарыңыз. Әртүрлі мәндер екіден аз болса, <code>None</code> қайтарыңыз. <code>[3, 7, 7, 5]</code> үшін жауап 5.",
+    "hints": [
+     "Екі айнымалы сақтаңыз: <code>first</code> және <code>second</code>, басында екеуі де <code>None</code>.",
+     "Жаңа сан <code>first</code>-тен үлкен болса, ескі <code>first</code> мәні <code>second</code> болады.",
+     "<code>first</code>-ке тең санды өткізіп жіберіңіз: әртүрлі мән керек."
+    ]
+   },
+   "ent_power": {
+    "title": "Рекурсия: жылдам дәреже",
+    "text": "Рекурсивті <code>power(a, n)</code> функциясын жазыңыз — <code>**</code> және <code>pow</code> қолданбай, <code>a</code> санының <code>n</code> дәрежесі (n ≥ 0). <code>n</code> жұп болса, <code>power(a, n // 2)</code> бір рет шақырып, нәтижені квадраттаңыз: сонда <code>n = 1000</code> үшін де шақырулар аз болады.",
+    "hints": [
+     "Базалық жағдай: <code>n == 0</code> — жауап 1.",
+     "Жұп <code>n</code>: <code>half = power(a, n // 2)</code>, жауап <code>half * half</code>.",
+     "Тақ <code>n</code>: <code>a * power(a, n - 1)</code>."
+    ]
+   },
+   "ent_path": {
+    "title": "Графтағы ең қысқа жол",
+    "text": "Граф сөздікпен берілген: әр қаланың көршілер тізімі бар. <code>shortest(graph, start, end)</code> функциясын жазыңыз: <code>start</code>-тан <code>end</code>-ке дейінгі жолдардың ең аз саны. Жол болмаса, <code>None</code> қайтарыңыз, қалалар бірдей болса — 0.",
+    "hints": [
+     "Енінен аралау: <code>deque([start])</code> кезегі және <code>{start: 0}</code> арақашықтық сөздігі.",
+     "Қаланы кезектің басынан алыңыз (<code>popleft</code>), барылмаған көршілерге 1-ге үлкен арақашықтық қойып, оларды соңына қосыңыз.",
+     "Жауап — <code>steps.get(end)</code>: жетуге болмайтын қала үшін бұл <code>None</code>."
+    ]
    }
   },
   "code": [
@@ -4909,6 +4995,92 @@
     "hints": [
      "<code>text.splitlines()</code> gives the lines, <code>line.strip()</code> removes spaces at the edges, <code>line.startswith(\"#\")</code> finds comments.",
      "<code>name, value = line.split(\"=\", 1)</code> splits only at the first <code>=</code>. Quotes: if <code>len(value) &gt;= 2</code>, <code>value[0] == value[-1]</code> and it is <code>\"</code> or <code>'</code>, take <code>value[1:-1]</code>."
+    ]
+   },
+   "ent_binary": {
+    "title": "To binary",
+    "text": "Write <code>to_binary(n)</code>: return the binary form of a non-negative integer <code>n</code> as a string, without the <code>0b</code> prefix. Do it by dividing by 2, without <code>bin()</code> or <code>format()</code>.",
+    "hints": [
+     "The remainder <code>n % 2</code> is the lowest binary digit, <code>n // 2</code> is the number without it.",
+     "Put each new digit on the left: <code>digits = str(n % 2) + digits</code>.",
+     "For zero the loop never runs — return <code>\"0\"</code> separately."
+    ]
+   },
+   "ent_digits": {
+    "title": "Digits of a number",
+    "text": "Write <code>digit_stats(n)</code>: for a non-negative integer <code>n</code> return the tuple <code>(sum of digits, number of digits)</code>. Work with the number using <code>%</code> and <code>//</code>. Zero has one digit.",
+    "hints": [
+     "<code>n % 10</code> is the last digit, <code>n //= 10</code> drops it.",
+     "The loop <code>while n &gt; 0</code> does not run for zero: check <code>n == 0</code> first."
+    ]
+   },
+   "ent_divisors": {
+    "title": "Number of divisors",
+    "text": "Write <code>count_divisors(n)</code>: how many divisors a natural number <code>n</code> has, including 1 and the number itself. For example, 12 has six: 1, 2, 3, 4, 6, 12.",
+    "hints": [
+     "A divisor is a number <code>d</code> with <code>n % d == 0</code>.",
+     "Loop over <code>d</code> in <code>range(1, n + 1)</code>: without <code>+ 1</code> the number itself is skipped."
+    ]
+   },
+   "ent_gcd": {
+    "title": "GCD by Euclid’s algorithm",
+    "text": "Write <code>gcd(a, b)</code> — the greatest common divisor of two non-negative numbers by Euclid’s algorithm: while <code>b</code> is not zero, replace the pair <code>(a, b)</code> with <code>(b, a % b)</code>. Do not use the <code>math</code> module.",
+    "hints": [
+     "Both values change at once: <code>a, b = b, a % b</code>.",
+     "When <code>b</code> becomes zero, the answer is in <code>a</code>."
+    ]
+   },
+   "ent_palindrome": {
+    "title": "Palindrome",
+    "text": "Write <code>is_palindrome(s)</code>: return <code>True</code> if the string reads the same left to right and right to left. Spaces and letter case are ignored. An empty string is a palindrome.",
+    "hints": [
+     "Remove spaces and use one case: <code>s.replace(\" \", \"\").lower()</code>.",
+     "The string reversed is the slice <code>s[::-1]</code>."
+    ]
+   },
+   "ent_from_base": {
+    "title": "From any base to decimal",
+    "text": "Write <code>from_base(digits, base)</code>: convert the number written as <code>digits</code> in base <code>base</code> (2 to 16) to a regular integer. Digits above 9 are the letters A–F, lowercase works too. Do not use <code>int(digits, base)</code>.",
+    "hints": [
+     "A digit’s value is its position in <code>\"0123456789ABCDEF\"</code>: <code>\"0123456789ABCDEF\".index(ch)</code>.",
+     "Go left to right: <code>result = result * base + value</code>.",
+     "Turn lowercase letters into capitals: <code>digits.upper()</code>."
+    ]
+   },
+   "ent_bubble": {
+    "title": "Bubble sort",
+    "text": "Write <code>bubble_sort(nums)</code>: bubble-sort a copy of the list in ascending order and return the tuple <code>(sorted list, number of swaps)</code>. Do not change the original list and do not use <code>sort()</code> or <code>sorted()</code>.",
+    "hints": [
+     "A copy is <code>a = nums[:]</code>.",
+     "The outer loop makes passes, the inner one compares neighbours <code>a[j]</code> and <code>a[j + 1]</code>.",
+     "Swap with <code>a[j], a[j + 1] = a[j + 1], a[j]</code> and add <code>swaps += 1</code> right away."
+    ]
+   },
+   "ent_second": {
+    "title": "Second largest",
+    "text": "Write <code>second_max(nums)</code>: return the second largest <em>distinct</em> value of the list in one pass, without sorting. If there are fewer than two distinct values, return <code>None</code>. For <code>[3, 7, 7, 5]</code> the answer is 5.",
+    "hints": [
+     "Keep two variables, <code>first</code> and <code>second</code>, both <code>None</code> at first.",
+     "If a new number is bigger than <code>first</code>, the old <code>first</code> becomes <code>second</code>.",
+     "Skip a number equal to <code>first</code>: the value must be distinct."
+    ]
+   },
+   "ent_power": {
+    "title": "Recursion: fast power",
+    "text": "Write a recursive <code>power(a, n)</code> — <code>a</code> to the power <code>n</code> (n ≥ 0) without <code>**</code> or <code>pow</code>. If <code>n</code> is even, call <code>power(a, n // 2)</code> once and square the result: then there are few calls even for <code>n = 1000</code>.",
+    "hints": [
+     "Base case: <code>n == 0</code> — the answer is 1.",
+     "Even <code>n</code>: <code>half = power(a, n // 2)</code>, the answer is <code>half * half</code>.",
+     "Odd <code>n</code>: <code>a * power(a, n - 1)</code>."
+    ]
+   },
+   "ent_path": {
+    "title": "Shortest path in a graph",
+    "text": "A graph is a dictionary: each town has a list of neighbours. Write <code>shortest(graph, start, end)</code>: the smallest number of roads from <code>start</code> to <code>end</code>. If there is no path, return <code>None</code>; if the towns are the same, return 0.",
+    "hints": [
+     "Breadth-first search: a queue <code>deque([start])</code> and a distance dictionary <code>{start: 0}</code>.",
+     "Take a town from the front of the queue (<code>popleft</code>), give unvisited neighbours a distance one larger and add them to the back.",
+     "The answer is <code>steps.get(end)</code>: for an unreachable town that is <code>None</code>."
     ]
    }
   },
