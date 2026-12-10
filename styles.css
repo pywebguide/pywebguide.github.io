@@ -26,6 +26,12 @@
 @font-face { font-family: "Fira Code"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("assets/fonts/fira-code-cyrillic-wght-normal.woff2") format("woff2"); unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; } /* taste-skill-ignore: моноширинный шрифт только для кода */
 @font-face { font-family: "Fira Code"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("assets/fonts/fira-code-cyrillic-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0460-052F, U+1C80-1C8A, U+20B4, U+2DE0-2DFF, U+A640-A69F, U+FE2E-FE2F; } /* taste-skill-ignore: моноширинный шрифт только для кода */
 
+/* Пока Onest грузится, текст набран системным шрифтом. Onest шире, и после загрузки абзацы
+   переносились по-другому: на kk/start блок с примером уезжал вниз (CLS 0,076). Системный шрифт
+   растянут до ширины Onest (замерено на русском, казахском и английском тексте: Segoe UI ×1,055, Arial ×1,041) */
+@font-face { font-family: "Onest Fallback Segoe"; src: local("Segoe UI"); size-adjust: 105.5%; }
+@font-face { font-family: "Onest Fallback Arial"; src: local("Arial"); size-adjust: 104.1%; }
+
 /* ---------- Токены. Плоские поля цвета, чёрный текст, синий и жёлтый Python ---------- */
 :root {
   --band: #ffd249;
@@ -53,7 +59,7 @@
   --danger: #b3261e;
   --float-shadow: 0 16px 40px rgba(10, 10, 10, 0.18);
 
-  --font: "Onest", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  --font: "Onest", "Onest Fallback Segoe", "Onest Fallback Arial", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
   --display: "Sofia Sans Extra Condensed", Impact, "Arial Narrow", "Roboto Condensed", sans-serif;
   --mono: "JetBrains Mono", Consolas, "Courier New", monospace; /* taste-skill-ignore: моноширинный шрифт только для кода */
 
@@ -2125,6 +2131,13 @@ textarea[aria-invalid="true"] {
 
 .task + .task {
   margin-top: 4px;
+}
+
+/* На странице задач почти 28 тысяч элементов: карточки за пределами экрана браузер не раскладывает,
+   пока до них не дойдёт прокрутка. Переход по якорю и поиск по странице работают как обычно */
+.task-section .task {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 560px;
 }
 
 .task h3 {
@@ -4999,4 +5012,37 @@ html[lang="kk"] .cta-open .band-title {
 /* Первый урок: живой пример прямо в шапке, чтобы запустить код, не листая (на телефоне кнопка была на третьем экране) */
 .page-hero .hero-try {
   margin-top: 20px;
+}
+
+/* Пример в шапке на первом экране. Если страница успела отрисоваться до features.js, вместо <pre>
+   появлялся редактор выше и строка кнопок — блок вырастал на ~100 px и сдвигал картинку (CLS 0,076).
+   Место резервируется заранее. data-theme ставит скрипт в <head>, то есть правило работает только с JS */
+html[data-theme] .page-hero .hero-try pre {
+  min-height: 145px;
+}
+
+html[data-theme] .page-hero .hero-try .code-head {
+  min-height: 52px;
+}
+
+@media (max-width: 600px) {
+  html[data-theme] .page-hero .hero-try .code-head {
+    min-height: 86px;
+  }
+
+  /* Подпись примера на казахском и английском длиннее и переносится */
+  html[data-theme][lang="en"] .page-hero .hero-try .code-head {
+    min-height: 96px;
+  }
+
+  html[data-theme][lang="kk"] .page-hero .hero-try .code-head {
+    min-height: 112px;
+  }
+}
+
+/* На самых узких экранах (320–360 px) переносится и русская подпись */
+@media (max-width: 360px) {
+  html[data-theme][lang="ru"] .page-hero .hero-try .code-head {
+    min-height: 112px;
+  }
 }

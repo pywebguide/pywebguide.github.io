@@ -242,11 +242,24 @@
     }
   }
 
-  window.addEventListener("scroll", updateScrollUI, {
+  // scrollHeight заставляет браузер разложить всю страницу. Поэтому считаем не чаще раза в кадр,
+  // а первый раз — после загрузки: на длинных страницах (задачи, уроки) расчёт при старте
+  // задерживал первую отрисовку на сотни миллисекунд на слабом телефоне
+  let scrollFrame = 0;
+  function scheduleScrollUI() {
+    if (scrollFrame) return;
+    scrollFrame = requestAnimationFrame(function () {
+      scrollFrame = 0;
+      updateScrollUI();
+    });
+  }
+
+  window.addEventListener("scroll", scheduleScrollUI, {
     passive: true
   });
 
-  updateScrollUI();
+  if (document.readyState === "complete") scheduleScrollUI();
+  else window.addEventListener("load", scheduleScrollUI, { once: true });
 
   if (toTop) {
     toTop.addEventListener("click", function () {
@@ -878,6 +891,19 @@
 
     // Команды терминала, HTML-шаблоны и SQL не подсвечиваем как Python
     if (/Терминал|Terminal|PowerShell|\.html$|\.env|SQL/.test(name)) return;
+
+    // Код в закрытом <details> (решения задач, ответы) подсвечиваем, когда его откроют:
+    // на странице задач это сотни скрытых блоков и тысячи лишних элементов при загрузке
+    const closed = code.closest("details:not([open])");
+    if (closed) {
+      closed.addEventListener("toggle", function () {
+        if (closed.open && !code.dataset.lit) {
+          code.dataset.lit = "1";
+          code.innerHTML = highlightPython(code.textContent);
+        }
+      });
+      return;
+    }
 
     code.innerHTML = highlightPython(code.textContent);
   });

@@ -900,6 +900,28 @@
     track("run-js");
   }
 
+  // Один наблюдатель на все поля кода: fit вызывается, когда поле близко к экрану
+  const fitters = new Map();
+  const fitObserver = "IntersectionObserver" in window ? new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (!entry.isIntersecting) return;
+      fitObserver.unobserve(entry.target);
+      const fit = fitters.get(entry.target);
+      fitters.delete(entry.target);
+      if (fit) fit();
+    });
+  }, { rootMargin: "300px 0px" }) : null;
+
+  function fitWhenVisible(area, fit) {
+    if (!fitObserver) {
+      requestAnimationFrame(fit);
+      return;
+    }
+    fitters.set(area, fit);
+    // Поле вставляется в страницу чуть позже (после вызова): наблюдение — со следующего кадра
+    requestAnimationFrame(function () { if (area.isConnected) fitObserver.observe(area); });
+  }
+
   /* Примеры на страницах: кнопки «Запустить» и «Изменить» */
   document.querySelectorAll(".code-block[data-run]").forEach(function (block) {
     const head = block.querySelector(".code-head");
@@ -926,7 +948,11 @@
       }
       area.addEventListener("input", fit);
       window.addEventListener("resize", fit);
-      requestAnimationFrame(fit);
+      // Первая подгонка — когда поле подходит к экрану: замер высоты раскладывает страницу,
+      // и делать его сразу для всех примеров длинного урока — сотни миллисекунд на телефоне
+      // Пример в шапке виден сразу: его подгоняем до первой отрисовки, иначе блок сдвинется (CLS)
+      if (block.classList.contains("hero-try")) requestAnimationFrame(fit);
+      else fitWhenVisible(area, fit);
       tabInsert(area);
       area.addEventListener("keydown", function (event) {
         if ((event.ctrlKey || event.metaKey) && event.key === "Enter") run.click();
