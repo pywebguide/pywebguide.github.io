@@ -446,7 +446,9 @@
     // «Попробовать в браузере»: приложение Flask живёт между запросами, каждый запрос идёт через test_client
     'const REQUEST = "__r = __client.open(__req[\\"path\\"], method=__req[\\"method\\"], data=__req.get(\\"form\\") or None)\\n" +',
     '  "{\\"status\\": __r.status_code, \\"location\\": __r.headers.get(\\"Location\\"), \\"type\\": __r.content_type, \\"body\\": __r.get_data(as_text=True)}";',
-    'const ready = loadPyodide({ indexURL: "' + PYODIDE + '" }).then(function (m) { py = m; postMessage({ type: "ready" }); });',
+    // loadfail: загрузка не удалась — страница уберёт этот поток, и следующее нажатие начнёт заново
+    'const ready = loadPyodide({ indexURL: "' + PYODIDE + '" }).then(function (m) { py = m; postMessage({ type: "ready" }); },',
+    '  function (error) { postMessage({ type: "loadfail" }); throw error; });',
     'onmessage = async function (event) {',
     '  const job = event.data;',
     '  try {',
@@ -511,8 +513,30 @@
 
     function start() {
       const url = URL.createObjectURL(new Blob([WORKER_SOURCE], { type: "text/javascript" }));
-      worker = new Worker(url);
+      const own = new Worker(url);
+      worker = own;
       loaded = false;
+      // «ready» может прийти раньше первого запуска (фоновая загрузка), поэтому слушаем его всё время.
+      // Если загрузка без запуска сорвалась (нет сети), поток убираем: нажатие «Запустить» начнёт заново
+      own.addEventListener("message", function (event) {
+        if (worker !== own) return;
+        if (event.data.type === "ready") loaded = true;
+        else if (event.data.type === "loadfail" && !busy) drop();
+      });
+      own.addEventListener("error", function () {
+        if (worker === own && !busy) drop();
+      });
+    }
+
+    function drop() {
+      worker.terminate();
+      worker = null;
+      loaded = false;
+    }
+
+    // Фоновая загрузка Python: поток создаётся заранее, и первое нажатие «Запустить» ждёт меньше
+    function warm() {
+      if (!worker) start();
     }
 
     function cleanError(text) {
@@ -550,6 +574,8 @@
           if (worker) {
             worker.onmessage = null;
             worker.onerror = null;
+            // Python так и не загрузился (обрыв сети): следующий запуск начнёт загрузку заново
+            if (!result.ok && !loaded) drop();
           }
           resolve(result);
         }
@@ -562,8 +588,7 @@
 
         worker.onmessage = function (event) {
           const data = event.data;
-          if (data.type === "ready") loaded = true;
-          else if (data.type === "status") onEvent("status", data.text);
+          if (data.type === "status") onEvent("status", data.text);
           else if (data.type === "out") onEvent("out", data.text);
           else if (data.type === "started") {
             loaded = true;
@@ -582,8 +607,41 @@
       });
     }
 
-    return { run: run };
+    return { run: run, warm: warm };
   })();
+
+  /* Python начинает грузиться заранее, а не по нажатию «Запустить»:
+     - пример с кодом (песочница, задача) появился на экране — после загрузки страницы, в свободное время;
+     - человек навёл мышь на кнопку запуска, коснулся её или перешёл на неё клавишей Tab.
+     На страницах без кода ничего не грузится. При экономии трафика и на 2G — только по наведению или касанию */
+  function warmPython(nodes, buttons) {
+    function intent() {
+      Py.warm();
+      if (document.querySelector(".task[data-task]")) checkerSource();
+    }
+    buttons.forEach(function (button) {
+      button.addEventListener("pointerenter", intent, { once: true, passive: true });
+      button.addEventListener("touchstart", intent, { once: true, passive: true });
+      button.addEventListener("focus", intent, { once: true });
+    });
+
+    const connection = navigator.connection || {};
+    if (!nodes.length || connection.saveData || /2g$/.test(connection.effectiveType || "") || !("IntersectionObserver" in window)) return;
+
+    function observe() {
+      const observer = new IntersectionObserver(function (entries) {
+        if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
+        observer.disconnect();
+        if (window.requestIdleCallback) requestIdleCallback(intent, { timeout: 2000 });
+        else setTimeout(intent, 200);
+      }, { rootMargin: "200px 0px" });
+      nodes.forEach(function (node) { observer.observe(node); });
+    }
+
+    // Сначала страница: первый экран, шрифты и картинки получают канал раньше Python
+    if (document.readyState === "complete") observe();
+    else window.addEventListener("load", observe, { once: true });
+  }
 
   function outputBox() {
     return el("div", { class: "run-output", role: "status", "aria-live": "polite", hidden: "" }, [
@@ -1644,4 +1702,10 @@
       });
     });
   }
+
+  // Кнопки запуска уже на месте: можно следить за примерами и готовить Python заранее
+  warmPython(
+    Array.prototype.slice.call(document.querySelectorAll('.code-block[data-run="python"], #playground, .task[data-task]')),
+    Array.prototype.slice.call(document.querySelectorAll('.code-block[data-run="python"] .run-btn, #playground [data-run-code], .task [data-check]'))
+  );
 })();
