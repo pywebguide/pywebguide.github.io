@@ -191,6 +191,11 @@ def main():
             errors.append(f"{name}: description {len(description)} символов, нужно {DESCRIPTION[0]}–{DESCRIPTION[1]}")
         titles[title].append(name)
         descriptions[description].append(name)
+        if slug == "practice.html":
+            # Число задач в title и description пишется руками в tools/seo.json: сверяем с задачами на странице
+            tasks = len(re.findall(r'\bdata-task="', text))
+            for number in sorted({int(n) for n in re.findall(r"\d+", f"{title} {description}")} - {tasks}):
+                errors.append(f"{name}: в title или description {number} задач, а на странице {tasks} — поправьте tools/seo.json")
 
         for key in ("og:image", "twitter:image"):
             values = head.meta.get(key) or []
