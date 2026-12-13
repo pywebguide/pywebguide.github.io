@@ -90,12 +90,26 @@ self.addEventListener("activate", function (event) {
   );
 });
 
-function offlinePage() {
+// Язык по адресу: /kk/… и /en/… — казахский и английский, остальное — русский
+function langOf(url) {
+  const first = new URL(url).pathname.split("/")[1];
+  return first === "kk" || first === "en" ? first : "ru";
+}
+
+// Страница «нет сети» на языке адреса: /kk/… — по-казахски, /en/… — по-английски
+const OFFLINE = {
+  ru: ["Нет сети", "Нет подключения к интернету", "Эту страницу вы ещё не открывали, поэтому её нет в памяти браузера. Уже открытые страницы и уроки работают без сети.", "На главную", "/"],
+  kk: ["Желі жоқ", "Интернет байланысы жоқ", "Бұл бетті сіз әлі ашқан жоқсыз, сондықтан ол браузер жадында сақталмаған. Бұрын ашылған беттер мен сабақтар интернетсіз де ашылады.", "Басты бетке", "/kk/"],
+  en: ["Offline", "No internet connection", "You have not opened this page yet, so it is not saved in your browser. Pages and lessons you have already opened work offline.", "Go to the home page", "/en/"]
+};
+
+function offlinePage(url) {
+  const lang = langOf(url);
+  const words = OFFLINE[lang] || OFFLINE.ru;
   return new Response(
-    '<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
-    "<title>Нет сети — PyWeb Guide</title><body style=\"font:18px/1.6 sans-serif;max-width:40em;margin:10vh auto;padding:0 16px\">" +
-    "<h1>Нет подключения к интернету</h1><p>Эту страницу вы ещё не открывали, поэтому её нет в памяти браузера. " +
-    "Уже открытые страницы и уроки работают без сети.</p><p><a href=\"/\">На главную</a></p></body></html>",
+    '<!doctype html><html lang="' + lang + '"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">' +
+    "<title>" + words[0] + " — PyWeb Guide</title><body style=\"font:18px/1.6 sans-serif;max-width:40em;margin:10vh auto;padding:0 16px\">" +
+    "<h1>" + words[1] + "</h1><p>" + words[2] + "</p><p><a href=\"" + words[4] + "\">" + words[3] + "</a></p></body></html>",
     { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } }
   );
 }
@@ -148,7 +162,7 @@ self.addEventListener("fetch", function (event) {
       setTimeout(function () { cached().then(function (hit) { if (hit) resolve(hit); }); }, 3000);
     });
     event.respondWith(Promise.race([
-      network.catch(function () { return cached().then(function (hit) { return hit || offlinePage(); }); }),
+      network.catch(function () { return cached().then(function (hit) { return hit || offlinePage(request.url); }); }),
       slow
     ]));
     return;
