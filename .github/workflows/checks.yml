@@ -103,6 +103,10 @@ jobs:
         run: python tools/translate.py check
       - name: Версия кэша service worker актуальна
         run: python tools/build_sw.py --check
+      - name: Скрипты сайта разбираются, следов конфликта слияния нет
+        run: |
+          for f in sw.js script.js features.js assets/i18n.js; do node --check "$f"; done
+          ! git grep -n -I -E '^(<{7}|>{7})( |$)' -- . ':(exclude)assets/pyodide'
       - name: Индекс поиска актуален
         run: |
           python tools/build_search.py
