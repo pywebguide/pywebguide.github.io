@@ -6,12 +6,17 @@
 # Если ответ не совпал, ученик видит выражение, ожидаемый и полученный результат.
 # Что программа напечатала, возвращает printed(): case('printed()', "Привет!") — для первых уроков,
 # где ученик знает print, но ещё не знает функций.
+# printed_with(number=8) запускает код ученика ещё раз, заменив первую строку «number = …» на «number = 8»,
+# и возвращает, что он напечатал: так тест видит, что решение работает не для одного числа.
+import contextlib
+import io
+import re
 import sys
 
 LABELS = {
-    "ru": ("Проверка", "Ожидалось", "Получено", "Подсказка", "ошибка"),
-    "kk": ("Тексеру", "Күтілгені", "Алынғаны", "Кеңес", "қате"),
-    "en": ("Check", "Expected", "Got", "Hint", "error"),
+    "ru": ("Проверка", "Ожидалось", "Получено", "Подсказка", "ошибка", "в коде нет строки «{} = …»"),
+    "kk": ("Тексеру", "Күтілгені", "Алынғаны", "Кеңес", "қате", "кодта «{} = …» жолы жоқ"),
+    "en": ("Check", "Expected", "Got", "Hint", "error", 'the code has no line "{} = …"'),
 }
 
 
@@ -92,6 +97,20 @@ def check(code, tests, lang="ru"):
         finally:
             sys.stdout = real_stdout
         ns["printed"] = lambda: "".join(printed_parts).rstrip("\n")
+
+        def printed_with(**values):
+            changed = code
+            for name, value in values.items():
+                found = re.search(rf"^{re.escape(name)}[ \t]*=(?!=).*$", changed, re.M)
+                if not found:
+                    raise LookupError(words[5].format(name))
+                changed = changed[:found.start()] + f"{name} = {value!r}" + changed[found.end():]
+            out = io.StringIO()
+            with contextlib.redirect_stdout(out):
+                exec(compile(changed, "<code>", "exec"), {"__name__": "__main__"})
+            return out.getvalue().rstrip("\n")
+
+        ns["printed_with"] = printed_with
 
     def case(expr, expected, hint=""):
         try:

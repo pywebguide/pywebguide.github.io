@@ -65,7 +65,7 @@
      "learningResourceType": "Урок",
      "timeRequired": "PT1H15M",
      "isAccessibleForFree": true,
-     "dateModified": "2026-12-03",
+     "dateModified": "2026-12-14",
      "image": "https://pywebguide.github.io/assets/og/ru/start-2.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -288,7 +288,7 @@ if age &gt;= 14 and age &lt;= 17:
 </div>
 <article class="task" data-task="lesson-conditions" data-level="easy">
 <div class="task-head"><h3>Задание: чётное или нечётное</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
-<p>Число записано в переменную <code>number</code>. Напечатайте <code>чётное</code>, если оно делится на 2 без остатка, и <code>нечётное</code>, если нет.</p>
+<p>Число записано в переменную <code>number</code>. Напечатайте <code>чётное</code>, если оно делится на 2 без остатка, и <code>нечётное</code>, если нет. Проверка подставит в <code>number</code> и другие числа.</p>
 <textarea class="editor-area" rows="4" spellcheck="false" aria-label="Решение: чётное или нечётное">number = 7
 # проверьте остаток от деления на 2
 </textarea>
@@ -307,11 +307,13 @@ if number % 2 == 0:
     print("чётное")
 else:
     print("нечётное")</code></pre></details>
-<template data-kind="tests">case('printed()', "нечётное")</template>
+<template data-kind="tests">case('printed()', "нечётное")
+case('printed_with(number=8)', "чётное", "Для чётного числа нужно «чётное»: проверяйте остаток, number % 2 == 0")
+case('printed_with(number=13)', "нечётное", "Решение должно работать с любым числом, а не только с 7")</template>
 </article>
 <article class="task" data-task="lesson-conditions-2" data-level="medium">
 <div class="task-head"><h3>Задание посложнее: оценка по баллам</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
-<p>За тест можно набрать до 100 баллов. От 90 — <code>отлично</code>, от 70 — <code>хорошо</code>, от 50 — <code>удовлетворительно</code>, меньше 50 — <code>попробуйте ещё раз</code>. Напечатайте оценку для <code>score</code>.</p>
+<p>За тест можно набрать до 100 баллов. От 90 — <code>отлично</code>, от 70 — <code>хорошо</code>, от 50 — <code>удовлетворительно</code>, меньше 50 — <code>попробуйте ещё раз</code>. Напечатайте оценку для <code>score</code>. Проверка подставит и другие баллы.</p>
 <textarea class="editor-area" rows="4" spellcheck="false" aria-label="Решение: оценка по баллам">score = 78
 # используйте if, elif и else
 </textarea>
@@ -334,7 +336,11 @@ elif score &gt;= 50:
     print("удовлетворительно")
 else:
     print("попробуйте ещё раз")</code></pre></details>
-<template data-kind="tests">case('printed()', "хорошо")</template>
+<template data-kind="tests">case('printed()', "хорошо")
+case('printed_with(score=90)', "отлично", "Ровно 90 баллов — уже «отлично»: сравнивайте через &gt;=, а не &gt;")
+case('printed_with(score=70)', "хорошо", "Ровно 70 баллов — уже «хорошо»: нужно &gt;=, а не &gt;")
+case('printed_with(score=50)', "удовлетворительно", "Ровно 50 баллов — уже «удовлетворительно»: нужно &gt;=, а не &gt;")
+case('printed_with(score=30)', "попробуйте ещё раз", "Меньше 50 баллов — ветка else")</template>
 </article>
       <label class="step-check"><input type="checkbox" data-step="3"> Урок пройден</label>
     </div>
@@ -369,7 +375,7 @@ else:
 </div>
 <article class="task" data-task="project-discount" data-level="medium">
 <div class="task-head"><h3>Проект: чек со скидкой</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
-<p>Покупка на 6000 тенге, покупатель — студент. Посчитайте скидку по правилам магазина и напечатайте чек точно как в примере.</p>
+<p>Покупка на 6000 тенге, покупатель — студент. Посчитайте скидку по правилам магазина и напечатайте чек точно как в примере. Проверка подставит в <code>price</code> и <code>is_student</code> и другие значения.</p>
 <textarea class="editor-area" rows="7" spellcheck="false" aria-label="Решение: чек со скидкой">price = 6000
 is_student = True
 discount = 0
@@ -404,7 +410,10 @@ print(f"Сумма: {price} тенге")
 print(f"Скидка: {discount}%")
 print(f"К оплате: {to_pay} тенге")</code></pre></details>
 <template data-kind="tests">case('discount', 15)
-case('printed()', "Сумма: 6000 тенге\nСкидка: 15%\nК оплате: 5100 тенге")</template>
+case('printed()', "Сумма: 6000 тенге\nСкидка: 15%\nК оплате: 5100 тенге")
+case('printed_with(price=5000, is_student=False)', "Сумма: 5000 тенге\nСкидка: 10%\nК оплате: 4500 тенге", "Покупка ровно на 5000 тенге тоже со скидкой 10%: нужно &gt;=, а не &gt;")
+case('printed_with(price=3000)', "Сумма: 3000 тенге\nСкидка: 5%\nК оплате: 2850 тенге", "Студенту скидка 5% при любой сумме: второй if пишется отдельно, без отступа")
+case('printed_with(price=3000, is_student=False)', "Сумма: 3000 тенге\nСкидка: 0%\nК оплате: 3000 тенге", "Меньше 5000 тенге и не студент — скидки нет")</template>
 </article>
       <label class="step-check"><input type="checkbox" data-step="project-discount"> Проект готов</label>
     </div>
@@ -635,7 +644,7 @@ case('printed()', "110")</template>
         <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
-      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-03">03.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-14">14.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
       <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
       <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
     </div>
