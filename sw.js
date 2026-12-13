@@ -29,6 +29,23 @@ function previousCache() {
   });
 }
 
+// По одному адресу, а не cache.addAll: addAll отклоняется целиком при любом сбое (404 после переименования,
+// 502 от GitHub, обрыв сети), и тогда worker не ставится, а офлайна нет совсем. Что не скачалось,
+// попадёт в кэш при первом открытии (обработчик fetch ниже)
+function precache(cache, urls) {
+  // cache: "reload" — мимо HTTP-кэша браузера: GitHub Pages разрешает хранить файлы 10 минут,
+  // и без этого сразу после обновления сайта в кэш попала бы старая копия
+  return Promise.allSettled(urls.map(function (url) {
+    return cache.add(new Request(url, { cache: "reload" }));
+  })).then(function (results) {
+    const failed = urls.filter(function (url, i) { return results[i].status === "rejected"; });
+    if (failed.length) {
+      console.warn("PyWeb Guide: не сохранено для работы без сети (" + failed.length + " из " + urls.length + "): " + failed.join(" "));
+    }
+    return failed;
+  });
+}
+
 self.addEventListener("install", function (event) {
   const list = lowData() ? PRECACHE.filter(function (url) { return !/(\.html|\/)$/.test(url); }) : PRECACHE;
   event.waitUntil(
@@ -46,15 +63,18 @@ self.addEventListener("install", function (event) {
             download.push(url);
             return null;
           });
+        })).then(function () { return precache(cache, download); });
+      }).then(function (failed) {
+        // Не скачалось — оставляем копию прошлой версии, если она есть: старый кэш удалится при активации,
+        // а без сети лучше открыть прежнюю страницу, чем «Нет сети». Хеш такой копии не записываем,
+        // и следующее обновление скачает файл заново
+        return Promise.all(failed.map(function (url) {
+          return old && old.match(url).then(function (hit) { if (hit) return cache.put(url, hit); });
         })).then(function () {
-          // cache: "reload" — мимо HTTP-кэша браузера: GitHub Pages разрешает хранить файлы 10 минут,
-          // и без этого сразу после обновления сайта в кэш попала бы старая копия
-          return cache.addAll(download.map(function (url) { return new Request(url, { cache: "reload" }); }));
+          const saved = {};
+          list.forEach(function (url) { if (failed.indexOf(url) === -1) saved[url] = REVISIONS[url]; });
+          return cache.put(REVISIONS_KEY, new Response(JSON.stringify(saved), { headers: { "Content-Type": "application/json" } }));
         });
-      }).then(function () {
-        const saved = {};
-        list.forEach(function (url) { saved[url] = REVISIONS[url]; });
-        return cache.put(REVISIONS_KEY, new Response(JSON.stringify(saved), { headers: { "Content-Type": "application/json" } }));
       });
     }).then(function () { return self.skipWaiting(); })
   );
