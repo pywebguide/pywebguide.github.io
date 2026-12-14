@@ -50,11 +50,15 @@ META = set()
 
 
 TIME = re.compile(r'<time datetime="[^"]*">[^<]*</time>')
+# Число задач (его вписывает tools/layout.py) и русское слово после него: «197 задач», «201 задача»
+COUNT_TAG = re.compile(r'<data data-tasks-total value="\d+">\d+</data>')
+COUNT = re.compile(COUNT_TAG.pattern + r"(?: (?:задач|задани)[а-я]*)?")
+COUNT_KEY = '<data data-tasks-total value="0">0</data>'
 
 
 def norm(text):
-    # Даты (<time>) в ключ не входят: перевод не теряется, когда меняется дата обновления
-    return TIME.sub("<time>", re.sub(r"\s+", " ", text).strip())
+    # Даты (<time>) и число задач в ключ не входят: перевод не теряется, когда меняется дата или добавляется задача
+    return COUNT.sub(COUNT_KEY, TIME.sub("<time>", re.sub(r"\s+", " ", text).strip()))
 
 
 class Units(HTMLParser):
@@ -193,7 +197,7 @@ def parse(source, any_text=False):
 def load(lang):
     path = MEMORY / f"{lang}.json"
     data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
-    return {norm(k): norm(v) if "<time" in v else v for k, v in data.items()}
+    return {norm(k): norm(v) if "<time" in v or "data-tasks-total" in v else v for k, v in data.items()}
 
 
 def save(lang, memory):
@@ -279,6 +283,8 @@ def build(lang, slug, memory=None, write=True):
             value = html.escape(value, quote=True)
         else:
             dates = iter(TIME.findall(text))
+            counts = iter(COUNT_TAG.findall(text))
+            value = re.sub(re.escape(COUNT_KEY), lambda m: next(counts), value)
             value = inner_attrs(re.sub(r"<time>", lambda m: next(dates), value))
         out.append(source[last:start])
         out.append(value)

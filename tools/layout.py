@@ -2,7 +2,8 @@
 
 Меню, выбор языка, ссылки подвала, hreflang и дата «Обновлено» описаны здесь один раз
 и вписываются в каждую страницу. Здесь же <head> для поисковиков и мессенджеров (title, description,
-canonical, Open Graph, коды подтверждения — из tools/seo.json), JSON-LD, sitemap.xml и llms.txt. Запуск после любой правки меню или нового перевода:
+canonical, Open Graph, коды подтверждения — из tools/seo.json), JSON-LD, sitemap.xml и llms.txt,
+число задач на страницах, в tools/seo.json ({tasks}) и README.md — из tools/build_practice.py. Запуск после любой правки меню или нового перевода:
 
     python tools/layout.py            # переписать страницы
     python tools/layout.py --check    # только проверить, что страницы совпадают с описанием (для CI)
@@ -33,6 +34,75 @@ SERVICE = re.compile(r"^(google[0-9a-f]+|yandex_[0-9a-f]+)\.html$")
 
 def is_service(path):
     return bool(SERVICE.match(Path(path).name))
+
+
+# Сколько задач в практике, знает только tools/build_practice.py. В тексте страниц число стоит в метке
+# <data data-tasks-total value="197">197</data>, в tools/seo.json — как {tasks}; вписывает fill_counts.
+# Раньше число писали руками (и словами): при 197 задачах главная говорила «шестнадцать», kk/ и en/ — «десять»
+sys.path.insert(0, str(ROOT / "tools"))
+import build_practice  # noqa: E402
+
+# Задания внутри уроков и проектов: id начинаются так же, как LESSON_TASK в features.js
+LESSON_TASK = re.compile(r'data-task="(?:lesson-|project-|html-|css-|py-)')
+_LESSON_TASKS = []
+
+
+def lesson_tasks():
+    """Число заданий в уроках и проектах (русские страницы, кроме practice.html)."""
+    if not _LESSON_TASKS:
+        _LESSON_TASKS.append(sum(len(LESSON_TASK.findall(p.read_text(encoding="utf-8")))
+                                 for p in ROOT.glob("*.html") if p.name != "practice.html"))
+    return _LESSON_TASKS[0]
+
+
+# Слово после числа: 1 задача, 3 задачи, 197 задач. В казахском после числа слово не меняется: 197 есеп
+RU_FORMS = {"задач": ("задача", "задачи", "задач"), "задани": ("задание", "задания", "заданий")}
+
+
+def agree(n, word, lang):
+    if lang == "ru":
+        for stem, forms in RU_FORMS.items():
+            if word.startswith(stem):
+                if n % 10 == 1 and n % 100 != 11:
+                    return forms[0]
+                if 2 <= n % 10 <= 4 and not 12 <= n % 100 <= 14:
+                    return forms[1]
+                return forms[2]
+    if lang == "en" and word in ("exercise", "exercises", "task", "tasks"):
+        return word.rstrip("s") + ("" if n == 1 else "s")
+    return word
+
+
+def with_word(n, m, lang):
+    """Число и согласованное слово после него (группы 1 и 2 совпадения: пробел и слово)."""
+    return str(n) + (m.group(1) + agree(n, m.group(2), lang) if m.group(1) else "")
+
+
+def fill_seo_counts(text, lang):
+    """{tasks} в строке из tools/seo.json. В тексте страниц так не делаем: {tasks} — обычная f-строка в примерах кода."""
+    return re.sub(r"\{tasks\}(?:(\s+)([\w-]+))?", lambda m: with_word(build_practice.total(), m, lang), text)
+
+
+def fill_counts(text, lang):
+    """Числа задач в тексте страницы — из tools/build_practice.py и заданий в уроках."""
+    n = build_practice.total()
+    mark = f'<data data-tasks-total value="{n}">{n}</data>'
+    text = re.sub(r'<data data-tasks-total value="\d+">\d+</data>(?:(\s+)([\w-]+))?',
+                  lambda m: mark + with_word(n, m, lang)[len(str(n)):], text)
+    # Итоги на progress.html: проценты «Моего прогресса» считаются от этих чисел
+    text = re.sub(r'data-tasks="\d+"', f'data-tasks="{n}"', text)
+    return re.sub(r'data-lesson-tasks="\d+"', f'data-lesson-tasks="{lesson_tasks()}"', text)
+
+
+# README.md: «246 exercises with automatic checking» — все задачи с автопроверкой: практика и задания в уроках
+README_COUNTS = re.compile(r"\d+(?= exercises with automatic checking| тапсырма және қадамдық)|\d+ (задач[а-я]*)(?= с автопроверкой)")
+
+
+def readme():
+    n = build_practice.total() + lesson_tasks()
+    return README_COUNTS.sub(lambda m: f"{n} {agree(n, m.group(1), 'ru')}" if m.group(1) else str(n),
+                             (ROOT / "README.md").read_text(encoding="utf-8"))
+
 
 # Статистика GoatCounter без cookies (описана в privacy.html).
 # TODO(автор): проверьте код счётчика — адрес вида https://<код>.goatcounter.com.
@@ -349,7 +419,7 @@ def page_url(lang, slug):
 
 
 def seo(lang, slug):
-    return SEO["pages"][slug][lang]
+    return {key: fill_seo_counts(value, lang) if isinstance(value, str) else value for key, value in SEO["pages"][slug][lang].items()}
 
 
 def card_text(lang, slug):
@@ -369,7 +439,7 @@ def attr(value):
 def plain(fragment):
     """Текст фрагмента HTML без тегов, как его видит читатель."""
     # Строчные теги (code, a, strong) убираются без пробела, блочные (p, li, br) разделяют текст пробелом
-    text = re.sub(r"</?(?:a|code|strong|em|b|i|kbd|span|abbr|time|small|mark|sub|sup)\b[^>]*>", "", fragment)
+    text = re.sub(r"</?(?:a|code|strong|em|b|i|kbd|span|abbr|time|data|small|mark|sub|sup)\b[^>]*>", "", fragment)
     return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text))).strip()
 
 
@@ -512,6 +582,7 @@ def apply(path, text=None):
     # «Жаңартылған күні» — подпись на страницах kk/, переведённых вручную
     new = re.sub("(" + "|".join((*UI["updated"], "Жаңартылған күні")) + r'): <time datetime="[^"]+">[^<]+</time>', lambda m: f"{m.group(1)}: {stamp}", new)
     new = relink_body(new, lang)
+    new = fill_counts(new, lang)
     # <head> для поисковых систем и мессенджеров: title, description, canonical, hreflang, Open Graph (tools/seo.json)
     if not SEO_HEAD.search(new):
         raise SystemExit(f"{path}: в <head> нет блока от <title> до <meta name=\"theme-color\">")
@@ -602,7 +673,7 @@ def llms_txt():
     return "\n".join(out)
 
 
-GENERATED = {"sitemap.xml": sitemap_xml, "llms.txt": llms_txt}
+GENERATED = {"sitemap.xml": sitemap_xml, "llms.txt": llms_txt, "README.md": readme}
 
 
 def main():
@@ -622,7 +693,7 @@ def main():
             if not check:
                 target.write_text(text, encoding="utf-8", newline="\n")
     if check and changed:
-        print("Шапка, подвал, sitemap.xml или llms.txt не совпадают с tools/layout.py и tools/seo.json. Запустите python tools/layout.py:")
+        print("Шапка, подвал, число задач, sitemap.xml, llms.txt или README.md не совпадают с tools/layout.py и tools/seo.json. Запустите python tools/layout.py:")
         print("\n".join("  " + c for c in changed))
         sys.exit(1)
     print(("Нужно обновить: " if check else "Обновлено файлов: ") + str(len(changed)))
