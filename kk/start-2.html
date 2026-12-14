@@ -67,7 +67,7 @@
      "learningResourceType": "Сабақ",
      "timeRequired": "PT1H15M",
      "isAccessibleForFree": true,
-     "dateModified": "2026-12-03",
+     "dateModified": "2026-12-14",
      "image": "https://pywebguide.github.io/assets/og/kk/start-2.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -245,7 +245,7 @@
       </details>
       <details>
         <summary>Жиі қате: шегініс немесе қос нүкте ұмытылған</summary>
-        <p>Шарттан кейін қос нүкте керек, ал ішіндегі жолдарға төрт бос орын шегініс керек. Әйтпесе Python тоқтайды: <code class="error-text">IndentationError: expected an indented block after 'if' statement on line 2</code> Қос нүкте қойып, жолды Tab пернесімен немесе төрт бос орынмен оңға жылжытыңыз.</p>
+        <p>Шарттан кейін қос нүкте керек, ал ішіндегі жолдарға төрт бос орын шегініс керек. Әйтпесе Python тоқтайды. Шегініс болмаса: <code class="error-text">IndentationError: expected an indented block after 'if' statement on line 2</code> Қос нүкте болмаса: <code class="error-text">SyntaxError: expected ':'</code> Қос нүкте қойып, жолды Tab пернесімен немесе төрт бос орынмен оңға жылжытыңыз.</p>
       </details>
       <p><strong>Қысқаша:</strong></p>
       <ul>
@@ -283,7 +283,7 @@ if age &gt;= 14 and age &lt;= 17:
 </div>
 <article class="task" data-task="lesson-conditions" data-level="easy">
 <div class="task-head"><h3>Тапсырма: жұп па, тақ па</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
-<p>Сан <code>number</code> айнымалысына жазылған. Ол 2-ге қалдықсыз бөлінсе, <code>жұп</code> деп, бөлінбесе, <code>тақ</code> деп шығарыңыз.</p>
+<p>Сан <code>number</code> айнымалысына жазылған. Ол 2-ге қалдықсыз бөлінсе, <code>жұп</code> деп, бөлінбесе, <code>тақ</code> деп шығарыңыз. Тексеру <code>number</code> ішіне басқа сандарды да қояды.</p>
 <textarea class="editor-area" rows="4" spellcheck="false" aria-label="Шешімі: жұп па, тақ па">number = 7
 # 2-ге бөлгендегі қалдықты тексеріңіз
 </textarea>
@@ -302,11 +302,13 @@ if number % 2 == 0:
     print("жұп")
 else:
     print("тақ")</code></pre></details>
-<template data-kind="tests">case('printed()', "тақ")</template>
+<template data-kind="tests">case('printed()', "тақ")
+case('printed_with(number=8)', "жұп", "Жұп сан үшін «жұп» шығуы керек: қалдықты тексеріңіз, number % 2 == 0")
+case('printed_with(number=13)', "тақ", "Шешім тек 7 үшін емес, кез келген санмен жұмыс істеуі керек")</template>
 </article>
 <article class="task" data-task="lesson-conditions-2" data-level="medium">
 <div class="task-head"><h3>Күрделірек тапсырма: ұпай бойынша баға</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
-<p>Тесттен 100 ұпайға дейін жинауға болады. 90-нан бастап — <code>өте жақсы</code>, 70-тен — <code>жақсы</code>, 50-ден — <code>қанағаттанарлық</code>, 50-ден төмен — <code>қайта байқап көріңіз</code>. <code>score</code> үшін бағаны шығарыңыз.</p>
+<p>Тесттен 100 ұпайға дейін жинауға болады. 90-нан бастап — <code>өте жақсы</code>, 70-тен — <code>жақсы</code>, 50-ден — <code>қанағаттанарлық</code>, 50-ден төмен — <code>қайта байқап көріңіз</code>. <code>score</code> үшін бағаны шығарыңыз. Тексеру басқа ұпайларды да қояды.</p>
 <textarea class="editor-area" rows="4" spellcheck="false" aria-label="Шешімі: ұпай бойынша баға">score = 78
 # if, elif және else қолданыңыз
 </textarea>
@@ -329,7 +331,11 @@ elif score &gt;= 50:
     print("қанағаттанарлық")
 else:
     print("қайта байқап көріңіз")</code></pre></details>
-<template data-kind="tests">case('printed()', "жақсы")</template>
+<template data-kind="tests">case('printed()', "жақсы")
+case('printed_with(score=90)', "өте жақсы", "Дәл 90 ұпай — бұл «өте жақсы»: &gt; емес, &gt;= арқылы салыстырыңыз")
+case('printed_with(score=70)', "жақсы", "Дәл 70 ұпай — бұл «жақсы»: &gt; емес, &gt;= керек")
+case('printed_with(score=50)', "қанағаттанарлық", "Дәл 50 ұпай — бұл «қанағаттанарлық»: &gt; емес, &gt;= керек")
+case('printed_with(score=30)', "қайта байқап көріңіз", "50 ұпайдан аз — else тармағы")</template>
 </article>
       <label class="step-check"><input type="checkbox" data-step="3"> Сабақ өтілді</label>
     </div>
@@ -364,7 +370,7 @@ else:
 </div>
 <article class="task" data-task="project-discount" data-level="medium">
 <div class="task-head"><h3>Жоба: жеңілдігі бар чек</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
-<p>6000 теңгеге сатып алу, сатып алушы — студент. Жеңілдікті дүкен ережелері бойынша есептеп, чекті мысалдағыдай дәл шығарыңыз.</p>
+<p>6000 теңгеге сатып алу, сатып алушы — студент. Жеңілдікті дүкен ережелері бойынша есептеп, чекті мысалдағыдай дәл шығарыңыз. Тексеру <code>price</code> мен <code>is_student</code> ішіне басқа мәндерді де қояды.</p>
 <textarea class="editor-area" rows="7" spellcheck="false" aria-label="Шешімі: жеңілдігі бар чек">price = 6000
 is_student = True
 discount = 0
@@ -399,7 +405,10 @@ print(f"Сомасы: {price} теңге")
 print(f"Жеңілдік: {discount}%")
 print(f"Төлеуге: {to_pay} теңге")</code></pre></details>
 <template data-kind="tests">case('discount', 15)
-case('printed()', "Сомасы: 6000 теңге\nЖеңілдік: 15%\nТөлеуге: 5100 теңге")</template>
+case('printed()', "Сомасы: 6000 теңге\nЖеңілдік: 15%\nТөлеуге: 5100 теңге")
+case('printed_with(price=5000, is_student=False)', "Сомасы: 5000 теңге\nЖеңілдік: 10%\nТөлеуге: 4500 теңге", "Дәл 5000 теңгелік сатып алуға да 10% жеңілдік бар: &gt; емес, &gt;= керек")
+case('printed_with(price=3000)', "Сомасы: 3000 теңге\nЖеңілдік: 5%\nТөлеуге: 2850 теңге", "Студентке 5% жеңілдік кез келген сомада беріледі: екінші if біріншіден бөлек, шегініссіз жазылады")
+case('printed_with(price=3000, is_student=False)', "Сомасы: 3000 теңге\nЖеңілдік: 0%\nТөлеуге: 3000 теңге", "5000 теңгеден аз және студент емес — жеңілдік жоқ")</template>
 </article>
       <label class="step-check"><input type="checkbox" data-step="project-discount"> Жоба дайын</label>
     </div>
@@ -456,7 +465,7 @@ print("Ретімен:", sorted(grades))</code></pre>
 </div>
 <article class="task" data-task="lesson-lists" data-level="easy">
 <div class="task-head"><h3>Тапсырма: қонақтар тізімі</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
-<p>Туған күнге екі адам шақырылып қойды. <code>guests</code> тізіміне <code>Дана</code> есімді қонақты қосып, енді неше қонақ бар екенін шығарыңыз.</p>
+<p>Туған күнге екі адам шақырылып қойды. <code>guests</code> тізіміне <code>Дана</code> есімді қонақты қосып, енді неше қонақ бар екенін шығарыңыз. Тек санның өзін шығарыңыз, сөз қоспаңыз.</p>
 <textarea class="editor-area" rows="4" spellcheck="false" aria-label="Шешімі: қонақтар тізімі">guests = ["Аружан", "Ерлан"]
 # Дананы қосып, қонақтар санын шығарыңыз
 </textarea>
@@ -568,11 +577,11 @@ print("Жиналды:", money)</code></pre>
 </div>
 <details class="solution"><summary>Шешімін көрсету</summary><pre><code>for n in range(1, 6):
     print(f"7 x {n} = {7 * n}")</code></pre></details>
-<template data-kind="tests">case('printed()', "7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35")</template>
+<template data-kind="tests">case('printed().replace("х", "x")', "7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35", "Әр жол осылай көрінеді: 7 x 1 = 7, бес жол, көбейткіш 1-ден 5-ке дейін")</template>
 </article>
 <article class="task" data-task="lesson-loops-2" data-level="medium">
 <div class="task-head"><h3>Күрделірек тапсырма: жұп сандардың қосындысы</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
-<p>1-ден 20-ға дейінгі (20-ны қоса) барлық жұп сандарды қосып, қосындыны шығарыңыз. Шарттар туралы сабақтағы кеңес пайдалы болады.</p>
+<p>1-ден 20-ға дейінгі (20-ны қоса) барлық жұп сандарды қосыңыз: қосындыны <code>total</code> айнымалысына жинап, соңында оны шығарыңыз. Шарттар туралы сабақтағы кеңес пайдалы болады.</p>
 <textarea class="editor-area" rows="4" spellcheck="false" aria-label="Шешімі: жұп сандардың қосындысы">total = 0
 # 1-ден 20-ға дейінгі сандарды аралап, жұптарын қосыңыз
 </textarea>
@@ -626,7 +635,7 @@ case('printed()', "110")</template>
         <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
-      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-03">03.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-14">14.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
       <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
       <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
     </div>

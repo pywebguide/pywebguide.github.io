@@ -227,10 +227,11 @@
    },
    "redirect": {
     "title": "Қауіпсіз бағыттау",
-    "text": "Кіргеннен кейін сайт адамды <code>next</code> параметріндегі мекенжайға қайтарады. <code>is_safe_redirect(url)</code> функциясын жазыңыз: мекенжай осы сайттың өзіне апарса ғана, яғни бір қиғаш сызықпен <code>/</code> басталса ғана <code>True</code> қайтарыңыз. <code>//evil.example</code> мекенжайын браузер бөтен сайт деп санайды.",
+    "text": "Кіргеннен кейін сайт адамды <code>next</code> параметріндегі мекенжайға қайтарады. <code>is_safe_redirect(url)</code> функциясын жазыңыз: мекенжай осы сайттың өзіне апарса ғана, яғни бір қиғаш сызықпен <code>/</code> басталып, одан кейін екінші қиғаш сызық келмесе ғана <code>True</code> қайтарыңыз. <code>//evil.example</code> мекенжайын браузер бөтен сайт деп санайды. Кері қиғаш сызықты <code>\\</code> браузер <code>/</code> деп оқиды, ал табуляция мен жол ауыстыруды алып тастайды, сондықтан <code>/\\evil.example</code> да бөтен сайтқа апарады. Мекенжайда <code>\\</code>, табуляция (<code>\\t</code>), <code>\\r</code> немесе <code>\\n</code> болса, <code>False</code> қайтарыңыз.",
     "hints": [
      "Жолдың басын <code>url.startswith(\"/\")</code> тексереді.",
-     "<code>and not</code> арқылы екінші шарт қосыңыз: мекенжай <code>//</code> деп басталмауы керек."
+     "<code>and not</code> арқылы екінші шарт қосыңыз: мекенжай <code>//</code> деп басталмауы керек.",
+     "Қауіпті таңбаларды циклмен қарап шығыңыз: <code>for bad in (\"\\\\\", \"\\t\", \"\\r\", \"\\n\"):</code>, ал <code>bad in url</code> болса, бірден <code>False</code> қайтарыңыз."
     ]
    },
    "clean": {
@@ -3408,6 +3409,18 @@
    [
     "\"три\"",
     "\"үш\""
+   ],
+   [
+    "Браузер читает обратную косую черту как /: такой адрес ведёт на чужой сайт",
+    "Браузер кері қиғаш сызықты / деп оқиды: мұндай мекенжай бөтен сайтқа апарады"
+   ],
+   [
+    "Табуляцию браузер выбрасывает, и остаётся //evil.example",
+    "Браузер табуляцияны алып тастайды да, //evil.example қалады"
+   ],
+   [
+    "Переносы строк \\\\r и \\\\n в адресе тоже запрещены",
+    "Мекенжайдағы \\\\r және \\\\n жол ауыстырулары да тыйым салынған"
    ]
   ]
  },
@@ -3639,10 +3652,11 @@
    },
    "redirect": {
     "title": "Safe redirect",
-    "text": "After login a site sends the person back to the address from the <code>next</code> parameter. Write <code>is_safe_redirect(url)</code>: return <code>True</code> only if the address leads to the same site, that is, starts with a single slash <code>/</code>. The browser treats <code>//evil.example</code> as another site.",
+    "text": "After login a site sends the person back to the address from the <code>next</code> parameter. Write <code>is_safe_redirect(url)</code>: return <code>True</code> only if the address leads to the same site: it starts with a single slash <code>/</code> not followed by a second one. The browser treats <code>//evil.example</code> as another site. It also reads a backslash <code>\\</code> as <code>/</code> and drops tabs and line breaks, so <code>/\\evil.example</code> leads to another site too. If the address contains <code>\\</code>, a tab (<code>\\t</code>), <code>\\r</code> or <code>\\n</code>, return <code>False</code>.",
     "hints": [
      "<code>url.startswith(\"/\")</code> checks the start of a string.",
-     "Add a second condition with <code>and not</code>: the address must not start with <code>//</code>."
+     "Add a second condition with <code>and not</code>: the address must not start with <code>//</code>.",
+     "Loop over the dangerous characters: <code>for bad in (\"\\\\\", \"\\t\", \"\\r\", \"\\n\"):</code>, and if <code>bad in url</code>, return <code>False</code> at once."
     ]
    },
    "clean": {
@@ -6852,6 +6866,18 @@
    [
     "\"три\"",
     "\"three\""
+   ],
+   [
+    "Браузер читает обратную косую черту как /: такой адрес ведёт на чужой сайт",
+    "The browser reads a backslash as /: this address leads to another site"
+   ],
+   [
+    "Табуляцию браузер выбрасывает, и остаётся //evil.example",
+    "The browser drops the tab, leaving //evil.example"
+   ],
+   [
+    "Переносы строк \\\\r и \\\\n в адресе тоже запрещены",
+    "Line breaks \\\\r and \\\\n are not allowed in the address either"
    ]
   ]
  }

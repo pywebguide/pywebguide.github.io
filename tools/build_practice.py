@@ -626,14 +626,15 @@ TASKS = {
     "redirect": {
         "level": "medium",
         "title": {"ru": "Безопасный переход"},
-        "text": {"ru": "После входа сайт возвращает человека на адрес из параметра <code>next</code>. Напишите <code>is_safe_redirect(url)</code>: верните <code>True</code>, только если адрес ведёт на этот же сайт, то есть начинается с одной косой черты <code>/</code>. Адрес <code>//evil.example</code> браузер считает чужим сайтом."},
+        "text": {"ru": "После входа сайт возвращает человека на адрес из параметра <code>next</code>. Напишите <code>is_safe_redirect(url)</code>: верните <code>True</code>, только если адрес ведёт на этот же сайт: начинается с одной косой черты <code>/</code>, за которой нет второй. Адрес <code>//evil.example</code> браузер считает чужим сайтом. Обратную косую черту <code>\\</code> браузер читает как <code>/</code>, а табуляцию и переносы строк выбрасывает, поэтому <code>/\\evil.example</code> тоже ведёт на чужой сайт. Если в адресе есть <code>\\</code>, табуляция (<code>\\t</code>), <code>\\r</code> или <code>\\n</code>, верните <code>False</code>."},
         "starter": "def is_safe_redirect(url):\n    # ваш код\n    pass",
         "hints": {"ru": [
             "Начало строки проверяет <code>url.startswith(\"/\")</code>.",
             "Добавьте второе условие через <code>and not</code>: адрес не должен начинаться с <code>//</code>.",
+            "Опасные символы переберите циклом: <code>for bad in (\"\\\\\", \"\\t\", \"\\r\", \"\\n\"):</code>, и если <code>bad in url</code>, сразу верните <code>False</code>.",
         ]},
-        "solution": "def is_safe_redirect(url):\n    return url.startswith(\"/\") and not url.startswith(\"//\")",
-        "tests": "case('is_safe_redirect(\"/profile\")', True)\ncase('is_safe_redirect(\"https://evil.example\")', False)\ncase('is_safe_redirect(\"//evil.example\")', False)\ncase('is_safe_redirect(\"\")', False)",
+        "solution": "def is_safe_redirect(url):\n    for bad in (\"\\\\\", \"\\t\", \"\\r\", \"\\n\"):\n        if bad in url:\n            return False\n    return url.startswith(\"/\") and not url.startswith(\"//\")",
+        "tests": "case('is_safe_redirect(\"/profile\")', True)\ncase('is_safe_redirect(\"/tasks?page=2\")', True)\ncase('is_safe_redirect(\"https://evil.example\")', False)\ncase('is_safe_redirect(\"//evil.example\")', False)\ncase('is_safe_redirect(\"/\\\\\\\\evil.example\")', False, \"Браузер читает обратную косую черту как /: такой адрес ведёт на чужой сайт\")\ncase('is_safe_redirect(\"/\\\\t/evil.example\")', False, \"Табуляцию браузер выбрасывает, и остаётся //evil.example\")\ncase('is_safe_redirect(\"/ok\\\\r\\\\nevil\")', False, \"Переносы строк \\\\r и \\\\n в адресе тоже запрещены\")\ncase('is_safe_redirect(\"\")', False)",
     },
     "clean": {
         "level": "easy",
