@@ -7,6 +7,7 @@
 
     python tools/build_practice.py            # переписать страницы
     python tools/build_practice.py --check    # только проверить (для CI)
+    python tools/layout.py           # число задач на главной, во «Всём курсе», в прогрессе, title и README.md
     python tools/check_tasks.py      # решения проходят тесты, стартовый код — нет
 """
 import html
@@ -3538,8 +3539,7 @@ def main():
                     old.unlink()
         update(index, re.sub(r'data-daily-count="\d+" data-daily-epoch="\d+"',
                              f'data-daily-count="{len(files)}" data-daily-epoch="{DAILY_EPOCH}"', index.read_text(encoding="utf-8")))
-    course = ROOT / "course.html"
-    update(course, re.sub(r'data-tasks="\d+"', f'data-tasks="{total()}"', course.read_text(encoding="utf-8")))
+    # Число задач (total) в тексте страниц, на progress.html и в tools/seo.json вписывает tools/layout.py: запустите его после этой сборки
     if check:
         if stale:
             print("Задачи на страницах отличаются от tools/build_practice.py. Запустите python tools/build_practice.py:")
@@ -3547,7 +3547,7 @@ def main():
             sys.exit(1)
         print("Задачи на страницах актуальны")
         return
-    print(f"Задач: {total()}, обновлено файлов: {len(stale)}")
+    print(f"Задач: {total()}, обновлено файлов: {len(stale)}. Число задач в тексте страниц обновит python tools/layout.py")
 
 
 if __name__ == "__main__":

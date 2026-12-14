@@ -161,6 +161,68 @@ class Practice(unittest.TestCase):
             self.assertNotIn(task["title"]["ru"] + "</h3>", page, slug)
 
 
+class PythonInBrowser(unittest.TestCase):
+    def test_progress_total_matches_the_local_copy(self):
+        # Знаменатель прогресса загрузки и копия Pyodide на сайте — одной версии и одного размера
+        import re
+        source = (ROOT / "features.js").read_text(encoding="utf-8")
+        version = re.search(r'ROOT \+ "assets/pyodide/(v[\d.]+)/"', source).group(1)
+        self.assertIn(f"/pyodide/{version}/full/", source)
+        folder = ROOT / "assets" / "pyodide" / version
+        expected = sum((folder / name).stat().st_size for name in ("pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"))
+        self.assertEqual(int(re.search(r"const PYODIDE_BYTES = (\d+);", source).group(1)), expected)
+
+    def test_flask_wheels_are_on_the_site(self):
+        import re
+        source = (ROOT / "features.js").read_text(encoding="utf-8")
+        names = re.search(r'\["flask-[^\]]+\]', source).group(0)
+        for name in re.findall(r'"([\w.-]+)"', names):
+            self.assertTrue((ROOT / "assets" / "wheels" / f"{name}-py3-none-any.whl").is_file(), name)
+
+
+class TaskCounts(unittest.TestCase):
+    """Число задач в тексте страниц, в tools/seo.json и README.md берётся из tools/build_practice.py."""
+
+    def test_russian_word_agrees_with_number(self):
+        cases = {1: "задача", 2: "задачи", 5: "задач", 11: "задач", 21: "задача", 22: "задачи", 112: "задач", 197: "задач", 201: "задача"}
+        self.assertEqual({n: layout.agree(n, "задач", "ru") for n in cases}, cases)
+        self.assertEqual([layout.agree(n, "заданий", "ru") for n in (1, 3, 197)], ["задание", "задания", "заданий"])
+        self.assertEqual(layout.agree(1, "exercises", "en"), "exercise")
+        self.assertEqual(layout.agree(197, "есеп", "kk"), "есеп")
+
+    def test_marks_get_the_current_total(self):
+        n = build_practice.total()
+        page = layout.fill_counts('<p><data data-tasks-total value="16">16</data> задач с автопроверкой</p>'
+                                  '<div data-tasks="40" data-lesson-tasks="1"></div>', "ru")
+        self.assertIn(f'<data data-tasks-total value="{n}">{n}</data> {layout.agree(n, "задач", "ru")} с автопроверкой', page)
+        self.assertIn(f'data-tasks="{n}" data-lesson-tasks="{layout.lesson_tasks()}"', page)
+        self.assertEqual(layout.seo("en", "practice.html")["title"].count(str(n)), 1)
+        self.assertIn(f"{n + layout.lesson_tasks()} exercises with automatic checking", layout.readme())
+        # В примерах кода {tasks} — f-строка: текст страниц так не заполняется
+        self.assertEqual(layout.fill_counts('print(f"{tasks} задач")', "ru"), 'print(f"{tasks} задач")')
+
+    def test_translation_key_does_not_depend_on_number(self):
+        self.assertEqual(translate.norm('<data data-tasks-total value="197">197</data> задач с автопроверкой'),
+                         translate.norm('<data data-tasks-total value="201">201</data> задача с автопроверкой'))
+        page, missing = translate.build("en", "course.html", write=False)
+        self.assertEqual(missing, [])
+        n = build_practice.total()
+        self.assertIn(f'<data data-tasks-total value="{n}">{n}</data> exercises', page)
+
+    def test_check_site_catches_number_in_words(self):
+        sources = {"practice.html": '<article data-task="a"></article><article data-task="b"></article>',
+                   "index.html": '<li><a href="practice.html"><span>Задачи</span><span>Шестнадцать задач с автопроверкой</span></a></li>'
+                                 '<p class="lead">Девять задач с автопроверкой: <a href="practice.html#oop">в практике</a></p>',
+                   "progress.html": '<div id="progress-dash" data-tasks="40" data-lesson-tasks="0"></div>'}
+        errors = [e for e in check_site.task_counts(sources) if not e.startswith("README.md")]
+        self.assertEqual(len(errors), 3, errors)
+        self.assertTrue(any("Шестнадцать задач" in e for e in errors))
+        self.assertTrue(any('data-tasks="40"' in e for e in errors))
+        sources["index.html"] = '<li><a href="practice.html"><span>Задачи</span><span><data data-tasks-total value="2">2</data> задачи с автопроверкой</span></a></li>'
+        sources["progress.html"] = '<div id="progress-dash" data-tasks="2" data-lesson-tasks="0"></div>'
+        self.assertEqual([e for e in check_site.task_counts(sources) if not e.startswith("README.md")], [])
+
+
 class StepSnapshots(unittest.TestCase):
     def test_snapshots_only_for_steps_that_change_files(self):
         steps = sorted(sync_examples.snapshots())
@@ -257,11 +319,25 @@ class ServiceWorker(unittest.TestCase):
     def test_revisions_cover_precache_and_match_files(self):
         # По REVISIONS новый service worker решает, какие файлы можно взять из старого кэша
         text = (ROOT / "sw.js").read_text(encoding="utf-8")
-        precache = json.loads(re.search(r"const PRECACHE = (\[.*?\]);", text, re.S).group(1))
-        revisions = json.loads(re.search(r"const REVISIONS = (\{.*?\});", text, re.S).group(1))
-        self.assertEqual(set(precache), set(revisions))
+        shell = json.loads(re.search(r"^const SHELL = (\[.*?\]);$", text, re.M).group(1))
+        pages = json.loads(re.search(r"^const PAGES = (\{.*?\});$", text, re.M).group(1))
+        revisions = json.loads(re.search(r"^const REVISIONS = (\{.*?\});$", text, re.M).group(1))
+        self.assertEqual(set(shell).union(*pages.values()), set(revisions))
         self.assertEqual(revisions["/"], build_sw.file_hash("index.html"))
+        self.assertEqual(revisions["/kk/"], build_sw.file_hash("kk/index.html"))
         self.assertEqual(revisions["/styles.css"], build_sw.file_hash("styles.css"))
+
+    def test_first_visit_precaches_one_language_within_budget(self):
+        _, sizes = build_sw.build()
+        self.assertTrue(all(n <= build_sw.BUDGET for n in sizes.values()), sizes)
+        pages = build_sw.pages()
+        self.assertIn("/", pages["ru"])
+        self.assertIn("/kk/", pages["kk"])
+        self.assertIn("/en/", pages["en"])
+        for lang, urls in pages.items():
+            self.assertFalse(any(u.endswith(("/start.html", "/practice.html", "/privacy.html", "/404.html")) for u in urls), lang)
+            self.assertTrue(all(u.startswith("/" + ("" if lang == "ru" else lang + "/")) for u in urls), lang)
+        self.assertFalse(any(u.startswith(("/kk/", "/en/")) for u in pages["ru"]))
 
 
 if __name__ == "__main__":
