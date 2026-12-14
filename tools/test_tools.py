@@ -276,11 +276,25 @@ class ServiceWorker(unittest.TestCase):
     def test_revisions_cover_precache_and_match_files(self):
         # По REVISIONS новый service worker решает, какие файлы можно взять из старого кэша
         text = (ROOT / "sw.js").read_text(encoding="utf-8")
-        precache = json.loads(re.search(r"const PRECACHE = (\[.*?\]);", text, re.S).group(1))
-        revisions = json.loads(re.search(r"const REVISIONS = (\{.*?\});", text, re.S).group(1))
-        self.assertEqual(set(precache), set(revisions))
+        shell = json.loads(re.search(r"^const SHELL = (\[.*?\]);$", text, re.M).group(1))
+        pages = json.loads(re.search(r"^const PAGES = (\{.*?\});$", text, re.M).group(1))
+        revisions = json.loads(re.search(r"^const REVISIONS = (\{.*?\});$", text, re.M).group(1))
+        self.assertEqual(set(shell).union(*pages.values()), set(revisions))
         self.assertEqual(revisions["/"], build_sw.file_hash("index.html"))
+        self.assertEqual(revisions["/kk/"], build_sw.file_hash("kk/index.html"))
         self.assertEqual(revisions["/styles.css"], build_sw.file_hash("styles.css"))
+
+    def test_first_visit_precaches_one_language_within_budget(self):
+        _, sizes = build_sw.build()
+        self.assertTrue(all(n <= build_sw.BUDGET for n in sizes.values()), sizes)
+        pages = build_sw.pages()
+        self.assertIn("/", pages["ru"])
+        self.assertIn("/kk/", pages["kk"])
+        self.assertIn("/en/", pages["en"])
+        for lang, urls in pages.items():
+            self.assertFalse(any(u.endswith(("/start.html", "/practice.html", "/privacy.html", "/404.html")) for u in urls), lang)
+            self.assertTrue(all(u.startswith("/" + ("" if lang == "ru" else lang + "/")) for u in urls), lang)
+        self.assertFalse(any(u.startswith(("/kk/", "/en/")) for u in pages["ru"]))
 
 
 if __name__ == "__main__":

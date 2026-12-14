@@ -806,7 +806,15 @@
     // Регистрируем после полной загрузки: фоновая предзагрузка курса не должна отнимать
     // сеть у картинок и шрифтов открытой страницы
     const registerSw = function () {
-      navigator.serviceWorker.register(swUrl).catch(function () {
+      navigator.serviceWorker.register(swUrl).then(function () {
+        return navigator.serviceWorker.ready;
+      }).then(function (registration) {
+        // Язык страницы: worker сохранит для работы без сети лёгкие страницы этого языка (только те,
+        // которых ещё нет). Без сети просить бесполезно: ничего не скачается
+        if (registration.active && navigator.onLine) {
+          registration.active.postMessage({ type: "precache", lang: (document.documentElement.lang || "ru").slice(0, 2) });
+        }
+      }).catch(function () {
         // Без service worker сайт работает как обычно, только без офлайна
       });
     };
