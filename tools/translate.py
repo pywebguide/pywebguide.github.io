@@ -27,12 +27,12 @@ MEMORY = ROOT / "tools" / "i18n"
 SITE = "https://pywebguide.github.io/"
 MARK = "<!-- Перевод собран tools/translate.py из {src}. Правьте tools/i18n/{lang}.json, а не этот файл. -->"
 LOCALE = {"kk": "kk_KZ", "en": "en_GB"}
-PRELOAD_RU = '<link rel="preload" href="assets/fonts/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>'
+PRELOAD_RU = '<link rel="preload" href="assets/fonts/site/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>'
 PRELOAD = {
     # В Sofia Sans нет казахских букв: заголовки на kk/ набраны Fira Sans Extra Condensed
-    "kk": '<link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>\n'
-          '  <link rel="preload" href="../assets/fonts/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>',
-    "en": '<link rel="preload" href="../assets/fonts/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>',
+    "kk": '<link rel="preload" href="../assets/fonts/site/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>\n'
+          '  <link rel="preload" href="../assets/fonts/site/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>',
+    "en": '<link rel="preload" href="../assets/fonts/site/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>',
 }
 
 CYRILLIC = re.compile(r"[А-Яа-яЁё]")
