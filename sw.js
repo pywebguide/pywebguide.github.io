@@ -1,7 +1,7 @@
 /* Service worker PyWeb Guide: офлайн и быстрые повторные визиты.
    VERSION, SHELL, PAGES и REVISIONS вписывает tools/build_sw.py по содержимому файлов сайта: любая правка
    меняет версию, новый worker ставится, а кэш прошлой версии удаляется. Руками не править. */
-const VERSION = "pyweb-500d3c7205";
+const VERSION = "pyweb-a39eb4d345";
 // Оболочка сайта и лёгкие страницы каждого языка. Тяжёлые уроки и служебные страницы сохраняются
 // при первом открытии: так первый визит не тянет весь курс на трёх языках
 const SHELL = ["/styles.css", "/script.js", "/features.js", "/assets/icon.svg", "/assets/icon-192.png", "/manifest.webmanifest"];
@@ -216,6 +216,38 @@ function remember(request, response) {
   return response;
 }
 
+// Сеть молчит дольше этого — показываем копию из кэша, если она есть
+const SLOW_MS = 3000;
+
+/* Сначала сеть, чтобы новая страница не получила старый скрипт. Но если сеть молчит дольше SLOW_MS
+   («интернет есть, но не грузит») или сервер ответил ошибкой 5xx, а копия уже есть — отдаём копию.
+   Раньше так работали только страницы, а styles.css и скрипты ждали сеть без срока: страница из кэша
+   открывалась через 3 секунды, но оставалась белым листом без стилей, пока браузер не сдастся (минуты).
+   Свежий ответ всё равно сохраняется в кэш (waitUntil держит worker, пока он не придёт) */
+function networkFirst(event, fallback) {
+  const request = event.request;
+  const network = fetch(request).then(function (response) {
+    return remember(request, response);
+  });
+  event.waitUntil(network.catch(function () {}));
+  const fromNetwork = network.then(function (response) {
+    if (response.status < 500) return response;
+    return fromCache(request).then(function (hit) { return hit || response; });
+  }, function () {
+    return fromCache(request).then(function (hit) { return hit || fallback(); });
+  });
+  let timer = 0;
+  const slow = new Promise(function (resolve) {
+    timer = setTimeout(function () {
+      fromCache(request).then(function (hit) { if (hit) resolve(hit); });
+    }, SLOW_MS);
+  });
+  return Promise.race([fromNetwork, slow]).then(function (response) {
+    clearTimeout(timer);
+    return response;
+  });
+}
+
 // Страница «нет сети» на языке адреса: /kk/… — по-казахски, /en/… — по-английски
 const OFFLINE = {
   ru: ["Нет сети", "Нет подключения к интернету", "Эту страницу вы ещё не открывали, поэтому её нет в памяти браузера. Уже открытые страницы и уроки работают без сети.", "На главную", "/"],
@@ -257,30 +289,14 @@ self.addEventListener("fetch", function (event) {
 
   if (url.origin !== self.location.origin) return;
 
-  // Страницы, скрипты, стили и данные: сначала сеть, чтобы новая страница не получила старый скрипт;
-  // без сети — копия из кэша
-  if (request.mode === "navigate" || ["script", "style", "manifest", "worker"].indexOf(request.destination) !== -1 || /\.(js|css|py|json|webmanifest)$/.test(url.pathname)) {
-    if (request.mode !== "navigate") {
-      event.respondWith(fetch(request).then(function (response) {
-        return remember(request, response);
-      }).catch(function () {
-        return fromCache(request).then(function (hit) { return hit || Response.error(); });
-      }));
-      return;
-    }
-    // Страница: сеть, но если она молчит дольше 3 секунд, а копия страницы уже есть — показываем копию.
-    // Свежий ответ всё равно сохранится в кэш и откроется в следующий раз
-    const network = fetch(request).then(function (response) {
-      return remember(request, response);
-    });
-    const cached = function () { return fromCache(request); };
-    const slow = new Promise(function (resolve) {
-      setTimeout(function () { cached().then(function (hit) { if (hit) resolve(hit); }); }, 3000);
-    });
-    event.respondWith(Promise.race([
-      network.catch(function () { return cached().then(function (hit) { return hit || offlinePage(request.url); }); }),
-      slow
-    ]));
+  // Страницы, скрипты, стили и данные: сначала сеть, без сети или при долгом молчании — копия из кэша.
+  // Страница без копии — «Нет сети» на языке адреса
+  if (request.mode === "navigate") {
+    event.respondWith(networkFirst(event, function () { return offlinePage(request.url); }));
+    return;
+  }
+  if (["script", "style", "manifest", "worker"].indexOf(request.destination) !== -1 || /\.(js|css|py|json|webmanifest)$/.test(url.pathname)) {
+    event.respondWith(networkFirst(event, function () { return Response.error(); }));
     return;
   }
 
