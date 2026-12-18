@@ -1,12 +1,12 @@
 /* Service worker PyWeb Guide: офлайн и быстрые повторные визиты.
    VERSION, SHELL, PAGES и REVISIONS вписывает tools/build_sw.py по содержимому файлов сайта: любая правка
    меняет версию, новый worker ставится, а кэш прошлой версии удаляется. Руками не править. */
-const VERSION = "pyweb-b71d6c204d";
+const VERSION = "pyweb-b324fba3c3";
 // Оболочка сайта и лёгкие страницы каждого языка. Тяжёлые уроки и служебные страницы сохраняются
 // при первом открытии: так первый визит не тянет весь курс на трёх языках
 const SHELL = ["/styles.css", "/script.js", "/features.js", "/assets/icon.svg", "/assets/icon-192.png", "/manifest.webmanifest"];
 const PAGES = {"ru": ["/", "/api.html", "/auth.html", "/cheatsheet.html", "/csv.html", "/dates.html", "/deploy.html", "/exam.html", "/exceptions.html", "/files.html", "/functions.html", "/generators.html", "/git.html", "/json.html", "/playground.html", "/progress.html", "/project2.html", "/setup.html", "/templates.html", "/testing.html", "/types.html"], "kk": ["/assets/i18n.js", "/kk/", "/kk/api.html", "/kk/auth.html", "/kk/cheatsheet.html", "/kk/csv.html", "/kk/dates.html", "/kk/deploy.html", "/kk/exam.html", "/kk/exceptions.html", "/kk/files.html", "/kk/functions.html", "/kk/generators.html", "/kk/git.html", "/kk/json.html", "/kk/playground.html", "/kk/progress.html", "/kk/project2.html", "/kk/setup.html", "/kk/templates.html", "/kk/testing.html", "/kk/types.html"], "en": ["/assets/i18n.js", "/en/", "/en/api.html", "/en/auth.html", "/en/cheatsheet.html", "/en/csv.html", "/en/dates.html", "/en/deploy.html", "/en/exam.html", "/en/exceptions.html", "/en/files.html", "/en/functions.html", "/en/generators.html", "/en/git.html", "/en/json.html", "/en/playground.html", "/en/progress.html", "/en/project2.html", "/en/setup.html", "/en/templates.html", "/en/testing.html", "/en/types.html"]};
-const REVISIONS = {"/styles.css": "99afd0fb7d", "/script.js": "2e709b3eaa", "/features.js": "e3fe9a2554", "/assets/icon.svg": "0073e0c0d7", "/assets/icon-192.png": "8b5a25f526", "/manifest.webmanifest": "e6e50635a4", "/": "4d42bf48f9", "/api.html": "7d3776913d", "/auth.html": "3dd0595832", "/cheatsheet.html": "4580ff9f82", "/csv.html": "0d0714bd3b", "/dates.html": "3eb673c611", "/deploy.html": "89b0c938ac", "/exam.html": "99ed397226", "/exceptions.html": "997aa557f0", "/files.html": "4058e9427b", "/functions.html": "b8a646b52b", "/generators.html": "f32e1468b6", "/git.html": "0e8c179319", "/json.html": "06676ce450", "/playground.html": "65302727df", "/progress.html": "52a0eb577c", "/project2.html": "5ad1b243fe", "/setup.html": "23e0669816", "/templates.html": "9c5eb6c7cb", "/testing.html": "112a2e3d47", "/types.html": "a7a9d3124d", "/assets/i18n.js": "e8b90b01a2", "/kk/": "14b3e6d452", "/kk/api.html": "d883286af7", "/kk/auth.html": "d6459e43e0", "/kk/cheatsheet.html": "2cd8085569", "/kk/csv.html": "cbd4379748", "/kk/dates.html": "13ef384e45", "/kk/deploy.html": "12d5416bf0", "/kk/exam.html": "75698d96d6", "/kk/exceptions.html": "14bb847139", "/kk/files.html": "35898c5c36", "/kk/functions.html": "f875cfedb3", "/kk/generators.html": "9a0cb2466a", "/kk/git.html": "2bf4b71066", "/kk/json.html": "000910d07f", "/kk/playground.html": "d899869973", "/kk/progress.html": "746bfc45c8", "/kk/project2.html": "43fea13270", "/kk/setup.html": "17b54460ee", "/kk/templates.html": "1be325c811", "/kk/testing.html": "ded047a302", "/kk/types.html": "bcc4c3ae9f", "/en/": "a5fa2f067e", "/en/api.html": "1e9782d8c3", "/en/auth.html": "cb0f940545", "/en/cheatsheet.html": "d1418df817", "/en/csv.html": "d6cd758935", "/en/dates.html": "32fdf75827", "/en/deploy.html": "e7f166e780", "/en/exam.html": "e5a85d54e6", "/en/exceptions.html": "6e33e75d6a", "/en/files.html": "59ccd75036", "/en/functions.html": "b7fea7299c", "/en/generators.html": "7723e831ca", "/en/git.html": "da8453fee1", "/en/json.html": "72101b095a", "/en/playground.html": "d21dd1eade", "/en/progress.html": "00fd0dfa61", "/en/project2.html": "21d9272579", "/en/setup.html": "f1e556bc8b", "/en/templates.html": "5c766148c7", "/en/testing.html": "d785f4343b", "/en/types.html": "62836c5548"};
+const REVISIONS = {"/styles.css": "32a3f8e7ba", "/script.js": "37d32c42c1", "/features.js": "c8171ba346", "/assets/icon.svg": "0073e0c0d7", "/assets/icon-192.png": "8b5a25f526", "/manifest.webmanifest": "e6e50635a4", "/": "3b7404a1ba", "/api.html": "8f606a85af", "/auth.html": "b289a4e07e", "/cheatsheet.html": "0bb9e50803", "/csv.html": "be32eb2c74", "/dates.html": "982d6c8ddc", "/deploy.html": "096ef70d85", "/exam.html": "3c057f1b9b", "/exceptions.html": "86e7f76ccc", "/files.html": "65b6922a6f", "/functions.html": "404efd4e7a", "/generators.html": "e1d35423ee", "/git.html": "bfe7f08224", "/json.html": "556da8a836", "/playground.html": "08d87a76e5", "/progress.html": "8127409023", "/project2.html": "479284415d", "/setup.html": "bfb70d01aa", "/templates.html": "7cc9ed7114", "/testing.html": "40fbea6074", "/types.html": "bbe71a4a8a", "/assets/i18n.js": "6ccb458cee", "/kk/": "629dd29150", "/kk/api.html": "472773d756", "/kk/auth.html": "7b9c851c17", "/kk/cheatsheet.html": "4a033dd43a", "/kk/csv.html": "af227131ee", "/kk/dates.html": "86d25ad27e", "/kk/deploy.html": "27d5647f90", "/kk/exam.html": "7788ac68cf", "/kk/exceptions.html": "38adc69168", "/kk/files.html": "87e2c9c768", "/kk/functions.html": "5c68eac9f0", "/kk/generators.html": "b79663eab5", "/kk/git.html": "d0a02864b1", "/kk/json.html": "57c3f4d93f", "/kk/playground.html": "3e2b06ffdb", "/kk/progress.html": "280b290ff1", "/kk/project2.html": "f667129eeb", "/kk/setup.html": "aac96e897c", "/kk/templates.html": "2782dc3a9f", "/kk/testing.html": "3af2125dc2", "/kk/types.html": "088ba4c078", "/en/": "12c7e0a5f2", "/en/api.html": "e8f3e9f00b", "/en/auth.html": "71dbe3795c", "/en/cheatsheet.html": "3bd8e68145", "/en/csv.html": "0baecbf9c1", "/en/dates.html": "6eab02bea9", "/en/deploy.html": "8d8cd98a0e", "/en/exam.html": "f1ff9a90e2", "/en/exceptions.html": "87bdb0d0f7", "/en/files.html": "eaccf76d6c", "/en/functions.html": "327e16bc33", "/en/generators.html": "575a55790d", "/en/git.html": "ff54bb2701", "/en/json.html": "6066073c33", "/en/playground.html": "e48118c3ef", "/en/progress.html": "032fff1572", "/en/project2.html": "402bdb322b", "/en/setup.html": "a6902a3259", "/en/templates.html": "9aa43285bc", "/en/testing.html": "9f3ad0c518", "/en/types.html": "8ce2213441"};
 
 const SITE_CACHE = "site-" + VERSION;
 // Открытые страницы, картинки и шрифты. Кэш не зависит от версии сайта: после обновления
@@ -216,6 +216,38 @@ function remember(request, response) {
   return response;
 }
 
+// Сеть молчит дольше этого — показываем копию из кэша, если она есть
+const SLOW_MS = 3000;
+
+/* Сначала сеть, чтобы новая страница не получила старый скрипт. Но если сеть молчит дольше SLOW_MS
+   («интернет есть, но не грузит») или сервер ответил ошибкой 5xx, а копия уже есть — отдаём копию.
+   Раньше так работали только страницы, а styles.css и скрипты ждали сеть без срока: страница из кэша
+   открывалась через 3 секунды, но оставалась белым листом без стилей, пока браузер не сдастся (минуты).
+   Свежий ответ всё равно сохраняется в кэш (waitUntil держит worker, пока он не придёт) */
+function networkFirst(event, fallback) {
+  const request = event.request;
+  const network = fetch(request).then(function (response) {
+    return remember(request, response);
+  });
+  event.waitUntil(network.catch(function () {}));
+  const fromNetwork = network.then(function (response) {
+    if (response.status < 500) return response;
+    return fromCache(request).then(function (hit) { return hit || response; });
+  }, function () {
+    return fromCache(request).then(function (hit) { return hit || fallback(); });
+  });
+  let timer = 0;
+  const slow = new Promise(function (resolve) {
+    timer = setTimeout(function () {
+      fromCache(request).then(function (hit) { if (hit) resolve(hit); });
+    }, SLOW_MS);
+  });
+  return Promise.race([fromNetwork, slow]).then(function (response) {
+    clearTimeout(timer);
+    return response;
+  });
+}
+
 // Страница «нет сети» на языке адреса: /kk/… — по-казахски, /en/… — по-английски
 const OFFLINE = {
   ru: ["Нет сети", "Нет подключения к интернету", "Эту страницу вы ещё не открывали, поэтому её нет в памяти браузера. Уже открытые страницы и уроки работают без сети.", "На главную", "/"],
@@ -257,30 +289,14 @@ self.addEventListener("fetch", function (event) {
 
   if (url.origin !== self.location.origin) return;
 
-  // Страницы, скрипты, стили и данные: сначала сеть, чтобы новая страница не получила старый скрипт;
-  // без сети — копия из кэша
-  if (request.mode === "navigate" || ["script", "style", "manifest", "worker"].indexOf(request.destination) !== -1 || /\.(js|css|py|json|webmanifest)$/.test(url.pathname)) {
-    if (request.mode !== "navigate") {
-      event.respondWith(fetch(request).then(function (response) {
-        return remember(request, response);
-      }).catch(function () {
-        return fromCache(request).then(function (hit) { return hit || Response.error(); });
-      }));
-      return;
-    }
-    // Страница: сеть, но если она молчит дольше 3 секунд, а копия страницы уже есть — показываем копию.
-    // Свежий ответ всё равно сохранится в кэш и откроется в следующий раз
-    const network = fetch(request).then(function (response) {
-      return remember(request, response);
-    });
-    const cached = function () { return fromCache(request); };
-    const slow = new Promise(function (resolve) {
-      setTimeout(function () { cached().then(function (hit) { if (hit) resolve(hit); }); }, 3000);
-    });
-    event.respondWith(Promise.race([
-      network.catch(function () { return cached().then(function (hit) { return hit || offlinePage(request.url); }); }),
-      slow
-    ]));
+  // Страницы, скрипты, стили и данные: сначала сеть, без сети или при долгом молчании — копия из кэша.
+  // Страница без копии — «Нет сети» на языке адреса
+  if (request.mode === "navigate") {
+    event.respondWith(networkFirst(event, function () { return offlinePage(request.url); }));
+    return;
+  }
+  if (["script", "style", "manifest", "worker"].indexOf(request.destination) !== -1 || /\.(js|css|py|json|webmanifest)$/.test(url.pathname)) {
+    event.respondWith(networkFirst(event, function () { return Response.error(); }));
     return;
   }
 

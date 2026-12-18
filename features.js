@@ -771,6 +771,9 @@
       event.preventDefault();
       const start = area.selectionStart;
       area.setRangeText("    ", start, area.selectionEnd, "end");
+      // setRangeText не вызывает input: без этого отступ не попадал в черновик задачи и песочницы,
+      // а поле не подстраивало высоту
+      area.dispatchEvent(new Event("input", { bubbles: true }));
     });
   }
 
@@ -848,7 +851,11 @@
     box.classList.add("is-ok");
     box.querySelector(".run-status").textContent = t("Так страница выглядит в браузере:");
     box.querySelector(".run-text").hidden = true;
-    frame.srcdoc = '<base target="_blank">' + code;
+    // <base> встаёт после <!doctype>: перед ним браузер включил бы режим совместимости (quirks),
+    // и страница выглядела бы не так, как у ученика в настоящем файле
+    const doctype = code.match(/^\s*<!doctype[^>]*>/i);
+    frame.srcdoc = doctype ? doctype[0] + '<base target="_blank">' + code.slice(doctype[0].length)
+                           : '<base target="_blank">' + code;
     track("run-html");
   }
 
@@ -1339,9 +1346,13 @@
           writeJson("pyweb_os", tab.dataset.os);
         });
         tab.addEventListener("keydown", function (event) {
-          if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+          let next;
+          if (event.key === "ArrowRight") next = tabs[(index + 1) % tabs.length];
+          else if (event.key === "ArrowLeft") next = tabs[(index - 1 + tabs.length) % tabs.length];
+          else if (event.key === "Home") next = tabs[0];
+          else if (event.key === "End") next = tabs[tabs.length - 1];
+          else return;
           event.preventDefault();
-          const next = tabs[(index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
           applyOs(next.dataset.os, group);
           writeJson("pyweb_os", next.dataset.os);
         });

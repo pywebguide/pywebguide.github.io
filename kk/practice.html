@@ -67,7 +67,7 @@
      "learningResourceType": "Жаттығулар",
      "timeRequired": "PT3H",
      "isAccessibleForFree": true,
-     "dateModified": "2026-12-14",
+     "dateModified": "2026-12-18",
      "image": "https://pywebguide.github.io/assets/og/kk/practice.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -181,11 +181,11 @@
             </ul></div>
           </div>
         </details></li>
-          <li class="nav-lang" aria-label="Сайт тілі">
+          <li class="nav-lang"><div class="nav-lang-links" role="group" aria-label="Сайт тілі">
             <a href="../practice.html" hreflang="ru" lang="ru">РУС</a>
             <a href="practice.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
             <a href="../en/practice.html" hreflang="en" lang="en">ENG</a>
-          </li>
+          </div></li>
         </ul>
       </nav>
 
@@ -326,7 +326,7 @@ case('is_strong("құпиясөз2026")', True, "Қазақ әріптері д�
 </article>
 <article class="task reveal" data-task="slug" data-level="medium">
 <div class="task-head"><h3>4. Тақырыптан мекенжай жасау</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
-<p>Сайттар мақала тақырыбын мекенжайдың бір бөлігіне айналдырады: <code>Менің алғашқы сайтым</code> → <code>menin-algashky-saytym</code>. Латын әріптеріне арналған <code>slugify(title)</code> функциясын жазыңыз: әріптер мен цифрларды кіші әріппен қалдырыңыз, қалғанының бәрін сызықшамен ауыстырыңыз. Қатар тұрған бірнеше сызықшаны біреуге біріктіріп, шеттердегі сызықшаларды алып тастаңыз.</p>
+<p>Сайттар мақала тақырыбын мекенжайдың бір бөлігіне айналдырады: <code>My First Site</code> → <code>my-first-site</code>. Латын әріптеріне арналған <code>slugify(title)</code> функциясын жазыңыз: әріптер мен цифрларды кіші әріппен қалдырыңыз, қалғанының бәрін сызықшамен ауыстырыңыз. Қатар тұрған бірнеше сызықшаны біреуге біріктіріп, шеттердегі сызықшаларды алып тастаңыз.</p>
 <textarea class="editor-area" rows="5" spellcheck="false" aria-label="Шешім: 4. Тақырыптан мекенжай жасау">def slugify(title):
     # сіздің кодыңыз
     pass</textarea>
@@ -337,7 +337,7 @@ case('is_strong("құпиясөз2026")', True, "Қазақ әріптері д�
 <ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
 <li hidden tabindex="-1"><strong>Кеңес 1.</strong> <code>title.lower()</code> таңбаларын аралаңыз: әріп немесе цифр (<code>ch.isalnum()</code>) қалады, қалғаны <code>"-"</code> болады.</li>
 <li hidden tabindex="-1"><strong>Кеңес 2.</strong> Бөліктерді артық сызықшасыз біріктіруге <code>split("-")</code> кейінгі бос емес бөліктер бойынша <code>"-".join(...)</code> көмектеседі.</li>
-<li hidden tabindex="-1"><strong>Кеңес 3.</strong> Егер <code>re</code> модулімен жазсаңыз: <code>re.sub(r"[^a-z0-9]+", "-", text).strip("-")</code>.</li>
+<li hidden tabindex="-1"><strong>Кеңес 3.</strong> Егер <code>re</code> модулімен жазсаңыз: <code>re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")</code>.</li>
 </ol>
 </div>
 <details class="solution"><summary>Шешімін көрсету</summary><pre><code>def slugify(title):
@@ -618,7 +618,8 @@ def tasks_json(tasks):
 def tasks_json(tasks):
     active = [task for task in tasks if not task["done"]]
     return json.dumps(active, ensure_ascii=False)</code></pre></details>
-<template data-kind="tests">data = [{"title": "Код", "done": False}, {"title": "Ұйқы", "done": True}]
+<template data-kind="tests">import json
+data = [{"title": "Код", "done": False}, {"title": "Ұйқы", "done": True}]
 case('type(tasks_json(data)).__name__', "str", "Тізімді емес, жолды қайтару керек")
 case('json.loads(tasks_json(data))', [{"title": "Код", "done": False}], "Жауапта тек орындалмаған тапсырмалар қалуы керек")
 case('"Код" in tasks_json(data)', True, "ensure_ascii=False қосыңыз, әйтпесе кирилл әріптері кодқа айналады")
@@ -1240,7 +1241,7 @@ case('client.get("/tasks?done=0").json', [{"title": "Flask-ты үйрену", "
 </article>
 <article class="task reveal" data-task="post" data-level="hard">
 <div class="task-head"><h3>35. Жазба жасау</h3><span class="level level-hard"><span class="visually-hidden">Деңгейі: </span>Күрделі</span></div>
-<p><code>POST /items</code> жасаңыз. Ол <code>title</code> өрісі бар JSON-ды оқиды. Өріс жоқ немесе бос болса, 400 кодымен <code>{"error": "title"}</code> қайтарыңыз. Әйтпесе тақырыпты <code>items</code> тізіміне қосып, 201 кодымен <code>{"title": ...}</code> қайтарыңыз.</p>
+<p><code>POST /items</code> жасаңыз. Ол <code>title</code> өрісі бар JSON-ды оқиды. Өріс жоқ, бос немесе сұрау денесі мүлдем JSON болмаса, 400 кодымен <code>{"error": "title"}</code> қайтарыңыз. Әйтпесе тақырыпты <code>items</code> тізіміне қосып, 201 кодымен <code>{"title": ...}</code> қайтарыңыз.</p>
 <textarea class="editor-area" rows="8" spellcheck="false" aria-label="Шешім: 35. Жазба жасау">from flask import Flask, request
 
 app = Flask(__name__)
@@ -3672,7 +3673,10 @@ def verify_token(token, secret, now):
     if now &gt;= payload["exp"]:
         return None
     return payload</code></pre></details>
-<template data-kind="tests">def make(payload, secret):
+<template data-kind="tests">import base64
+import hmac
+import json
+def make(payload, secret):
     body = base64.urlsafe_b64encode(json.dumps(payload).encode()).decode().rstrip("=")
     return body + "." + hmac.new(secret.encode(), body.encode(), "sha256").hexdigest()
 T = make({"user": 7, "exp": 1000}, "k3y")
@@ -4470,7 +4474,8 @@ def human_date(dt):
 
 def human_date(dt):
     return dt.strftime("%d.%m.%Y %H:%M")</code></pre></details>
-<template data-kind="tests">case('human_date(datetime(2026, 12, 4, 9, 5))', "04.12.2026 09:05", "Алдыңғы нөлдер: %d, %m, %H, %M")
+<template data-kind="tests">from datetime import datetime
+case('human_date(datetime(2026, 12, 4, 9, 5))', "04.12.2026 09:05", "Алдыңғы нөлдер: %d, %m, %H, %M")
 case('human_date(datetime(2027, 1, 31, 23, 59))', "31.01.2027 23:59")</template>
 </article>
 <article class="task reveal" data-task="duration" data-level="easy">
@@ -4521,7 +4526,8 @@ def age(birth, today):
     if (today.month, today.day) &lt; (birth.month, birth.day):
         years -= 1
     return years</code></pre></details>
-<template data-kind="tests">case('age(date(2007, 3, 15), date(2026, 12, 4))', 19)
+<template data-kind="tests">from datetime import date
+case('age(date(2007, 3, 15), date(2026, 12, 4))', 19)
 case('age(date(2007, 12, 5), date(2026, 12, 4))', 18, "Биыл туған күн әлі келмеді")
 case('age(date(2007, 12, 4), date(2026, 12, 4))', 19, "Туған күні жыл қосылып қойған")
 case('age(date(2008, 2, 29), date(2026, 2, 28))', 17, "29 ақпанда туған: 28 ақпанда туған күн әлі келмеген")
@@ -4556,7 +4562,8 @@ def time_ago(then, now):
     if seconds &lt; 86400:
         return f"{int(seconds // 3600)}h"
     return f"{int(seconds // 86400)}d"</code></pre></details>
-<template data-kind="tests">NOW = datetime(2026, 12, 4, 12, 0)
+<template data-kind="tests">from datetime import datetime
+NOW = datetime(2026, 12, 4, 12, 0)
 case('time_ago(datetime(2026, 12, 4, 11, 59, 30), NOW)', "now")
 case('time_ago(datetime(2026, 12, 4, 11, 55), NOW)', "5m")
 case('time_ago(datetime(2026, 12, 4, 9, 1), NOW)', "2h", "2 сағат 59 минут — әлі 2h: төменге дөңгелектеңіз")
@@ -4615,7 +4622,8 @@ from datetime import date
 def month_end(d):
     days = calendar.monthrange(d.year, d.month)[1]
     return d.replace(day=days)</code></pre></details>
-<template data-kind="tests">case('month_end(date(2026, 2, 10))', date(2026, 2, 28))
+<template data-kind="tests">from datetime import date
+case('month_end(date(2026, 2, 10))', date(2026, 2, 28))
 case('month_end(date(2028, 2, 1))', date(2028, 2, 29), "2028 жыл — кібісе жыл")
 case('month_end(date(2026, 12, 4))', date(2026, 12, 31), "Желтоқсан: келесі ай басқа жылда")
 case('month_end(date(2026, 4, 30))', date(2026, 4, 30))</template>
@@ -4646,7 +4654,8 @@ def add_workdays(start, n):
         if day.weekday() &lt; 5:
             n -= 1
     return day</code></pre></details>
-<template data-kind="tests">case('add_workdays(date(2026, 12, 2), 2)', date(2026, 12, 4))
+<template data-kind="tests">from datetime import date
+case('add_workdays(date(2026, 12, 2), 2)', date(2026, 12, 4))
 case('add_workdays(date(2026, 12, 4), 1)', date(2026, 12, 7), "Жұмадан бір жұмыс күнінен кейін — дүйсенбі")
 case('add_workdays(date(2026, 12, 4), 5)', date(2026, 12, 11))
 case('add_workdays(date(2026, 12, 5), 1)', date(2026, 12, 7), "Сенбіден де — дүйсенбі")
@@ -5059,7 +5068,8 @@ def convert(value):
 
 def to_json(data):
     return json.dumps(data, default=convert, ensure_ascii=False)</code></pre></details>
-<template data-kind="tests">def raises(fn):
+<template data-kind="tests">from datetime import date, datetime
+def raises(fn):
     try:
         fn()
     except Exception as error:
@@ -5354,7 +5364,7 @@ case('palindrome("12321")', True)</template>
 <ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
 <li hidden tabindex="-1"><strong>Кеңес 1.</strong> Регистрді ескермейтін орынды <code>text.lower().find(query.lower())</code> береді; <code>-1</code> — табылмады.</li>
 <li hidden tabindex="-1"><strong>Кеңес 2.</strong> Бөліктің шекаралары: <code>start = max(0, pos - radius)</code> және <code>end = min(len(text), pos + len(query) + radius)</code>.</li>
-<li hidden tabindex="-1"><strong>Кеңес 3.</strong> Басындағы көп нүкте <code>start > 0</code> болғанда, соңындағысы <code>end < len(text)</code> болғанда керек.</li>
+<li hidden tabindex="-1"><strong>Кеңес 3.</strong> Басындағы көп нүкте <code>start &gt; 0</code> болғанда, соңындағысы <code>end &lt; len(text)</code> болғанда керек.</li>
 </ol>
 </div>
 <details class="solution"><summary>Шешімін көрсету</summary><pre><code>def excerpt(text, query, radius):
@@ -5664,29 +5674,27 @@ ITEMS = ["", "x"]
 remove_empty(ITEMS)
 case('ITEMS', ["", "x"], "Бастапқы тізімді өзгертуге болмайды")</template>
 </article>
-<article class="task reveal" data-task="fix_default" data-level="medium">
-<div class="task-head"><h3>163. Бұрынғы шақыруларды есте сақтайтын тізім</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
-<p><code>add_tag(tag, tags)</code> функциясы тегті тізімге қосады. Тізім берілмесе, ол жаңа тізім бастауы керек. Бірақ екінші <code>add_tag("flask")</code> шақыруы <code>['python', 'flask']</code> қайтарады, дегенмен <code>python</code> басқа жолы қосылған. Түзетіңіз.</p>
-<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Шешім: 163. Бұрынғы шақыруларды есте сақтайтын тізім">def add_tag(tag, tags=[]):
-    tags.append(tag)
-    return tags</textarea>
+<article class="task reveal" data-task="fix_or" data-level="medium">
+<div class="task-head"><h3>163. Кез келген жауап — «иә»</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p><code>is_yes(answer)</code> функциясы жауап <code>y</code> немесе <code>yes</code> болғанда ғана <code>True</code>, әйтпесе <code>False</code> қайтаруы керек. Бірақ ол тіпті <code>no</code> жауабын да келісім деп санайды. Түзетіңіз.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Шешім: 163. Кез келген жауап — «иә»">def is_yes(answer):
+    return answer == "y" or "yes"</textarea>
 <div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
 <div data-output></div>
 <div class="hints" data-hints>
-<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
 <ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
-<li hidden tabindex="-1"><strong>Кеңес 1.</strong> <code>[]</code> әдепкі мәні Python <code>def</code> жолын оқығанда бір рет жасалады да, кейін барлық шақыруға ортақ болады.</li>
-<li hidden tabindex="-1"><strong>Кеңес 2.</strong> <code>tags=None</code> деп жазыңыз, ал функцияның басында: <code>if tags is None: tags = []</code>.</li>
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> Python шартты былай оқиды: <code>(answer == "y") or "yes"</code>. Бос емес <code>"yes"</code> жолы әрқашан ақиқат, сондықтан функция соны қайтарады.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> Салыстыруды әр нұсқа үшін жазу керек: <code>answer == "y" or answer == "yes"</code>.</li>
+<li hidden tabindex="-1"><strong>Кеңес 3.</strong> Қысқарақ — жауаптың кортежде бар-жоғын тексеру: <code>answer in ("y", "yes")</code>.</li>
 </ol>
 </div>
-<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def add_tag(tag, tags=None):
-    if tags is None:
-        tags = []
-    tags.append(tag)
-    return tags</code></pre></details>
-<template data-kind="tests">case('add_tag("python")', ["python"])
-case('add_tag("flask")', ["flask"], "Тізімсіз әр шақыру жаңа тізім бастайды: tags=None")
-case('add_tag("x", ["a"])', ["a", "x"], "Берілген тізім толықтырылады")</template>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def is_yes(answer):
+    return answer in ("y", "yes")</code></pre></details>
+<template data-kind="tests">case('is_yes("y")', True)
+case('is_yes("yes")', True, "Жол емес, True қайтару керек")
+case('is_yes("no")', False, "or-дың оң жағы әрқашан ақиқат: answer-ды әр нұсқамен салыстырыңыз")
+case('is_yes("")', False)</template>
 </article>
 <article class="task reveal" data-task="fix_grid" data-level="hard">
 <div class="task-head"><h3>164. Бір ұяшық бүкіл бағанды өзгертеді</h3><span class="level level-hard"><span class="visually-hidden">Деңгейі: </span>Күрделі</span></div>
@@ -6187,27 +6195,33 @@ empty = {"a": 0}
 remove_zero(empty)
 case('empty', {})</template>
 </article>
-<article class="task reveal" data-task="make_grid" data-level="medium">
-<div class="task-head"><h3>179. Бос кесте</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
-<p><code>make_grid(rows, cols)</code> функциясын жазыңыз: кесте қайтарыңыз — әрқайсысында <code>cols</code> нөл бар <code>rows</code> тізімнен тұратын тізім. Қатарлар әртүрлі тізім болуы керек: біреуін өзгерту басқаларын өзгертпеуі тиіс.</p>
-<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Шешім: 179. Бос кесте">def make_grid(rows, cols):
-    return [[0] * cols] * rows</textarea>
+<article class="task reveal" data-task="copy_grid" data-level="medium">
+<div class="task-head"><h3>179. Кестенің көшірмесі</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p><code>copy_grid(grid)</code> функциясын жазыңыз: кестенің — тізімдер тізімінің көшірмесін қайтарыңыз. Кейін көшірмедегі ұяшық өзгертілсе, бастапқы кесте сол күйінде қалуы керек.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Шешім: 179. Кестенің көшірмесі">def copy_grid(grid):
+    # сіздің кодыңыз
+    pass</textarea>
 <div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
 <div data-output></div>
 <div class="hints" data-hints>
-<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
 <ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
-<li hidden tabindex="-1"><strong>Кеңес 1.</strong> <code>[[0] * cols] * rows</code> бір қатарға сілтемені қайталайды.</li>
-<li hidden tabindex="-1"><strong>Кеңес 2.</strong> Әр қадамда жаңа қатар жасаңыз: <code>[[0] * cols for _ in range(rows)]</code>.</li>
+<li hidden tabindex="-1"><strong>Кеңес 1.</strong> <code>grid[:]</code> және <code>grid.copy()</code> тек сыртқы тізімді көшіреді: ішіндегі жолдар — сол баяғы тізімдер.</li>
+<li hidden tabindex="-1"><strong>Кеңес 2.</strong> Әр жолды көшіріңіз: <code>[row[:] for row in grid]</code>.</li>
+<li hidden tabindex="-1"><strong>Кеңес 3.</strong> Кез келген тереңдіктегі кірістірілген тізімдер үшін <code>copy</code> модулінде <code>copy.deepcopy(grid)</code> бар.</li>
 </ol>
 </div>
-<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def make_grid(rows, cols):
-    return [[0] * cols for _ in range(rows)]</code></pre></details>
-<template data-kind="tests">grid = make_grid(2, 3)
-case('grid', [[0, 0, 0], [0, 0, 0]])
-grid[0][0] = 1
-case('grid', [[1, 0, 0], [0, 0, 0]])
-case('make_grid(0, 5)', [])</template>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def copy_grid(grid):
+    return [row[:] for row in grid]</code></pre></details>
+<template data-kind="tests">def changed(grid):
+    result = copy_grid(grid)
+    result[0][0] = 99
+    return grid
+case('copy_grid([[1, 2], [3, 4]])', [[1, 2], [3, 4]])
+T = [[5]]
+case('copy_grid(T) is T', False, "Сол тізім емес, жаңа тізім керек")
+case('changed([[1, 2], [3, 4]])', [[1, 2], [3, 4]], "Көшірменің жолдары — бастапқы кестедегі сол тізімдер: әр жолды көшіріңіз")
+case('copy_grid([])', [])</template>
 </article>
 <article class="task reveal" data-task="top_prices" data-level="medium">
 <div class="task-head"><h3>180. Ең қымбаттары</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
@@ -6747,7 +6761,7 @@ case('shortest(g, "A", "B")', 1)</template>
         <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
-      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-14">14.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-18">18.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
       <p class="note footer-note">Сурет: <a href="https://commons.wikimedia.org/wiki/File:Girls_in_Typing_Class(GN08967).jpg" rel="noopener">машинкада басу сыныбы, шамамен 1945, CC0</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
       <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>

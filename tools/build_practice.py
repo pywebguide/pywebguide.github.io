@@ -185,7 +185,7 @@ SECTIONS = [
         "lead": {"ru": "В каждой задаче уже есть код, и в нём типичная ошибка новичка. Запустите проверку, прочитайте, что не так, и исправьте. Как искать ошибки — в уроке <a href=\"debugging.html\">«Как найти ошибку»</a>.",
                  "kk": "Әр есепте код бар, және онда жаңадан бастаушылардың әдеттегі қатесі бар. Тексеруді іске қосып, не дұрыс емес екенін оқып, түзетіңіз. Қатені қалай іздеу керегі — <a href=\"debugging.html\">«Қатені қалай табуға болады»</a> сабағында.",
                  "en": "Every exercise already has code with a typical beginner's bug in it. Run the check, read what is wrong and fix it. How to look for bugs — in the lesson <a href=\"debugging.html\">“How to find a bug”</a>."},
-        "tasks": ["fix_return", "fix_strings", "fix_range", "fix_newline", "fix_remove", "fix_default", "fix_grid", "fix_float", "fix_lambda"],
+        "tasks": ["fix_return", "fix_strings", "fix_range", "fix_newline", "fix_remove", "fix_or", "fix_grid", "fix_float", "fix_lambda"],
     },
     {
         "id": "typing",
@@ -201,7 +201,7 @@ SECTIONS = [
         "lead": {"ru": "Склад, теги, оценки и изменения в списках: здесь важно не испортить исходные данные и выбрать подходящую коллекцию. Теория — в уроке <a href=\"lists.html\">«Списки и словари»</a>.",
                  "kk": "Қойма, тегтер, бағалар және тізімдердегі өзгерістер: мұнда бастапқы деректерді бүлдірмеу және лайықты жинақты таңдау маңызды. Теориясы — <a href=\"lists.html\">«Тізімдер мен сөздіктер»</a> сабағында.",
                  "en": "A warehouse, tags, grades and changes in lists: here it matters not to spoil the original data and to choose the right collection. The theory is in the lesson <a href=\"lists.html\">“Lists and dicts”</a>."},
-        "tasks": ["merge_stock", "first_repeat", "remove_zero", "make_grid", "top_prices", "common_tags", "list_changes", "by_value"],
+        "tasks": ["merge_stock", "first_repeat", "remove_zero", "copy_grid", "top_prices", "common_tags", "list_changes", "by_value"],
     },
     {
         "id": "settings",
@@ -290,12 +290,12 @@ TASKS = {
     "slug": {
         "level": "medium",
         "title": {"ru": "Адрес из заголовка"},
-        "text": {"ru": "Сайты превращают заголовок статьи в часть адреса: <code>Мой первый сайт</code> → <code>moy-pervyy-sayt</code>. Напишите <code>slugify(title)</code> для латиницы: оставьте буквы и цифры в нижнем регистре, всё остальное замените дефисом. Несколько дефисов подряд склейте в один, дефисы по краям уберите."},
+        "text": {"ru": "Сайты превращают заголовок статьи в часть адреса: <code>My First Site</code> → <code>my-first-site</code>. Напишите <code>slugify(title)</code> для латиницы: оставьте буквы и цифры в нижнем регистре, всё остальное замените дефисом. Несколько дефисов подряд склейте в один, дефисы по краям уберите."},
         "starter": "def slugify(title):\n    # ваш код\n    pass",
         "hints": {"ru": [
             "Пройдите по символам <code>title.lower()</code>: буква или цифра (<code>ch.isalnum()</code>) остаётся, остальное становится <code>\"-\"</code>.",
             "Склеить части без лишних дефисов поможет <code>\"-\".join(...)</code> по непустым кускам после <code>split(\"-\")</code>.",
-            "Если пишете через модуль <code>re</code>: <code>re.sub(r\"[^a-z0-9]+\", \"-\", text).strip(\"-\")</code>.",
+            "Если пишете через модуль <code>re</code>: <code>re.sub(r\"[^a-z0-9]+\", \"-\", title.lower()).strip(\"-\")</code>.",
         ]},
         "solution": "def slugify(title):\n    chars = [ch if ch.isalnum() else \"-\" for ch in title.lower()]\n    parts = \"\".join(chars).split(\"-\")\n    return \"-\".join(part for part in parts if part)",
         "tests": "case('slugify(\"Hello World\")', \"hello-world\")\n"
@@ -365,7 +365,8 @@ TASKS = {
             "Чтобы кириллица не стала кодами вида <code>\\u041a</code>, добавьте <code>ensure_ascii=False</code>.",
         ]},
         "solution": "import json\n\ndef tasks_json(tasks):\n    active = [task for task in tasks if not task[\"done\"]]\n    return json.dumps(active, ensure_ascii=False)",
-        "tests": "data = [{\"title\": \"Код\", \"done\": False}, {\"title\": \"Сон\", \"done\": True}]\n"
+        "tests": "import json\n"
+                 "data = [{\"title\": \"Код\", \"done\": False}, {\"title\": \"Сон\", \"done\": True}]\n"
                  "case('type(tasks_json(data)).__name__', \"str\", \"Нужно вернуть строку, а не список\")\n"
                  "case('json.loads(tasks_json(data))', [{\"title\": \"Код\", \"done\": False}], \"В ответе должны остаться только невыполненные задачи\")\n"
                  "case('\"Код\" in tasks_json(data)', True, \"Добавьте ensure_ascii=False, иначе кириллица превратится в коды\")\n"
@@ -470,7 +471,7 @@ TASKS = {
     "post": {
         "level": "hard",
         "title": {"ru": "Создание записи"},
-        "text": {"ru": "Сделайте <code>POST /items</code>. Он читает JSON с полем <code>title</code>. Если поля нет или оно пустое, верните <code>{\"error\": \"title\"}</code> с кодом 400. Иначе добавьте заголовок в список <code>items</code> и верните <code>{\"title\": ...}</code> с кодом 201."},
+        "text": {"ru": "Сделайте <code>POST /items</code>. Он читает JSON с полем <code>title</code>. Если поля нет, оно пустое или в теле запроса вообще не JSON, верните <code>{\"error\": \"title\"}</code> с кодом 400. Иначе добавьте заголовок в список <code>items</code> и верните <code>{\"title\": ...}</code> с кодом 201."},
         "starter": "from flask import Flask, request\n\napp = Flask(__name__)\nitems = []\n\n# ваш маршрут",
         "hints": {"ru": [
             "Маршрут для отправки данных объявляют через <code>@app.post(\"/items\")</code>.",
@@ -1957,7 +1958,10 @@ TASKS = {
             "<code>base64.urlsafe_b64decode</code> требует длину, кратную 4. Верните отрезанные <code>=</code>: <code>body + \"=\" * (-len(body) % 4)</code>, а результат разберите <code>json.loads</code>.",
         ]},
         "solution": "import base64\nimport hmac\nimport json\n\ndef verify_token(token, secret, now):\n    body, _, sent = token.rpartition(\".\")\n    expected = hmac.new(secret.encode(), body.encode(), \"sha256\").hexdigest()\n    if not hmac.compare_digest(sent.encode(), expected.encode()):\n        return None\n    padded = body + \"=\" * (-len(body) % 4)\n    payload = json.loads(base64.urlsafe_b64decode(padded))\n    if now >= payload[\"exp\"]:\n        return None\n    return payload",
-        "tests": "def make(payload, secret):\n"
+        "tests": "import base64\n"
+                 "import hmac\n"
+                 "import json\n"
+                 "def make(payload, secret):\n"
                  "    body = base64.urlsafe_b64encode(json.dumps(payload).encode()).decode().rstrip(\"=\")\n"
                  "    return body + \".\" + hmac.new(secret.encode(), body.encode(), \"sha256\").hexdigest()\n"
                  "T = make({\"user\": 7, \"exp\": 1000}, \"k3y\")\n"
@@ -2299,7 +2303,8 @@ TASKS = {
             "<code>%d</code> — день, <code>%m</code> — месяц, <code>%Y</code> — год из четырёх цифр, <code>%H</code> — часы, <code>%M</code> — минуты. Все с ведущим нулём.",
         ]},
         "solution": "from datetime import datetime\n\ndef human_date(dt):\n    return dt.strftime(\"%d.%m.%Y %H:%M\")",
-        "tests": "case('human_date(datetime(2026, 12, 4, 9, 5))', \"04.12.2026 09:05\", \"Ведущие нули: %d, %m, %H, %M\")\n"
+        "tests": "from datetime import datetime\n"
+                 "case('human_date(datetime(2026, 12, 4, 9, 5))', \"04.12.2026 09:05\", \"Ведущие нули: %d, %m, %H, %M\")\n"
                  "case('human_date(datetime(2027, 1, 31, 23, 59))', \"31.01.2027 23:59\")",
     },
     "duration": {
@@ -2327,7 +2332,8 @@ TASKS = {
             "«Ещё не наступил» — это <code>(today.month, today.day) &lt; (birth.month, birth.day)</code>: кортежи сравниваются по порядку.",
         ]},
         "solution": "from datetime import date\n\ndef age(birth, today):\n    years = today.year - birth.year\n    if (today.month, today.day) < (birth.month, birth.day):\n        years -= 1\n    return years",
-        "tests": "case('age(date(2007, 3, 15), date(2026, 12, 4))', 19)\n"
+        "tests": "from datetime import date\n"
+                 "case('age(date(2007, 3, 15), date(2026, 12, 4))', 19)\n"
                  "case('age(date(2007, 12, 5), date(2026, 12, 4))', 18, \"День рождения в этом году ещё не наступил\")\n"
                  "case('age(date(2007, 12, 4), date(2026, 12, 4))', 19, \"В день рождения год уже прибавился\")\n"
                  "case('age(date(2008, 2, 29), date(2026, 2, 28))', 17, \"Родился 29 февраля: 28 февраля день рождения ещё не наступил\")\n"
@@ -2344,7 +2350,8 @@ TASKS = {
             "Целая часть: <code>int(seconds // 60)</code>, <code>int(seconds // 3600)</code>, <code>int(seconds // 86400)</code>.",
         ]},
         "solution": "from datetime import datetime\n\ndef time_ago(then, now):\n    seconds = (now - then).total_seconds()\n    if seconds < 60:\n        return \"now\"\n    if seconds < 3600:\n        return f\"{int(seconds // 60)}m\"\n    if seconds < 86400:\n        return f\"{int(seconds // 3600)}h\"\n    return f\"{int(seconds // 86400)}d\"",
-        "tests": "NOW = datetime(2026, 12, 4, 12, 0)\n"
+        "tests": "from datetime import datetime\n"
+                 "NOW = datetime(2026, 12, 4, 12, 0)\n"
                  "case('time_ago(datetime(2026, 12, 4, 11, 59, 30), NOW)', \"now\")\n"
                  "case('time_ago(datetime(2026, 12, 4, 11, 55), NOW)', \"5m\")\n"
                  "case('time_ago(datetime(2026, 12, 4, 9, 1), NOW)', \"2h\", \"2 часа 59 минут — это ещё 2h: округляйте вниз\")\n"
@@ -2378,7 +2385,8 @@ TASKS = {
             "Без <code>calendar</code>: возьмите первое число следующего месяца и вычтите <code>timedelta(days=1)</code>. Не забудьте про декабрь.",
         ]},
         "solution": "import calendar\nfrom datetime import date\n\ndef month_end(d):\n    days = calendar.monthrange(d.year, d.month)[1]\n    return d.replace(day=days)",
-        "tests": "case('month_end(date(2026, 2, 10))', date(2026, 2, 28))\n"
+        "tests": "from datetime import date\n"
+                 "case('month_end(date(2026, 2, 10))', date(2026, 2, 28))\n"
                  "case('month_end(date(2028, 2, 1))', date(2028, 2, 29), \"2028 год високосный\")\n"
                  "case('month_end(date(2026, 12, 4))', date(2026, 12, 31), \"Декабрь: следующий месяц уже в другом году\")\n"
                  "case('month_end(date(2026, 4, 30))', date(2026, 4, 30))",
@@ -2393,7 +2401,8 @@ TASKS = {
             "Считайте только дни, у которых <code>day.weekday() &lt; 5</code>. Остановитесь, когда насчитали <code>n</code>.",
         ]},
         "solution": "from datetime import date, timedelta\n\ndef add_workdays(start, n):\n    day = start\n    while n > 0:\n        day += timedelta(days=1)\n        if day.weekday() < 5:\n            n -= 1\n    return day",
-        "tests": "case('add_workdays(date(2026, 12, 2), 2)', date(2026, 12, 4))\n"
+        "tests": "from datetime import date\n"
+                 "case('add_workdays(date(2026, 12, 2), 2)', date(2026, 12, 4))\n"
                  "case('add_workdays(date(2026, 12, 4), 1)', date(2026, 12, 7), \"Из пятницы через один рабочий день — понедельник\")\n"
                  "case('add_workdays(date(2026, 12, 4), 5)', date(2026, 12, 11))\n"
                  "case('add_workdays(date(2026, 12, 5), 1)', date(2026, 12, 7), \"Из субботы — тоже понедельник\")\n"
@@ -2614,7 +2623,8 @@ TASKS = {
             "Буквы без <code>\\u</code>-кодов даёт <code>ensure_ascii=False</code>.",
         ]},
         "solution": "import json\nfrom datetime import date, datetime\n\n\ndef convert(value):\n    if isinstance(value, date):\n        return value.isoformat()\n    if isinstance(value, set):\n        return sorted(value)\n    raise TypeError(f\"cannot convert {type(value).__name__}\")\n\n\ndef to_json(data):\n    return json.dumps(data, default=convert, ensure_ascii=False)",
-        "tests": "def raises(fn):\n"
+        "tests": "from datetime import date, datetime\n"
+                 "def raises(fn):\n"
                  "    try:\n"
                  "        fn()\n"
                  "    except Exception as error:\n"
@@ -2776,7 +2786,7 @@ TASKS = {
         "hints": {"ru": [
             "Позицию без учёта регистра даёт <code>text.lower().find(query.lower())</code>; <code>-1</code> — не найдено.",
             "Границы куска: <code>start = max(0, pos - radius)</code> и <code>end = min(len(text), pos + len(query) + radius)</code>.",
-            "Многоточие в начале нужно, если <code>start > 0</code>, в конце — если <code>end < len(text)</code>.",
+            "Многоточие в начале нужно, если <code>start &gt; 0</code>, в конце — если <code>end &lt; len(text)</code>.",
         ]},
         "solution": "def excerpt(text, query, radius):\n    pos = text.lower().find(query.lower())\n    if pos == -1:\n        result = text[:radius * 2].strip()\n        return result + \"…\" if len(text) > radius * 2 else result\n    start = max(0, pos - radius)\n    end = min(len(text), pos + len(query) + radius)\n    result = text[start:end].strip()\n    if start > 0:\n        result = \"…\" + result\n    if end < len(text):\n        result += \"…\"\n    return result",
         "tests": "T = \"Flask — это небольшой веб-фреймворк. С ним сайт на Python пишется за вечер.\"\n"
@@ -2879,17 +2889,26 @@ TASKS = {
         "solution": "def remove_zero(stock):\n    for name in list(stock):\n        if stock[name] == 0:\n            del stock[name]",
         "tests": "stock = {\"tea\": 0, \"milk\": 2, \"bread\": 0, \"jam\": 1}\nresult = remove_zero(stock)\ncase('stock', {\"milk\": 2, \"jam\": 1})\ncase('result', None)\nempty = {\"a\": 0}\nremove_zero(empty)\ncase('empty', {})",
     },
-    "make_grid": {
+    "copy_grid": {
         "level": "medium",
-        "title": {"ru": "Пустая таблица"},
-        "text": {"ru": "Напишите <code>make_grid(rows, cols)</code>: верните таблицу — список из <code>rows</code> списков по <code>cols</code> нулей. Ряды должны быть разными списками: изменение одного не должно менять другие."},
-        "starter": "def make_grid(rows, cols):\n    return [[0] * cols] * rows",
+        "title": {"ru": "Копия таблицы"},
+        "text": {"ru": "Напишите <code>copy_grid(grid)</code>: верните копию таблицы — списка списков. Если потом изменить клетку в копии, исходная таблица должна остаться прежней."},
+        "starter": "def copy_grid(grid):\n    # ваш код\n    pass",
         "hints": {"ru": [
-            "<code>[[0] * cols] * rows</code> повторяет ссылку на один и тот же ряд.",
-            "Создавайте новый ряд на каждом шаге: <code>[[0] * cols for _ in range(rows)]</code>.",
+            "<code>grid[:]</code> и <code>grid.copy()</code> копируют только внешний список: строки внутри — те же самые списки.",
+            "Скопируйте каждую строку: <code>[row[:] for row in grid]</code>.",
+            "Для любой глубины вложенности есть <code>copy.deepcopy(grid)</code> из модуля <code>copy</code>.",
         ]},
-        "solution": "def make_grid(rows, cols):\n    return [[0] * cols for _ in range(rows)]",
-        "tests": "grid = make_grid(2, 3)\ncase('grid', [[0, 0, 0], [0, 0, 0]])\ngrid[0][0] = 1\ncase('grid', [[1, 0, 0], [0, 0, 0]])\ncase('make_grid(0, 5)', [])",
+        "solution": "def copy_grid(grid):\n    return [row[:] for row in grid]",
+        "tests": "def changed(grid):\n"
+                 "    result = copy_grid(grid)\n"
+                 "    result[0][0] = 99\n"
+                 "    return grid\n"
+                 "case('copy_grid([[1, 2], [3, 4]])', [[1, 2], [3, 4]])\n"
+                 "T = [[5]]\n"
+                 "case('copy_grid(T) is T', False, \"Нужен новый список, а не тот же самый\")\n"
+                 "case('changed([[1, 2], [3, 4]])', [[1, 2], [3, 4]], \"Строки копии — те же списки, что в исходной таблице: скопируйте каждую строку\")\n"
+                 "case('copy_grid([])', [])",
     },
     "top_prices": {
         "level": "medium",
@@ -3087,19 +3106,21 @@ TASKS = {
                  "remove_empty(ITEMS)\n"
                  "case('ITEMS', [\"\", \"x\"], \"Исходный список менять нельзя\")",
     },
-    "fix_default": {
+    "fix_or": {
         "level": "medium",
-        "title": {"ru": "Список, который помнит прошлые вызовы"},
-        "text": {"ru": "Функция <code>add_tag(tag, tags)</code> добавляет тег в список. Если список не передали, она должна начать новый. Но второй вызов <code>add_tag(\"flask\")</code> возвращает <code>['python', 'flask']</code>, хотя <code>python</code> добавляли в другой раз. Исправьте."},
-        "starter": "def add_tag(tag, tags=[]):\n    tags.append(tag)\n    return tags",
+        "title": {"ru": "Любой ответ — «да»"},
+        "text": {"ru": "Функция <code>is_yes(answer)</code> должна вернуть <code>True</code>, только если ответ — <code>y</code> или <code>yes</code>, а иначе <code>False</code>. Но даже ответ <code>no</code> она считает согласием. Исправьте."},
+        "starter": "def is_yes(answer):\n    return answer == \"y\" or \"yes\"",
         "hints": {"ru": [
-            "Значение по умолчанию <code>[]</code> создаётся один раз, когда Python читает <code>def</code>, и потом общее для всех вызовов.",
-            "Пишите <code>tags=None</code>, а в начале функции: <code>if tags is None: tags = []</code>.",
+            "Python читает условие так: <code>(answer == \"y\") or \"yes\"</code>. Непустая строка <code>\"yes\"</code> всегда истинна, и функция возвращает её.",
+            "Сравнение нужно написать для каждого варианта: <code>answer == \"y\" or answer == \"yes\"</code>.",
+            "Короче — проверить, есть ли ответ в кортеже: <code>answer in (\"y\", \"yes\")</code>.",
         ]},
-        "solution": "def add_tag(tag, tags=None):\n    if tags is None:\n        tags = []\n    tags.append(tag)\n    return tags",
-        "tests": "case('add_tag(\"python\")', [\"python\"])\n"
-                 "case('add_tag(\"flask\")', [\"flask\"], \"Каждый вызов без списка начинает новый список: tags=None\")\n"
-                 "case('add_tag(\"x\", [\"a\"])', [\"a\", \"x\"], \"Переданный список дополняется\")",
+        "solution": "def is_yes(answer):\n    return answer in (\"y\", \"yes\")",
+        "tests": "case('is_yes(\"y\")', True)\n"
+                 "case('is_yes(\"yes\")', True, \"Нужно вернуть True, а не строку\")\n"
+                 "case('is_yes(\"no\")', False, \"Правая часть or всегда истинна: сравните answer с каждым вариантом\")\n"
+                 "case('is_yes(\"\")', False)",
     },
     "fix_grid": {
         "level": "hard",
