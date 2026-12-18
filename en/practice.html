@@ -66,7 +66,7 @@
      "learningResourceType": "Exercises",
      "timeRequired": "PT3H",
      "isAccessibleForFree": true,
-     "dateModified": "2026-12-14",
+     "dateModified": "2026-12-18",
      "image": "https://pywebguide.github.io/assets/og/en/practice.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -336,7 +336,7 @@ case('is_strong("pässwort2026")', True, "Letters like ä are letters too: .isal
 <ol class="hint-list" aria-label="Hints" aria-live="polite">
 <li hidden tabindex="-1"><strong>Hint 1.</strong> Go through the characters of <code>title.lower()</code>: a letter or digit (<code>ch.isalnum()</code>) stays, anything else becomes <code>"-"</code>.</li>
 <li hidden tabindex="-1"><strong>Hint 2.</strong> <code>"-".join(...)</code> over the non-empty pieces after <code>split("-")</code> joins them without extra hyphens.</li>
-<li hidden tabindex="-1"><strong>Hint 3.</strong> With the <code>re</code> module: <code>re.sub(r"[^a-z0-9]+", "-", text).strip("-")</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> With the <code>re</code> module: <code>re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")</code>.</li>
 </ol>
 </div>
 <details class="solution"><summary>Show solution</summary><pre><code>def slugify(title):
@@ -617,7 +617,8 @@ def tasks_json(tasks):
 def tasks_json(tasks):
     active = [task for task in tasks if not task["done"]]
     return json.dumps(active, ensure_ascii=False)</code></pre></details>
-<template data-kind="tests">data = [{"title": "Café", "done": False}, {"title": "Sleep", "done": True}]
+<template data-kind="tests">import json
+data = [{"title": "Café", "done": False}, {"title": "Sleep", "done": True}]
 case('type(tasks_json(data)).__name__', "str", "Return a string, not a list")
 case('json.loads(tasks_json(data))', [{"title": "Café", "done": False}], "Only unfinished tasks must remain in the answer")
 case('"Café" in tasks_json(data)', True, "Add ensure_ascii=False, otherwise é turns into a code")
@@ -1239,7 +1240,7 @@ case('client.get("/tasks?done=0").json', [{"title": "Learn Flask", "done": False
 </article>
 <article class="task reveal" data-task="post" data-level="hard">
 <div class="task-head"><h3>35. Creating a record</h3><span class="level level-hard"><span class="visually-hidden">Level: </span>Hard</span></div>
-<p>Make <code>POST /items</code>. It reads JSON with a <code>title</code> field. If the field is missing or empty, return <code>{"error": "title"}</code> with code 400. Otherwise add the title to the <code>items</code> list and return <code>{"title": ...}</code> with code 201.</p>
+<p>Make <code>POST /items</code>. It reads JSON with a <code>title</code> field. If the field is missing or empty, or the request body is not JSON at all, return <code>{"error": "title"}</code> with code 400. Otherwise add the title to the <code>items</code> list and return <code>{"title": ...}</code> with code 201.</p>
 <textarea class="editor-area" rows="8" spellcheck="false" aria-label="Solution: 35. Creating a record">from flask import Flask, request
 
 app = Flask(__name__)
@@ -3671,7 +3672,10 @@ def verify_token(token, secret, now):
     if now &gt;= payload["exp"]:
         return None
     return payload</code></pre></details>
-<template data-kind="tests">def make(payload, secret):
+<template data-kind="tests">import base64
+import hmac
+import json
+def make(payload, secret):
     body = base64.urlsafe_b64encode(json.dumps(payload).encode()).decode().rstrip("=")
     return body + "." + hmac.new(secret.encode(), body.encode(), "sha256").hexdigest()
 T = make({"user": 7, "exp": 1000}, "k3y")
@@ -4469,7 +4473,8 @@ def human_date(dt):
 
 def human_date(dt):
     return dt.strftime("%d.%m.%Y %H:%M")</code></pre></details>
-<template data-kind="tests">case('human_date(datetime(2026, 12, 4, 9, 5))', "04.12.2026 09:05", "Leading zeros: %d, %m, %H, %M")
+<template data-kind="tests">from datetime import datetime
+case('human_date(datetime(2026, 12, 4, 9, 5))', "04.12.2026 09:05", "Leading zeros: %d, %m, %H, %M")
 case('human_date(datetime(2027, 1, 31, 23, 59))', "31.01.2027 23:59")</template>
 </article>
 <article class="task reveal" data-task="duration" data-level="easy">
@@ -4520,7 +4525,8 @@ def age(birth, today):
     if (today.month, today.day) &lt; (birth.month, birth.day):
         years -= 1
     return years</code></pre></details>
-<template data-kind="tests">case('age(date(2007, 3, 15), date(2026, 12, 4))', 19)
+<template data-kind="tests">from datetime import date
+case('age(date(2007, 3, 15), date(2026, 12, 4))', 19)
 case('age(date(2007, 12, 5), date(2026, 12, 4))', 18, "The birthday has not come yet this year")
 case('age(date(2007, 12, 4), date(2026, 12, 4))', 19, "On the birthday the year has already been added")
 case('age(date(2008, 2, 29), date(2026, 2, 28))', 17, "Born on 29 February: on 28 February the birthday has not come yet")
@@ -4555,7 +4561,8 @@ def time_ago(then, now):
     if seconds &lt; 86400:
         return f"{int(seconds // 3600)}h"
     return f"{int(seconds // 86400)}d"</code></pre></details>
-<template data-kind="tests">NOW = datetime(2026, 12, 4, 12, 0)
+<template data-kind="tests">from datetime import datetime
+NOW = datetime(2026, 12, 4, 12, 0)
 case('time_ago(datetime(2026, 12, 4, 11, 59, 30), NOW)', "now")
 case('time_ago(datetime(2026, 12, 4, 11, 55), NOW)', "5m")
 case('time_ago(datetime(2026, 12, 4, 9, 1), NOW)', "2h", "2 hours 59 minutes is still 2h: round down")
@@ -4614,7 +4621,8 @@ from datetime import date
 def month_end(d):
     days = calendar.monthrange(d.year, d.month)[1]
     return d.replace(day=days)</code></pre></details>
-<template data-kind="tests">case('month_end(date(2026, 2, 10))', date(2026, 2, 28))
+<template data-kind="tests">from datetime import date
+case('month_end(date(2026, 2, 10))', date(2026, 2, 28))
 case('month_end(date(2028, 2, 1))', date(2028, 2, 29), "2028 is a leap year")
 case('month_end(date(2026, 12, 4))', date(2026, 12, 31), "December: the next month is already in another year")
 case('month_end(date(2026, 4, 30))', date(2026, 4, 30))</template>
@@ -4645,7 +4653,8 @@ def add_workdays(start, n):
         if day.weekday() &lt; 5:
             n -= 1
     return day</code></pre></details>
-<template data-kind="tests">case('add_workdays(date(2026, 12, 2), 2)', date(2026, 12, 4))
+<template data-kind="tests">from datetime import date
+case('add_workdays(date(2026, 12, 2), 2)', date(2026, 12, 4))
 case('add_workdays(date(2026, 12, 4), 1)', date(2026, 12, 7), "One working day after Friday is Monday")
 case('add_workdays(date(2026, 12, 4), 5)', date(2026, 12, 11))
 case('add_workdays(date(2026, 12, 5), 1)', date(2026, 12, 7), "From Saturday it is Monday too")
@@ -5058,7 +5067,8 @@ def convert(value):
 
 def to_json(data):
     return json.dumps(data, default=convert, ensure_ascii=False)</code></pre></details>
-<template data-kind="tests">def raises(fn):
+<template data-kind="tests">from datetime import date, datetime
+def raises(fn):
     try:
         fn()
     except Exception as error:
@@ -5353,7 +5363,7 @@ case('palindrome("12321")', True)</template>
 <ol class="hint-list" aria-label="Hints" aria-live="polite">
 <li hidden tabindex="-1"><strong>Hint 1.</strong> The position ignoring case is given by <code>text.lower().find(query.lower())</code>; <code>-1</code> means not found.</li>
 <li hidden tabindex="-1"><strong>Hint 2.</strong> The piece boundaries: <code>start = max(0, pos - radius)</code> and <code>end = min(len(text), pos + len(query) + radius)</code>.</li>
-<li hidden tabindex="-1"><strong>Hint 3.</strong> An ellipsis at the start is needed if <code>start > 0</code>, at the end if <code>end < len(text)</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> An ellipsis at the start is needed if <code>start > 0</code>, at the end if <code>end &lt; len(text)</code>.</li>
 </ol>
 </div>
 <details class="solution"><summary>Show solution</summary><pre><code>def excerpt(text, query, radius):
@@ -5663,29 +5673,27 @@ ITEMS = ["", "x"]
 remove_empty(ITEMS)
 case('ITEMS', ["", "x"], "The original list must not change")</template>
 </article>
-<article class="task reveal" data-task="fix_default" data-level="medium">
-<div class="task-head"><h3>163. A list that remembers earlier calls</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
-<p>The function <code>add_tag(tag, tags)</code> adds a tag to a list. If no list is passed, it should start a new one. But the second call <code>add_tag("flask")</code> returns <code>['python', 'flask']</code>, even though <code>python</code> was added another time. Fix it.</p>
-<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 163. A list that remembers earlier calls">def add_tag(tag, tags=[]):
-    tags.append(tag)
-    return tags</textarea>
+<article class="task reveal" data-task="fix_or" data-level="medium">
+<div class="task-head"><h3>163. Every answer is a yes</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>The function <code>is_yes(answer)</code> must return <code>True</code> only if the answer is <code>y</code> or <code>yes</code>, and <code>False</code> otherwise. But it treats even <code>no</code> as agreement. Fix it.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 163. Every answer is a yes">def is_yes(answer):
+    return answer == "y" or "yes"</textarea>
 <div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
 <div data-output></div>
 <div class="hints" data-hints>
-<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
 <ol class="hint-list" aria-label="Hints" aria-live="polite">
-<li hidden tabindex="-1"><strong>Hint 1.</strong> The default value <code>[]</code> is created once, when Python reads the <code>def</code>, and is then shared by all calls.</li>
-<li hidden tabindex="-1"><strong>Hint 2.</strong> Write <code>tags=None</code>, and at the start of the function: <code>if tags is None: tags = []</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 1.</strong> Python reads the condition as <code>(answer == "y") or "yes"</code>. The non-empty string <code>"yes"</code> is always true, and the function returns it.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Write the comparison for each option: <code>answer == "y" or answer == "yes"</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> Shorter: check whether the answer is in a tuple: <code>answer in ("y", "yes")</code>.</li>
 </ol>
 </div>
-<details class="solution"><summary>Show solution</summary><pre><code>def add_tag(tag, tags=None):
-    if tags is None:
-        tags = []
-    tags.append(tag)
-    return tags</code></pre></details>
-<template data-kind="tests">case('add_tag("python")', ["python"])
-case('add_tag("flask")', ["flask"], "Every call without a list starts a new list: tags=None")
-case('add_tag("x", ["a"])', ["a", "x"], "A passed list is extended")</template>
+<details class="solution"><summary>Show solution</summary><pre><code>def is_yes(answer):
+    return answer in ("y", "yes")</code></pre></details>
+<template data-kind="tests">case('is_yes("y")', True)
+case('is_yes("yes")', True, "Return True, not a string")
+case('is_yes("no")', False, "The right side of or is always true: compare answer with each option")
+case('is_yes("")', False)</template>
 </article>
 <article class="task reveal" data-task="fix_grid" data-level="hard">
 <div class="task-head"><h3>164. One cell changes the whole column</h3><span class="level level-hard"><span class="visually-hidden">Level: </span>Hard</span></div>
@@ -6186,27 +6194,33 @@ empty = {"a": 0}
 remove_zero(empty)
 case('empty', {})</template>
 </article>
-<article class="task reveal" data-task="make_grid" data-level="medium">
-<div class="task-head"><h3>179. Empty table</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
-<p>Write <code>make_grid(rows, cols)</code>: return a table — a list of <code>rows</code> lists of <code>cols</code> zeros each. The rows must be different lists: changing one must not change the others.</p>
-<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 179. Empty table">def make_grid(rows, cols):
-    return [[0] * cols] * rows</textarea>
+<article class="task reveal" data-task="copy_grid" data-level="medium">
+<div class="task-head"><h3>179. A copy of a table</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
+<p>Write <code>copy_grid(grid)</code>: return a copy of a table, a list of lists. If a cell in the copy is changed later, the original table must stay the same.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Solution: 179. A copy of a table">def copy_grid(grid):
+    # your code
+    pass</textarea>
 <div class="tool-row"><button class="btn btn-primary" type="button" data-check>Check</button><button class="btn btn-secondary" type="button" data-reset>Reset</button></div>
 <div data-output></div>
 <div class="hints" data-hints>
-<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 2</button>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Hint 1 / 3</button>
 <ol class="hint-list" aria-label="Hints" aria-live="polite">
-<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>[[0] * cols] * rows</code> repeats a reference to the same row.</li>
-<li hidden tabindex="-1"><strong>Hint 2.</strong> Create a new row on every step: <code>[[0] * cols for _ in range(rows)]</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 1.</strong> <code>grid[:]</code> and <code>grid.copy()</code> copy only the outer list: the rows inside are the very same lists.</li>
+<li hidden tabindex="-1"><strong>Hint 2.</strong> Copy every row: <code>[row[:] for row in grid]</code>.</li>
+<li hidden tabindex="-1"><strong>Hint 3.</strong> For lists nested to any depth there is <code>copy.deepcopy(grid)</code> from the <code>copy</code> module.</li>
 </ol>
 </div>
-<details class="solution"><summary>Show solution</summary><pre><code>def make_grid(rows, cols):
-    return [[0] * cols for _ in range(rows)]</code></pre></details>
-<template data-kind="tests">grid = make_grid(2, 3)
-case('grid', [[0, 0, 0], [0, 0, 0]])
-grid[0][0] = 1
-case('grid', [[1, 0, 0], [0, 0, 0]])
-case('make_grid(0, 5)', [])</template>
+<details class="solution"><summary>Show solution</summary><pre><code>def copy_grid(grid):
+    return [row[:] for row in grid]</code></pre></details>
+<template data-kind="tests">def changed(grid):
+    result = copy_grid(grid)
+    result[0][0] = 99
+    return grid
+case('copy_grid([[1, 2], [3, 4]])', [[1, 2], [3, 4]])
+T = [[5]]
+case('copy_grid(T) is T', False, "You need a new list, not the same one")
+case('changed([[1, 2], [3, 4]])', [[1, 2], [3, 4]], "The rows of the copy are the same lists as in the original table: copy every row")
+case('copy_grid([])', [])</template>
 </article>
 <article class="task reveal" data-task="top_prices" data-level="medium">
 <div class="task-head"><h3>180. The most expensive</h3><span class="level level-medium"><span class="visually-hidden">Level: </span>Medium</span></div>
@@ -6746,7 +6760,7 @@ case('shortest(g, "A", "B")', 1)</template>
         <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, a learning project about Python in web development</p>
-      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-14">14.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
+      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-18">18.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
       <p class="note footer-note">Photo: <a href="https://commons.wikimedia.org/wiki/File:Girls_in_Typing_Class(GN08967).jpg" rel="noopener">typing class, around 1945, CC0</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
       <p class="note footer-note">This is a learning site. Messages from the form are sent through the public Issues section on GitHub. No GitHub account? <a href="contacts.html#no-github">Write directly</a>.</p>

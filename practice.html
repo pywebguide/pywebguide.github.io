@@ -65,7 +65,7 @@
      "learningResourceType": "Упражнения",
      "timeRequired": "PT3H",
      "isAccessibleForFree": true,
-     "dateModified": "2026-12-14",
+     "dateModified": "2026-12-18",
      "image": "https://pywebguide.github.io/assets/og/ru/practice.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -326,7 +326,7 @@ case('is_strong("пароль2026")', True, "Русские буквы тоже 
 </article>
 <article class="task reveal" data-task="slug" data-level="medium">
 <div class="task-head"><h3>4. Адрес из заголовка</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
-<p>Сайты превращают заголовок статьи в часть адреса: <code>Мой первый сайт</code> → <code>moy-pervyy-sayt</code>. Напишите <code>slugify(title)</code> для латиницы: оставьте буквы и цифры в нижнем регистре, всё остальное замените дефисом. Несколько дефисов подряд склейте в один, дефисы по краям уберите.</p>
+<p>Сайты превращают заголовок статьи в часть адреса: <code>My First Site</code> → <code>my-first-site</code>. Напишите <code>slugify(title)</code> для латиницы: оставьте буквы и цифры в нижнем регистре, всё остальное замените дефисом. Несколько дефисов подряд склейте в один, дефисы по краям уберите.</p>
 <textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 4. Адрес из заголовка">def slugify(title):
     # ваш код
     pass</textarea>
@@ -337,7 +337,7 @@ case('is_strong("пароль2026")', True, "Русские буквы тоже 
 <ol class="hint-list" aria-label="Подсказки" aria-live="polite">
 <li hidden tabindex="-1"><strong>Подсказка 1.</strong> Пройдите по символам <code>title.lower()</code>: буква или цифра (<code>ch.isalnum()</code>) остаётся, остальное становится <code>"-"</code>.</li>
 <li hidden tabindex="-1"><strong>Подсказка 2.</strong> Склеить части без лишних дефисов поможет <code>"-".join(...)</code> по непустым кускам после <code>split("-")</code>.</li>
-<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Если пишете через модуль <code>re</code>: <code>re.sub(r"[^a-z0-9]+", "-", text).strip("-")</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Если пишете через модуль <code>re</code>: <code>re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")</code>.</li>
 </ol>
 </div>
 <details class="solution"><summary>Показать решение</summary><pre><code>def slugify(title):
@@ -618,7 +618,8 @@ def tasks_json(tasks):
 def tasks_json(tasks):
     active = [task for task in tasks if not task["done"]]
     return json.dumps(active, ensure_ascii=False)</code></pre></details>
-<template data-kind="tests">data = [{"title": "Код", "done": False}, {"title": "Сон", "done": True}]
+<template data-kind="tests">import json
+data = [{"title": "Код", "done": False}, {"title": "Сон", "done": True}]
 case('type(tasks_json(data)).__name__', "str", "Нужно вернуть строку, а не список")
 case('json.loads(tasks_json(data))', [{"title": "Код", "done": False}], "В ответе должны остаться только невыполненные задачи")
 case('"Код" in tasks_json(data)', True, "Добавьте ensure_ascii=False, иначе кириллица превратится в коды")
@@ -1240,7 +1241,7 @@ case('client.get("/tasks?done=0").json', [{"title": "Выучить Flask", "don
 </article>
 <article class="task reveal" data-task="post" data-level="hard">
 <div class="task-head"><h3>35. Создание записи</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
-<p>Сделайте <code>POST /items</code>. Он читает JSON с полем <code>title</code>. Если поля нет или оно пустое, верните <code>{"error": "title"}</code> с кодом 400. Иначе добавьте заголовок в список <code>items</code> и верните <code>{"title": ...}</code> с кодом 201.</p>
+<p>Сделайте <code>POST /items</code>. Он читает JSON с полем <code>title</code>. Если поля нет, оно пустое или в теле запроса вообще не JSON, верните <code>{"error": "title"}</code> с кодом 400. Иначе добавьте заголовок в список <code>items</code> и верните <code>{"title": ...}</code> с кодом 201.</p>
 <textarea class="editor-area" rows="8" spellcheck="false" aria-label="Решение: 35. Создание записи">from flask import Flask, request
 
 app = Flask(__name__)
@@ -3672,7 +3673,10 @@ def verify_token(token, secret, now):
     if now &gt;= payload["exp"]:
         return None
     return payload</code></pre></details>
-<template data-kind="tests">def make(payload, secret):
+<template data-kind="tests">import base64
+import hmac
+import json
+def make(payload, secret):
     body = base64.urlsafe_b64encode(json.dumps(payload).encode()).decode().rstrip("=")
     return body + "." + hmac.new(secret.encode(), body.encode(), "sha256").hexdigest()
 T = make({"user": 7, "exp": 1000}, "k3y")
@@ -4470,7 +4474,8 @@ def human_date(dt):
 
 def human_date(dt):
     return dt.strftime("%d.%m.%Y %H:%M")</code></pre></details>
-<template data-kind="tests">case('human_date(datetime(2026, 12, 4, 9, 5))', "04.12.2026 09:05", "Ведущие нули: %d, %m, %H, %M")
+<template data-kind="tests">from datetime import datetime
+case('human_date(datetime(2026, 12, 4, 9, 5))', "04.12.2026 09:05", "Ведущие нули: %d, %m, %H, %M")
 case('human_date(datetime(2027, 1, 31, 23, 59))', "31.01.2027 23:59")</template>
 </article>
 <article class="task reveal" data-task="duration" data-level="easy">
@@ -4521,7 +4526,8 @@ def age(birth, today):
     if (today.month, today.day) &lt; (birth.month, birth.day):
         years -= 1
     return years</code></pre></details>
-<template data-kind="tests">case('age(date(2007, 3, 15), date(2026, 12, 4))', 19)
+<template data-kind="tests">from datetime import date
+case('age(date(2007, 3, 15), date(2026, 12, 4))', 19)
 case('age(date(2007, 12, 5), date(2026, 12, 4))', 18, "День рождения в этом году ещё не наступил")
 case('age(date(2007, 12, 4), date(2026, 12, 4))', 19, "В день рождения год уже прибавился")
 case('age(date(2008, 2, 29), date(2026, 2, 28))', 17, "Родился 29 февраля: 28 февраля день рождения ещё не наступил")
@@ -4556,7 +4562,8 @@ def time_ago(then, now):
     if seconds &lt; 86400:
         return f"{int(seconds // 3600)}h"
     return f"{int(seconds // 86400)}d"</code></pre></details>
-<template data-kind="tests">NOW = datetime(2026, 12, 4, 12, 0)
+<template data-kind="tests">from datetime import datetime
+NOW = datetime(2026, 12, 4, 12, 0)
 case('time_ago(datetime(2026, 12, 4, 11, 59, 30), NOW)', "now")
 case('time_ago(datetime(2026, 12, 4, 11, 55), NOW)', "5m")
 case('time_ago(datetime(2026, 12, 4, 9, 1), NOW)', "2h", "2 часа 59 минут — это ещё 2h: округляйте вниз")
@@ -4615,7 +4622,8 @@ from datetime import date
 def month_end(d):
     days = calendar.monthrange(d.year, d.month)[1]
     return d.replace(day=days)</code></pre></details>
-<template data-kind="tests">case('month_end(date(2026, 2, 10))', date(2026, 2, 28))
+<template data-kind="tests">from datetime import date
+case('month_end(date(2026, 2, 10))', date(2026, 2, 28))
 case('month_end(date(2028, 2, 1))', date(2028, 2, 29), "2028 год високосный")
 case('month_end(date(2026, 12, 4))', date(2026, 12, 31), "Декабрь: следующий месяц уже в другом году")
 case('month_end(date(2026, 4, 30))', date(2026, 4, 30))</template>
@@ -4646,7 +4654,8 @@ def add_workdays(start, n):
         if day.weekday() &lt; 5:
             n -= 1
     return day</code></pre></details>
-<template data-kind="tests">case('add_workdays(date(2026, 12, 2), 2)', date(2026, 12, 4))
+<template data-kind="tests">from datetime import date
+case('add_workdays(date(2026, 12, 2), 2)', date(2026, 12, 4))
 case('add_workdays(date(2026, 12, 4), 1)', date(2026, 12, 7), "Из пятницы через один рабочий день — понедельник")
 case('add_workdays(date(2026, 12, 4), 5)', date(2026, 12, 11))
 case('add_workdays(date(2026, 12, 5), 1)', date(2026, 12, 7), "Из субботы — тоже понедельник")
@@ -5059,7 +5068,8 @@ def convert(value):
 
 def to_json(data):
     return json.dumps(data, default=convert, ensure_ascii=False)</code></pre></details>
-<template data-kind="tests">def raises(fn):
+<template data-kind="tests">from datetime import date, datetime
+def raises(fn):
     try:
         fn()
     except Exception as error:
@@ -5354,7 +5364,7 @@ case('palindrome("12321")', True)</template>
 <ol class="hint-list" aria-label="Подсказки" aria-live="polite">
 <li hidden tabindex="-1"><strong>Подсказка 1.</strong> Позицию без учёта регистра даёт <code>text.lower().find(query.lower())</code>; <code>-1</code> — не найдено.</li>
 <li hidden tabindex="-1"><strong>Подсказка 2.</strong> Границы куска: <code>start = max(0, pos - radius)</code> и <code>end = min(len(text), pos + len(query) + radius)</code>.</li>
-<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Многоточие в начале нужно, если <code>start > 0</code>, в конце — если <code>end < len(text)</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Многоточие в начале нужно, если <code>start > 0</code>, в конце — если <code>end &lt; len(text)</code>.</li>
 </ol>
 </div>
 <details class="solution"><summary>Показать решение</summary><pre><code>def excerpt(text, query, radius):
@@ -5664,29 +5674,27 @@ ITEMS = ["", "x"]
 remove_empty(ITEMS)
 case('ITEMS', ["", "x"], "Исходный список менять нельзя")</template>
 </article>
-<article class="task reveal" data-task="fix_default" data-level="medium">
-<div class="task-head"><h3>163. Список, который помнит прошлые вызовы</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
-<p>Функция <code>add_tag(tag, tags)</code> добавляет тег в список. Если список не передали, она должна начать новый. Но второй вызов <code>add_tag("flask")</code> возвращает <code>['python', 'flask']</code>, хотя <code>python</code> добавляли в другой раз. Исправьте.</p>
-<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 163. Список, который помнит прошлые вызовы">def add_tag(tag, tags=[]):
-    tags.append(tag)
-    return tags</textarea>
+<article class="task reveal" data-task="fix_or" data-level="medium">
+<div class="task-head"><h3>163. Любой ответ — «да»</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Функция <code>is_yes(answer)</code> должна вернуть <code>True</code>, только если ответ — <code>y</code> или <code>yes</code>, а иначе <code>False</code>. Но даже ответ <code>no</code> она считает согласием. Исправьте.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 163. Любой ответ — «да»">def is_yes(answer):
+    return answer == "y" or "yes"</textarea>
 <div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
 <div data-output></div>
 <div class="hints" data-hints>
-<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
 <ol class="hint-list" aria-label="Подсказки" aria-live="polite">
-<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Значение по умолчанию <code>[]</code> создаётся один раз, когда Python читает <code>def</code>, и потом общее для всех вызовов.</li>
-<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Пишите <code>tags=None</code>, а в начале функции: <code>if tags is None: tags = []</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Python читает условие так: <code>(answer == "y") or "yes"</code>. Непустая строка <code>"yes"</code> всегда истинна, и функция возвращает её.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Сравнение нужно написать для каждого варианта: <code>answer == "y" or answer == "yes"</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Короче — проверить, есть ли ответ в кортеже: <code>answer in ("y", "yes")</code>.</li>
 </ol>
 </div>
-<details class="solution"><summary>Показать решение</summary><pre><code>def add_tag(tag, tags=None):
-    if tags is None:
-        tags = []
-    tags.append(tag)
-    return tags</code></pre></details>
-<template data-kind="tests">case('add_tag("python")', ["python"])
-case('add_tag("flask")', ["flask"], "Каждый вызов без списка начинает новый список: tags=None")
-case('add_tag("x", ["a"])', ["a", "x"], "Переданный список дополняется")</template>
+<details class="solution"><summary>Показать решение</summary><pre><code>def is_yes(answer):
+    return answer in ("y", "yes")</code></pre></details>
+<template data-kind="tests">case('is_yes("y")', True)
+case('is_yes("yes")', True, "Нужно вернуть True, а не строку")
+case('is_yes("no")', False, "Правая часть or всегда истинна: сравните answer с каждым вариантом")
+case('is_yes("")', False)</template>
 </article>
 <article class="task reveal" data-task="fix_grid" data-level="hard">
 <div class="task-head"><h3>164. Одна клетка меняет всю колонку</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
@@ -6187,27 +6195,33 @@ empty = {"a": 0}
 remove_zero(empty)
 case('empty', {})</template>
 </article>
-<article class="task reveal" data-task="make_grid" data-level="medium">
-<div class="task-head"><h3>179. Пустая таблица</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
-<p>Напишите <code>make_grid(rows, cols)</code>: верните таблицу — список из <code>rows</code> списков по <code>cols</code> нулей. Ряды должны быть разными списками: изменение одного не должно менять другие.</p>
-<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 179. Пустая таблица">def make_grid(rows, cols):
-    return [[0] * cols] * rows</textarea>
+<article class="task reveal" data-task="copy_grid" data-level="medium">
+<div class="task-head"><h3>179. Копия таблицы</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите <code>copy_grid(grid)</code>: верните копию таблицы — списка списков. Если потом изменить клетку в копии, исходная таблица должна остаться прежней.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 179. Копия таблицы">def copy_grid(grid):
+    # ваш код
+    pass</textarea>
 <div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
 <div data-output></div>
 <div class="hints" data-hints>
-<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
 <ol class="hint-list" aria-label="Подсказки" aria-live="polite">
-<li hidden tabindex="-1"><strong>Подсказка 1.</strong> <code>[[0] * cols] * rows</code> повторяет ссылку на один и тот же ряд.</li>
-<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Создавайте новый ряд на каждом шаге: <code>[[0] * cols for _ in range(rows)]</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> <code>grid[:]</code> и <code>grid.copy()</code> копируют только внешний список: строки внутри — те же самые списки.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Скопируйте каждую строку: <code>[row[:] for row in grid]</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Для любой глубины вложенности есть <code>copy.deepcopy(grid)</code> из модуля <code>copy</code>.</li>
 </ol>
 </div>
-<details class="solution"><summary>Показать решение</summary><pre><code>def make_grid(rows, cols):
-    return [[0] * cols for _ in range(rows)]</code></pre></details>
-<template data-kind="tests">grid = make_grid(2, 3)
-case('grid', [[0, 0, 0], [0, 0, 0]])
-grid[0][0] = 1
-case('grid', [[1, 0, 0], [0, 0, 0]])
-case('make_grid(0, 5)', [])</template>
+<details class="solution"><summary>Показать решение</summary><pre><code>def copy_grid(grid):
+    return [row[:] for row in grid]</code></pre></details>
+<template data-kind="tests">def changed(grid):
+    result = copy_grid(grid)
+    result[0][0] = 99
+    return grid
+case('copy_grid([[1, 2], [3, 4]])', [[1, 2], [3, 4]])
+T = [[5]]
+case('copy_grid(T) is T', False, "Нужен новый список, а не тот же самый")
+case('changed([[1, 2], [3, 4]])', [[1, 2], [3, 4]], "Строки копии — те же списки, что в исходной таблице: скопируйте каждую строку")
+case('copy_grid([])', [])</template>
 </article>
 <article class="task reveal" data-task="top_prices" data-level="medium">
 <div class="task-head"><h3>180. Самые дорогие</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
@@ -6747,7 +6761,7 @@ case('shortest(g, "A", "B")', 1)</template>
         <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
-      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-14">14.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-18">18.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
       <p class="note footer-note">Снимок: <a href="https://commons.wikimedia.org/wiki/File:Girls_in_Typing_Class(GN08967).jpg" rel="noopener">класс машинописи, около 1945, CC0</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
       <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
