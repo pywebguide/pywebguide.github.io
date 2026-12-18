@@ -251,6 +251,12 @@ main:focus {
   outline: none;
 }
 
+/* Заголовки, к которым ведут оглавление, поиск и ссылки #sec-N, не прячутся под «липкой» шапкой (68px).
+   :where — нулевая специфичность: свои отступы у .lesson, словаря и шагов проекта остаются */
+:where(main h2[id], main h3[id]) {
+  scroll-margin-top: 84px;
+}
+
 #progress {
   position: fixed;
   top: 0;
@@ -1206,6 +1212,12 @@ th {
 /* «Во весь экран» нужен только на узком экране */
 .expand-btn {
   display: none;
+}
+
+/* Развёрнутый редактор сворачивается той же кнопкой и на широком экране: телефон повернули боком
+   (ширина больше 760px) — без этого кнопка пропадала, и выйти из полноэкранного режима было нечем */
+.code-block.is-expanded .expand-btn {
+  display: inline-flex;
 }
 
 @media (max-width: 760px) {
@@ -2167,7 +2179,8 @@ textarea[aria-invalid="true"] {
   min-height: 32px;
 }
 
-.task details pre {
+.task details pre,
+details.panel > pre {
   margin: 8px 0 0;
   padding: 14px;
   background: var(--code-bg);
@@ -2576,6 +2589,26 @@ textarea[aria-invalid="true"] {
 
   to {
     opacity: 1;
+  }
+}
+
+/* Пальцем: кнопки у кода, «Ответ» и «Решение» не ниже 44px (рекомендация Apple и WCAG 2.5.5).
+   Мышью и на компьютере размеры прежние */
+@media (pointer: coarse) {
+  .copy-btn,
+  .run-btn,
+  .copy-btn-plain {
+    min-height: 44px;
+  }
+
+  .faq summary,
+  .self-check summary,
+  .task details summary {
+    min-height: 44px;
+  }
+
+  .task details summary {
+    padding-block: 8px;
   }
 }
 
@@ -4874,19 +4907,20 @@ html[lang="kk"] .cta-open .band-title {
 .mb-host {
   padding-left: 10px;
   color: var(--muted);
-  font-family: var(--font-mono, monospace);
+  font-family: var(--mono); /* taste-skill-ignore: моноширинный шрифт только для кода */
   font-size: 0.875rem;
   white-space: nowrap;
 }
 
+/* Не меньше 16px: на iPhone поле с более мелким шрифтом при касании увеличивает всю страницу */
 .mb-address input {
   flex: 1;
   min-width: 0;
   min-height: 40px;
   border: 0;
   padding-inline: 2px 8px;
-  font-family: var(--font-mono, monospace);
-  font-size: 0.875rem;
+  font-family: var(--mono); /* taste-skill-ignore: моноширинный шрифт только для кода */
+  font-size: 1rem;
 }
 
 .mb-back,
@@ -4924,7 +4958,7 @@ html[lang="kk"] .cta-open .band-title {
   border-top: 2px solid var(--text);
   background: var(--surface-2);
   color: var(--text);
-  font-family: var(--font-mono, monospace);
+  font-family: var(--mono); /* taste-skill-ignore: моноширинный шрифт только для кода */
   font-size: 0.8125rem;
   overflow-wrap: anywhere;
 }
