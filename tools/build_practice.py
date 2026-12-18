@@ -2786,7 +2786,7 @@ TASKS = {
         "hints": {"ru": [
             "Позицию без учёта регистра даёт <code>text.lower().find(query.lower())</code>; <code>-1</code> — не найдено.",
             "Границы куска: <code>start = max(0, pos - radius)</code> и <code>end = min(len(text), pos + len(query) + radius)</code>.",
-            "Многоточие в начале нужно, если <code>start > 0</code>, в конце — если <code>end &lt; len(text)</code>.",
+            "Многоточие в начале нужно, если <code>start &gt; 0</code>, в конце — если <code>end &lt; len(text)</code>.",
         ]},
         "solution": "def excerpt(text, query, radius):\n    pos = text.lower().find(query.lower())\n    if pos == -1:\n        result = text[:radius * 2].strip()\n        return result + \"…\" if len(text) > radius * 2 else result\n    start = max(0, pos - radius)\n    end = min(len(text), pos + len(query) + radius)\n    result = text[start:end].strip()\n    if start > 0:\n        result = \"…\" + result\n    if end < len(text):\n        result += \"…\"\n    return result",
         "tests": "T = \"Flask — это небольшой веб-фреймворк. С ним сайт на Python пишется за вечер.\"\n"

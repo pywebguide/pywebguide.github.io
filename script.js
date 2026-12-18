@@ -291,13 +291,17 @@
       selectTab(tab, false);
     });
 
-    // Стрелки переключают вкладки, как принято для role="tablist"
+    // Стрелки переключают вкладки, Home и End — на первую и последнюю, как принято для role="tablist"
     tab.addEventListener("keydown", function (event) {
-      if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+      let next;
+      if (event.key === "ArrowRight") next = (index + 1) % tabs.length;
+      else if (event.key === "ArrowLeft") next = (index - 1 + tabs.length) % tabs.length;
+      else if (event.key === "Home") next = 0;
+      else if (event.key === "End") next = tabs.length - 1;
+      else return;
 
       event.preventDefault();
-      const step = event.key === "ArrowRight" ? 1 : -1;
-      selectTab(tabs[(index + step + tabs.length) % tabs.length], true);
+      selectTab(tabs[next], true);
     });
   });
 
@@ -922,9 +926,22 @@
     const groups = checkForm.querySelectorAll("fieldset[data-answer]");
     const score = checkForm.querySelector(".check-score");
 
+    // Верный и неверный ответ видны не только по цвету фона: рядом с вариантом пишется словами (WCAG 1.4.1)
+    function mark(option, right) {
+      option.classList.add(right ? "is-right" : "is-wrong");
+      const note = document.createElement("span");
+      note.className = "check-mark";
+      note.textContent = " — " + (right ? t("верный ответ") : t("твой ответ, неверно"));
+      // Внутрь подписи варианта: пометка идёт в той же строке и переносится вместе с текстом
+      (option.querySelector("span") || option).appendChild(note);
+    }
+
     function clear() {
       checkForm.querySelectorAll(".quiz-option").forEach(function (option) {
         option.classList.remove("is-right", "is-wrong");
+      });
+      checkForm.querySelectorAll(".check-mark").forEach(function (note) {
+        note.remove();
       });
       checkForm.querySelectorAll(".check-explain").forEach(function (explain) {
         explain.hidden = true;
@@ -947,12 +964,12 @@
         if (!chosen) return;
 
         answered++;
-        correct.closest(".quiz-option").classList.add("is-right");
+        mark(correct.closest(".quiz-option"), true);
 
         if (chosen === correct) {
           right++;
         } else {
-          chosen.closest(".quiz-option").classList.add("is-wrong");
+          mark(chosen.closest(".quiz-option"), false);
         }
 
         group.querySelector(".check-explain").hidden = false;

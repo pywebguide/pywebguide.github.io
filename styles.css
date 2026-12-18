@@ -532,6 +532,12 @@ main:focus {
   border-left: 2px solid var(--line, currentColor);
 }
 
+.nav-lang-links {
+  display: flex;
+  flex: 1;
+  gap: 2px;
+}
+
 .nav-lang a {
   display: inline-flex;
   align-items: center;
@@ -1537,6 +1543,10 @@ th {
 
 .knowledge-check .quiz-option.is-wrong {
   background: color-mix(in srgb, var(--danger) 18%, var(--surface));
+}
+
+.check-mark {
+  font-weight: 700;
 }
 
 .check-explain {
@@ -2725,7 +2735,8 @@ details.panel > pre {
     font-size: var(--fs-body);
   }
 
-  .nav-lang {
+  .nav-lang,
+  .nav-lang-links {
     flex-wrap: wrap;
   }
 
@@ -2811,6 +2822,10 @@ details.panel > pre {
 [data-band="cyan"] { --band: #a4f6f8; }
 [data-band="orange"] { --band: #f9a21f; }
 [data-band="white"] { --band: #eeeeee; }
+
+/* На оранжевом поле синий #306998 бледнеет: рамка фокуса и подчёркивания ссылок — 2,8 : 1 при нужных 3 : 1
+   (WCAG 1.4.11). Там тот же синий темнее — 4,5 : 1 на оранжевом и 9,3 : 1 на белом */
+:root:not([data-theme="dark"]) [data-band="orange"] { --mark: #1d4a6e; }
 
 /* Цвет раздела окрашивает и его поверхности: у каждой страницы курса свой */
 body {

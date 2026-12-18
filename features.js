@@ -1346,9 +1346,13 @@
           writeJson("pyweb_os", tab.dataset.os);
         });
         tab.addEventListener("keydown", function (event) {
-          if (event.key !== "ArrowRight" && event.key !== "ArrowLeft") return;
+          let next;
+          if (event.key === "ArrowRight") next = tabs[(index + 1) % tabs.length];
+          else if (event.key === "ArrowLeft") next = tabs[(index - 1 + tabs.length) % tabs.length];
+          else if (event.key === "Home") next = tabs[0];
+          else if (event.key === "End") next = tabs[tabs.length - 1];
+          else return;
           event.preventDefault();
-          const next = tabs[(index + (event.key === "ArrowRight" ? 1 : -1) + tabs.length) % tabs.length];
           applyOs(next.dataset.os, group);
           writeJson("pyweb_os", next.dataset.os);
         });
