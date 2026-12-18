@@ -30,11 +30,11 @@
    },
    "slug": {
     "title": "Тақырыптан мекенжай жасау",
-    "text": "Сайттар мақала тақырыбын мекенжайдың бір бөлігіне айналдырады: <code>Менің алғашқы сайтым</code> → <code>menin-algashky-saytym</code>. Латын әріптеріне арналған <code>slugify(title)</code> функциясын жазыңыз: әріптер мен цифрларды кіші әріппен қалдырыңыз, қалғанының бәрін сызықшамен ауыстырыңыз. Қатар тұрған бірнеше сызықшаны біреуге біріктіріп, шеттердегі сызықшаларды алып тастаңыз.",
+    "text": "Сайттар мақала тақырыбын мекенжайдың бір бөлігіне айналдырады: <code>My First Site</code> → <code>my-first-site</code>. Латын әріптеріне арналған <code>slugify(title)</code> функциясын жазыңыз: әріптер мен цифрларды кіші әріппен қалдырыңыз, қалғанының бәрін сызықшамен ауыстырыңыз. Қатар тұрған бірнеше сызықшаны біреуге біріктіріп, шеттердегі сызықшаларды алып тастаңыз.",
     "hints": [
      "<code>title.lower()</code> таңбаларын аралаңыз: әріп немесе цифр (<code>ch.isalnum()</code>) қалады, қалғаны <code>\"-\"</code> болады.",
      "Бөліктерді артық сызықшасыз біріктіруге <code>split(\"-\")</code> кейінгі бос емес бөліктер бойынша <code>\"-\".join(...)</code> көмектеседі.",
-     "Егер <code>re</code> модулімен жазсаңыз: <code>re.sub(r\"[^a-z0-9]+\", \"-\", text).strip(\"-\")</code>."
+     "Егер <code>re</code> модулімен жазсаңыз: <code>re.sub(r\"[^a-z0-9]+\", \"-\", title.lower()).strip(\"-\")</code>."
     ]
    },
    "query": {
@@ -129,7 +129,7 @@
    },
    "post": {
     "title": "Жазба жасау",
-    "text": "<code>POST /items</code> жасаңыз. Ол <code>title</code> өрісі бар JSON-ды оқиды. Өріс жоқ немесе бос болса, 400 кодымен <code>{\"error\": \"title\"}</code> қайтарыңыз. Әйтпесе тақырыпты <code>items</code> тізіміне қосып, 201 кодымен <code>{\"title\": ...}</code> қайтарыңыз.",
+    "text": "<code>POST /items</code> жасаңыз. Ол <code>title</code> өрісі бар JSON-ды оқиды. Өріс жоқ, бос немесе сұрау денесі мүлдем JSON болмаса, 400 кодымен <code>{\"error\": \"title\"}</code> қайтарыңыз. Әйтпесе тақырыпты <code>items</code> тізіміне қосып, 201 кодымен <code>{\"title\": ...}</code> қайтарыңыз.",
     "hints": [
      "Деректерді жіберуге арналған маршрут <code>@app.post(\"/items\")</code> арқылы жарияланады.",
      "<code>request.get_json(silent=True) or {}</code> JSON емес нәрсе келсе де құламайды, бос сөздік береді.",
@@ -1297,7 +1297,7 @@
     "hints": [
      "Регистрді ескермейтін орынды <code>text.lower().find(query.lower())</code> береді; <code>-1</code> — табылмады.",
      "Бөліктің шекаралары: <code>start = max(0, pos - radius)</code> және <code>end = min(len(text), pos + len(query) + radius)</code>.",
-     "Басындағы көп нүкте <code>start > 0</code> болғанда, соңындағысы <code>end < len(text)</code> болғанда керек."
+     "Басындағы көп нүкте <code>start > 0</code> болғанда, соңындағысы <code>end &lt; len(text)</code> болғанда керек."
     ]
    },
    "highlight": {
@@ -1383,12 +1383,13 @@
      "Цикл жүріп жатқан тізімді өзгертпеңіз. Жаңасын құрастырыңыз: <code>[item for item in items if item != \"\"]</code>."
     ]
    },
-   "fix_default": {
-    "title": "Бұрынғы шақыруларды есте сақтайтын тізім",
-    "text": "<code>add_tag(tag, tags)</code> функциясы тегті тізімге қосады. Тізім берілмесе, ол жаңа тізім бастауы керек. Бірақ екінші <code>add_tag(\"flask\")</code> шақыруы <code>['python', 'flask']</code> қайтарады, дегенмен <code>python</code> басқа жолы қосылған. Түзетіңіз.",
+   "fix_or": {
+    "title": "Кез келген жауап — «иә»",
+    "text": "<code>is_yes(answer)</code> функциясы жауап <code>y</code> немесе <code>yes</code> болғанда ғана <code>True</code>, әйтпесе <code>False</code> қайтаруы керек. Бірақ ол тіпті <code>no</code> жауабын да келісім деп санайды. Түзетіңіз.",
     "hints": [
-     "<code>[]</code> әдепкі мәні Python <code>def</code> жолын оқығанда бір рет жасалады да, кейін барлық шақыруға ортақ болады.",
-     "<code>tags=None</code> деп жазыңыз, ал функцияның басында: <code>if tags is None: tags = []</code>."
+     "Python шартты былай оқиды: <code>(answer == \"y\") or \"yes\"</code>. Бос емес <code>\"yes\"</code> жолы әрқашан ақиқат, сондықтан функция соны қайтарады.",
+     "Салыстыруды әр нұсқа үшін жазу керек: <code>answer == \"y\" or answer == \"yes\"</code>.",
+     "Қысқарақ — жауаптың кортежде бар-жоғын тексеру: <code>answer in (\"y\", \"yes\")</code>."
     ]
    },
    "fix_grid": {
@@ -1506,12 +1507,13 @@
      "Кілттердің көшірмесін аралаңыз: <code>for name in list(stock):</code> және <code>del stock[name]</code> арқылы жойыңыз."
     ]
    },
-   "make_grid": {
-    "title": "Бос кесте",
-    "text": "<code>make_grid(rows, cols)</code> функциясын жазыңыз: кесте қайтарыңыз — әрқайсысында <code>cols</code> нөл бар <code>rows</code> тізімнен тұратын тізім. Қатарлар әртүрлі тізім болуы керек: біреуін өзгерту басқаларын өзгертпеуі тиіс.",
+   "copy_grid": {
+    "title": "Кестенің көшірмесі",
+    "text": "<code>copy_grid(grid)</code> функциясын жазыңыз: кестенің — тізімдер тізімінің көшірмесін қайтарыңыз. Кейін көшірмедегі ұяшық өзгертілсе, бастапқы кесте сол күйінде қалуы керек.",
     "hints": [
-     "<code>[[0] * cols] * rows</code> бір қатарға сілтемені қайталайды.",
-     "Әр қадамда жаңа қатар жасаңыз: <code>[[0] * cols for _ in range(rows)]</code>."
+     "<code>grid[:]</code> және <code>grid.copy()</code> тек сыртқы тізімді көшіреді: ішіндегі жолдар — сол баяғы тізімдер.",
+     "Әр жолды көшіріңіз: <code>[row[:] for row in grid]</code>.",
+     "Кез келген тереңдіктегі кірістірілген тізімдер үшін <code>copy</code> модулінде <code>copy.deepcopy(grid)</code> бар."
     ]
    },
    "top_prices": {
@@ -3283,14 +3285,6 @@
     "\"Бастапқы тізімді өзгертуге болмайды\""
    ],
    [
-    "\"Каждый вызов без списка начинает новый список: tags=None\"",
-    "\"Тізімсіз әр шақыру жаңа тізім бастайды: tags=None\""
-   ],
-   [
-    "\"Переданный список дополняется\"",
-    "\"Берілген тізім толықтырылады\""
-   ],
-   [
     "\"Строки должны быть разными списками, а не одним и тем же\"",
     "\"Жолдар бір ғана тізім емес, әртүрлі тізімдер болуы керек\""
    ],
@@ -3421,6 +3415,22 @@
    [
     "Переносы строк \\\\r и \\\\n в адресе тоже запрещены",
     "Мекенжайдағы \\\\r және \\\\n жол ауыстырулары да тыйым салынған"
+   ],
+   [
+    "\"Нужно вернуть True, а не строку\"",
+    "\"Жол емес, True қайтару керек\""
+   ],
+   [
+    "\"Правая часть or всегда истинна: сравните answer с каждым вариантом\"",
+    "\"or-дың оң жағы әрқашан ақиқат: answer-ды әр нұсқамен салыстырыңыз\""
+   ],
+   [
+    "\"Нужен новый список, а не тот же самый\"",
+    "\"Сол тізім емес, жаңа тізім керек\""
+   ],
+   [
+    "\"Строки копии — те же списки, что в исходной таблице: скопируйте каждую строку\"",
+    "\"Көшірменің жолдары — бастапқы кестедегі сол тізімдер: әр жолды көшіріңіз\""
    ]
   ]
  },
@@ -3459,7 +3469,7 @@
     "hints": [
      "Go through the characters of <code>title.lower()</code>: a letter or digit (<code>ch.isalnum()</code>) stays, anything else becomes <code>\"-\"</code>.",
      "<code>\"-\".join(...)</code> over the non-empty pieces after <code>split(\"-\")</code> joins them without extra hyphens.",
-     "With the <code>re</code> module: <code>re.sub(r\"[^a-z0-9]+\", \"-\", text).strip(\"-\")</code>."
+     "With the <code>re</code> module: <code>re.sub(r\"[^a-z0-9]+\", \"-\", title.lower()).strip(\"-\")</code>."
     ]
    },
    "query": {
@@ -3554,7 +3564,7 @@
    },
    "post": {
     "title": "Creating a record",
-    "text": "Make <code>POST /items</code>. It reads JSON with a <code>title</code> field. If the field is missing or empty, return <code>{\"error\": \"title\"}</code> with code 400. Otherwise add the title to the <code>items</code> list and return <code>{\"title\": ...}</code> with code 201.",
+    "text": "Make <code>POST /items</code>. It reads JSON with a <code>title</code> field. If the field is missing or empty, or the request body is not JSON at all, return <code>{\"error\": \"title\"}</code> with code 400. Otherwise add the title to the <code>items</code> list and return <code>{\"title\": ...}</code> with code 201.",
     "hints": [
      "A route for sending data is declared with <code>@app.post(\"/items\")</code>.",
      "<code>request.get_json(silent=True) or {}</code> does not crash on something that is not JSON, it gives an empty dictionary.",
@@ -4722,7 +4732,7 @@
     "hints": [
      "The position ignoring case is given by <code>text.lower().find(query.lower())</code>; <code>-1</code> means not found.",
      "The piece boundaries: <code>start = max(0, pos - radius)</code> and <code>end = min(len(text), pos + len(query) + radius)</code>.",
-     "An ellipsis at the start is needed if <code>start > 0</code>, at the end if <code>end < len(text)</code>."
+     "An ellipsis at the start is needed if <code>start > 0</code>, at the end if <code>end &lt; len(text)</code>."
     ]
    },
    "highlight": {
@@ -4808,12 +4818,13 @@
      "Do not change the list you are looping over. Build a new one: <code>[item for item in items if item != \"\"]</code>."
     ]
    },
-   "fix_default": {
-    "title": "A list that remembers earlier calls",
-    "text": "The function <code>add_tag(tag, tags)</code> adds a tag to a list. If no list is passed, it should start a new one. But the second call <code>add_tag(\"flask\")</code> returns <code>['python', 'flask']</code>, even though <code>python</code> was added another time. Fix it.",
+   "fix_or": {
+    "title": "Every answer is a yes",
+    "text": "The function <code>is_yes(answer)</code> must return <code>True</code> only if the answer is <code>y</code> or <code>yes</code>, and <code>False</code> otherwise. But it treats even <code>no</code> as agreement. Fix it.",
     "hints": [
-     "The default value <code>[]</code> is created once, when Python reads the <code>def</code>, and is then shared by all calls.",
-     "Write <code>tags=None</code>, and at the start of the function: <code>if tags is None: tags = []</code>."
+     "Python reads the condition as <code>(answer == \"y\") or \"yes\"</code>. The non-empty string <code>\"yes\"</code> is always true, and the function returns it.",
+     "Write the comparison for each option: <code>answer == \"y\" or answer == \"yes\"</code>.",
+     "Shorter: check whether the answer is in a tuple: <code>answer in (\"y\", \"yes\")</code>."
     ]
    },
    "fix_grid": {
@@ -4931,12 +4942,13 @@
      "Loop over a copy of the keys: <code>for name in list(stock):</code> and delete with <code>del stock[name]</code>."
     ]
    },
-   "make_grid": {
-    "title": "Empty table",
-    "text": "Write <code>make_grid(rows, cols)</code>: return a table — a list of <code>rows</code> lists of <code>cols</code> zeros each. The rows must be different lists: changing one must not change the others.",
+   "copy_grid": {
+    "title": "A copy of a table",
+    "text": "Write <code>copy_grid(grid)</code>: return a copy of a table, a list of lists. If a cell in the copy is changed later, the original table must stay the same.",
     "hints": [
-     "<code>[[0] * cols] * rows</code> repeats a reference to the same row.",
-     "Create a new row on every step: <code>[[0] * cols for _ in range(rows)]</code>."
+     "<code>grid[:]</code> and <code>grid.copy()</code> copy only the outer list: the rows inside are the very same lists.",
+     "Copy every row: <code>[row[:] for row in grid]</code>.",
+     "For lists nested to any depth there is <code>copy.deepcopy(grid)</code> from the <code>copy</code> module."
     ]
    },
    "top_prices": {
@@ -6740,14 +6752,6 @@
     "\"The original list must not change\""
    ],
    [
-    "\"Каждый вызов без списка начинает новый список: tags=None\"",
-    "\"Every call without a list starts a new list: tags=None\""
-   ],
-   [
-    "\"Переданный список дополняется\"",
-    "\"A passed list is extended\""
-   ],
-   [
     "\"Строки должны быть разными списками, а не одним и тем же\"",
     "\"The rows must be different lists, not one and the same\""
    ],
@@ -6878,6 +6882,22 @@
    [
     "Переносы строк \\\\r и \\\\n в адресе тоже запрещены",
     "Line breaks \\\\r and \\\\n are not allowed in the address either"
+   ],
+   [
+    "\"Нужно вернуть True, а не строку\"",
+    "\"Return True, not a string\""
+   ],
+   [
+    "\"Правая часть or всегда истинна: сравните answer с каждым вариантом\"",
+    "\"The right side of or is always true: compare answer with each option\""
+   ],
+   [
+    "\"Нужен новый список, а не тот же самый\"",
+    "\"You need a new list, not the same one\""
+   ],
+   [
+    "\"Строки копии — те же списки, что в исходной таблице: скопируйте каждую строку\"",
+    "\"The rows of the copy are the same lists as in the original table: copy every row\""
    ]
   ]
  }
