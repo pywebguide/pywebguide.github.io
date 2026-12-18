@@ -259,7 +259,8 @@ def nav_html(lang, slug):
         out.append("            </ul></div>")
     out.append("          </div>")
     out.append("        </details></li>")
-    out.append(f'          <li class="nav-lang" aria-label="{UI["lang"][n]}">')
+    # Подпись группы — на div с role="group": у <li> скринридеры aria-label не читают
+    out.append(f'          <li class="nav-lang"><div class="nav-lang-links" role="group" aria-label="{UI["lang"][n]}">')
     for other in LANGS:
         if other == lang:
             out.append(f'            <a href="{slug}" hreflang="{other}" lang="{other}" aria-current="true">{LANG_LABEL[other]}</a>')
@@ -268,7 +269,7 @@ def nav_html(lang, slug):
         else:
             # Перевода нет: без JavaScript ссылка ведёт на главную языка, со скриптом — подсказка на месте
             out.append(f'            <a href="{href(lang, other, "index.html")}" hreflang="{other}" lang="{other}" data-untranslated="{other}">{LANG_LABEL[other]}</a>')
-    out.append("          </li>")
+    out.append("          </div></li>")
     out.append("        </ul>")
     out.append("      </nav>")
     return "\n".join(out)
