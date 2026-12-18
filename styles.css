@@ -192,15 +192,21 @@ summary {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* break-word: слово, которое не помещается в строку целиком, переносится, а не обрезается краем экрана.
+   На 320px заглавными шрифтом заголовков не влезали «ИНФОРМАТИКАДАН» (kk/ent), «АСИНХРОНДЫЛЫҚ:» (kk/async),
+   «КОНФИДЕНЦИАЛЬНОСТИ» (privacy) и ещё несколько длинных слов. Слова, которые помещаются, не разрываются */
 h1,
 h2,
 h3 {
   text-wrap: balance;
+  overflow-wrap: break-word;
 }
 
+/* Длинный адрес или имя файла в тексте переносится, а не уходит за край узкого экрана */
 main p,
 main li {
   max-width: 58ch;
+  overflow-wrap: break-word;
 }
 
 .project-step,
@@ -1117,6 +1123,12 @@ th {
   font-size: var(--fs-small);
 }
 
+/* Подпись вроде «tasks/templates/tasks/task_form.html» на 320px шире окна: переносим, а не обрезаем */
+.code-head > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .code-block pre {
   margin: 0;
   padding: 16px;
@@ -1413,6 +1425,8 @@ th {
   justify-content: space-between;
   gap: 12px;
   min-height: 32px;
+  /* Вопрос с длинным словом («requests.exceptions.JSONDecodeError:») переносится внутри строки */
+  overflow-wrap: anywhere;
 }
 
 .faq summary::-webkit-details-marker,
