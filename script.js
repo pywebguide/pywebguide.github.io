@@ -322,15 +322,17 @@
     if (!button) return;
 
     const block = button.closest(".code-block, .window");
+    // Пример открыт в редакторе («Изменить»): копируется код из поля вместе с правками, а не исходный
+    const area = block ? block.querySelector("textarea.code-edit") : null;
     // В окне с вкладками копируется код открытой вкладки
     const code = block ? block.querySelector(".is-active code") || block.querySelector("code") : null;
 
-    if (!code) return;
+    if (!area && !code) return;
 
     const oldText = button.textContent;
 
     try {
-      await copyText(code.innerText);
+      await copyText(area ? area.value : code.innerText);
       button.textContent = t("Скопировано");
       button.classList.add("copied");
       announceCopy(t("Скопировано"));
