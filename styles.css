@@ -192,15 +192,21 @@ summary {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* break-word: слово, которое не помещается в строку целиком, переносится, а не обрезается краем экрана.
+   На 320px заглавными шрифтом заголовков не влезали «ИНФОРМАТИКАДАН» (kk/ent), «АСИНХРОНДЫЛЫҚ:» (kk/async),
+   «КОНФИДЕНЦИАЛЬНОСТИ» (privacy) и ещё несколько длинных слов. Слова, которые помещаются, не разрываются */
 h1,
 h2,
 h3 {
   text-wrap: balance;
+  overflow-wrap: break-word;
 }
 
+/* Длинный адрес или имя файла в тексте переносится, а не уходит за край узкого экрана */
 main p,
 main li {
   max-width: 58ch;
+  overflow-wrap: break-word;
 }
 
 .project-step,
@@ -249,6 +255,12 @@ code {
 
 main:focus {
   outline: none;
+}
+
+/* Заголовки, к которым ведут оглавление, поиск и ссылки #sec-N, не прячутся под «липкой» шапкой (68px).
+   :where — нулевая специфичность: свои отступы у .lesson, словаря и шагов проекта остаются */
+:where(main h2[id], main h3[id]) {
+  scroll-margin-top: 84px;
 }
 
 #progress {
@@ -1111,6 +1123,12 @@ th {
   font-size: var(--fs-small);
 }
 
+/* Подпись вроде «tasks/templates/tasks/task_form.html» на 320px шире окна: переносим, а не обрезаем */
+.code-head > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 .code-block pre {
   margin: 0;
   padding: 16px;
@@ -1206,6 +1224,12 @@ th {
 /* «Во весь экран» нужен только на узком экране */
 .expand-btn {
   display: none;
+}
+
+/* Развёрнутый редактор сворачивается той же кнопкой и на широком экране: телефон повернули боком
+   (ширина больше 760px) — без этого кнопка пропадала, и выйти из полноэкранного режима было нечем */
+.code-block.is-expanded .expand-btn {
+  display: inline-flex;
 }
 
 @media (max-width: 760px) {
@@ -1401,6 +1425,8 @@ th {
   justify-content: space-between;
   gap: 12px;
   min-height: 32px;
+  /* Вопрос с длинным словом («requests.exceptions.JSONDecodeError:») переносится внутри строки */
+  overflow-wrap: anywhere;
 }
 
 .faq summary::-webkit-details-marker,
@@ -2167,7 +2193,8 @@ textarea[aria-invalid="true"] {
   min-height: 32px;
 }
 
-.task details pre {
+.task details pre,
+details.panel > pre {
   margin: 8px 0 0;
   padding: 14px;
   background: var(--code-bg);
@@ -2579,6 +2606,26 @@ textarea[aria-invalid="true"] {
   }
 }
 
+/* Пальцем: кнопки у кода, «Ответ» и «Решение» не ниже 44px (рекомендация Apple и WCAG 2.5.5).
+   Мышью и на компьютере размеры прежние */
+@media (pointer: coarse) {
+  .copy-btn,
+  .run-btn,
+  .copy-btn-plain {
+    min-height: 44px;
+  }
+
+  .faq summary,
+  .self-check summary,
+  .task details summary {
+    min-height: 44px;
+  }
+
+  .task details summary {
+    padding-block: 8px;
+  }
+}
+
 /* ---------- Адаптивность ---------- */
 @media (max-width: 1180px) {
   .burger {
@@ -2627,6 +2674,11 @@ textarea[aria-invalid="true"] {
   /* Пока меню открыто, страница под ним стоит на месте (класс ставит script.js) */
   html.nav-open {
     overflow: hidden;
+  }
+
+  /* «Наверх» (z-index 60) лежит выше шапки с меню (50) и закрывал нижние пункты открытого меню */
+  html.nav-open .to-top {
+    visibility: hidden;
   }
 
   .nav-menu {
@@ -4874,19 +4926,20 @@ html[lang="kk"] .cta-open .band-title {
 .mb-host {
   padding-left: 10px;
   color: var(--muted);
-  font-family: var(--font-mono, monospace);
+  font-family: var(--mono); /* taste-skill-ignore: моноширинный шрифт только для кода */
   font-size: 0.875rem;
   white-space: nowrap;
 }
 
+/* Не меньше 16px: на iPhone поле с более мелким шрифтом при касании увеличивает всю страницу */
 .mb-address input {
   flex: 1;
   min-width: 0;
   min-height: 40px;
   border: 0;
   padding-inline: 2px 8px;
-  font-family: var(--font-mono, monospace);
-  font-size: 0.875rem;
+  font-family: var(--mono); /* taste-skill-ignore: моноширинный шрифт только для кода */
+  font-size: 1rem;
 }
 
 .mb-back,
@@ -4924,7 +4977,7 @@ html[lang="kk"] .cta-open .band-title {
   border-top: 2px solid var(--text);
   background: var(--surface-2);
   color: var(--text);
-  font-family: var(--font-mono, monospace);
+  font-family: var(--mono); /* taste-skill-ignore: моноширинный шрифт только для кода */
   font-size: 0.8125rem;
   overflow-wrap: anywhere;
 }

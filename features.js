@@ -771,6 +771,9 @@
       event.preventDefault();
       const start = area.selectionStart;
       area.setRangeText("    ", start, area.selectionEnd, "end");
+      // setRangeText не вызывает input: без этого отступ не попадал в черновик задачи и песочницы,
+      // а поле не подстраивало высоту
+      area.dispatchEvent(new Event("input", { bubbles: true }));
     });
   }
 
@@ -848,7 +851,11 @@
     box.classList.add("is-ok");
     box.querySelector(".run-status").textContent = t("Так страница выглядит в браузере:");
     box.querySelector(".run-text").hidden = true;
-    frame.srcdoc = '<base target="_blank">' + code;
+    // <base> встаёт после <!doctype>: перед ним браузер включил бы режим совместимости (quirks),
+    // и страница выглядела бы не так, как у ученика в настоящем файле
+    const doctype = code.match(/^\s*<!doctype[^>]*>/i);
+    frame.srcdoc = doctype ? doctype[0] + '<base target="_blank">' + code.slice(doctype[0].length)
+                           : '<base target="_blank">' + code;
     track("run-html");
   }
 
