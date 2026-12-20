@@ -51,7 +51,9 @@ def html_helpers(code):
             for item in stack:
                 item["text"] += data
 
-    Page(convert_charrefs=True).feed(code)
+    parser = Page(convert_charrefs=True)
+    parser.feed(code)
+    parser.close()  # иначе хвост без закрывающего тега или сущности остаётся в буфере и не попадает в разбор
 
     def found(name):
         return [e for e in elements if e["tag"] == name]
@@ -65,7 +67,9 @@ def html_helpers(code):
         return items[i]["attrs"].get(key) if len(items) > i else None
 
     def style():
-        return " ".join(" ".join(e["text"] for e in found("style")).split()).lower()
+        # Закомментированные правила /* ... */ не считаются: ни как ответ, ни как помеха настоящему правилу
+        css = re.sub(r"/\*[\s\S]*?\*/", " ", " ".join(e["text"] for e in found("style")))
+        return " ".join(css.split()).lower()
 
     return {"page": code, "count": lambda name: len(found(name)), "text": text, "attr": attr, "style": style}
 
@@ -115,7 +119,8 @@ def check(code, tests, lang="ru"):
     def case(expr, expected, hint=""):
         try:
             got = eval(expr, ns)
-            ok = got == expected
+            # В Python True == 1 и False == 0: функция, вернувшая 1 вместо True (или наоборот), не должна проходить
+            ok = got == expected and (type(got) is bool) == (type(expected) is bool)
             shown = repr(got)
         except Exception as error:  # ошибка в коде ученика тоже ответ, её надо показать
             ok = False

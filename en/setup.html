@@ -33,7 +33,7 @@
   <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
   <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="manifest" href="manifest.webmanifest">
 
   <link rel="preload" href="../assets/fonts/site/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -66,7 +66,7 @@
      "learningResourceType": "Lesson",
      "timeRequired": "PT45M",
      "isAccessibleForFree": true,
-     "dateModified": "2026-12-03",
+     "dateModified": "2026-12-20",
      "image": "https://pywebguide.github.io/assets/og/en/setup.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -218,14 +218,14 @@
       <h2>Lesson 1. Installing Python and a code editor</h2>
       <p><strong>Why.</strong> In the lessons, code ran right in the browser. But your own Flask or Django site runs on your own computer. For that you need two programs: Python itself and an editor that makes writing code comfortable.</p>
       <p><strong>Python.</strong> Download the installer from the official site <a href="https://www.python.org/downloads/" rel="noopener">python.org</a>, version 3.12 or newer. Download it only from there: other sites may slip you a virus disguised as Python.</p>
-      <p><strong>The most important thing on Windows.</strong> On the first screen of the installer, tick <strong>“Add python.exe to PATH”</strong>, then click “Install Now”. Without this tick the <code>python</code> command in the terminal will not work.</p>
-      <p><strong>On macOS</strong> install Python with the installer from the same site. <strong>On Linux</strong> it is usually already there: check with the command below.</p>
-      <p><strong>Check the installation.</strong> Open a terminal (how to do it is in the next lesson) and run the command from your system's tab. You should see a version, for example <code>Python 3.13.1</code>.</p>
+      <p><strong>On Windows</strong> python.org now offers the <strong>Python install manager</strong>. Download and run it, and answer yes to the installer's questions: it installs Python and the <code>python</code> and <code>py</code> commands. If it asks whether to add a folder to PATH, answer yes. Downloaded the classic installer (the “Windows installer” file)? Then tick <strong>“Add python.exe to PATH”</strong> on the first screen and click “Install Now”: without it the <code>python</code> command will not work in the terminal.</p>
+      <p><strong>On macOS</strong> install Python with the installer from the same site. <strong>On Linux</strong> it is usually already there: check with the command below. On Ubuntu and Debian also install the virtual environment module right away, you will need it in the first project: <code>sudo apt install python3-venv</code>.</p>
+      <p><strong>Check the installation.</strong> Open a terminal: on Windows press Start and type “PowerShell”, on macOS open the Terminal app (more about the terminal in the next lesson). Run the command from your system's tab. You should see a version, for example <code>Python 3.13.1</code>.</p>
       <p><strong>Code editor.</strong> A handy free editor is <a href="https://code.visualstudio.com/" rel="noopener">Visual Studio Code</a>. After installing it, open the extensions section (the icon of four squares on the left) and install the <strong>Python</strong> extension by Microsoft. It highlights code and points out errors.</p>
       <p><strong>Your first program on the computer.</strong> Create an empty folder, for example <code>pyweb</code>, and open it in VS Code: “File → Open Folder”. Create a file <code>hello.py</code>, write <code>print("Hello from my computer!")</code> and click the triangle ▶ in the top right. The result will appear at the bottom, in the terminal.</p>
       <details>
         <summary>Common error: “Python was not found”</summary>
-        <p>On Windows the <code>python</code> command opens the Microsoft Store or prints: <code class="error-text">Python was not found; run without arguments to install from the Microsoft Store…</code> This means the PATH box was not ticked during installation. Run the installer again, choose “Modify” and tick “Add Python to environment variables”. Or use the <code>py</code> command instead of <code>python</code>: it is installed together with Python.</p>
+        <p>On Windows the <code>python</code> command opens the Microsoft Store or prints: <code class="error-text">Python was not found; run without arguments to install from the Microsoft Store…</code> First close the terminal and open a new one: the commands only appear in it after installation. Still not working and you used the classic installer? Then the PATH box was not ticked: run the installer again, choose “Modify” and tick “Add Python to environment variables”. Or use the <code>py</code> command instead of <code>python</code>: it is installed together with Python.</p>
       </details>
       <details>
         <summary>Common error: “command not found: python” on macOS</summary>
@@ -252,6 +252,7 @@
         <button class="copy-btn" type="button">Copy</button>
       </div>
       <pre><code>python --version
+# if python did not work, try:
 py --version</code></pre>
     </div>
   </div>
@@ -321,10 +322,10 @@ print("Python works.")</code></pre>
         <span>Terminal: first steps</span>
         <button class="copy-btn" type="button">Copy</button>
       </div>
-      <pre><code>mkdir my-site
+      <pre><code>python hello.py
+mkdir my-site
 cd my-site
 ls
-python hello.py
 cd ..</code></pre>
     </div>
   </div>
@@ -335,15 +336,15 @@ cd ..</code></pre>
         <span>Terminal: first steps</span>
         <button class="copy-btn" type="button">Copy</button>
       </div>
-      <pre><code>mkdir my-site
+      <pre><code>python3 hello.py
+mkdir my-site
 cd my-site
 ls
-python3 hello.py
 cd ..</code></pre>
     </div>
   </div>
 </div>
-<p class="note">Put the <code>hello.py</code> file from the previous lesson into the <code>my-site</code> folder, otherwise the run command won't find it. That is exactly the “common error” from this lesson.</p>
+<p class="note">Run the first command in the <code>pyweb</code> folder from the previous lesson, where <code>hello.py</code> is: in VS Code the terminal opens there straight away. The new <code>my-site</code> folder has no such file, and running it from there would give the “common error” from this lesson.</p>
       <label class="step-check"><input type="checkbox" data-step="s2"> Lesson done</label>
     </div>
   </li>
@@ -376,8 +377,8 @@ cd ..</code></pre>
         <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, a learning project about Python in web development</p>
-      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-03">03.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
-      <p class="note footer-note">Image: <a href="https://www.rawpixel.com/image/13959871/image-paper-cartoon-art" rel="noopener">engraving with snakes, rawpixel, CC0</a>.</p>
+      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-20">20.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
+      <p class="note footer-note">Photo: <a href="https://commons.wikimedia.org/wiki/File:IBM_Electronic_Data_Processing_Machine_-_GPN-2000-001881.jpg" rel="noopener">IBM 704 at the NACA laboratory</a>, NASA, public domain.</p>
       <p class="note footer-note"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
       <p class="note footer-note">This is a learning site. Messages from the form are sent through the public Issues section on GitHub. No GitHub account? <a href="contacts.html#no-github">Write directly</a>.</p>
     </div>

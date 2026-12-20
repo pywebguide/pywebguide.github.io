@@ -65,7 +65,7 @@
      "learningResourceType": "Урок",
      "timeRequired": "PT40M",
      "isAccessibleForFree": true,
-     "dateModified": "2026-11-11",
+     "dateModified": "2026-12-20",
      "image": "https://pywebguide.github.io/assets/og/ru/auth.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -242,6 +242,7 @@ print("Два хеша разные:", stored != generate_password_hash("сек�
   <pre><code>from functools import wraps
 
 from flask import Flask, abort, redirect, request, session, url_for
+from markupsafe import escape
 from werkzeug.security import check_password_hash, generate_password_hash
 
 app = Flask(__name__)
@@ -257,8 +258,14 @@ def login_required(view):
         return view(*args, **kwargs)
     return wrapper
 
-@app.route("/login", methods=["POST"])
+@app.route("/login", methods=["GET", "POST"])
 def login():
+    if request.method == "GET":
+        return (
+            '&lt;form method="post"&gt;'
+            '&lt;input name="name"&gt;&lt;input name="password" type="password"&gt;'
+            '&lt;button&gt;Войти&lt;/button&gt;&lt;/form&gt;'
+        )
     name = request.form.get("name", "")
     stored = USERS.get(name)
     if stored is None or not check_password_hash(stored, request.form.get("password", "")):
@@ -274,7 +281,7 @@ def logout():
 @app.route("/profile")
 @login_required
 def profile():
-    return f"Привет, {session['user']}!"
+    return f"Привет, {escape(session['user'])}!"
 
 client = app.test_client()
 print("Без входа:", client.get("/profile").status_code)
@@ -289,7 +296,7 @@ print("После выхода:", client.get("/profile").status_code)</code></pr
 <ul class="list">
 <li>Сессия Flask подписана ключом <code>secret_key</code>, но не зашифрована: не храните в ней секреты.</li>
 <li>При неверном логине и при неверном пароле ответ одинаковый, чтобы нельзя было подобрать существующие логины.</li>
-<li>Выход выполняется через POST, чтобы его нельзя было вызвать простой ссылкой с чужого сайта.</li>
+<li>Выход выполняется через POST — это защищает от случайных ссылок и предзагрузки в браузере, но от скрытой формы с чужого сайта нужен ещё CSRF-токен (Flask-WTF во Flask, <code>{% csrf_token %}</code> в Django).</li>
 <li>На настоящем сайте вход должен работать только по HTTPS, а число попыток стоит ограничить.</li>
 </ul>
 </div>
@@ -310,9 +317,12 @@ print("После выхода:", client.get("/profile").status_code)</code></pr
   <pre><code>from django.contrib import admin
 from django.urls import include, path
 
+from tasks import views
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("django.contrib.auth.urls")),
+    path("profile/", views.profile, name="profile"),
 ]</code></pre>
 </div>
 <div class="code-block reveal">
@@ -409,7 +419,7 @@ def delete_task(request, pk):
         <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
-      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-11-11">11.11.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-20">20.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
       <p class="note footer-note">Иллюстрация: <a href="https://commons.wikimedia.org/wiki/File:Ocean_National_Bank_vault_door.png" rel="noopener">дверь хранилища Ocean National Bank, ограбленного в 1869 году; издание 1887 года</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
       <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>

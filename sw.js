@@ -1,12 +1,12 @@
 /* Service worker PyWeb Guide: офлайн и быстрые повторные визиты.
    VERSION, SHELL, PAGES и REVISIONS вписывает tools/build_sw.py по содержимому файлов сайта: любая правка
    меняет версию, новый worker ставится, а кэш прошлой версии удаляется. Руками не править. */
-const VERSION = "pyweb-b71d6c204d";
+const VERSION = "pyweb-dda44ce395";
 // Оболочка сайта и лёгкие страницы каждого языка. Тяжёлые уроки и служебные страницы сохраняются
 // при первом открытии: так первый визит не тянет весь курс на трёх языках
 const SHELL = ["/styles.css", "/script.js", "/features.js", "/assets/icon.svg", "/assets/icon-192.png", "/manifest.webmanifest"];
 const PAGES = {"ru": ["/", "/api.html", "/auth.html", "/cheatsheet.html", "/csv.html", "/dates.html", "/deploy.html", "/exam.html", "/exceptions.html", "/files.html", "/functions.html", "/generators.html", "/git.html", "/json.html", "/playground.html", "/progress.html", "/project2.html", "/setup.html", "/templates.html", "/testing.html", "/types.html"], "kk": ["/assets/i18n.js", "/kk/", "/kk/api.html", "/kk/auth.html", "/kk/cheatsheet.html", "/kk/csv.html", "/kk/dates.html", "/kk/deploy.html", "/kk/exam.html", "/kk/exceptions.html", "/kk/files.html", "/kk/functions.html", "/kk/generators.html", "/kk/git.html", "/kk/json.html", "/kk/playground.html", "/kk/progress.html", "/kk/project2.html", "/kk/setup.html", "/kk/templates.html", "/kk/testing.html", "/kk/types.html"], "en": ["/assets/i18n.js", "/en/", "/en/api.html", "/en/auth.html", "/en/cheatsheet.html", "/en/csv.html", "/en/dates.html", "/en/deploy.html", "/en/exam.html", "/en/exceptions.html", "/en/files.html", "/en/functions.html", "/en/generators.html", "/en/git.html", "/en/json.html", "/en/playground.html", "/en/progress.html", "/en/project2.html", "/en/setup.html", "/en/templates.html", "/en/testing.html", "/en/types.html"]};
-const REVISIONS = {"/styles.css": "99afd0fb7d", "/script.js": "2e709b3eaa", "/features.js": "e3fe9a2554", "/assets/icon.svg": "0073e0c0d7", "/assets/icon-192.png": "8b5a25f526", "/manifest.webmanifest": "e6e50635a4", "/": "4d42bf48f9", "/api.html": "7d3776913d", "/auth.html": "3dd0595832", "/cheatsheet.html": "4580ff9f82", "/csv.html": "0d0714bd3b", "/dates.html": "3eb673c611", "/deploy.html": "89b0c938ac", "/exam.html": "99ed397226", "/exceptions.html": "997aa557f0", "/files.html": "4058e9427b", "/functions.html": "b8a646b52b", "/generators.html": "f32e1468b6", "/git.html": "0e8c179319", "/json.html": "06676ce450", "/playground.html": "65302727df", "/progress.html": "52a0eb577c", "/project2.html": "5ad1b243fe", "/setup.html": "23e0669816", "/templates.html": "9c5eb6c7cb", "/testing.html": "112a2e3d47", "/types.html": "a7a9d3124d", "/assets/i18n.js": "e8b90b01a2", "/kk/": "14b3e6d452", "/kk/api.html": "d883286af7", "/kk/auth.html": "d6459e43e0", "/kk/cheatsheet.html": "2cd8085569", "/kk/csv.html": "cbd4379748", "/kk/dates.html": "13ef384e45", "/kk/deploy.html": "12d5416bf0", "/kk/exam.html": "75698d96d6", "/kk/exceptions.html": "14bb847139", "/kk/files.html": "35898c5c36", "/kk/functions.html": "f875cfedb3", "/kk/generators.html": "9a0cb2466a", "/kk/git.html": "2bf4b71066", "/kk/json.html": "000910d07f", "/kk/playground.html": "d899869973", "/kk/progress.html": "746bfc45c8", "/kk/project2.html": "43fea13270", "/kk/setup.html": "17b54460ee", "/kk/templates.html": "1be325c811", "/kk/testing.html": "ded047a302", "/kk/types.html": "bcc4c3ae9f", "/en/": "a5fa2f067e", "/en/api.html": "1e9782d8c3", "/en/auth.html": "cb0f940545", "/en/cheatsheet.html": "d1418df817", "/en/csv.html": "d6cd758935", "/en/dates.html": "32fdf75827", "/en/deploy.html": "e7f166e780", "/en/exam.html": "e5a85d54e6", "/en/exceptions.html": "6e33e75d6a", "/en/files.html": "59ccd75036", "/en/functions.html": "b7fea7299c", "/en/generators.html": "7723e831ca", "/en/git.html": "da8453fee1", "/en/json.html": "72101b095a", "/en/playground.html": "d21dd1eade", "/en/progress.html": "00fd0dfa61", "/en/project2.html": "21d9272579", "/en/setup.html": "f1e556bc8b", "/en/templates.html": "5c766148c7", "/en/testing.html": "d785f4343b", "/en/types.html": "62836c5548"};
+const REVISIONS = {"/styles.css": "02fcaf35d2", "/script.js": "6f0fce5ddc", "/features.js": "d5680311bf", "/assets/icon.svg": "0073e0c0d7", "/assets/icon-192.png": "8b5a25f526", "/manifest.webmanifest": "c3e95473a3", "/": "4d42bf48f9", "/api.html": "ca0e37cf50", "/auth.html": "6735c62014", "/cheatsheet.html": "aaa72ee6f1", "/csv.html": "0d0714bd3b", "/dates.html": "3eb673c611", "/deploy.html": "47a0fc4054", "/exam.html": "99ed397226", "/exceptions.html": "997aa557f0", "/files.html": "4058e9427b", "/functions.html": "b8a646b52b", "/generators.html": "f32e1468b6", "/git.html": "0e8c179319", "/json.html": "06676ce450", "/playground.html": "dceb43341b", "/progress.html": "52a0eb577c", "/project2.html": "20772f135d", "/setup.html": "2425e0d3d7", "/templates.html": "b3635be940", "/testing.html": "112a2e3d47", "/types.html": "a7a9d3124d", "/assets/i18n.js": "dd40a07d74", "/kk/": "9421a13cee", "/kk/api.html": "ec3421dc80", "/kk/auth.html": "9b3d0c2748", "/kk/cheatsheet.html": "da5d176dcc", "/kk/csv.html": "c865336576", "/kk/dates.html": "bf4f5d70ee", "/kk/deploy.html": "eb0f065a29", "/kk/exam.html": "1d1c9c1a21", "/kk/exceptions.html": "3a63275f78", "/kk/files.html": "8c68c1f62d", "/kk/functions.html": "1d962c9a9c", "/kk/generators.html": "49c923374d", "/kk/git.html": "f25eaa83f9", "/kk/json.html": "1f3d0b4cb8", "/kk/playground.html": "c08f27f2c7", "/kk/progress.html": "4c4785786f", "/kk/project2.html": "bfc57cb71c", "/kk/setup.html": "247b193279", "/kk/templates.html": "5fcab8d1d7", "/kk/testing.html": "19b8ff848b", "/kk/types.html": "92f9c55df1", "/en/": "e94d694e30", "/en/api.html": "eca19cf781", "/en/auth.html": "4513f17260", "/en/cheatsheet.html": "7a02297ffa", "/en/csv.html": "c203401afd", "/en/dates.html": "e0c560f302", "/en/deploy.html": "dfc987bd17", "/en/exam.html": "6414e3449e", "/en/exceptions.html": "d74eb6c1e3", "/en/files.html": "5a3b2c1203", "/en/functions.html": "a9deb943eb", "/en/generators.html": "de01a19f6e", "/en/git.html": "0f664c0b53", "/en/json.html": "b41733000f", "/en/playground.html": "9cf86710f4", "/en/progress.html": "876c77a80d", "/en/project2.html": "a34962481b", "/en/setup.html": "1f6bd2644c", "/en/templates.html": "f6cc972211", "/en/testing.html": "9aaac6e46f", "/en/types.html": "3460302068"};
 
 const SITE_CACHE = "site-" + VERSION;
 // Открытые страницы, картинки и шрифты. Кэш не зависит от версии сайта: после обновления
@@ -16,6 +16,8 @@ const VISITED_CACHE = "visited-v1";
 // Адреса — как в features.js (PYODIDE_MIRRORS): jsDelivr, его второй адрес и копия на самом сайте
 const RUNTIME_CACHE = "python-runtime-v1";
 const PYTHON_HOSTS = ["cdn.jsdelivr.net", "fastly.jsdelivr.net"];
+// На jsDelivr навсегда кэшируется только Pyodide (адрес с номером версии), а не всё подряд с этого CDN
+const PYTHON_CDN_PATHS = /^\/pyodide\/v[\d.]+\//;
 const PYTHON_PATHS = /^\/assets\/(?:pyodide|wheels)\//;
 
 // Экономия трафика или медленная сеть (2G): страницы заранее не качаем, только стили, скрипты и иконки.
@@ -157,7 +159,7 @@ self.addEventListener("install", function (event) {
 // а заодно то, что не пришло при установке. Уже сохранённое не скачивается заново
 self.addEventListener("message", function (event) {
   const data = event.data || {};
-  if (data.type !== "precache" || !PAGES[data.lang]) return;
+  if (data.type !== "precache" || !Object.prototype.hasOwnProperty.call(PAGES, data.lang)) return;
   event.waitUntil(serial(function () {
     return caches.open(SITE_CACHE).then(function (cache) {
       return readRevisions(cache).then(function (have) {
@@ -184,8 +186,11 @@ self.addEventListener("activate", function (event) {
             return cache.keys().then(function (requests) {
               return Promise.all(requests.map(function (request) {
                 if (new URL(request.url).pathname === REVISIONS_KEY) return null;
-                return Promise.all([current.match(request), visited.match(request)]).then(function (hits) {
-                  return hits[0] || hits[1] || cache.match(request).then(function (response) { return response && visited.put(request, response); });
+                // Копия есть и в старом кэше, и среди открытых — остаётся более свежая (по заголовку Date)
+                return Promise.all([current.match(request), visited.match(request), cache.match(request)]).then(function (hits) {
+                  const old = hits[2];
+                  if (hits[0] || !old || (hits[1] && dateOf(hits[1]) >= dateOf(old))) return null;
+                  return visited.put(request, old);
                 });
               }));
             });
@@ -196,22 +201,47 @@ self.addEventListener("activate", function (event) {
   );
 });
 
-// Сначала кэш этой версии, потом открытые раньше. /kk/ и /kk/index.html — одна страница
+function dateOf(response) {
+  return Date.parse(response.headers.get("Date")) || 0;
+}
+
+// Сначала кэш этой версии, потом открытые раньше. /kk/ и /kk/index.html — одна страница, и свежая копия
+// из кэша версии важнее старой из открытых: оба адреса ищутся сначала в SITE_CACHE, потом в VISITED_CACHE
 function fromCache(request) {
   const path = new URL(request.url).pathname;
   const twin = /\/$/.test(path) ? path + "index.html" : /\/index\.html$/.test(path) ? path.slice(0, -"index.html".length) : null;
-  function lookup(key) {
-    return caches.open(SITE_CACHE).then(function (cache) { return cache.match(key, { ignoreSearch: true }); }).then(function (hit) {
-      return hit || caches.open(VISITED_CACHE).then(function (cache) { return cache.match(key, { ignoreSearch: true }); });
+  const keys = twin ? [request, twin] : [request];
+  function firstHit(name) {
+    return caches.open(name).then(function (cache) {
+      return keys.reduce(function (found, key) {
+        return found.then(function (hit) { return hit || cache.match(key, { ignoreSearch: true }); });
+      }, Promise.resolve(undefined));
     });
   }
-  return lookup(request).then(function (hit) { return hit || (twin ? lookup(twin) : undefined); });
+  return firstHit(SITE_CACHE).then(function (hit) { return hit || firstHit(VISITED_CACHE); });
 }
 
-function remember(request, response) {
+// Сайт статический: ?utm_… и другие параметры не меняют страницу. Храним одну копию на адрес без параметров
+// и после записи убираем прежние (в том числе с параметрами): иначе поиск с ignoreSearch находил бы
+// первую, самую старую из них. Сначала новая копия целиком (put заменяет запись, только когда тело дочитано):
+// оборвись загрузка — прежняя страница останется в кэше
+function remember(request, response, event) {
   if (response.ok) {
     const copy = response.clone();
-    caches.open(VISITED_CACHE).then(function (cache) { cache.put(request, copy); });
+    const url = new URL(request.url);
+    const key = url.origin + url.pathname;
+    const saving = caches.open(VISITED_CACHE).then(function (cache) {
+      return cache.put(key, copy).then(function () {
+        return cache.keys(key, { ignoreSearch: true });
+      }).then(function (requests) {
+        return Promise.all(requests.filter(function (old) { return old.url !== key; }).map(function (old) { return cache.delete(old); }));
+      });
+    }).catch(function (error) { console.warn("PyWeb Guide: страница не сохранена для работы без сети", error); });
+    // Картинки и медленные страницы отдаются из кэша сразу, и к приходу свежей копии событие уже завершено:
+    // тогда waitUntil недоступен, а запись просто идёт своим ходом
+    if (event) {
+      try { event.waitUntil(saving); } catch (error) { /* событие уже завершено */ }
+    }
   }
   return response;
 }
@@ -240,14 +270,20 @@ self.addEventListener("fetch", function (event) {
   const url = new URL(request.url);
 
   // Python в браузере: сначала кэш, потом сеть (загружается один раз)
-  if (PYTHON_HOSTS.indexOf(url.hostname) !== -1 || (url.origin === self.location.origin && PYTHON_PATHS.test(url.pathname))) {
+  if ((PYTHON_HOSTS.indexOf(url.hostname) !== -1 && PYTHON_CDN_PATHS.test(url.pathname)) || (url.origin === self.location.origin && PYTHON_PATHS.test(url.pathname))) {
     // importScripts в потоке Python просит pyodide.js без CORS: такой ответ «непрозрачный», его нельзя
     // ни проверить, ни сохранить, и без сети Python не запускался бы. Просим тот же адрес с CORS
     const wanted = request.mode === "no-cors" ? new Request(request.url, { mode: "cors", credentials: "omit" }) : request;
     event.respondWith(caches.open(RUNTIME_CACHE).then(function (cache) {
       return cache.match(request).then(function (hit) {
         return hit || fetch(wanted).then(function (response) {
-          if (response.ok) cache.put(request, response.clone());
+          // pyodide.asm.wasm — около 9 МБ: без waitUntil браузер может остановить worker, не дописав файл в кэш,
+          // и тогда без сети Python не запустится, хотя кнопка сказала «Готово»
+          if (response.ok) {
+            event.waitUntil(cache.put(request, response.clone()).catch(function (error) {
+              console.warn("PyWeb Guide: файл Python не сохранён для работы без сети: " + request.url, error);
+            }));
+          }
           return response;
         });
       });
@@ -262,7 +298,7 @@ self.addEventListener("fetch", function (event) {
   if (request.mode === "navigate" || ["script", "style", "manifest", "worker"].indexOf(request.destination) !== -1 || /\.(js|css|py|json|webmanifest)$/.test(url.pathname)) {
     if (request.mode !== "navigate") {
       event.respondWith(fetch(request).then(function (response) {
-        return remember(request, response);
+        return remember(request, response, event);
       }).catch(function () {
         return fromCache(request).then(function (hit) { return hit || Response.error(); });
       }));
@@ -271,7 +307,7 @@ self.addEventListener("fetch", function (event) {
     // Страница: сеть, но если она молчит дольше 3 секунд, а копия страницы уже есть — показываем копию.
     // Свежий ответ всё равно сохранится в кэш и откроется в следующий раз
     const network = fetch(request).then(function (response) {
-      return remember(request, response);
+      return remember(request, response, event);
     });
     const cached = function () { return fromCache(request); };
     const slow = new Promise(function (resolve) {
@@ -287,7 +323,7 @@ self.addEventListener("fetch", function (event) {
   // Шрифты и картинки: из кэша сразу, в фоне обновляем копию
   event.respondWith(fromCache(request).then(function (hit) {
     const network = fetch(request).then(function (response) {
-      return remember(request, response);
+      return remember(request, response, event);
     }).catch(function () { return hit || Response.error(); });
     return hit || network;
   }));

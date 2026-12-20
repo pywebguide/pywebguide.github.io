@@ -33,7 +33,7 @@
   <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
   <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="manifest" href="manifest.webmanifest">
 
   <link rel="preload" href="../assets/fonts/site/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/site/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -66,7 +66,7 @@
      "learningResourceType": "Сабақ",
      "timeRequired": "PT1H",
      "isAccessibleForFree": true,
-     "dateModified": "2026-12-04",
+     "dateModified": "2026-12-20",
      "image": "https://pywebguide.github.io/assets/og/kk/deploy.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -253,7 +253,20 @@
             <li class="project-step reveal">
               <h3>1-қадам. Жобаны дайындап, GitHub-қа шығарыңыз</h3>
               <p>
-                <code>requirements.txt</code> файлы жобаның кітапханаларын тізіп шығады — сервер соның бойынша дәл соларды орнатады. <code>.gitignore</code> файлы репозиторийге ортаны және жергілікті дерекқорды жіберуге жол бермейді. Репозиторийді github.com сайтында алдын ала жасаңыз.
+                Жоба Django-да болса, алғашқы <code>git commit</code> және <code>git push</code> алдында құпия кілтті кодтан алып тастаңыз: <code>SECRET_KEY</code> мен <code>DEBUG</code> мәндерін орта айнымалыларынан (<code>os.environ</code>) алыңыз, әйтпесе кілт ашық репозиторийге түседі. Компьютеріңізде бәрі бұрынғыдай, жөндеу режимі қосулы күйде жұмыс істейді, ал нақты кілт пен өшірілген жөндеу режимін сервер 4-қадамда алады.
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>mysite/settings.py (алғашқы коммит алдында)</span>
+                  <button class="copy-btn" type="button">Көшіру</button>
+                </div>
+                <pre><code>import os
+
+SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-key")
+DEBUG = os.environ.get("DEBUG", "1") == "1"</code></pre>
+              </div>
+              <p>
+                <code>requirements.txt</code> файлы жобаның кітапханаларын тізімдейді — сервер солар бойынша дәл соны орнатады. <code>.gitignore</code> файлы репозиторийге ортаны, <code>.env</code> файлын және жергілікті дерекқорды жібертпейді. Репозиторийді github.com сайтында алдын ала жасаңыз.
               </p>
               <div class="code-grid">
                 <div class="code-block">
@@ -277,9 +290,10 @@ git push -u origin main</code></pre>
                   </div>
                   <pre><code>.venv/
 __pycache__/
+.env
 *.db
 db.sqlite3
-static/</code></pre>
+staticfiles/</code></pre>
                 </div>
               </div>
             </li>
@@ -342,6 +356,8 @@ if path not in sys.path:
     sys.path.insert(0, path)
 
 os.environ["DJANGO_SETTINGS_MODULE"] = "mysite.settings"
+os.environ["SECRET_KEY"] = "мұнда-өз-ұзын-кездейсоқ-кілтіңізді-қойыңыз"
+os.environ["DEBUG"] = "0"
 
 from django.core.wsgi import get_wsgi_application
 application = get_wsgi_application()</code></pre>
@@ -350,12 +366,15 @@ application = get_wsgi_application()</code></pre>
               <p class="note stack-gap">
                 <code>from app import app</code> жолы «<code>app.py</code> файлынан <code>app</code> объектісін алу» дегенді білдіреді. Файлыңыздың атауы басқаша болса, бірінші сөзді түзетіңіз.
               </p>
+              <p class="note stack-gap">
+                Django үшін <code>SECRET_KEY</code> кілтін Bash консолінде <code>python3 -c "import secrets; print(secrets.token_urlsafe(50))"</code> командасымен алып, тырнақшадағы мәтіннің орнына қойыңыз. WSGI файлы тек серверде жатады және репозиторийге түспейді, сондықтан кілтті ешкім көрмейді.
+              </p>
             </li>
 
             <li class="project-step reveal">
               <h3>5-қадам. Тек Django үшін: мекенжай, дерекқор және статика</h3>
               <p>
-                <code>mysite/settings.py</code> файлында жөндеу режимін өшіріп, өз мекенжайыңызға рұқсат беріңіз де, статикалық файлдарға арналған қалтаны көрсетіңіз — онсыз әкімші панелі безендірусіз ашылады. Содан кейін командаларды Bash консолінде орындаңыз.
+                Компьютеріңізде <code>mysite/settings.py</code> ашыңыз: серверде жөндеу режимі өшірілген (WSGI файлында <code>DEBUG = "0"</code>), енді өз мекенжайыңызға рұқсат беріп (<code>127.0.0.1</code> мен <code>localhost</code> мекенжайларын қалдырыңыз, әйтпесе компьютеріңіздегі сервер жұмысын тоқтатады), статикалық файлдар бумасын көрсету қалды — онсыз әкімші панелі безендірусіз ашылады. Өзгерістерді сақтап, коммит жасап, GitHub-қа жіберіңіз (<code>git add .</code>, <code>git commit</code>, <code>git push</code>), содан кейін кодты серверде алып (<code>git pull</code>), Bash консолінде командаларды орындаңыз.
               </p>
               <div class="code-grid">
                 <div class="code-block">
@@ -363,11 +382,9 @@ application = get_wsgi_application()</code></pre>
                     <span>mysite/settings.py</span>
                     <button class="copy-btn" type="button">Көшіру</button>
                   </div>
-                  <pre><code>DEBUG = False
+                  <pre><code>ALLOWED_HOSTS = ["username.pythonanywhere.com", "127.0.0.1", "localhost"]
 
-ALLOWED_HOSTS = ["username.pythonanywhere.com"]
-
-STATIC_ROOT = BASE_DIR / "static"</code></pre>
+STATIC_ROOT = BASE_DIR / "staticfiles"</code></pre>
                 </div>
 
                 <div class="code-block">
@@ -376,6 +393,7 @@ STATIC_ROOT = BASE_DIR / "static"</code></pre>
                     <button class="copy-btn" type="button">Көшіру</button>
                   </div>
                   <pre><code>cd ~/mysite
+git pull
 workon mysite-venv
 python manage.py migrate
 python manage.py collectstatic
@@ -383,7 +401,7 @@ python manage.py createsuperuser</code></pre>
                 </div>
               </div>
               <p class="note stack-gap">
-                Web қойындысындағы <strong>Static files</strong> бөлімінде жол қосыңыз: URL <code>/static/</code>, Directory <code>/home/username/mysite/static</code>.
+                Web қойындысындағы <strong>Static files</strong> бөлімінде жол қосыңыз: URL <code>/static/</code>, Directory <code>/home/username/mysite/staticfiles</code>.
               </p>
             </li>
 
@@ -411,7 +429,8 @@ python manage.py createsuperuser</code></pre>
               </div>
               <pre><code>cd ~/mysite
 git pull
-# Django үшін, егер модельдер өзгерсе:
+# Django үшін, модельдер өзгерген болса:
+workon mysite-venv
 python manage.py migrate
 # содан кейін Web қойындысындағы Reload батырмасы</code></pre>
             </div>
@@ -420,8 +439,8 @@ python manage.py migrate
               <h3>Қауіпсіздік</h3>
               <ul class="list">
                 <li>Серверде <code>DEBUG = True</code> қалдырмаңыз: қате болғанда келушілер баптауларды және код үзінділерін көреді.</li>
-                <li><code>settings.py</code> ішіндегі <code>SECRET_KEY</code> ашық репозиторийде жатпауы керек — оны <a href="env.html">«Орта айнымалылары»</a> бетіндегідей орта айнымалысында сақтаңыз.</li>
-                <li>Нақты деректері бар дерекқорды GitHub-қа жібермеңіз — ол үшін <code>.gitignore</code> ішінде <code>*.db</code> бар.</li>
+                <li><code>SECRET_KEY</code> мен <code>DEBUG</code> мәндерін 1-қадамдағыдай орта айнымалыларынан алыңыз (толығырақ — <a href="env.html">«Орта айнымалылары»</a> бетінде): кілт ашық репозиторийге түспеуі керек.</li>
+                <li>GitHub-қа жергілікті құпияларды және нақты деректері бар дерекқорды жібермеңіз — ол үшін 1-қадамдағы <code>.gitignore</code> ішінде <code>.env</code> пен <code>*.db</code> бар.</li>
               </ul>
             </article>
           </div>
@@ -471,7 +490,7 @@ python manage.py migrate
         <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
-      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-04">04.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-20">20.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
       <p class="note footer-note">Сурет: <a href="https://commons.wikimedia.org/wiki/File:Western_Daily_Press_printing_press_1858.jpg" rel="noopener">Daily Press газетінің алғашқы баспа машинасы (Бристоль, 1858), Samuel Loxton, 1908</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
       <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>

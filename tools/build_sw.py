@@ -22,9 +22,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 # .venv и venv — локальное окружение Python рядом с проектом: на сайт не попадает, а в нём сотни HTML-файлов Django
-SKIP_DIRS = {".git", ".github", "tools", "docs", "drafts", "examples", "pagefind", "node_modules", "__pycache__", ".venv", "venv"}
+SKIP_DIRS = {".git", ".github", "tools", "docs", "drafts", "examples", "pagefind", "node_modules", "__pycache__", ".venv", "venv", ".ai-handoff"}
 # Не публикуются (см. .github/workflows/pages.yml): их правка не должна менять версию кэша
-SKIP_FILES = {"sw.js", "README.txt", "README.md", "LICENSE", "CLAUDE.md", ".gitignore", ".gitattributes"}
+SKIP_FILES = {"sw.js", "README.txt", "README.md", "LICENSE", "CLAUDE.md", "AGENTS.md", ".gitignore", ".gitattributes"}
 LANGS = ("ru", "kk", "en")
 
 # Оболочка: без неё не работают уже открытые страницы. Картинки, шрифты и assets/checker.py (нужен только

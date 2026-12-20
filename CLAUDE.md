@@ -1,3 +1,7 @@
+@AGENTS.md
+
+Neon (Gemini) доступен через навык neon; журнал — %AI_JOURNAL%, пиши туда итог заметной работы.
+
 # PyWeb Guide — заметки для Claude
 
 Бесплатный учебный сайт по Python и веб-разработке для новичков: https://pywebguide.github.io/

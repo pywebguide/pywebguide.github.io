@@ -65,7 +65,7 @@
      "learningResourceType": "Урок",
      "timeRequired": "PT45M",
      "isAccessibleForFree": true,
-     "dateModified": "2026-11-13",
+     "dateModified": "2026-12-20",
      "image": "https://pywebguide.github.io/assets/og/ru/setup.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -219,16 +219,16 @@
       <h2>Урок 1. Установка Python и редактора кода</h2>
       <p><strong>Зачем.</strong> В уроках код работал прямо в браузере. Но свой сайт на Flask или Django запускают на своём компьютере. Для этого нужны две программы: сам Python и редактор, в котором удобно писать код.</p>
       <p><strong>Python.</strong> Скачайте установщик с официального сайта <a href="https://www.python.org/downloads/" rel="noopener">python.org</a>, версию 3.12 или новее. Скачивайте только оттуда: на других сайтах под видом Python могут подсунуть вирус.</p>
-      <p><strong>Самое важное на Windows.</strong> На первом экране установщика отметьте галочку <strong>«Add python.exe to PATH»</strong>, а потом нажмите «Install Now». Без этой галочки команда <code>python</code> в терминале работать не будет.</p>
-      <p><strong>На macOS</strong> поставьте Python установщиком с того же сайта. <strong>В Linux</strong> он обычно уже есть: проверьте командой ниже.</p>
-      <p><strong>Проверьте установку.</strong> Откройте терминал (как это сделать — в следующем уроке) и выполните команду из вкладки вашей системы. Должна появиться версия, например <code>Python 3.13.1</code>.</p>
+      <p><strong>На Windows</strong> python.org теперь предлагает программу <strong>Python install manager</strong>. Скачайте и запустите её, а на вопросы установщика отвечайте согласием: она поставит Python и команды <code>python</code> и <code>py</code>. Если спросит, добавить ли папку в PATH, ответьте «да». Скачали классический установщик (файл «Windows installer»)? Тогда на первом экране отметьте галочку <strong>«Add python.exe to PATH»</strong> и нажмите «Install Now»: без неё команда <code>python</code> в терминале работать не будет.</p>
+      <p><strong>На macOS</strong> поставьте Python установщиком с того же сайта. <strong>В Linux</strong> он обычно уже есть: проверьте командой ниже. В Ubuntu и Debian сразу поставьте и модуль для виртуальных окружений, он понадобится в первом проекте: <code>sudo apt install python3-venv</code>.</p>
+      <p><strong>Проверьте установку.</strong> Откройте терминал: на Windows нажмите «Пуск» и наберите «PowerShell», на macOS откройте программу «Терминал» (подробнее о терминале — в следующем уроке). Выполните команду из вкладки вашей системы. Должна появиться версия, например <code>Python 3.13.1</code>.</p>
       <p><strong>Редактор кода.</strong> Удобный бесплатный редактор — <a href="https://code.visualstudio.com/" rel="noopener">Visual Studio Code</a>. После установки откройте в нём раздел расширений (значок из четырёх квадратиков слева) и поставьте расширение <strong>Python</strong> от Microsoft. Оно подсвечивает код и подсказывает ошибки.</p>
       <p><strong>Первая программа на компьютере.</strong> Создайте пустую папку, например <code>pyweb</code>, и откройте её в VS Code: «File → Open Folder». Создайте файл <code>hello.py</code>, напишите <code>print("Привет с моего компьютера!")</code> и нажмите треугольник ▶ справа вверху. Результат появится внизу, в терминале.</p>
       <details>
         <summary>Частая ошибка: «Python was not found»</summary>
         <p>На Windows команда <code>python</code> открывает Microsoft Store или пишет:
           <code class="error-text">Python was not found; run without arguments to install from the Microsoft Store…</code>
-          Значит, при установке не отмечена галочка PATH. Запустите установщик ещё раз, выберите «Modify» и отметьте «Add Python to environment variables». Или используйте команду <code>py</code> вместо <code>python</code>: она ставится вместе с Python.</p>
+          Сначала закройте терминал и откройте новый: команды появляются в нём только после установки. Не помогло, а ставили классическим установщиком — значит, не отмечена галочка PATH: запустите установщик ещё раз, выберите «Modify» и отметьте «Add Python to environment variables». Или используйте команду <code>py</code> вместо <code>python</code>: она ставится вместе с Python.</p>
       </details>
       <details>
         <summary>Частая ошибка: «command not found: python» на macOS</summary>
@@ -255,6 +255,7 @@
         <button class="copy-btn" type="button">Копировать</button>
       </div>
       <pre><code>python --version
+# если python не сработал, попробуйте:
 py --version</code></pre>
     </div>
   </div>
@@ -326,10 +327,10 @@ print("Python работает.")</code></pre>
         <span>Терминал: первые шаги</span>
         <button class="copy-btn" type="button">Копировать</button>
       </div>
-      <pre><code>mkdir my-site
+      <pre><code>python hello.py
+mkdir my-site
 cd my-site
 ls
-python hello.py
 cd ..</code></pre>
     </div>
   </div>
@@ -340,15 +341,15 @@ cd ..</code></pre>
         <span>Терминал: первые шаги</span>
         <button class="copy-btn" type="button">Копировать</button>
       </div>
-      <pre><code>mkdir my-site
+      <pre><code>python3 hello.py
+mkdir my-site
 cd my-site
 ls
-python3 hello.py
 cd ..</code></pre>
     </div>
   </div>
 </div>
-<p class="note">Файл <code>hello.py</code> из прошлого урока положите в папку <code>my-site</code>, иначе команда запуска его не найдёт. Как раз это и есть «частая ошибка» из этого урока.</p>
+<p class="note">Первую команду выполняйте в папке <code>pyweb</code> из прошлого урока, где лежит <code>hello.py</code>: в VS Code терминал сразу открывается там. В новой папке <code>my-site</code> файла нет, и запуск из неё дал бы «частую ошибку» из этого урока.</p>
       <label class="step-check"><input type="checkbox" data-step="s2"> Урок пройден</label>
     </div>
   </li>
@@ -382,8 +383,8 @@ cd ..</code></pre>
         <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
-      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-11-13">13.11.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
-      <p class="note footer-note">Снимок: <a href="https://www.rawpixel.com/image/13959871/image-paper-cartoon-art" rel="noopener">гравюра со змеями, rawpixel, CC0</a>.</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-20">20.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note">Снимок: <a href="https://commons.wikimedia.org/wiki/File:IBM_Electronic_Data_Processing_Machine_-_GPN-2000-001881.jpg" rel="noopener">IBM 704 в лаборатории NACA</a>, NASA, общественное достояние.</p>
       <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
       <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
     </div>

@@ -70,9 +70,9 @@ SECTIONS = [
     {
         "id": "flask",
         "title": {"ru": "Flask", "kk": "Flask", "en": "Flask"},
-        "lead": {"ru": "Настоящий Flask. Первая проверка дополнительно загрузит пакет с PyPI.",
-                 "kk": "Нағыз Flask. Алғашқы тексеру PyPI-дан пакетті қосымша жүктейді.",
-                 "en": "Real Flask. The first check also downloads the package from PyPI."},
+        "lead": {"ru": "Настоящий Flask. Первая проверка дополнительно загрузит его с этого сайта.",
+                 "kk": "Нағыз Flask. Алғашқы тексеру оны осы сайттан қосымша жүктейді.",
+                 "en": "Real Flask. The first check also downloads it from this site."},
         "tasks": ["route", "filter", "post", "detail", "health", "square", "search_q", "remove"],
     },
     {
@@ -295,7 +295,7 @@ TASKS = {
         "hints": {"ru": [
             "Пройдите по символам <code>title.lower()</code>: буква или цифра (<code>ch.isalnum()</code>) остаётся, остальное становится <code>\"-\"</code>.",
             "Склеить части без лишних дефисов поможет <code>\"-\".join(...)</code> по непустым кускам после <code>split(\"-\")</code>.",
-            "Если пишете через модуль <code>re</code>: <code>re.sub(r\"[^a-z0-9]+\", \"-\", text).strip(\"-\")</code>.",
+            "Если пишете через модуль <code>re</code> (не забудьте <code>import re</code>): <code>re.sub(r\"[^a-z0-9]+\", \"-\", title.lower()).strip(\"-\")</code>.",
         ]},
         "solution": "def slugify(title):\n    chars = [ch if ch.isalnum() else \"-\" for ch in title.lower()]\n    parts = \"\".join(chars).split(\"-\")\n    return \"-\".join(part for part in parts if part)",
         "tests": "case('slugify(\"Hello World\")', \"hello-world\")\n"
@@ -322,7 +322,7 @@ TASKS = {
     "router": {
         "level": "medium",
         "title": {"ru": "Простой маршрутизатор"},
-        "text": {"ru": "Допишите <code>handle(method, path)</code>. Она ищет обработчик в словаре <code>ROUTES</code> и возвращает пару «код, текст». Если адреса нет, верните <code>(404, \"Not Found\")</code>. Если адрес есть, но метод не подходит, верните <code>(405, \"Method Not Allowed\")</code>."},
+        "text": {"ru": "Допишите <code>handle(method, path)</code>. Она ищет обработчик в словаре <code>ROUTES</code> и возвращает пару «код, текст». Если адреса нет, верните <code>(404, \"Not Found\")</code>. Если адрес есть, но метод не подходит, верните <code>(405, \"Method Not Allowed\")</code>. Если подходят и адрес, и метод, верните <code>(200, текст)</code>."},
         "starter": "ROUTES = {\n    \"/\": {\"GET\": \"Главная\"},\n    \"/tasks\": {\"GET\": \"Список задач\", \"POST\": \"Задача создана\"},\n}\n\ndef handle(method, path):\n    # ваш код\n    pass",
         "hints": {"ru": [
             "Проверьте по порядку: сначала есть ли адрес, потом есть ли метод.",
@@ -470,7 +470,7 @@ TASKS = {
     "post": {
         "level": "hard",
         "title": {"ru": "Создание записи"},
-        "text": {"ru": "Сделайте <code>POST /items</code>. Он читает JSON с полем <code>title</code>. Если поля нет или оно пустое, верните <code>{\"error\": \"title\"}</code> с кодом 400. Иначе добавьте заголовок в список <code>items</code> и верните <code>{\"title\": ...}</code> с кодом 201."},
+        "text": {"ru": "Сделайте <code>POST /items</code>. Он читает JSON с полем <code>title</code>. Если прислали не JSON, поля нет или оно пустое (одни пробелы), верните <code>{\"error\": \"title\"}</code> с кодом 400. Иначе добавьте заголовок в список <code>items</code> и верните <code>{\"title\": ...}</code> с кодом 201."},
         "starter": "from flask import Flask, request\n\napp = Flask(__name__)\nitems = []\n\n# ваш маршрут",
         "hints": {"ru": [
             "Маршрут для отправки данных объявляют через <code>@app.post(\"/items\")</code>.",

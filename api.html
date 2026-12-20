@@ -65,7 +65,7 @@
      "learningResourceType": "Урок",
      "timeRequired": "PT30M",
      "isAccessibleForFree": true,
-     "dateModified": "2026-11-17",
+     "dateModified": "2026-12-20",
      "image": "https://pywebguide.github.io/assets/og/ru/api.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -261,7 +261,7 @@
 <div class="container">
 <div class="section-head reveal">
 <h2 id="flask-title">API на Flask</h2>
-<p>Flask сам превращает словарь в JSON. Список лучше передать через <code>jsonify</code>.</p>
+<p>Во Flask 3.x и словарь, и список сами превращаются в JSON — функция <code>jsonify</code> нужна редко.</p>
 </div>
 <div class="code-block reveal" data-run="python">
   <div class="code-head">
@@ -281,8 +281,10 @@ def list_tasks():
 @app.post("/tasks")
 def create_task():
     global next_id
-    data = request.get_json(silent=True) or {}
-    title = str(data.get("title", "")).strip()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return {"error": "Нужен JSON-объект"}, 400
+    title = str(data.get("title") or "").strip()
     if not title:
         return {"error": "Поле title обязательно"}, 400
     task = {"id": next_id, "title": title, "done": False}
@@ -295,7 +297,9 @@ def update_task(task_id):
     task = tasks.get(task_id)
     if task is None:
         return {"error": "Задача не найдена"}, 404
-    data = request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return {"error": "Нужен JSON-объект"}, 400
     if "done" in data:
         task["done"] = bool(data["done"])
     return task
@@ -336,13 +340,15 @@ from django.views.decorators.http import require_http_methods
 
 from .models import Task
 
-@csrf_exempt  # только для учебного примера: настоящему API нужна авторизация
+# @csrf_exempt допустим только при авторизации по токену (заголовок Authorization);
+# при входе через сессию (cookie) отключать защиту от CSRF нельзя
+@csrf_exempt
 @require_http_methods(["GET", "POST"])
 def tasks(request):
     if request.method == "POST":
         try:
             data = json.loads(request.body)
-            title = str(data.get("title", "")).strip()
+            title = str(data.get("title") or "").strip()
         except (json.JSONDecodeError, AttributeError):
             return JsonResponse({"error": "Неверный JSON"}, status=400)
         if not title:
@@ -432,7 +438,7 @@ def tasks(request):
         <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
-      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-11-17">17.11.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-20">20.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
       <p class="note footer-note">Снимок: <a href="https://commons.wikimedia.org/wiki/File:Olive_Edis;_Iwm_Photographer_of_the_Women%27s_Services_in_France_1919_Q7971.jpg" rel="noopener">телеграфистки в Булони, Olive Edis, 1919</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
       <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>

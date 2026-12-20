@@ -597,9 +597,13 @@ def apply(path, text=None):
                f'crossorigin="anonymous" integrity="{GOATCOUNTER_SRI}"></script>') if GOATCOUNTER else ""
     new = re.sub(r'  <script data-goatcounter="[^"]*"[^>]*></script>\n', lambda m: ("  " + counter + "\n") if counter else "", new)
     # Манифест PWA: сайт можно установить как приложение (sw.js регистрирует script.js)
-    if 'rel="manifest"' not in new:
-        prefix = "../" if lang != "ru" else ""
-        new = re.sub(r'(\n  <link rel="apple-touch-icon" href="[^"]+">)', lambda m: m.group(1) + f'\n  <link rel="manifest" href="{prefix}manifest.webmanifest">', new, count=1)
+    # У kk/ и en/ свой манифест в папке языка: установленное с казахской или английской страницы приложение
+    # открывает главную своего языка
+    link = '<link rel="manifest" href="manifest.webmanifest">'
+    if 'rel="manifest"' in new:
+        new = re.sub(r'<link rel="manifest" href="[^"]*">', link, new, count=1)
+    else:
+        new = re.sub(r'(\n  <link rel="apple-touch-icon" href="[^"]+">)', lambda m: m.group(1) + "\n  " + link, new, count=1)
     # Pagefind индексирует только содержимое <main>: меню и подвал в результаты не попадают
     if slug != "404.html":
         new = re.sub(r'<main id="content"(?![^>]*data-pagefind-body)', '<main id="content" data-pagefind-body', new, count=1)

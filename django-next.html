@@ -65,7 +65,7 @@
      "learningResourceType": "Пошаговое руководство",
      "timeRequired": "PT2H",
      "isAccessibleForFree": true,
-     "dateModified": "2026-12-03",
+     "dateModified": "2026-12-20",
      "image": "https://pywebguide.github.io/assets/og/ru/django-next.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -1101,10 +1101,10 @@ FAILED (failures=1)</pre>
               <p>Задач стало много — разбейте список на страницы по пять задач со ссылками «Назад» и «Дальше». <code>ListView</code> умеет это сам. Не забудьте тест: одна страница — пять задач, несуществующая страница — 404.</p>
               <details class="self-solution">
                 <summary>Показать решение</summary>
-                <p>В класс добавляется одна строка, в шаблон — ссылки по страницам. <code>ListView</code> передаёт в шаблон объект <code>page_obj</code> и отвечает 404 на номер страницы, которой нет.</p>
+                <p>В класс добавляется строка <code>paginate_by</code>, в шаблон — ссылки по страницам. <code>ListView</code> передаёт в шаблон объект <code>page_obj</code> и отвечает 404 на номер страницы, которой нет. Задачам нужен ещё и порядок (<code>order_by</code>): без него Django не знает, какие пять задач попадут на страницу, и пишет предупреждение <code>UnorderedObjectListWarning</code>.</p>
                 <div class="code-block">
                   <div class="code-head">
-                    <span>tasks/views.py — одна новая строка в TaskListView</span>
+                    <span>tasks/views.py — страницы и порядок в TaskListView</span>
                     <button class="copy-btn" type="button">Копировать</button>
                   </div>
                   <pre><code>class TaskListView(ListView):
@@ -1112,7 +1112,14 @@ FAILED (failures=1)</pre>
     context_object_name = "tasks"
     paginate_by = 5
 
-    # ... get_queryset и get_context_data без изменений ...</code></pre>
+    def get_queryset(self):
+        self.current = None
+        if "pk" in self.kwargs:
+            self.current = get_object_or_404(Category, pk=self.kwargs["pk"])
+            return self.current.tasks.order_by("id")
+        return Task.objects.select_related("category").order_by("id")
+
+    # ... get_context_data без изменений ...</code></pre>
                 </div>
                 <div class="code-block">
                   <div class="code-head">
@@ -1325,7 +1332,7 @@ FAILED (failures=1)</pre>
         <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
-      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-03">03.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-20">20.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
       <p class="note footer-note">Снимок: <a href="https://commons.wikimedia.org/wiki/File:Copyright_Card_Catalog_Files.jpg" rel="noopener">карточный каталог, Michael Holley</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
       <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>

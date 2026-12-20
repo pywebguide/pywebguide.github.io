@@ -33,7 +33,7 @@
   <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
   <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="manifest" href="manifest.webmanifest">
 
   <link rel="preload" href="../assets/fonts/site/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/site/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -67,7 +67,7 @@
      "learningResourceType": "Қадамдық нұсқаулық",
      "timeRequired": "PT2H",
      "isAccessibleForFree": true,
-     "dateModified": "2026-12-03",
+     "dateModified": "2026-12-20",
      "image": "https://pywebguide.github.io/assets/og/kk/django-next.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -1076,10 +1076,10 @@ FAILED (failures=1)</pre>
               <p>Тапсырмалар көбейді — тізімді «Артқа» және «Әрі қарай» сілтемелері бар бес тапсырмадан тұратын беттерге бөліңіз. <code>ListView</code> мұны өзі істей алады. Тестті ұмытпаңыз: бір бетте — бес тапсырма, жоқ бет — 404.</p>
               <details class="self-solution">
                 <summary>Шешімін көрсету</summary>
-                <p>Класқа бір жол, үлгіге беттер бойынша сілтемелер қосылады. <code>ListView</code> үлгіге <code>page_obj</code> нысанын береді және жоқ бет нөміріне 404 деп жауап береді.</p>
+                <p>Класқа <code>paginate_by</code> жолы, үлгіге беттер бойынша сілтемелер қосылады. <code>ListView</code> үлгіге <code>page_obj</code> нысанын береді және жоқ бет нөміріне 404 қайтарады. Тапсырмаларға реттілік те керек (<code>order_by</code>): онсыз Django бетке қай бес тапсырма түсетінін білмейді және <code>UnorderedObjectListWarning</code> ескертуін жазады.</p>
                 <div class="code-block">
                   <div class="code-head">
-                    <span>tasks/views.py — TaskListView ішіндегі бір жаңа жол</span>
+                    <span>tasks/views.py — TaskListView-дағы беттер мен реттілік</span>
                     <button class="copy-btn" type="button">Көшіру</button>
                   </div>
                   <pre><code>class TaskListView(ListView):
@@ -1087,7 +1087,14 @@ FAILED (failures=1)</pre>
     context_object_name = "tasks"
     paginate_by = 5
 
-    # ... get_queryset пен get_context_data өзгермейді ...</code></pre>
+    def get_queryset(self):
+        self.current = None
+        if "pk" in self.kwargs:
+            self.current = get_object_or_404(Category, pk=self.kwargs["pk"])
+            return self.current.tasks.order_by("id")
+        return Task.objects.select_related("category").order_by("id")
+
+    # ... get_context_data өзгеріссіз ...</code></pre>
                 </div>
                 <div class="code-block">
                   <div class="code-head">
@@ -1284,7 +1291,7 @@ FAILED (failures=1)</pre>
         <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
-      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-03">03.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-20">20.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
       <p class="note footer-note">Сурет: <a href="https://commons.wikimedia.org/wiki/File:Copyright_Card_Catalog_Files.jpg" rel="noopener">карточкалық каталог, Michael Holley</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
       <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>

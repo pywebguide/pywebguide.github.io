@@ -33,7 +33,7 @@
   <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
   <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="manifest" href="manifest.webmanifest">
 
   <link rel="preload" href="../assets/fonts/site/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/site/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -67,7 +67,7 @@
      "learningResourceType": "Жаттығулар",
      "timeRequired": "PT3H",
      "isAccessibleForFree": true,
-     "dateModified": "2026-12-14",
+     "dateModified": "2026-12-20",
      "image": "https://pywebguide.github.io/assets/og/kk/practice.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -337,7 +337,7 @@ case('is_strong("құпиясөз2026")', True, "Қазақ әріптері д�
 <ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
 <li hidden tabindex="-1"><strong>Кеңес 1.</strong> <code>title.lower()</code> таңбаларын аралаңыз: әріп немесе цифр (<code>ch.isalnum()</code>) қалады, қалғаны <code>"-"</code> болады.</li>
 <li hidden tabindex="-1"><strong>Кеңес 2.</strong> Бөліктерді артық сызықшасыз біріктіруге <code>split("-")</code> кейінгі бос емес бөліктер бойынша <code>"-".join(...)</code> көмектеседі.</li>
-<li hidden tabindex="-1"><strong>Кеңес 3.</strong> Егер <code>re</code> модулімен жазсаңыз: <code>re.sub(r"[^a-z0-9]+", "-", text).strip("-")</code>.</li>
+<li hidden tabindex="-1"><strong>Кеңес 3.</strong> Егер <code>re</code> модулімен жазсаңыз (<code>import re</code> туралы ұмытпаңыз): <code>re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")</code>.</li>
 </ol>
 </div>
 <details class="solution"><summary>Шешімін көрсету</summary><pre><code>def slugify(title):
@@ -527,7 +527,7 @@ case('parse_query("token=a=b")', {"token": "a=b"}, "Тек бірінші = бо
 </article>
 <article class="task reveal" data-task="router" data-level="medium">
 <div class="task-head"><h3>12. Қарапайым маршрутизатор</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
-<p><code>handle(method, path)</code> функциясын аяқтаңыз. Ол <code>ROUTES</code> сөздігінен өңдегішті іздеп, «код, мәтін» жұбын қайтарады. Мекенжай жоқ болса, <code>(404, "Not Found")</code> қайтарыңыз. Мекенжай бар, бірақ әдіс сәйкес келмесе, <code>(405, "Method Not Allowed")</code> қайтарыңыз.</p>
+<p><code>handle(method, path)</code> функциясын аяқтаңыз. Ол <code>ROUTES</code> сөздігінен өңдегішті іздеп, «код, мәтін» жұбын қайтарады. Мекенжай жоқ болса, <code>(404, "Not Found")</code> қайтарыңыз. Мекенжай бар, бірақ әдіс сәйкес келмесе, <code>(405, "Method Not Allowed")</code> қайтарыңыз. Мекенжай да, әдіс те сәйкес келсе, <code>(200, мәтін)</code> қайтарыңыз.</p>
 <textarea class="editor-area" rows="10" spellcheck="false" aria-label="Шешім: 12. Қарапайым маршрутизатор">ROUTES = {
     "/": {"GET": "Басты бет"},
     "/tasks": {"GET": "Тапсырмалар тізімі", "POST": "Тапсырма жасалды"},
@@ -1166,7 +1166,7 @@ case('db.execute("SELECT COUNT(*) FROM tasks").fetchone()', (3,))</template>
 <div class="container">
 <div class="section-head reveal">
 <h2 id="flask-title">Flask</h2>
-<p>Нағыз Flask. Алғашқы тексеру PyPI-дан пакетті қосымша жүктейді.</p>
+<p>Нағыз Flask. Алғашқы тексеру оны осы сайттан қосымша жүктейді.</p>
 </div>
 <article class="task reveal" data-task="route" data-level="easy">
 <div class="task-head"><h3>33. Алғашқы маршрут</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
@@ -1240,7 +1240,7 @@ case('client.get("/tasks?done=0").json', [{"title": "Flask-ты үйрену", "
 </article>
 <article class="task reveal" data-task="post" data-level="hard">
 <div class="task-head"><h3>35. Жазба жасау</h3><span class="level level-hard"><span class="visually-hidden">Деңгейі: </span>Күрделі</span></div>
-<p><code>POST /items</code> жасаңыз. Ол <code>title</code> өрісі бар JSON-ды оқиды. Өріс жоқ немесе бос болса, 400 кодымен <code>{"error": "title"}</code> қайтарыңыз. Әйтпесе тақырыпты <code>items</code> тізіміне қосып, 201 кодымен <code>{"title": ...}</code> қайтарыңыз.</p>
+<p><code>POST /items</code> жасаңыз. Ол <code>title</code> өрісі бар JSON-ды оқиды. JSON емес дерек келсе, өріс жоқ немесе бос (тек бос орындар) болса, 400 кодымен <code>{"error": "title"}</code> қайтарыңыз. Әйтпесе тақырыпты <code>items</code> тізіміне қосып, 201 кодымен <code>{"title": ...}</code> қайтарыңыз.</p>
 <textarea class="editor-area" rows="8" spellcheck="false" aria-label="Шешім: 35. Жазба жасау">from flask import Flask, request
 
 app = Flask(__name__)
@@ -6747,7 +6747,7 @@ case('shortest(g, "A", "B")', 1)</template>
         <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
-      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-14">14.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-20">20.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
       <p class="note footer-note">Сурет: <a href="https://commons.wikimedia.org/wiki/File:Girls_in_Typing_Class(GN08967).jpg" rel="noopener">машинкада басу сыныбы, шамамен 1945, CC0</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
       <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>

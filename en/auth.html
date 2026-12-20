@@ -33,7 +33,7 @@
   <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
   <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="manifest" href="manifest.webmanifest">
 
   <link rel="preload" href="../assets/fonts/site/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
@@ -66,7 +66,7 @@
      "learningResourceType": "Lesson",
      "timeRequired": "PT40M",
      "isAccessibleForFree": true,
-     "dateModified": "2026-12-01",
+     "dateModified": "2026-12-20",
      "image": "https://pywebguide.github.io/assets/og/en/auth.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -241,10 +241,11 @@ print("Two hashes differ:", stored != generate_password_hash("secret123", method
   <pre><code>from functools import wraps
 
 from flask import Flask, abort, redirect, request, session, url_for
+from markupsafe import escape
 from werkzeug.security import check_password_hash, generate_password_hash
 
 app = Flask(__name__)
-app.secret_key = "for-the-example-only"  # in a real project, read it from an environment variable
+app.secret_key = "for-example-only"  # in a real project, read this from an environment variable
 
 USERS = {"ernar": generate_password_hash("secret123", method="pbkdf2:sha256")}
 
@@ -256,8 +257,14 @@ def login_required(view):
         return view(*args, **kwargs)
     return wrapper
 
-@app.route("/login", methods=["POST"])
+@app.route("/login", methods=["GET", "POST"])
 def login():
+    if request.method == "GET":
+        return (
+            '&lt;form method="post"&gt;'
+            '&lt;input name="name"&gt;&lt;input name="password" type="password"&gt;'
+            '&lt;button&gt;Log in&lt;/button&gt;&lt;/form&gt;'
+        )
     name = request.form.get("name", "")
     stored = USERS.get(name)
     if stored is None or not check_password_hash(stored, request.form.get("password", "")):
@@ -273,7 +280,7 @@ def logout():
 @app.route("/profile")
 @login_required
 def profile():
-    return f"Hello, {session['user']}!"
+    return f"Hello, {escape(session['user'])}!"
 
 client = app.test_client()
 print("Not logged in:", client.get("/profile").status_code)
@@ -288,7 +295,7 @@ print("After logout:", client.get("/profile").status_code)</code></pre>
 <ul class="list">
 <li>A Flask session is signed with <code>secret_key</code> but not encrypted: do not keep secrets in it.</li>
 <li>A wrong username and a wrong password get the same response, so nobody can find out which usernames exist.</li>
-<li>Logout is done with POST, so it cannot be triggered by a simple link on another site.</li>
+<li>Logging out uses POST — this protects against stray links and browser prefetching, but against a hidden form on another site you also need a CSRF token (Flask-WTF in Flask, <code>{% csrf_token %}</code> in Django).</li>
 <li>On a real site, login must work only over HTTPS, and it is worth limiting the number of attempts.</li>
 </ul>
 </div>
@@ -309,9 +316,12 @@ print("After logout:", client.get("/profile").status_code)</code></pre>
   <pre><code>from django.contrib import admin
 from django.urls import include, path
 
+from tasks import views
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("django.contrib.auth.urls")),
+    path("profile/", views.profile, name="profile"),
 ]</code></pre>
 </div>
 <div class="code-block reveal">
@@ -408,7 +418,7 @@ def delete_task(request, pk):
         <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, a learning project about Python in web development</p>
-      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-01">01.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
+      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-20">20.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
       <p class="note footer-note">Illustration: <a href="https://commons.wikimedia.org/wiki/File:Ocean_National_Bank_vault_door.png" rel="noopener">vault door of the Ocean National Bank, robbed in 1869; published in 1887</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
       <p class="note footer-note">This is a learning site. Messages from the form are sent through the public Issues section on GitHub. No GitHub account? <a href="contacts.html#no-github">Write directly</a>.</p>

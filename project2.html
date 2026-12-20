@@ -65,7 +65,7 @@
      "learningResourceType": "Пошаговое руководство",
      "timeRequired": "PT2H",
      "isAccessibleForFree": true,
-     "dateModified": "2026-11-11",
+     "dateModified": "2026-12-20",
      "image": "https://pywebguide.github.io/assets/og/ru/project2.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -296,8 +296,8 @@ def create_app(database="blog.db"):
   <pre><code>def validate_post(data):
     if not isinstance(data, dict):
         return None, "Нужен JSON-объект"
-    title = str(data.get("title", "")).strip()
-    body = str(data.get("body", "")).strip()
+    title = str(data.get("title") or "").strip()
+    body = str(data.get("body") or "").strip()
     if not title or len(title) &gt; 120:
         return None, "Заголовок обязателен, не длиннее 120 символов"
     if not body:
@@ -493,8 +493,8 @@ CREATE TABLE IF NOT EXISTS posts (
 def validate_post(data):
     if not isinstance(data, dict):
         return None, "Нужен JSON-объект"
-    title = str(data.get("title", "")).strip()
-    body = str(data.get("body", "")).strip()
+    title = str(data.get("title") or "").strip()
+    body = str(data.get("body") or "").strip()
     if not title or len(title) &gt; 120:
         return None, "Заголовок обязателен, не длиннее 120 символов"
     if not body:
@@ -635,7 +635,7 @@ with tempfile.TemporaryDirectory() as folder:
         <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
-      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-11-11">11.11.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-20">20.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
       <p class="note footer-note">Снимок: <a href="https://commons.wikimedia.org/wiki/File:February_23rd_1908_Boys_Selling_Newspapers_on_Brooklyn_Bridge.jpg" rel="noopener">газетчики на Бруклинском мосту, Lewis Hine, 1908</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
       <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>

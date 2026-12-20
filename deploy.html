@@ -64,7 +64,7 @@
      "learningResourceType": "Урок",
      "timeRequired": "PT1H",
      "isAccessibleForFree": true,
-     "dateModified": "2026-12-04",
+     "dateModified": "2026-12-20",
      "image": "https://pywebguide.github.io/assets/og/ru/deploy.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -255,8 +255,24 @@
             <li class="project-step reveal">
               <h3>Шаг 1. Подготовьте проект и выложите его на GitHub</h3>
               <p>
+                Если проект на Django, до первого <code>git commit</code> и <code>git push</code> уберите секретный ключ из кода:
+                берите <code>SECRET_KEY</code> и <code>DEBUG</code> из переменных окружения (<code>os.environ</code>),
+                иначе ключ попадёт в публичный репозиторий. На вашем компьютере всё работает как раньше, с включённой отладкой,
+                а настоящий ключ и выключенную отладку сервер получит в шаге 4.
+              </p>
+              <div class="code-block">
+                <div class="code-head">
+                  <span>mysite/settings.py (перед первым коммитом)</span>
+                  <button class="copy-btn" type="button">Копировать</button>
+                </div>
+                <pre><code>import os
+
+SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-key")
+DEBUG = os.environ.get("DEBUG", "1") == "1"</code></pre>
+              </div>
+              <p>
                 Файл <code>requirements.txt</code> перечисляет библиотеки проекта — по нему сервер установит то же самое.
-                Файл <code>.gitignore</code> не даёт отправить в репозиторий окружение и локальную базу данных.
+                Файл <code>.gitignore</code> не даёт отправить в репозиторий окружение, файл <code>.env</code> и локальную базу данных.
                 Репозиторий заранее создайте на github.com.
               </p>
               <div class="code-grid">
@@ -281,9 +297,10 @@ git push -u origin main</code></pre>
                   </div>
                   <pre><code>.venv/
 __pycache__/
+.env
 *.db
 db.sqlite3
-static/</code></pre>
+staticfiles/</code></pre>
                 </div>
               </div>
             </li>
@@ -353,6 +370,8 @@ if path not in sys.path:
     sys.path.insert(0, path)
 
 os.environ["DJANGO_SETTINGS_MODULE"] = "mysite.settings"
+os.environ["SECRET_KEY"] = "вставьте-сюда-свой-длинный-случайный-ключ"
+os.environ["DEBUG"] = "0"
 
 from django.core.wsgi import get_wsgi_application
 application = get_wsgi_application()</code></pre>
@@ -362,13 +381,20 @@ application = get_wsgi_application()</code></pre>
                 Строка <code>from app import app</code> означает «из файла <code>app.py</code> взять объект <code>app</code>».
                 Если ваш файл называется иначе, исправьте первое слово.
               </p>
+              <p class="note stack-gap">
+                Для Django ключ для <code>SECRET_KEY</code> получите в консоли Bash командой
+                <code>python3 -c "import secrets; print(secrets.token_urlsafe(50))"</code> и вставьте вместо текста в кавычках.
+                WSGI-файл лежит только на сервере и в репозиторий не попадает, поэтому ключ никто не увидит.
+              </p>
             </li>
 
             <li class="project-step reveal">
               <h3>Шаг 5. Только для Django: адрес, база и статика</h3>
               <p>
-                В <code>mysite/settings.py</code> выключите режим отладки, разрешите свой адрес и укажите папку для статических файлов —
-                без неё админка откроется без оформления. Затем выполните команды в консоли Bash.
+                Откройте <code>mysite/settings.py</code> на своём компьютере: режим отладки на сервере уже выключен
+                (<code>DEBUG = "0"</code> в WSGI-файле), осталось разрешить свой адрес (адреса <code>127.0.0.1</code> и <code>localhost</code> оставьте, иначе перестанет работать сервер на вашем компьютере) и указать папку для статических файлов —
+                без неё админка откроется без оформления. Сохраните изменения, закоммитьте и отправьте их на GitHub (<code>git add .</code>, <code>git commit</code>, <code>git push</code>),
+                а затем заберите код на сервере (<code>git pull</code>) и выполните команды в консоли Bash.
               </p>
               <div class="code-grid">
                 <div class="code-block">
@@ -376,11 +402,9 @@ application = get_wsgi_application()</code></pre>
                     <span>mysite/settings.py</span>
                     <button class="copy-btn" type="button">Копировать</button>
                   </div>
-                  <pre><code>DEBUG = False
+                  <pre><code>ALLOWED_HOSTS = ["username.pythonanywhere.com", "127.0.0.1", "localhost"]
 
-ALLOWED_HOSTS = ["username.pythonanywhere.com"]
-
-STATIC_ROOT = BASE_DIR / "static"</code></pre>
+STATIC_ROOT = BASE_DIR / "staticfiles"</code></pre>
                 </div>
 
                 <div class="code-block">
@@ -389,6 +413,7 @@ STATIC_ROOT = BASE_DIR / "static"</code></pre>
                     <button class="copy-btn" type="button">Копировать</button>
                   </div>
                   <pre><code>cd ~/mysite
+git pull
 workon mysite-venv
 python manage.py migrate
 python manage.py collectstatic
@@ -397,7 +422,7 @@ python manage.py createsuperuser</code></pre>
               </div>
               <p class="note stack-gap">
                 На вкладке Web в разделе <strong>Static files</strong> добавьте строку: URL <code>/static/</code>,
-                Directory <code>/home/username/mysite/static</code>.
+                Directory <code>/home/username/mysite/staticfiles</code>.
               </p>
             </li>
 
@@ -427,6 +452,7 @@ python manage.py createsuperuser</code></pre>
               <pre><code>cd ~/mysite
 git pull
 # для Django, если менялись модели:
+workon mysite-venv
 python manage.py migrate
 # затем кнопка Reload на вкладке Web</code></pre>
             </div>
@@ -435,8 +461,8 @@ python manage.py migrate
               <h3>Безопасность</h3>
               <ul class="list">
                 <li>Не оставляйте <code>DEBUG = True</code> на сервере: при ошибке посетители увидят настройки и куски кода.</li>
-                <li><code>SECRET_KEY</code> из <code>settings.py</code> не должен лежать в публичном репозитории — храните его в переменной окружения, как на странице <a href="env.html">«Переменные окружения»</a>.</li>
-                <li>Не отправляйте на GitHub базу данных с реальными данными — для этого в <code>.gitignore</code> есть <code>*.db</code>.</li>
+                <li><code>SECRET_KEY</code> и <code>DEBUG</code> берите из переменных окружения, как настроено в шаге 1 (подробнее — на странице <a href="env.html">«Переменные окружения»</a>): ключ не должен попадать в публичный репозиторий.</li>
+                <li>Не отправляйте на GitHub локальные секреты и базу с реальными данными — для этого в <code>.gitignore</code> из шага 1 есть <code>.env</code> и <code>*.db</code>.</li>
               </ul>
             </article>
           </div>
@@ -486,7 +512,7 @@ python manage.py migrate
         <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
-      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-04">04.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-20">20.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
       <p class="note footer-note">Рисунок: <a href="https://commons.wikimedia.org/wiki/File:Western_Daily_Press_printing_press_1858.jpg" rel="noopener">первая печатная машина газеты Daily Press (Бристоль, 1858), Samuel Loxton, 1908</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
       <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>

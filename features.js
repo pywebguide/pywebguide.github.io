@@ -47,6 +47,12 @@
     }
   }
 
+  // Прогресс и задачи — обычный объект; испорченное значение (строка, число, массив) считаем пустым
+  function readObject(key) {
+    const value = readJson(key, {});
+    return value !== null && typeof value === "object" && !Array.isArray(value) ? value : {};
+  }
+
   function writeJson(key, value) {
     try {
       localStorage.setItem(key, JSON.stringify(value));
@@ -98,15 +104,18 @@
     // Основной поиск — Pagefind: индекс собирает GitHub Actions при публикации (.github/workflows/pages.yml).
     // Если папки pagefind/ нет (локальный запуск без сборки), работает прежний индекс assets/search-index*.js
     let pagefind = null;
-    let pagefindTried = false;
     let searchRun = 0;
 
+    // Запоминаем сам промис, а не флаг: повторное открытие поиска, пока Pagefind ещё грузится, ждёт ту же загрузку,
+    // а не уходит сразу на запасной индекс
+    let pagefindPromise = null;
     function loadPagefind() {
-      if (pagefindTried) return Promise.resolve(pagefind);
-      pagefindTried = true;
-      return import(ROOT + "pagefind/pagefind.js").then(function (module) {
-        return module.init().then(function () { pagefind = module; return module; });
-      }).catch(function () { return null; });
+      if (!pagefindPromise) {
+        pagefindPromise = import(ROOT + "pagefind/pagefind.js").then(function (module) {
+          return module.init().then(function () { pagefind = module; return module; });
+        }).catch(function () { return null; });
+      }
+      return pagefindPromise;
     }
 
     // Отрывок Pagefind приходит строкой с <mark>: собираем узлы сами, без innerHTML
@@ -145,6 +154,16 @@
           link.addEventListener("click", function () { dialog.close(); });
           list.appendChild(el("li", {}, [link]));
         });
+      }).catch(function () {
+        // Сеть пропала, а части индекса Pagefind не в кэше: дальше ищем по встроенному индексу сайта.
+        // Его ещё нужно загрузить (пока работал Pagefind, он не был нужен)
+        pagefind = null;
+        pagefindPromise = Promise.resolve(null);
+        loadIndex().then(function () {
+          if (run === searchRun) renderLocal();
+        }).catch(function () {
+          if (run === searchRun) status.textContent = t("Не удалось загрузить индекс поиска.");
+        });
       });
     }
 
@@ -153,9 +172,12 @@
       else renderLocal();
     }
 
+    let indexPromise = null;
     function loadIndex() {
       if (index) return Promise.resolve(index);
-      return new Promise(function (resolve, reject) {
+      // Один <script> на все одновременные вызовы; при ошибке следующий вызов попробует снова
+      if (indexPromise) return indexPromise;
+      indexPromise = new Promise(function (resolve, reject) {
         const script = el("script", { src: ROOT + "assets/search-index" + (LANG === "ru" ? "" : "." + LANG) + ".js" });
         script.onload = function () {
           index = (window.PYWEB_SEARCH || []).map(function (item) {
@@ -163,9 +185,14 @@
           });
           resolve(index);
         };
-        script.onerror = reject;
+        script.onerror = function (error) {
+          indexPromise = null;
+          script.remove();
+          reject(error);
+        };
         document.head.appendChild(script);
       });
+      return indexPromise;
     }
 
     function snippet(text, word) {
@@ -175,6 +202,7 @@
     }
 
     function renderLocal() {
+      if (!index) return;
       const words = normalize(input.value).split(/\s+/).filter(Boolean);
       list.textContent = "";
 
@@ -237,7 +265,7 @@
     document.addEventListener("keydown", function (event) {
       const tag = (event.target.tagName || "").toLowerCase();
       const typing = tag === "input" || tag === "textarea" || tag === "select" || event.target.isContentEditable;
-      if ((event.key === "/" && !typing) || ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k")) {
+      if ((event.key === "/" && !typing) || ((event.ctrlKey || event.metaKey) && (event.key.toLowerCase() === "k" || (!/^[a-z]$/i.test(event.key) && event.code === "KeyK")))) {
         event.preventDefault();
         if (!dialog.open) show();
       }
@@ -297,7 +325,15 @@
 
     toggle.addEventListener("click", function () { setOpen(!panel.classList.contains("open")); });
     panel.addEventListener("click", function (event) { if (event.target.tagName === "A") setOpen(false); });
-    document.addEventListener("keydown", function (event) { if (event.key === "Escape") setOpen(false); });
+    // Esc закрывает оглавление и возвращает фокус на кнопку; щелчок мимо панели тоже закрывает её
+    document.addEventListener("keydown", function (event) {
+      if (event.key !== "Escape" || !panel.classList.contains("open")) return;
+      setOpen(false);
+      toggle.focus();
+    });
+    document.addEventListener("click", function (event) {
+      if (panel.classList.contains("open") && !panel.contains(event.target) && !toggle.contains(event.target)) setOpen(false);
+    });
 
     if (!("IntersectionObserver" in window)) return;
 
@@ -474,21 +510,30 @@
     '        if (percent !== shown) { shown = percent; postMessage({ type: "progress", percent: percent }); }',
     '        controller.enqueue(part.value);',
     '      });',
-    '    } });',
+    // Отмена обёртки (тело проверки адреса не нужно) должна дойти до настоящего ответа, иначе он висит открытым
+    '    }, cancel: function (reason) { return reader.cancel(reason); } });',
     '    return new Response(body, { status: response.status, statusText: response.statusText, headers: response.headers });',
     '  });',
     '};',
     'function limit(promise, ms) { return Promise.race([promise, new Promise(function (resolve, reject) { setTimeout(function () { reject(new Error("timeout")); }, ms); })]); }',
     // Первый по порядку адрес, который ответил. Фильтр в сети может не отказывать, а молча не отвечать:
     // у проверки свой срок, и все адреса проверяются сразу, чтобы не ждать каждый по очереди
+    // Проверяем pyodide-lock.json, а не pyodide.js: проверка, ответившая позже срока, всё равно попадает в кэш
+    // service worker. Будь это pyodide.js, без сети этот адрес казался бы рабочим, а loadPyodide ждал бы файлы,
+    // которых в кэше нет, до 3 минут. С lock-файлом importScripts такого адреса без сети падает сразу
     'async function boot() {',
     '  const probes = MIRRORS.map(function (base) {',
-    '    return limit(fetch(base + "pyodide.js"), 10000).then(function (r) { if (!r.ok) throw new Error("HTTP " + r.status); });',
+    '    return limit(fetch(base + "pyodide-lock.json"), 10000).then(function (r) {',
+    '      if (r.body) r.body.cancel().catch(function () {});',
+    '      if (!r.ok) throw new Error("HTTP " + r.status);',
+    '    });',
     '  });',
     '  probes.forEach(function (probe) { probe.catch(function () {}); });',
     '  for (let i = 0; i < MIRRORS.length; i++) {',
     '    try {',
     '      await probes[i];',
+    // Запасной адрес качает всё заново: проценты считаются с нуля
+    '      loadedBytes = 0; shown = -1;',
     '      importScripts(MIRRORS[i] + "pyodide.js");',
     '      py = await limit(loadPyodide({ indexURL: MIRRORS[i] }), 180000);',
     '      postMessage({ type: "ready", mirror: MIRRORS[i] });',
@@ -544,6 +589,8 @@
     '      return;',
     '    }',
     '    const ns = py.globals.get("dict")();',
+    // finally: и при ошибке в коде ученика, и при проваленной проверке словарь освобождается, а не копится в памяти WASM
+    '    try {',
     '    ns.set("__name__", "__main__");',
     // Задача: проверка через assets/checker.py, она покажет, какой тест не прошёл
     '    if (job.tests && job.checker) {',
@@ -554,7 +601,7 @@
     '      await py.runPythonAsync(topAwait(job.code), { globals: ns });',
     '      if (job.tests) await py.runPythonAsync(job.tests, { globals: ns });',
     '    }',
-    '    ns.destroy();',
+    '    } finally { ns.destroy(); }',
     '    postMessage({ type: "done", ok: true });',
     '  } catch (error) {',
     '    postMessage({ type: "done", ok: false, error: String(error && error.message || error) });',
@@ -657,6 +704,12 @@
               finish({ ok: false, error: t("Код выполнялся дольше 10 секунд и был остановлен. Возможно, в нём бесконечный цикл.") });
             }, TIME_LIMIT);
           } else if (data.type === "done") {
+            // Python так и не загрузился (нет сети): поток с проваленной загрузкой не переиспользуем,
+            // иначе следующий запуск сразу получит ту же ошибку, даже когда интернет уже есть
+            if (!loaded && !data.ok) {
+              worker.terminate();
+              worker = null;
+            }
             finish({ ok: data.ok, error: data.error ? cleanError(data.error) : "", response: data.response });
           }
         };
@@ -767,6 +820,8 @@
     area.addEventListener("blur", function () { release = false; });
     area.addEventListener("keydown", function (event) {
       if (event.key === "Escape") { release = true; return; }
+      // Esc нажали случайно и продолжили печатать: Tab снова вставляет отступ
+      if (event.key !== "Tab" && event.key !== "Shift") release = false;
       if (event.key !== "Tab" || event.shiftKey || release) return;
       event.preventDefault();
       const start = area.selectionStart;
@@ -1125,7 +1180,13 @@
         }
         offlineButton.disabled = true;
         offlineNote.textContent = t("Скачиваю Python и Flask…");
-        Py.run({ code: "import sqlite3\nimport json\nimport flask" }, function () {}).then(function (result) {
+        // Заодно проверщик задач (assets/checker.py): service worker сохранит его, и задачи проверяются без сети.
+        // «Готово» — только если сохранились и Python с Flask, и проверщик
+        Promise.all([
+          Py.run({ code: "import sqlite3\nimport json\nimport flask" }, function () {}),
+          checkerSource()
+        ]).then(function (both) {
+          const result = { ok: both[0].ok && Boolean(both[1]) };
           offlineButton.disabled = false;
           if (result.ok) writeJson("pyweb_offline", true);
           offlineNote.textContent = result.ok ? t("Готово: Python и Flask сохранены. Теперь код запускается без интернета.") : t("Не получилось скачать. Проверьте интернет и попробуйте ещё раз.");
@@ -1141,9 +1202,16 @@
   let checkerPromise = null;
   function checkerSource() {
     if (!checkerPromise) {
+      // Не загрузился (нет сети, а файл ещё не в кэше) — пустую строку не запоминаем: следующая проверка попробует снова
       checkerPromise = fetch(ROOT + "assets/checker.py")
-        .then(function (response) { return response.ok ? response.text() : ""; })
-        .catch(function () { return ""; });
+        .then(function (response) {
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          return response.text();
+        })
+        .catch(function () {
+          checkerPromise = null;
+          return "";
+        });
     }
     return checkerPromise;
   }
@@ -1151,7 +1219,7 @@
   /* Одна задача: редактор с черновиком, «Проверить», «Сбросить», подсказки по одной.
      Так работают задачи на practice.html и «Задача дня» на главной. onSolved вызывается после верного решения */
   function setupTask(node, onSolved) {
-    const solved = readJson("pyweb_tasks", {});
+    const solved = readObject("pyweb_tasks");
     const id = node.dataset.task;
     const area = node.querySelector("textarea");
     const check = node.querySelector("[data-check]");
@@ -1196,14 +1264,23 @@
 
     check.addEventListener("click", function () {
       checkerSource().then(function (checker) {
+        // Без checker.py тесты не запустить: вместо NameError про case() честно говорим, что проверка не загрузилась
+        if (!checker) return { ok: false, noChecker: true };
         return runInto(box, { code: area.value, tests: tests, checker: checker, lang: LANG }, check);
       }).then(function (result) {
         const status = box.querySelector(".run-status");
+        if (result.noChecker) {
+          box.hidden = false;
+          box.classList.remove("is-ok");
+          box.querySelector(".run-text").textContent = "";
+          status.textContent = t("Не удалось загрузить проверку заданий. Проверьте интернет и нажмите «Проверить» ещё раз.");
+          return;
+        }
         if (result.ok) {
           status.textContent = t("Верно! Все проверки пройдены.");
           box.classList.add("is-ok");
           // Отметки могли измениться в другой вкладке или в «Задаче дня»: читаем заново
-          const marks = readJson("pyweb_tasks", {});
+          const marks = readObject("pyweb_tasks");
           marks[id] = true;
           writeJson("pyweb_tasks", marks);
           track("task-" + id);
@@ -1229,7 +1306,7 @@
     }
 
     taskNodes.forEach(function (node) { setupTask(node, updateTasks); });
-    updateTasks(readJson("pyweb_tasks", {}));
+    updateTasks(readObject("pyweb_tasks"));
   }
 
   /* «Задача дня» на главной. Задачи берутся из assets/data/daily/<язык>/<номер>.json (собирает tools/build_practice.py):
@@ -1380,7 +1457,10 @@
 
       form.addEventListener("submit", function (event) {
         event.preventDefault();
-        request("GET", address.value.trim() || "/", null, true);
+        // Адрес из строки приводим к пути на 127.0.0.1:5000, как ссылки внутри окна
+        const path = resolve(address.value.trim() || "/", "/");
+        if (path) request("GET", path, null, true);
+        else status.textContent = t("Внешние ссылки в учебном окне не открываются.");
       });
       back.addEventListener("click", function () {
         if (history.length < 2) return;
@@ -1391,7 +1471,12 @@
     }
 
     function resolve(href, base) {
-      const url = new URL(href, HOST + (base || "/"));
+      let url;
+      try {
+        url = new URL(href, HOST + (base || "/"));
+      } catch (error) {
+        return null;  // http://[ и прочие адреса, которые не разобрать
+      }
       return url.origin === HOST ? url.pathname + url.search : null;
     }
 
@@ -1433,12 +1518,9 @@
       }).then(function (result) {
         if (!result.ok) {
           status.textContent = t("Ошибка");
-          frame.srcdoc = "<pre style=\"white-space:pre-wrap;font:14px monospace;padding:12px\"></pre>";
-          frame.addEventListener("load", function show() {
-            frame.removeEventListener("load", show);
-            frame.contentDocument.querySelector("pre").textContent = result.error;
-          });
-          return;
+          // Текст ошибки сразу в srcdoc: обработчик load мог бы сработать уже на следующей странице без <pre>
+          frame.srcdoc = "<pre style=\"white-space:pre-wrap;font:14px monospace;padding:12px\">" + escapeText(result.error) + "</pre>";
+          return false;
         }
         const r = result.response;
         steps.push(method + " " + path + " → " + r.status);
@@ -1451,6 +1533,7 @@
         back.disabled = history.length < 2;
         status.textContent = steps.join(", ");
         frame.srcdoc = /html/.test(r.type || "") ? r.body : "<pre style=\"white-space:pre-wrap;font:14px monospace;padding:12px\">" + escapeText(r.body) + "</pre>";
+        return true;
       });
     }
 
@@ -1461,9 +1544,15 @@
     start.addEventListener("click", function () {
       start.disabled = true;
       if (!frame) build();
-      request("GET", "/", null, true).then(function () {
+      request("GET", "/", null, true).then(function (ok) {
+        // Не получилось (например, нет сети) — кнопка остаётся, чтобы попробовать ещё раз
+        if (!ok) {
+          start.disabled = false;
+          return;
+        }
         start.hidden = true;
         holder.querySelector("[data-try-note]").hidden = true;
+        address.focus();
       });
     });
   });
@@ -1550,9 +1639,11 @@
       ]);
     }
 
+    // В части мобильных браузеров afterprint не приходит при отмене печати: прошлый обработчик снимаем при новом вызове,
+    // а после печати убираем сертификат и по возвращению фокуса в окно — иначе класс print-cert ломал бы обычную печать
+    let finishPrint = null;
     function print(name, score, date, total) {
-      const old = document.getElementById("cert-print");
-      if (old) old.remove();
+      if (finishPrint) finishPrint();
       const root = el("div", { id: "cert-print", "aria-hidden": "true" }, [sheet(name, score, date, total)]);
       document.body.appendChild(root);
       document.documentElement.classList.add("print-cert");
@@ -1560,9 +1651,14 @@
         document.documentElement.classList.remove("print-cert");
         root.remove();
         window.removeEventListener("afterprint", done);
+        window.removeEventListener("focus", done);
+        if (finishPrint === done) finishPrint = null;
       };
+      finishPrint = done;
       window.addEventListener("afterprint", done);
       window.print();
+      // window.print() в большинстве браузеров ждёт закрытия окна печати; где не ждёт — сработает focus после него
+      setTimeout(function () { if (finishPrint === done) window.addEventListener("focus", done); }, 0);
     }
 
     return { sheet: sheet, print: print };
@@ -1650,8 +1746,8 @@
     }
 
     function render() {
-      const progress = readJson("pyweb_progress", {});
-      const tasks = readJson("pyweb_tasks", {});
+      const progress = readObject("pyweb_progress");
+      const tasks = readObject("pyweb_tasks");
       const exam = readJson("pyweb_exam", null);
 
       body.textContent = "";
@@ -1697,16 +1793,29 @@
           return Array.isArray(data.progress[key]) && data.progress[key].every(function (step) { return typeof step === "string"; });
         });
       const tasksOk = data.tasks !== null && typeof data.tasks === "object" && !Array.isArray(data.tasks);
-      const examOk = data.exam === null || (typeof data.exam === "object" && typeof data.exam.best === "number");
+      // Результат теста — целое число от 0 до числа вопросов: файл с best: 999 не должен рисовать «999 из 20»
+      const examOk = data.exam === null || (data.exam !== null && typeof data.exam === "object" && Number.isInteger(data.exam.best) &&
+        data.exam.best >= 0 && data.exam.best <= examTotal(data.exam));
       return progressOk && tasksOk && examOk;
+    }
+
+    // Blob.text() нет в Safari до 14 и старых WebView: там читаем через FileReader
+    function readText(blob) {
+      if (blob.text) return blob.text();
+      return new Promise(function (resolve, reject) {
+        const reader = new FileReader();
+        reader.onload = function () { resolve(reader.result); };
+        reader.onerror = function () { reject(reader.error); };
+        reader.readAsText(blob);
+      });
     }
 
     document.querySelector("[data-dash-export]").addEventListener("click", function () {
       const backup = {
         format: "pyweb-progress-1",
         exported: new Date().toISOString(),
-        progress: readJson("pyweb_progress", {}),
-        tasks: readJson("pyweb_tasks", {}),
+        progress: readObject("pyweb_progress"),
+        tasks: readObject("pyweb_tasks"),
         exam: readJson("pyweb_exam", null)
       };
       const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
@@ -1722,14 +1831,23 @@
       const chosen = file.files[0];
       if (!chosen) return;
 
-      chosen.text().then(function (text) {
+      readText(chosen).then(function (text) {
         const data = JSON.parse(text);
         if (!validBackup(data)) throw new Error("format");
-        writeJson("pyweb_progress", data.progress);
-        writeJson("pyweb_tasks", data.tasks);
-        if (data.exam) writeJson("pyweb_exam", data.exam);
+        // Засчитываются только задачи со значением true: {"greet": false} — не решённая задача
+        const tasks = {};
+        Object.keys(data.tasks).forEach(function (id) { if (data.tasks[id] === true) tasks[id] = true; });
+        let saved = writeJson("pyweb_progress", data.progress) && writeJson("pyweb_tasks", tasks);
+        // Файл заменяет прогресс целиком: нет теста в файле — нет и здесь. Запрещённое хранилище бросает исключение
+        // и в removeItem: это не ошибка формата файла, а та же «память недоступна»
+        if (saved) {
+          if (data.exam) saved = writeJson("pyweb_exam", data.exam);
+          else {
+            try { localStorage.removeItem("pyweb_exam"); } catch (error) { saved = false; }
+          }
+        }
         render();
-        message.textContent = t("Прогресс загружен.");
+        message.textContent = saved ? t("Прогресс загружен.") : t("Не удалось сохранить прогресс: память браузера переполнена или запрещена.");
       }).catch(function () {
         message.textContent = t("Это не файл прогресса PyWeb Guide. Текущий прогресс не изменён.");
       }).finally(function () {
@@ -1949,6 +2067,8 @@
     download.addEventListener("click", function () {
       draw();
       canvas.toBlob(function (blob) {
+        // На старых телефонах при нехватке памяти blob бывает null
+        if (!blob) return;
         const url = URL.createObjectURL(blob);
         const link = el("a", { href: url, download: "pyweb-certificate.png" });
         document.body.appendChild(link);

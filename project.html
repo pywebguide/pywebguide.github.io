@@ -65,7 +65,7 @@
      "learningResourceType": "Пошаговое руководство",
      "timeRequired": "PT2H",
      "isAccessibleForFree": true,
-     "dateModified": "2026-12-13",
+     "dateModified": "2026-12-20",
      "image": "https://pywebguide.github.io/assets/og/ru/project.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -108,6 +108,14 @@
        "acceptedAnswer": {
         "@type": "Answer",
         "text": "Python was not found; run without arguments to install from the Microsoft Store… Python не установлен или не добавлен в PATH, и Windows подставляет свою заглушку. Установите Python с python.org и отметьте пункт «Add python.exe to PATH». Если Python уже стоит, используйте команду py: py -m venv .venv. После активации окружения команда python заработает."
+       }
+      },
+      {
+       "@type": "Question",
+       "name": "Linux: «ensurepip is not available» при создании окружения",
+       "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The virtual environment was not created successfully because ensurepip is not available. В Ubuntu и Debian модуль виртуальных окружений ставится отдельно. Установите его командой sudo apt install python3-venv, удалите недоделанную папку .venv и создайте окружение заново."
        }
       },
       {
@@ -261,7 +269,7 @@
         <p class="lead">
           Сделаем одно и то же приложение — список задач — двумя способами: на Flask и на Django.
           Выберите один вариант и пройдите его до конца. В каждом две части: сначала простейший список,
-          затем база данных, удаление и отметка «выполнено». На Flask уйдёт около 30 минут, на Django — около часа.
+          затем база данных и удаление, а в Django ещё и отметка «выполнено». На Flask уйдёт около 30 минут, на Django — около часа.
         </p>
         <p class="note">Только начинаете? Сначала пройдите <a href="start.html">уроки «С нуля»</a>, а незнакомые слова смотрите в <a href="glossary.html">словаре</a>.</p>
 
@@ -297,8 +305,8 @@
           </div>
 
           <p class="notice" role="note">
-            <strong>Команды для Windows.</strong> На macOS и Linux вместо <code>python</code> пишите <code>python3</code>,
-            а виртуальное окружение активируйте командой <code>source .venv/bin/activate</code>.
+            <strong>Команды показаны для Windows.</strong> На шаге 1 есть вкладка для macOS и Linux: там окружение создают через <code>python3</code>
+            и активируют командой <code>source .venv/bin/activate</code>. После активации команда <code>python</code> работает на любой системе.
             Отмеченные шаги сохраняются в этом браузере — можно вернуться позже и продолжить.
             Если что-то пошло не так, загляните в <a href="#errors">частые ошибки</a> внизу страницы.
           </p>
@@ -544,7 +552,8 @@ tasks.db</pre>
             <li class="project-step reveal">
               <h3>Шаг 6. Проверьте, что данные сохраняются</h3>
               <p>
-                Запустите сервер той же командой, добавьте пару задач и удалите одну.
+                Если сервер не запущен, запустите его той же командой; если он работает с прошлого шага, просто обновите страницу.
+                Добавьте пару задач и удалите одну.
                 Затем остановите сервер (<kbd>Ctrl</kbd> + <kbd>C</kbd>) и запустите снова — задачи останутся на месте.
                 Удаление сделано через <code>POST</code>, а не обычную ссылку: изменяющие данные действия
                 не должны выполняться простым переходом по адресу.
@@ -1060,7 +1069,7 @@ urlpatterns = [
             <li class="project-step reveal">
               <h3>Шаг 10. Проверьте</h3>
               <p>
-                Запустите <code>python manage.py runserver</code> и откройте <code>http://127.0.0.1:8000/</code>.
+                Если сервер не запущен, запустите <code>python manage.py runserver</code>. Откройте <code>http://127.0.0.1:8000/</code>.
                 Добавьте задачу, отметьте её кнопкой «Готово» — она станет зачёркнутой, — затем удалите.
                 Попробуйте добавить пустую задачу: форма покажет ошибку, а в базу ничего не попадёт.
                 Миграции делать не нужно — модель не менялась.
@@ -1174,6 +1183,15 @@ urlpatterns = [
           </details>
 
           <details class="reveal">
+            <summary>Linux: «ensurepip is not available» при создании окружения</summary>
+            <p>
+              <code class="error-text">The virtual environment was not created successfully because ensurepip is not available.</code>
+              В Ubuntu и Debian модуль виртуальных окружений ставится отдельно. Установите его командой
+              <code>sudo apt install python3-venv</code>, удалите недоделанную папку <code>.venv</code> и создайте окружение заново.
+            </p>
+          </details>
+
+          <details class="reveal">
             <summary>PowerShell не даёт активировать окружение: «выполнение сценариев отключено»</summary>
             <p>
               <code class="error-text">Невозможно загрузить файл …\.venv\Scripts\Activate.ps1, так как выполнение сценариев отключено в этой системе.</code>
@@ -1273,7 +1291,7 @@ urlpatterns = [
         <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
-      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-13">13.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-20">20.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
       <p class="note footer-note">Снимок: <a href="https://commons.wikimedia.org/wiki/File:Two_women_operating_ENIAC_(full_resolution).jpg" rel="noopener">ENIAC, армия США, 1946</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
       <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>

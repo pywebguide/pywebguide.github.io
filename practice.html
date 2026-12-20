@@ -65,7 +65,7 @@
      "learningResourceType": "Упражнения",
      "timeRequired": "PT3H",
      "isAccessibleForFree": true,
-     "dateModified": "2026-12-14",
+     "dateModified": "2026-12-20",
      "image": "https://pywebguide.github.io/assets/og/ru/practice.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -337,7 +337,7 @@ case('is_strong("пароль2026")', True, "Русские буквы тоже 
 <ol class="hint-list" aria-label="Подсказки" aria-live="polite">
 <li hidden tabindex="-1"><strong>Подсказка 1.</strong> Пройдите по символам <code>title.lower()</code>: буква или цифра (<code>ch.isalnum()</code>) остаётся, остальное становится <code>"-"</code>.</li>
 <li hidden tabindex="-1"><strong>Подсказка 2.</strong> Склеить части без лишних дефисов поможет <code>"-".join(...)</code> по непустым кускам после <code>split("-")</code>.</li>
-<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Если пишете через модуль <code>re</code>: <code>re.sub(r"[^a-z0-9]+", "-", text).strip("-")</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Если пишете через модуль <code>re</code> (не забудьте <code>import re</code>): <code>re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")</code>.</li>
 </ol>
 </div>
 <details class="solution"><summary>Показать решение</summary><pre><code>def slugify(title):
@@ -527,7 +527,7 @@ case('parse_query("token=a=b")', {"token": "a=b"}, "Делите только п
 </article>
 <article class="task reveal" data-task="router" data-level="medium">
 <div class="task-head"><h3>12. Простой маршрутизатор</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
-<p>Допишите <code>handle(method, path)</code>. Она ищет обработчик в словаре <code>ROUTES</code> и возвращает пару «код, текст». Если адреса нет, верните <code>(404, "Not Found")</code>. Если адрес есть, но метод не подходит, верните <code>(405, "Method Not Allowed")</code>.</p>
+<p>Допишите <code>handle(method, path)</code>. Она ищет обработчик в словаре <code>ROUTES</code> и возвращает пару «код, текст». Если адреса нет, верните <code>(404, "Not Found")</code>. Если адрес есть, но метод не подходит, верните <code>(405, "Method Not Allowed")</code>. Если подходят и адрес, и метод, верните <code>(200, текст)</code>.</p>
 <textarea class="editor-area" rows="10" spellcheck="false" aria-label="Решение: 12. Простой маршрутизатор">ROUTES = {
     "/": {"GET": "Главная"},
     "/tasks": {"GET": "Список задач", "POST": "Задача создана"},
@@ -1166,7 +1166,7 @@ case('db.execute("SELECT COUNT(*) FROM tasks").fetchone()', (3,))</template>
 <div class="container">
 <div class="section-head reveal">
 <h2 id="flask-title">Flask</h2>
-<p>Настоящий Flask. Первая проверка дополнительно загрузит пакет с PyPI.</p>
+<p>Настоящий Flask. Первая проверка дополнительно загрузит его с этого сайта.</p>
 </div>
 <article class="task reveal" data-task="route" data-level="easy">
 <div class="task-head"><h3>33. Первый маршрут</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
@@ -1240,7 +1240,7 @@ case('client.get("/tasks?done=0").json', [{"title": "Выучить Flask", "don
 </article>
 <article class="task reveal" data-task="post" data-level="hard">
 <div class="task-head"><h3>35. Создание записи</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
-<p>Сделайте <code>POST /items</code>. Он читает JSON с полем <code>title</code>. Если поля нет или оно пустое, верните <code>{"error": "title"}</code> с кодом 400. Иначе добавьте заголовок в список <code>items</code> и верните <code>{"title": ...}</code> с кодом 201.</p>
+<p>Сделайте <code>POST /items</code>. Он читает JSON с полем <code>title</code>. Если прислали не JSON, поля нет или оно пустое (одни пробелы), верните <code>{"error": "title"}</code> с кодом 400. Иначе добавьте заголовок в список <code>items</code> и верните <code>{"title": ...}</code> с кодом 201.</p>
 <textarea class="editor-area" rows="8" spellcheck="false" aria-label="Решение: 35. Создание записи">from flask import Flask, request
 
 app = Flask(__name__)
@@ -6747,7 +6747,7 @@ case('shortest(g, "A", "B")', 1)</template>
         <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
-      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-14">14.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-20">20.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
       <p class="note footer-note">Снимок: <a href="https://commons.wikimedia.org/wiki/File:Girls_in_Typing_Class(GN08967).jpg" rel="noopener">класс машинописи, около 1945, CC0</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
       <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>

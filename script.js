@@ -322,30 +322,33 @@
     if (!button) return;
 
     const block = button.closest(".code-block, .window");
-    // В окне с вкладками копируется код открытой вкладки
+    // Открыт редактор — копируем правки ученика, а не исходный пример. В окне с вкладками — код открытой вкладки
+    const edited = block ? block.querySelector("textarea.code-edit") : null;
     const code = block ? block.querySelector(".is-active code") || block.querySelector("code") : null;
 
-    if (!code) return;
+    if (!edited && !code) return;
 
-    const oldText = button.textContent;
+    // Исходная подпись запоминается один раз: второй щелчок за 1,8 с не должен сделать «Скопировано» постоянной
+    if (!button.dataset.label) button.dataset.label = button.textContent;
+    clearTimeout(button.copyTimer);
+
+    function restore() {
+      button.copyTimer = setTimeout(function () {
+        button.textContent = button.dataset.label;
+        button.classList.remove("copied");
+      }, 1800);
+    }
 
     try {
-      await copyText(code.innerText);
+      await copyText(edited ? edited.value : code.innerText);
       button.textContent = t("Скопировано");
       button.classList.add("copied");
       announceCopy(t("Скопировано"));
-
-      setTimeout(function () {
-        button.textContent = oldText;
-        button.classList.remove("copied");
-      }, 1800);
+      restore();
     } catch (error) {
       button.textContent = t("Ошибка");
       announceCopy(t("Ошибка"));
-
-      setTimeout(function () {
-        button.textContent = oldText;
-      }, 1800);
+      restore();
     }
   });
 
@@ -541,6 +544,8 @@
         });
         save(true);
         update();
+        // update() прячет саму кнопку сброса, и фокус ушёл бы на <body>: переводим его на первый урок
+        if (boxes[0]) boxes[0].focus();
       });
     }
 
@@ -936,15 +941,20 @@
       clear();
 
       let right = 0;
-      let answered = 0;
+      const answered = Array.prototype.filter.call(groups, function (group) { return group.querySelector("input:checked"); }).length;
+
+      // Пока отвечено не на всё, правильные ответы не показываем: иначе на экзамене можно ответить на один
+      // вопрос, подсмотреть верный вариант и пройти так все двадцать
+      if (answered < groups.length) {
+        score.textContent = t("Ответь на все вопросы: отвечено {a} из {n}.", { a: answered, n: groups.length });
+        score.className = "check-score quiz-result is-error";
+        return;
+      }
 
       groups.forEach(function (group) {
         const chosen = group.querySelector("input:checked");
         const correct = group.querySelector('input[value="' + group.dataset.answer + '"]');
 
-        if (!chosen) return;
-
-        answered++;
         correct.closest(".quiz-option").classList.add("is-right");
 
         if (chosen === correct) {
@@ -955,12 +965,6 @@
 
         group.querySelector(".check-explain").hidden = false;
       });
-
-      if (answered < groups.length) {
-        score.textContent = t("Ответь на все вопросы: отвечено {a} из {n}.", { a: answered, n: groups.length });
-        score.className = "check-score quiz-result is-error";
-        return;
-      }
 
       score.textContent = t(right === groups.length
         ? "Верно {r} из {n}. Отлично, можно идти дальше!"

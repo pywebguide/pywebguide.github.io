@@ -33,7 +33,7 @@
   <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
   <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="manifest" href="manifest.webmanifest">
 
   <link rel="preload" href="../assets/fonts/site/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/site/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
@@ -67,7 +67,7 @@
      "learningResourceType": "Сабақ",
      "timeRequired": "PT40M",
      "isAccessibleForFree": true,
-     "dateModified": "2026-12-01",
+     "dateModified": "2026-12-20",
      "image": "https://pywebguide.github.io/assets/og/kk/auth.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -242,6 +242,7 @@ print("Екі хеш әртүрлі:", stored != generate_password_hash("құп�
   <pre><code>from functools import wraps
 
 from flask import Flask, abort, redirect, request, session, url_for
+from markupsafe import escape
 from werkzeug.security import check_password_hash, generate_password_hash
 
 app = Flask(__name__)
@@ -257,8 +258,14 @@ def login_required(view):
         return view(*args, **kwargs)
     return wrapper
 
-@app.route("/login", methods=["POST"])
+@app.route("/login", methods=["GET", "POST"])
 def login():
+    if request.method == "GET":
+        return (
+            '&lt;form method="post"&gt;'
+            '&lt;input name="name"&gt;&lt;input name="password" type="password"&gt;'
+            '&lt;button&gt;Кіру&lt;/button&gt;&lt;/form&gt;'
+        )
     name = request.form.get("name", "")
     stored = USERS.get(name)
     if stored is None or not check_password_hash(stored, request.form.get("password", "")):
@@ -274,11 +281,11 @@ def logout():
 @app.route("/profile")
 @login_required
 def profile():
-    return f"Сәлем, {session['user']}!"
+    return f"Сәлем, {escape(session['user'])}!"
 
 client = app.test_client()
-print("Кірмей:", client.get("/profile").status_code)
-print("Құпиясөз қате:", client.post("/login", data={"name": "ernar", "password": "x"}).status_code)
+print("Кірмей тұрып:", client.get("/profile").status_code)
+print("Қате құпиясөз:", client.post("/login", data={"name": "ernar", "password": "x"}).status_code)
 client.post("/login", data={"name": "ernar", "password": "құпия123"})
 print("Кіргеннен кейін:", client.get("/profile").text)
 client.post("/logout")
@@ -289,7 +296,7 @@ print("Шыққаннан кейін:", client.get("/profile").status_code)</cod
 <ul class="list">
 <li>Flask сессиясы <code>secret_key</code> кілтімен қол қойылған, бірақ шифрланбаған: онда құпия нәрселерді сақтамаңыз.</li>
 <li>Логин қате болғанда да, құпиясөз қате болғанда да жауап бірдей, сонда бар логиндерді іріктеп табу мүмкін болмайды.</li>
-<li>Шығу POST арқылы орындалады, сонда оны бөгде сайттан жай сілтемемен шақыру мүмкін болмайды.</li>
+<li>Шығу POST арқылы орындалады — бұл кездейсоқ сілтемелер мен браузердің алдын ала жүктеуінен қорғайды, бірақ бөтен сайттағы жасырын формадан қорғау үшін CSRF-токен де керек (Flask-та Flask-WTF, Django-да <code>{% csrf_token %}</code>).</li>
 <li>Нақты сайтта кіру тек HTTPS арқылы жұмыс істеуі керек, ал әрекет санын шектеген жөн.</li>
 </ul>
 </div>
@@ -310,9 +317,12 @@ print("Шыққаннан кейін:", client.get("/profile").status_code)</cod
   <pre><code>from django.contrib import admin
 from django.urls import include, path
 
+from tasks import views
+
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("django.contrib.auth.urls")),
+    path("profile/", views.profile, name="profile"),
 ]</code></pre>
 </div>
 <div class="code-block reveal">
@@ -409,7 +419,7 @@ def delete_task(request, pk):
         <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
-      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-01">01.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-20">20.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
       <p class="note footer-note">Сурет: <a href="https://commons.wikimedia.org/wiki/File:Ocean_National_Bank_vault_door.png" rel="noopener">1869 жылы тоналған Ocean National Bank қоймасының есігі; 1887 жылғы басылым</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
       <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>

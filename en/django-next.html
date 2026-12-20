@@ -33,7 +33,7 @@
   <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
   <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-  <link rel="manifest" href="../manifest.webmanifest">
+  <link rel="manifest" href="manifest.webmanifest">
 
   <link rel="preload" href="../assets/fonts/site/sofia-sans-extra-condensed-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="../styles.css">
@@ -66,7 +66,7 @@
      "learningResourceType": "Step-by-step guide",
      "timeRequired": "PT2H",
      "isAccessibleForFree": true,
-     "dateModified": "2026-12-03",
+     "dateModified": "2026-12-20",
      "image": "https://pywebguide.github.io/assets/og/en/django-next.png",
      "isPartOf": {
       "@type": "WebSite",
@@ -1075,10 +1075,10 @@ FAILED (failures=1)</pre>
               <p>There are many tasks now — split the list into pages of five tasks with “Previous” and “Next” links. <code>ListView</code> can do this by itself. Don't forget a test: one page holds five tasks, a page that doesn't exist answers 404.</p>
               <details class="self-solution">
                 <summary>Show the solution</summary>
-                <p>The class gets one line, the template gets page links. <code>ListView</code> passes a <code>page_obj</code> object to the template and answers 404 to a page number that doesn't exist.</p>
+                <p>The class gets a <code>paginate_by</code> line, and the template gets links between pages. <code>ListView</code> passes a <code>page_obj</code> object to the template and answers 404 for a page number that does not exist. The tasks also need an order (<code>order_by</code>): without it Django does not know which five tasks go on a page and shows the <code>UnorderedObjectListWarning</code> warning.</p>
                 <div class="code-block">
                   <div class="code-head">
-                    <span>tasks/views.py — one new line in TaskListView</span>
+                    <span>tasks/views.py — pages and order in TaskListView</span>
                     <button class="copy-btn" type="button">Copy</button>
                   </div>
                   <pre><code>class TaskListView(ListView):
@@ -1086,7 +1086,14 @@ FAILED (failures=1)</pre>
     context_object_name = "tasks"
     paginate_by = 5
 
-    # ... get_queryset and get_context_data are unchanged ...</code></pre>
+    def get_queryset(self):
+        self.current = None
+        if "pk" in self.kwargs:
+            self.current = get_object_or_404(Category, pk=self.kwargs["pk"])
+            return self.current.tasks.order_by("id")
+        return Task.objects.select_related("category").order_by("id")
+
+    # ... get_context_data unchanged ...</code></pre>
                 </div>
                 <div class="code-block">
                   <div class="code-head">
@@ -1283,7 +1290,7 @@ FAILED (failures=1)</pre>
         <div><strong>Site</strong><ul><li><a href="course.html">Full course</a></li><li><a href="progress.html">My progress</a></li><li><a href="contacts.html">Contact</a></li></ul></div>
       </div>
       <p class="footer-copy">© 2026 PyWeb Guide, a learning project about Python in web development</p>
-      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-03">03.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
+      <p class="note footer-note">Author: <a href="contacts.html#authors">E. Zhanguzhin</a> · Updated: <time datetime="2026-12-20">20.12.2026</time> · Versions in the examples: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Source code on GitHub</a></p>
       <p class="note footer-note">Photo: <a href="https://commons.wikimedia.org/wiki/File:Copyright_Card_Catalog_Files.jpg" rel="noopener">card catalogue, Michael Holley</a>.</p>
       <p class="note footer-note"><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms of use</a></p>
       <p class="note footer-note">This is a learning site. Messages from the form are sent through the public Issues section on GitHub. No GitHub account? <a href="contacts.html#no-github">Write directly</a>.</p>
