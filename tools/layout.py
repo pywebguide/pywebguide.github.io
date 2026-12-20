@@ -79,10 +79,11 @@ def with_word(n, m, lang):
 
 
 # Картинки: srcset из копий tools/build_images.py (имя-400.webp…), sizes — ширина картинки в вёрстке
-# (замер в Chrome на экранах 360–1600 px). Первое подходящее правило: подстрока тега <img> -> sizes
+# (замер в Chrome на экранах 360–1600 px). Первое подходящее правило: подстрока тега <img> -> sizes.
+# Классы — без закрывающей кавычки: class="band-picture reveal" тоже должен совпасть
 IMG_SIZES = [
-    ('class="band-picture"', "(max-width: 1020px) calc(100vw - 32px), 545px"),
-    ('class="hero-sticker"', "(max-width: 760px) 31vw, 27vw"),
+    ('class="band-picture', "(max-width: 1020px) calc(100vw - 32px), 545px"),
+    ('class="hero-sticker', "(max-width: 760px) 31vw, 27vw"),
     ('class="sticker', "(max-width: 600px) 70vw, 362px"),
     ("assets/img/project/", "(max-width: 628px) calc(100vw - 68px), 560px"),
     ("assets/img/eniac.webp", "(max-width: 1020px) calc(50vw - 19px), 31vw"),

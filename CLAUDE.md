@@ -26,7 +26,9 @@ Neon (Gemini) доступен через навык neon; журнал — %AI_
 
 1. `python tools/translate.py build kk <страница>` и `… build en <страница>`. Новые фрагменты:
    `translate.py missing kk <страница>` → перевести → `translate.py add kk файл.json`.
-2. `python tools/layout.py` — повторять, пока не напишет «Обновлено файлов: 0». Даты «Обновлено»
+2. Новая или переснятая картинка в `assets/img/` — сначала `python tools/build_images.py` (копии для srcset;
+   переснятую картинку того же размера после клона git — удалить её копии и запустить заново).
+   Потом `python tools/layout.py` — повторять, пока не напишет «Обновлено файлов: 0». Даты «Обновлено»
    берутся из истории git: в неполном клоне сначала `git fetch --unshallow`.
 3. `python tools/build_og.py`, `python tools/build_search.py`, `python tools/build_sw.py`.
 4. Проверки как в CI (`.github/workflows/checks.yml`): `test_tools`, `check_errors`, `check_async`, `check_site`, `check_seo`,

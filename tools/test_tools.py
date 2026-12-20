@@ -189,6 +189,13 @@ class Images(unittest.TestCase):
         self.assertIn('sizes="(max-width: 1020px) calc(100vw - 32px), 545px"', once)
         self.assertIn('loading="lazy"', once)
 
+    def test_screenshot_with_language_gets_its_own_copies(self):
+        # Скриншоты kk/ и en/ — имя.kk.webp: srcset из их копий, а не из русских
+        tag = '<img src="../assets/img/project/flask-step4.kk.webp" width="1120" height="340" alt="x">'
+        out = layout.add_srcset(tag)
+        self.assertIn("../assets/img/project/flask-step4.kk-400.webp 400w", out)
+        self.assertNotIn("flask-step4-400.webp", out)
+
     def test_srcset_does_not_change_the_page_date(self):
         page = '<main id="content"><img src="assets/img/eniac.webp" alt="x"></main>'
         self.assertEqual(layout.main_hash(page), layout.main_hash(layout.add_srcset(page)))
