@@ -704,12 +704,6 @@
               finish({ ok: false, error: t("Код выполнялся дольше 10 секунд и был остановлен. Возможно, в нём бесконечный цикл.") });
             }, TIME_LIMIT);
           } else if (data.type === "done") {
-            // Python так и не загрузился (нет сети): поток с проваленной загрузкой не переиспользуем,
-            // иначе следующий запуск сразу получит ту же ошибку, даже когда интернет уже есть
-            if (!loaded && !data.ok) {
-              worker.terminate();
-              worker = null;
-            }
             finish({ ok: data.ok, error: data.error ? cleanError(data.error) : "", response: data.response });
           }
         };
@@ -1272,6 +1266,7 @@
         if (result.noChecker) {
           box.hidden = false;
           box.classList.remove("is-ok");
+          box.classList.add("is-error");
           box.querySelector(".run-text").textContent = "";
           status.textContent = t("Не удалось загрузить проверку заданий. Проверьте интернет и нажмите «Проверить» ещё раз.");
           return;
@@ -2010,8 +2005,9 @@
       draw();
       canvas.toBlob(function (blob) {
         const data = { title: "PyWeb Guide", text: t("Я прошёл(ла) финальный тест курса «Python для веб-разработки» на PyWeb Guide"), url: url };
-        // Картинку прикладываем, если система умеет делиться файлами (телефоны); иначе только ссылка
-        try {
+        // Картинку прикладываем, если система умеет делиться файлами (телефоны); иначе только ссылка.
+        // blob бывает null на старых телефонах при нехватке памяти — тогда тоже только ссылка
+        if (blob) try {
           const file = new File([blob], "pyweb-certificate.png", { type: "image/png" });
           if (navigator.canShare && navigator.canShare({ files: [file] })) data.files = [file];
         } catch (error) { /* старый браузер без File: делимся ссылкой */ }
