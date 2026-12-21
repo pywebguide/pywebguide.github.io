@@ -754,7 +754,7 @@
     ]);
   }
 
-  function runInto(box, job, button) {
+  function runInto(box, job, button, isCurrent) {
     const status = box.querySelector(".run-status");
     const text = box.querySelector(".run-text");
     const label = button.textContent;
@@ -772,11 +772,13 @@
     button.textContent = t("Выполняется…");
 
     return Py.run(job, function (type, value) {
+      if (isCurrent && !isCurrent()) return;
       if (type === "status") status.textContent = value;
       else text.textContent += value + "\n";
     }).then(function (result) {
       button.disabled = false;
       button.textContent = label;
+      if (isCurrent && !isCurrent()) return;
       status.textContent = result.ok ? (text.textContent ? t("Готово.") : t("Готово, код ничего не вывел. Добавьте print().")) : t("Ошибка");
       if (!result.ok) {
         const hint = explainError(result.error);
@@ -801,14 +803,15 @@
   // иначе с клавиатуры из поля не выбраться (WCAG 2.1.2)
   let hintCount = 0;
 
-  function tabInsert(area) {
+  function tabInsert(area, controls) {
     let release = false;
     const hint = el("p", { class: "note code-hint", id: "code-hint-" + (++hintCount), text: t("Tab вставляет отступ. Чтобы перейти к кнопкам, нажмите Esc, затем Tab.") });
 
     area.setAttribute("aria-describedby", [area.getAttribute("aria-describedby"), hint.id].filter(Boolean).join(" "));
     // Поле у примера вставляется в страницу уже после вызова, поэтому подсказка ждёт следующего кадра
     requestAnimationFrame(function () {
-      if (area.parentNode && !hint.isConnected) area.insertAdjacentElement("afterend", hint);
+      // В задаче подсказка идёт после кнопок: при потере фокуса они остаются под указателем.
+      if (area.parentNode && !hint.isConnected) (controls || area).insertAdjacentElement("afterend", hint);
     });
 
     area.addEventListener("blur", function () { release = false; });
@@ -820,6 +823,8 @@
       event.preventDefault();
       const start = area.selectionStart;
       area.setRangeText("    ", start, area.selectionEnd, "end");
+      // setRangeText сам не вызывает input.
+      area.dispatchEvent(new Event("input", { bubbles: true }));
     });
   }
 
@@ -1225,17 +1230,68 @@
     const draftKey = "pyweb_task_" + (LANG === "ru" ? "" : LANG + "_") + id;
     const box = outputBox();
     const draft = readJson(draftKey, null);
+    const passedKey = draftKey + ":passed";
+    const undoKey = draftKey + ":beforeRestore";
+    let passed = readJson(passedKey, null);
+    let previous = readJson(undoKey, null);
+    let revision = 0;
+    const restore = el("button", { type: "button", class: "btn btn-secondary", "data-restore": "" });
 
     node.querySelector("[data-output]").appendChild(box);
-    tabInsert(area);
+    check.parentNode.appendChild(restore);
+    tabInsert(area, check.parentNode);
     if (typeof draft === "string") area.value = draft;
     node.classList.toggle("is-solved", Boolean(solved[id]));
 
-    area.addEventListener("input", function () { writeJson(draftKey, area.value); });
+    function updateRestore() {
+      const undo = area.value === passed;
+      restore.hidden = typeof passed !== "string" || (undo && typeof previous !== "string");
+      if (restore.hidden) return;
+      const label = undo ? t("Вернуть черновик") : t("Вернуть верное решение");
+      if (restore.textContent !== label) restore.textContent = label;
+    }
+
+    // Отметка о пройденной задаче остаётся. Вывод относится только к проверенной версии кода.
+    function changed() {
+      revision++;
+      if (!box.hidden) {
+        box.hidden = true;
+        box.classList.remove("is-ok", "is-error");
+        box.querySelector(".run-status").textContent = "";
+        box.querySelector(".run-text").textContent = "";
+        const explain = box.querySelector(".run-explain");
+        if (explain) explain.hidden = true;
+      }
+      updateRestore();
+    }
+
+    updateRestore();
+    area.addEventListener("input", function () {
+      changed();
+      writeJson(draftKey, area.value);
+    });
+
+    restore.addEventListener("click", function () {
+      if (area.value === passed) {
+        area.value = previous;
+        previous = null;
+      } else {
+        previous = area.value === starter ? null : area.value;
+        area.value = passed;
+      }
+      writeJson(undoKey, previous);
+      area.dispatchEvent(new Event("input", { bubbles: true }));
+      area.focus();
+    });
 
     confirmTwice(reset, function () {
       area.value = starter;
-      try { localStorage.removeItem(draftKey); } catch (error) { /* черновик просто останется */ }
+      previous = null;
+      changed();
+      try {
+        localStorage.removeItem(draftKey);
+        localStorage.removeItem(undoKey);
+      } catch (error) { /* черновик просто останется */ }
     });
 
     // Подсказки открываются по одной, перед решением
@@ -1257,11 +1313,19 @@
     }
 
     check.addEventListener("click", function () {
+      // Черновик может измениться и во время загрузки checker.py, и пока работает Python.
+      const code = area.value;
+      const submitted = revision;
+      function isCurrent() { return submitted === revision && area.value === code; }
+
+      check.disabled = true;
       checkerSource().then(function (checker) {
-        // Без checker.py тесты не запустить: вместо NameError про case() честно говорим, что проверка не загрузилась
-        if (!checker) return { ok: false, noChecker: true };
-        return runInto(box, { code: area.value, tests: tests, checker: checker, lang: LANG }, check);
+        check.disabled = false;
+        if (!isCurrent()) return;
+        if (checker) return runInto(box, { code: code, tests: tests, checker: checker, lang: LANG }, check, isCurrent);
+        return { ok: false, noChecker: true };
       }).then(function (result) {
+        if (!isCurrent()) return;
         const status = box.querySelector(".run-status");
         if (result.noChecker) {
           box.hidden = false;
@@ -1274,18 +1338,75 @@
         if (result.ok) {
           status.textContent = t("Верно! Все проверки пройдены.");
           box.classList.add("is-ok");
+          passed = code;
+          writeJson(passedKey, passed);
+          updateRestore();
           // Отметки могли измениться в другой вкладке или в «Задаче дня»: читаем заново
           const marks = readObject("pyweb_tasks");
           marks[id] = true;
           writeJson("pyweb_tasks", marks);
           track("task-" + id);
           node.classList.add("is-solved", "just-solved");
-          if (onSolved) onSolved(marks);
+          if (onSolved) onSolved(marks, node);
         } else {
           status.textContent = t("Пока не получилось");
         }
       });
     });
+  }
+
+  // Фильтры есть только в сборнике задач. В уроках и «Задаче дня» редактор тот же.
+  function setupTaskFilters(tasks) {
+    const filters = document.querySelector("[data-task-filters]");
+    if (!filters) return null;
+    const level = filters.querySelector("[data-filter-level]");
+    const state = filters.querySelector("[data-filter-state]");
+    const count = filters.querySelector("[data-filter-count]");
+    const toc = document.querySelector(".page-toc");
+    const sections = Array.from(document.querySelectorAll(".task-section"), function (section) {
+      const link = toc.querySelector('a[href="#' + section.id + '"]');
+      const rail = document.querySelector('.page-rail a[href="#' + section.querySelector("h2").id + '"]');
+      return { section, link, rail };
+    });
+
+    function apply(completed) {
+      const justSolved = completed && !completed.hidden && state.value === "unsolved";
+      let shown = 0;
+      tasks.forEach(function (task) {
+        const solved = task.classList.contains("is-solved");
+        task.hidden = (level.value !== "all" && task.dataset.level !== level.value) ||
+          (state.value === "solved" && !solved) || (state.value === "unsolved" && solved);
+        if (!task.hidden) shown++;
+      });
+      // Оба оглавления должны вести только к видимым разделам.
+      sections.forEach(function ({ section, link, rail }) {
+        const matches = section.querySelectorAll(".task:not([hidden])").length;
+        section.hidden = !matches;
+        if (rail) rail.parentNode.hidden = !matches;
+        if (link) {
+          link.hidden = !matches;
+          link.textContent = link.textContent.replace(/\(\d+\)$/, "(" + matches + ")");
+        }
+      });
+      toc.hidden = !shown;
+      const message = shown ? t("Показано {n} из {total}", { n: shown, total: tasks.length }) :
+        t("Подходящих задач нет. Измените фильтры.");
+      if (justSolved) {
+        // После решения в режиме «Нерешённые» сама карточка уже скрыта.
+        count.textContent = t("Задача решена и скрыта фильтром.") + " " + message;
+        if (document.activeElement === document.body || completed.contains(document.activeElement)) state.focus();
+      } else {
+        count.textContent = message;
+      }
+    }
+
+    filters.hidden = false;
+    filters.addEventListener("change", function () { apply(); });
+    filters.querySelector("[data-clear-filters]").addEventListener("click", function () {
+      level.value = state.value = "all";
+      apply();
+    });
+    return apply;
   }
 
   const taskNodes = document.querySelectorAll(".task[data-task]");
@@ -1294,8 +1415,14 @@
     const counter = document.querySelector("[data-tasks-count]");
     const fill = document.querySelector("[data-tasks-fill]");
 
-    function updateTasks(solved) {
-      const count = Array.prototype.filter.call(taskNodes, function (node) { return solved[node.dataset.task]; }).length;
+    const filterTasks = setupTaskFilters(taskNodes);
+    function updateTasks(solved, completed) {
+      let count = 0;
+      taskNodes.forEach(function (node) {
+        if (solved[node.dataset.task]) node.classList.add("is-solved");
+        if (node.classList.contains("is-solved")) count++;
+      });
+      if (filterTasks) filterTasks(completed);
       if (counter) counter.textContent = count;
       if (fill) fill.style.transform = "scaleX(" + count / taskNodes.length + ")";
     }
