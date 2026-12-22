@@ -436,7 +436,8 @@ async function calendar(browser, lang) {
     const names = { ru: "декабря", kk: "желтоқсан", en: "December" };
     const items = await box.locator("li").allTextContents();
     assert(items[0].startsWith("23 " + names[lang]) && items[1].startsWith("22 " + names[lang]), items.join("; "));
-    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+    // Картинка в шапке въезжает сбоку: ждём конца анимации.
+    await page.waitForFunction(() => document.documentElement.scrollWidth === 390);
 
     // Файл со старой версии сайта не трогает календарь, новый заменяет, испорченный отклоняется целиком.
     const [saved] = await Promise.all([page.waitForEvent("download"), page.locator("[data-dash-export]").click()]);
