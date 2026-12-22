@@ -64,6 +64,15 @@ async function practice(browser, touch, lang) {
     const good = await task.locator(".solution code").textContent();
     const bad = "def greet(name):\n    return 'test'";
     assert.equal(await restore.isVisible(), false);
+    // Страница открыта по якорю, и браузер ещё плавно едет к разделу: ждём, пока прокрутка остановится.
+    await page.evaluate(() => new Promise(resolve => {
+      let still = 0, last = -1;
+      (function wait() {
+        still = scrollY === last ? still + 1 : 0;
+        last = scrollY;
+        if (still < 12) requestAnimationFrame(wait); else resolve();
+      })();
+    }));
     // Клик по исходным координатам, без повторного наведения после blur.
     await area.evaluate(a => window.scrollBy({ top: a.getBoundingClientRect().top - 190, behavior: "instant" }));
     await task.evaluate(n => Promise.all(n.getAnimations().map(a => a.finished)));
