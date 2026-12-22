@@ -585,6 +585,9 @@ async function review(browser, lang) {
     };
     const due = () => page.locator(".is-due").evaluateAll(nodes => nodes.map(node => node.dataset.task));
     const names = { ru: "декабря", kk: "желтоқсан", en: "December" };
+    const words = text => page.evaluate(text => window.pywebT ? window.pywebT(text) : text, text); // на русских страницах словаря нет
+    const hint = () => page.locator("[data-filter-count]").textContent();
+    const note = id => task(id).locator(".task-review").textContent();
 
     // Ученик со старыми отметками: повторять нечего, запись не появляется.
     await at(0);
@@ -592,6 +595,7 @@ async function review(browser, lang) {
     await at(0, "#review");
     assert.equal(await page.locator("[data-filter-state]").inputValue(), "due");
     assert.equal(await page.locator(".task:not([hidden])").count(), 0);
+    assert((await hint()).includes(await words("Повторять пока нечего. Трудные задачи появятся здесь на следующий день после решения.")));
     assert.equal(await stored(), null);
     await page.locator("[data-clear-filters]").click();
     await page.evaluate(() => localStorage.setItem("pyweb_tasks", "{}"));
@@ -599,6 +603,11 @@ async function review(browser, lang) {
 
     // Лёгкая с первого раза и с одной ошибкой не трудная; то же неверное решение дважды — одна ошибка.
     await solve("greet");
+    assert.equal(await stored(), null);
+    // После верного ответа открытое решение и ошибки задачу трудной не делают.
+    await task("greet").locator(".solution summary").click();
+    await run("greet", "x = 1");
+    await run("greet", "x = 2");
     assert.equal(await stored(), null);
     await run("words", "x = 1");
     await run("words", "x = 1");
@@ -622,6 +631,8 @@ async function review(browser, lang) {
     await run("evens", "x = 1");
     assert.deepEqual((await stored()).evens, start);
     assert.deepEqual(await due(), []);
+    await page.locator("[data-filter-state]").selectOption("due");
+    assert((await hint()).includes("24 " + names[lang])); // когда зайти в следующий раз
 
     // На следующий день: ссылка с «Моего прогресса», фильтр, метка. Код ученика на месте.
     await at(1);
@@ -641,8 +652,11 @@ async function review(browser, lang) {
     assert.deepEqual((await stored()).evens, start);
     const height = () => task("evens").locator(".task-review").evaluate(node => node.offsetHeight);
     const before = await height();
+    const passed = await words("Повторение засчитано.");
+    assert.notEqual(await note("evens"), passed);
     assert((await solve("evens")).includes("26 " + names[lang]));
     assert.equal(await height(), before);
+    assert.equal(await note("evens"), passed);
     assert.equal(await task("evens").isVisible(), true);
     assert((await page.locator('[value="due"]').textContent()).endsWith("(2)"));
     assert.deepEqual((await stored()).evens, { first, last: first + 1, stage: 1 });
@@ -665,7 +679,8 @@ async function review(browser, lang) {
         return real.call(this, key, value);
       };
     });
-    await solve("total");
+    assert((await solve("total")).includes(await words("Не удалось сохранить прогресс: память браузера переполнена или запрещена.")));
+    assert.notEqual(await note("total"), passed);
     assert.deepEqual((await stored()).total, start);
     assert.equal((await due()).includes("total"), true);
 
@@ -673,13 +688,15 @@ async function review(browser, lang) {
     assert.deepEqual(await due(), ["total", "validate"].sort());
     await at(3);
     assert.equal((await due()).includes("evens"), true);
+    await run("evens", "x = 4"); // ошибка не возвращает и на ступень назад
+    assert.deepEqual((await stored()).evens, { first, last: first + 1, stage: 1 });
     assert((await solve("evens")).includes("30 " + names[lang]));
     // Опоздание: за день засчитывается одно повторение, следующее — завтра.
     await at(8);
     await solve("total");
     await solve("total");
     assert.deepEqual((await stored()).total, { first, last: first + 8, stage: 1 });
-    await solve("evens");
+    assert((await solve("evens")).includes(await words("Все три повторения пройдены.")));
     assert.deepEqual((await stored()).evens, { first, last: first + 8, stage: 3 });
     await at(9);
     assert.deepEqual((await due()).sort(), ["total", "validate"]);
@@ -720,14 +737,23 @@ async function review(browser, lang) {
     assert.deepEqual(Object.keys(await stored()).filter(id => id !== "__proto__").sort(), ["evens", "total"]);
     // Отметка total не пришла с файлом: повторять нерешённую задачу не предлагаем.
     assert((await page.locator(".dash-review").textContent()).includes("1"));
+    // Повторили в другой вкладке: «Мой прогресс» обновляется сам.
+    const other = await context.newPage();
+    await other.goto(folder + "terms.html");
+    await other.evaluate(() => localStorage.setItem("pyweb_review", "{}"));
+    await page.waitForFunction(() => !document.querySelector(".dash-review"));
+    await other.close();
 
-    // Сбой загрузки проверки — не ошибка ученика.
+    // Сбой загрузки Python или проверки — не ошибка ученика.
     await page.goto(folder + "practice.html");
     await page.evaluate(() => { localStorage.removeItem("pyweb_review"); localStorage.setItem("pyweb_tasks", "{}"); });
-    await context.route("**/checker.py", route => route.abort());
-    await page.reload();
-    await run("words", "x = 1");
-    assert.equal(await stored(), null);
+    for (const missing of [/\/pyodide\//, /\/checker\.py/]) {
+      await context.route(missing, route => route.abort());
+      await page.reload();
+      await run("words", "x = 1");
+      assert.equal(await stored(), null, String(missing));
+      await context.unroute(missing);
+    }
 
     // Страница из офлайн-кэша старее скрипта: пункта «Повторить» и якоря в ней нет, фильтры работают.
     await page.route("**/practice.html", async route => {
