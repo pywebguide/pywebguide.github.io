@@ -181,7 +181,8 @@
 
   // Неудачная попытка до первого верного решения
   function markTry(id, count) {
-    if (LESSON_TASK.test(id)) return;
+    // Отметку сверяем с хранилищем: задачу могли решить в другой вкладке
+    if (LESSON_TASK.test(id) || readObject("pyweb_tasks")[id] === true) return;
     const review = readReview();
     const item = review[id] || { tries: 0 };
     if (item.stage !== undefined || item.tries >= 2) return;
@@ -199,7 +200,8 @@
       const day = reviewDay(item, today);
       // Раньше срока или всё уже пройдено: расписание не меняется
       if (day === null || day > today) return { saved: true };
-      review[id] = { first: Math.min(item.first, today), last: today, stage: item.stage + 1 };
+      // Запись из будущего только переносим на сегодня: иначе после перевода часов назад день зачёлся бы дважды
+      review[id] = { first: Math.min(item.first, today), last: today, stage: item.last > today ? item.stage : item.stage + 1 };
     } else if (level === "hard" || (item && item.tries !== 1)) {
       review[id] = { first: today, last: today, stage: 0 };
     } else if (item) {
@@ -1396,6 +1398,12 @@
 
   /* Одна задача: редактор с черновиком, «Проверить», «Сбросить», подсказки по одной.
      Так работают задачи на practice.html и «Задача дня» на главной. onSolved вызывается после верного решения */
+  // Черновик у каждого языка свой: в казахской и английской версиях другие строки в коде и тестах.
+  // Отметка «решено» (pyweb_tasks) общая: сама задача одна и та же
+  function taskKey(id) {
+    return "pyweb_task_" + (LANG === "ru" ? "" : LANG + "_") + id;
+  }
+
   function setupTask(node, onSolved, solved) {
     const id = node.dataset.task;
     const area = node.querySelector("textarea");
@@ -1404,9 +1412,7 @@
     const tests = node.querySelector('template[data-kind="tests"]').content.textContent;
     // defaultValue — текст из разметки: value браузер мог сам восстановить при обновлении страницы
     const starter = area.defaultValue;
-    // Черновик у каждого языка свой: в казахской и английской версиях другие строки в коде и тестах.
-    // Отметка «решено» (pyweb_tasks) общая: сама задача одна и та же
-    const draftKey = "pyweb_task_" + (LANG === "ru" ? "" : LANG + "_") + id;
+    const draftKey = taskKey(id);
     const box = outputBox();
     const draft = readJson(draftKey, null);
     const passedKey = draftKey + ":passed";
@@ -1491,8 +1497,10 @@
 
     const answer = node.querySelector("details.solution");
     if (answer) {
-      answer.addEventListener("toggle", function () {
-        if (answer.open && !node.classList.contains("is-solved")) markTry(id, 2);
+      // Именно нажатие, а не событие toggle: поиск по странице (Ctrl+F) сам раскрывает решения.
+      // Enter и пробел тоже дают click; в этот момент решение ещё закрыто
+      answer.querySelector("summary").addEventListener("click", function () {
+        if (!answer.open && !node.classList.contains("is-solved")) markTry(id, 2);
       });
     }
 
@@ -1556,7 +1564,7 @@
           }
           track("task-" + id);
           node.classList.add("is-solved", "just-solved");
-          reviewPassed(node);
+          if (review.day || review.done) reviewPassed(node);
           if (onSolved) onSolved(marks);
         } else {
           status.textContent = t("Пока не получилось");
@@ -1575,8 +1583,11 @@
     const plan = reviewPlan();
     const today = dayNow();
     tasks.forEach(function (node) {
-      const due = plan[node.dataset.task] <= today;
-      let note = node.querySelector(".task-review");
+      const id = node.dataset.task;
+      const due = plan[id] <= today;
+      // Метка всегда стоит сразу после заголовка: искать её по всей карточке 197 раз незачем
+      const head = node.querySelector(".task-head");
+      let note = head.nextElementSibling.classList.contains("task-review") ? head.nextElementSibling : null;
       node.classList.toggle("is-due", due);
       if (!due) {
         if (note) note.remove();
@@ -1584,10 +1595,13 @@
       }
       if (!note) {
         note = el("p", { class: "note task-review" });
-        node.querySelector(".task-head").insertAdjacentElement("afterend", note);
+        head.insertAdjacentElement("afterend", note);
       }
       note.style.minHeight = "";
-      note.textContent = t("Пора повторить. Нажмите «Сбросить» и решите задачу ещё раз. Прежнее решение можно вернуть.");
+      // Верное решение хранится отдельно для каждого языка. Нет его — не советуем «Сбросить»: пропал бы черновик
+      note.textContent = typeof readJson(taskKey(id) + ":passed", null) === "string" ?
+        t("Пора повторить. Нажмите «Сбросить» и решите задачу ещё раз. Прежнее решение можно вернуть.") :
+        t("Пора повторить. Решите задачу ещё раз.");
     });
     return plan;
   }
@@ -1608,7 +1622,8 @@
     const level = filters.querySelector("[data-filter-level]");
     const state = filters.querySelector("[data-filter-state]");
     const count = filters.querySelector("[data-filter-count]");
-    const dueOption = state.querySelector('[value="due"]');
+    // Страница из офлайн-кэша может быть старее скрипта: в ней этого пункта ещё нет
+    const dueOption = state.querySelector('[value="due"]') || state.appendChild(el("option", { value: "due" }));
     const toc = document.querySelector(".page-toc");
     const sections = Array.from(document.querySelectorAll(".task-section"), function (section) {
       const link = toc.querySelector('a[href="#' + section.id + '"]');
@@ -1658,8 +1673,11 @@
 
     // Выбор сделан вручную: адрес с #review после обновления страницы не должен его отменить
     function choose() {
-      if (location.hash === "#review") history.replaceState(history.state, "", location.pathname + location.search);
       apply();
+      if (location.hash !== "#review") return;
+      try {
+        history.replaceState(history.state, "", location.pathname + location.search);
+      } catch (error) { /* встроенный браузер запретил менять адрес: фильтр уже применён */ }
     }
 
     function clear() {
@@ -1734,7 +1752,13 @@
     });
     updateTasks(solvedTasks);
     // «Назад» может вернуть страницу из памяти браузера, а задачу тем временем решили на главной
-    window.addEventListener("pageshow", function (event) { if (event.persisted) updateTasks(readObject("pyweb_tasks")); });
+    // или загрузили файл прогресса, где её нет. Без localStorage отметки этой страницы не трогаем
+    window.addEventListener("pageshow", function (event) {
+      if (!event.persisted) return;
+      const marks = readJson("pyweb_tasks", null);
+      if (marks) taskNodes.forEach(function (node) { node.classList.toggle("is-solved", marks[node.dataset.task] === true); });
+      updateTasks(readObject("pyweb_tasks"));
+    });
     // Решённая при фильтре «Нерешённые» задача остаётся на месте до следующего выбора фильтра:
     // иначе вместе с карточкой пропал бы ответ «Верно!», а страница прыгнула бы
     countDue = setupTaskFilters(taskNodes);

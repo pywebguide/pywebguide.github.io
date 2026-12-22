@@ -578,7 +578,11 @@ async function review(browser, lang) {
       await task(id).locator(".run-output.is-ok, .run-output.is-error").waitFor();
       return task(id).locator(".run-status").textContent();
     };
-    const solve = async id => run(id, await task(id).locator(".solution code").textContent());
+    const solve = async id => {
+      const text = await run(id, await task(id).locator(".solution code").textContent());
+      assert.equal(await task(id).locator(".run-output.is-ok").count(), 1, id + ": " + text);
+      return text;
+    };
     const due = () => page.locator(".is-due").evaluateAll(nodes => nodes.map(node => node.dataset.task));
     const names = { ru: "декабря", kk: "желтоқсан", en: "December" };
 
@@ -604,6 +608,8 @@ async function review(browser, lang) {
     // Две разные ошибки, открытое решение и уровень «Сложная» — трудные.
     await run("evens", "x = 1");
     await run("evens", "x = 2");
+    // Поиск по странице раскрывает решение сам: это не подсматривание.
+    await task("slug").locator(".solution").evaluate(node => { node.open = true; });
     await task("total").locator(".solution summary").click();
     await page.waitForFunction(() => (localStorage.pyweb_review || "").includes("total"));
     assert.deepEqual(await stored(), { evens: { tries: 2 }, total: { tries: 2 } });
@@ -642,10 +648,26 @@ async function review(browser, lang) {
     assert.deepEqual((await stored()).evens, { first, last: first + 1, stage: 1 });
     // «Сбросить» и повтор: прежнее решение возвращается.
     const good = await task("total").locator(".solution code").textContent();
-    await task("total").locator("[data-reset]").click();
-    await task("total").locator("[data-reset]").click();
+    const advice = await task("total").locator(".task-review").textContent();
+    await task("total").locator("[data-reset]").evaluate(node => { node.click(); node.click(); });
+    assert.notEqual(await task("total").locator("textarea").inputValue(), good);
     await task("total").locator("[data-restore]").click();
     assert.equal(await task("total").locator("textarea").inputValue(), good);
+
+    // На этом языке верного решения больше нет: сброс не советуем. Срок не сохранился — повторение не засчитано.
+    await page.evaluate(() => Object.keys(localStorage).filter(key => key.endsWith("total:passed")).forEach(key => localStorage.removeItem(key)));
+    await page.reload();
+    assert.notEqual(await task("total").locator(".task-review").textContent(), advice);
+    await page.evaluate(() => {
+      const real = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key === "pyweb_review") throw new Error("quota");
+        return real.call(this, key, value);
+      };
+    });
+    await solve("total");
+    assert.deepEqual((await stored()).total, start);
+    assert.equal((await due()).includes("total"), true);
 
     await at(2);
     assert.deepEqual(await due(), ["total", "validate"].sort());
@@ -654,7 +676,7 @@ async function review(browser, lang) {
     assert((await solve("evens")).includes("30 " + names[lang]));
     // Опоздание: за день засчитывается одно повторение, следующее — завтра.
     await at(8);
-    assert((await solve("total")).length > 0);
+    await solve("total");
     await solve("total");
     assert.deepEqual((await stored()).total, { first, last: first + 8, stage: 1 });
     await solve("evens");
@@ -670,7 +692,7 @@ async function review(browser, lang) {
     await page.reload();
     assert.deepEqual(await due(), ["total"]);
     await solve("total");
-    assert.deepEqual((await stored()).total, { first: first + 9, last: first + 9, stage: 1 });
+    assert.deepEqual((await stored()).total, { first: first + 9, last: first + 9, stage: 0 });
 
     // Перенос файлом: старый не трогает, новый заменяет, испорченный отклоняется, чужие ключи отбрасываются.
     await page.goto(folder + "progress.html");
@@ -683,12 +705,14 @@ async function review(browser, lang) {
     const file = JSON.parse(fs.readFileSync(await saved.path(), "utf8"));
     const kept = await stored();
     assert.deepEqual(file.review, kept);
+    const everything = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
     const { review: ignored, ...old } = file;
     await load(JSON.stringify(old));
     assert.deepEqual(await stored(), kept);
     for (const wrong of ['[]', 'null', '7', '{"total":5}', '{"total":{"first":5,"last":4,"stage":0}}', '{"total":{"first":4,"last":5,"stage":9}}']) {
+      const all = await everything();
       await load(JSON.stringify({ ...old, tasks: {} }).replace(/}$/, ',"review":' + wrong + "}"));
-      assert.deepEqual(await stored(), kept, wrong);
+      assert.equal(await everything(), all, wrong);
     }
     const item = JSON.stringify({ first, last: first, stage: 0 });
     await load(JSON.stringify({ ...old, tasks: { evens: true } })
@@ -704,6 +728,24 @@ async function review(browser, lang) {
     await page.reload();
     await run("words", "x = 1");
     assert.equal(await stored(), null);
+
+    // Страница из офлайн-кэша старее скрипта: пункта «Повторить» и якоря в ней нет, фильтры работают.
+    await page.route("**/practice.html", async route => {
+      const file = path.join(ROOT, lang === "ru" ? "" : lang, "practice.html");
+      const body = fs.readFileSync(file, "utf8").replace(/<option value="due">[^<]*<\/option>/, "").replace(' id="review"', "");
+      assert(!body.includes('value="due"'));
+      await route.fulfill({ body, contentType: "text/html" });
+    });
+    await at(0, "#review");
+    assert.equal(await page.locator("[data-filter-state]").inputValue(), "due");
+    await page.locator("[data-filter-state]").selectOption("all");
+    assert(await page.locator(".task:not([hidden])").count() > 100);
+    // Вернулись по «Назад», а отметок в загруженном файле уже нет.
+    await page.evaluate(() => {
+      document.querySelector('[data-task="greet"]').classList.add("is-solved");
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    });
+    assert.equal(await page.locator(".task.is-solved").count(), 0);
     assert.deepEqual(errors, []);
     console.log(lang, "review OK");
   } finally {
