@@ -4,6 +4,7 @@
      node tools/check_practice.cjs         # ru, kk, en
      node tools/check_practice.cjs kk      # один язык */
 const assert = require("node:assert/strict");
+const fs = require("node:fs");
 const path = require("node:path");
 const { chromium } = require("playwright");
 
@@ -18,6 +19,7 @@ async function localFiles(route) {
   const url = new URL(route.request().url());
   const file = path.resolve(ROOT, "." + decodeURIComponent(url.pathname));
   if (url.origin !== SITE || !file.startsWith(ROOT + path.sep)) return route.abort();
+  if (!fs.existsSync(file) || !fs.statSync(file).isFile()) return route.fulfill({ status: 404, body: "" });
   return route.fulfill({ path: file, contentType: TYPES[path.extname(file)] });
 }
 
@@ -114,7 +116,7 @@ async function practice(browser, touch, lang) {
     assert.equal(await area.inputValue(), indent);
 
     // Правки во время работы Python не получают результат старого запуска.
-    await area.fill("import time\ntime.sleep(0.6)\n" + good);
+    await area.fill("import time\ntime.sleep(1.5)\n" + good);
     await press(check);
     await task.locator("[data-check]:disabled").waitFor();
     await area.fill(bad);
@@ -148,12 +150,12 @@ async function practice(browser, touch, lang) {
     const next = page.locator('[data-task="' + id + '"]');
     await next.locator("textarea").fill(await next.locator(".solution code").textContent());
     await next.locator("[data-check]").scrollIntoViewIfNeeded();
-    const before = await page.evaluate(() => scrollY);
+    const before = (await next.boundingBox()).y;
     await press(next.locator("[data-check]"));
     await next.locator(".run-output.is-ok").waitFor();
     assert.equal(await total.textContent(), "2");
     assert.equal(await next.isVisible(), true);
-    assert(Math.abs(await page.evaluate(() => scrollY) - before) < 400);
+    assert(Math.abs((await next.boundingBox()).y - before) < 40);
     await level.selectOption("all");
     assert.equal(await next.isVisible(), false);
     assert.equal(await visible.count(), all - 2);
@@ -173,6 +175,8 @@ async function desktop(browser, lang) {
   try {
     await context.route("**/*", localFiles);
     const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
     const folder = SITE + "/" + (lang === "ru" ? "" : lang + "/");
     await page.goto(folder + "practice.html");
     const task = page.locator('[data-task="greet"]');
@@ -189,6 +193,7 @@ async function desktop(browser, lang) {
     for (const selector of ["[data-check]", "[data-hint-next]", ".solution summary"]) {
       await page.reload();
       await task.locator(".code-hint").waitFor({ state: "attached" });
+      await page.evaluate(() => document.fonts.ready.then(() => true));
       await area.evaluate(node => node.scrollIntoView({ block: "start", behavior: "instant" }));
       await task.evaluate(node => Promise.all(node.getAnimations().map(a => a.finished)));
       // Обычный focus() плавно прокручивает страницу, и клик пришёлся бы по старым координатам.
@@ -233,6 +238,12 @@ async function desktop(browser, lang) {
     assert.notEqual(await restore.textContent(), label);
     await area.focus();
     assert.equal(await restore.textContent(), label);
+    // Safari не даёт нажатой кнопке фокус: ожидание снимает сама правка, без blur.
+    await restore.evaluate(node => node.click());
+    assert.notEqual(await restore.textContent(), label);
+    await area.pressSequentially("#");
+    assert.equal(await restore.textContent(), label);
+    assert.equal(await restore.evaluate(node => node.classList.contains("is-armed")), false);
     await restore.click();
     await restore.click();
     assert.equal(await area.inputValue(), good);
@@ -241,12 +252,49 @@ async function desktop(browser, lang) {
     await restore.click();
     assert.equal(await area.inputValue(), draft);
 
-    // Ссылка в раздел, скрытый фильтром, показывает его.
-    await page.locator("[data-filter-state]").selectOption("solved");
-    assert.equal(await page.locator("#ent").isVisible(), false);
-    await page.evaluate(() => { location.hash = "ent"; });
-    await page.locator("#ent").waitFor();
-    assert.equal(await visible.count(), all);
+    // Отложенный код сдали как верный: новый черновик откладывается без лишнего вопроса.
+    const second = good + "\n# 2";
+    await area.fill(second);
+    await restore.click();
+    await area.fill(second);
+    await check.click();
+    await task.locator(".run-output.is-ok").waitFor();
+    await area.fill(draft);
+    await restore.click();
+    assert.equal(await area.inputValue(), second);
+    // Проверка закончилась, пока кнопка ждала подтверждения: ожидание снимается.
+    await area.fill("import time\ntime.sleep(1.5)\n" + good);
+    await check.click();
+    await task.locator("[data-check]:disabled").waitFor();
+    await restore.click();
+    assert.equal(await restore.evaluate(node => node.classList.contains("is-armed")), true);
+    await task.locator(".run-output.is-ok").waitFor();
+    assert.equal(await restore.evaluate(node => node.classList.contains("is-armed")), false);
+    await restore.click();
+    assert.equal(await area.inputValue(), draft);
+
+    // Ссылка приводит к своему разделу: дальнему, скрытому фильтром и при повторном нажатии.
+    const follow = async hidden => {
+      if (hidden) {
+        await page.locator("[data-filter-state]").selectOption("solved");
+        assert.equal(await page.locator("#ent").isVisible(), false);
+      }
+      await page.evaluate(() => {
+        const link = document.createElement("a");
+        link.href = "practice.html#ent-title";
+        document.body.append(link);
+        link.click();
+        link.remove();
+      });
+      await page.waitForFunction(() => {
+        const top = document.getElementById("ent-title").getBoundingClientRect().top;
+        return top > document.querySelector(".site-header").getBoundingClientRect().bottom && top < innerHeight / 2;
+      });
+      assert.equal(await visible.count(), all);
+    };
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await follow(false);
+    await follow(true);
 
     // «Назад»: выбранный фильтр и список задач совпадают.
     await level.selectOption("hard");
@@ -255,6 +303,13 @@ async function desktop(browser, lang) {
     await page.goBack();
     await page.waitForFunction(() => document.readyState === "complete");
     assert.equal(await visible.count(), await level.inputValue() === "hard" ? hard : all);
+    // Браузер вернул выбор в списке без события change.
+    await page.evaluate(() => {
+      document.querySelector("[data-filter-level]").value = "hard";
+      window.dispatchEvent(new Event("pageshow"));
+    });
+    assert.equal(await visible.count(), hard);
+    assert.deepEqual(errors, []);
     console.log(lang, "desktop OK");
   } finally {
     await context.close();
@@ -266,6 +321,8 @@ async function oldDraft(browser) {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
   try {
     const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
     const pending = Promise.withResolvers();
     await context.route("**/*", async route => {
       if (route.request().url() === SITE + "/assets/checker.py") await pending.promise;
@@ -310,6 +367,7 @@ async function oldDraft(browser) {
     assert.equal(await area.inputValue(), good + "\n# 2");
     assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.pyweb_progress)), { start: ["1"] });
     assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.pyweb_tasks)), { greet: true, "lesson-print": true });
+    assert.deepEqual(errors, []);
     console.log("Legacy draft, late checker, latest solution and language switch OK");
   } finally {
     await context.close();

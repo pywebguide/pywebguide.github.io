@@ -640,7 +640,8 @@
 
     // Фоновая загрузка Python: поток создаётся заранее, и первое нажатие «Запустить» ждёт меньше
     function warm() {
-      if (!worker) start();
+      // Запрет на фоновый поток покажет сам запуск: заранее ученика не беспокоим
+      try { if (!worker) start(); } catch (error) { return; }
     }
 
     function cleanError(text) {
@@ -665,7 +666,13 @@
     function run(job, onEvent) {
       if (busy) return Promise.resolve({ ok: false, error: t("Дождитесь завершения предыдущего запуска.") });
       busy = true;
-      if (!worker) start();
+      try {
+        if (!worker) start();
+      } catch (error) {
+        // Фоновый поток запрещён настройками или расширением браузера: без этого кнопка осталась бы отключённой
+        busy = false;
+        return Promise.resolve({ ok: false, error: t("Не удалось запустить Python: проверьте интернет. ") + error.message });
+      }
       if (!loaded) onEvent("status", t("Загружаю Python: около 5 МБ, только при первом запуске, потом он работает и без интернета. {p} %", { p: 0 }));
 
       return new Promise(function (resolve) {
@@ -765,7 +772,8 @@
     };
   }
 
-  function runInto(box, job, button, isCurrent) {
+  // held — кнопка уже отключена через lockButton, и включить её надо этой функцией
+  function runInto(box, job, button, isCurrent, held) {
     const status = box.querySelector(".run-status");
     const text = box.querySelector(".run-text");
     const label = button.textContent;
@@ -779,7 +787,7 @@
     box.hidden = false;
     box.classList.remove("is-error", "is-ok");
     text.textContent = "";
-    const unlock = lockButton(button);
+    const unlock = held || lockButton(button);
     button.textContent = t("Выполняется…");
 
     return Py.run(job, function (type, value) {
@@ -787,8 +795,8 @@
       if (type === "status") status.textContent = value;
       else text.textContent += value + "\n";
     }).then(function (result) {
-      unlock();
       button.textContent = label;
+      unlock();
       if (isCurrent && !isCurrent()) return;
       status.textContent = result.ok ? (text.textContent ? t("Готово.") : t("Готово, код ничего не вывел. Добавьте print().")) : t("Ошибка");
       if (!result.ok) {
@@ -842,7 +850,7 @@
   }
 
   // Сброс стирает правки без возврата: первое нажатие только просит подтвердить.
-  // needed — необязательная проверка: есть ли что терять
+  // needed — необязательная проверка: есть ли что терять. Возвращает функцию, которая снимает ожидание
   function confirmTwice(button, action, needed) {
     let label = "";
     let timer = 0;
@@ -866,6 +874,7 @@
       disarm();
       action();
     });
+    return disarm;
   }
 
   /* Вывод на главной: каждый запуск печатает новый лист, цвет прокатывается, затем поднимаются буквы */
@@ -1218,7 +1227,9 @@
   function checkerSource() {
     if (!checkerPromise) {
       // Не загрузился (нет сети, а файл ещё не в кэше) — пустую строку не запоминаем: следующая проверка попробует снова
-      checkerPromise = fetch(ROOT + "assets/checker.py")
+      // Сеть молчит дольше 15 секунд — то же самое: пока файл не пришёл, «Проверить» отключена
+      const silence = new Promise(function (resolve, reject) { setTimeout(function () { reject(new Error("timeout")); }, 15000); });
+      checkerPromise = Promise.race([fetch(ROOT + "assets/checker.py"), silence])
         .then(function (response) {
           if (!response.ok) throw new Error("HTTP " + response.status);
           return response.text();
@@ -1250,7 +1261,9 @@
     const undoKey = draftKey + ":beforeRestore";
     let passed = readJson(passedKey, null);
     let previous = readJson(undoKey, null);
+    if (previous === passed) previous = null;
     let revision = 0;
+    const disarm = [];
     const restore = el("button", { type: "button", class: "btn btn-secondary", "data-restore": "" });
 
     node.querySelector("[data-output]").appendChild(box);
@@ -1260,6 +1273,9 @@
     node.classList.toggle("is-solved", Boolean(solved[id]));
 
     function updateRestore() {
+      // Код или верное решение изменились: прежний вопрос «Стереть правки?» уже не о том. На blur надеяться нельзя:
+      // в Safari нажатая кнопка не получает фокус
+      disarm.forEach(function (stop) { stop(); });
       const undo = area.value === passed;
       restore.hidden = typeof passed !== "string" || (undo && (typeof previous !== "string" || previous === passed));
       if (restore.hidden) return;
@@ -1287,9 +1303,14 @@
       writeJson(draftKey, area.value);
     });
 
+    function savePrevious() {
+      if (previous !== null) { writeJson(undoKey, previous); return; }
+      try { localStorage.removeItem(undoKey); } catch (error) { /* без localStorage нечего удалять */ }
+    }
+
     // Место для черновика одно. Если он уже отложен, а возвращённое решение снова правили,
     // черновик остаётся, а новые правки стираются только после подтверждения
-    confirmTwice(restore, function () {
+    disarm.push(confirmTwice(restore, function () {
       if (area.value === passed) {
         area.value = previous;
         previous = null;
@@ -1297,15 +1318,15 @@
         if (typeof previous !== "string" && area.value !== starter) previous = area.value;
         area.value = passed;
       }
-      writeJson(undoKey, previous);
+      savePrevious();
       area.dispatchEvent(new Event("input", { bubbles: true }));
       // Фокус остаётся на кнопке, чтобы можно было сразу передумать; в поле — только если кнопка скрылась
       if (restore.hidden) area.focus();
     }, function () {
       return area.value !== passed && area.value !== starter && typeof previous === "string" && area.value !== previous;
-    });
+    }));
 
-    confirmTwice(reset, function () {
+    disarm.push(confirmTwice(reset, function () {
       area.value = starter;
       previous = null;
       changed();
@@ -1313,7 +1334,7 @@
         localStorage.removeItem(draftKey);
         localStorage.removeItem(undoKey);
       } catch (error) { /* черновик просто останется */ }
-    });
+    }));
 
     // Подсказки открываются по одной, перед решением
     const hintButton = node.querySelector("[data-hint-next]");
@@ -1341,9 +1362,8 @@
 
       const unlock = lockButton(check);
       checkerSource().then(function (checker) {
+        if (checker && isCurrent()) return runInto(box, { code: code, tests: tests, checker: checker, lang: LANG }, check, isCurrent, unlock);
         unlock();
-        if (!isCurrent()) return;
-        if (checker) return runInto(box, { code: code, tests: tests, checker: checker, lang: LANG }, check, isCurrent);
         return { ok: false, noChecker: true };
       }).then(function (result) {
         if (!isCurrent()) return;
@@ -1361,6 +1381,8 @@
           box.classList.add("is-ok");
           passed = code;
           writeJson(passedKey, passed);
+          // Отложенный код сам стал верным решением: места под черновик он больше не занимает
+          if (previous === passed) { previous = null; savePrevious(); }
           updateRestore();
           // Отметки могли измениться в другой вкладке или в «Задаче дня»: читаем заново
           const marks = readObject("pyweb_tasks");
@@ -1424,13 +1446,29 @@
     filters.querySelector("[data-clear-filters]").addEventListener("click", clear);
     // По кнопке «Назад» браузер возвращает выбор в списках без события change
     window.addEventListener("pageshow", apply);
-    // Ссылка из поиска или оглавления может вести в раздел, скрытый фильтром
-    window.addEventListener("hashchange", function () {
+    // Ссылка из поиска или оглавления может вести в раздел, скрытый фильтром. Кроме того, высота разделов
+    // вне экрана приблизительная, и плавная прокрутка браузера к дальнему разделу останавливается не там:
+    // переходим сразу и уточняем место, пока соседние разделы получают настоящую высоту
+    function showTarget() {
       const target = document.getElementById(location.hash.slice(1));
-      if (!target || !target.closest(".task-section[hidden], .task[hidden]")) return;
-      clear();
-      target.scrollIntoView();
+      const section = target && target.closest(".task-section");
+      if (!section) return;
+      if (target.closest("[hidden]")) clear();
+      const place = target.closest(".task") || section;
+      let left = 5;
+      (function settle() {
+        place.scrollIntoView({ behavior: "instant" });
+        if (--left) requestAnimationFrame(settle);
+      })();
+    }
+
+    window.addEventListener("hashchange", showTarget);
+    // Повторное нажатие на ссылку с тем же якорем не вызывает hashchange
+    document.addEventListener("click", function (event) {
+      const link = event.target.closest("a[href]");
+      if (link && link.hash && link.hash === location.hash && link.pathname === location.pathname) setTimeout(showTarget);
     });
+
     apply();
   }
 
@@ -1453,6 +1491,8 @@
     const solvedTasks = readObject("pyweb_tasks");
     taskNodes.forEach(function (node) { setupTask(node, updateTasks, solvedTasks); });
     updateTasks(solvedTasks);
+    // «Назад» может вернуть страницу из памяти браузера, а задачу тем временем решили на главной
+    window.addEventListener("pageshow", function (event) { if (event.persisted) updateTasks(readObject("pyweb_tasks")); });
     // Решённая при фильтре «Нерешённые» задача остаётся на месте до следующего выбора фильтра:
     // иначе вместе с карточкой пропал бы ответ «Верно!», а страница прыгнула бы
     setupTaskFilters(taskNodes);
