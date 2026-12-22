@@ -2045,7 +2045,7 @@
       for (let day = first; day <= today; day++) {
         const count = days[day] ? days[day].length : 0;
         const label = date(day).getUTCDate() + " " + MONTHS[date(day).getUTCMonth()];
-        const text = t("{date}: решено {n}", { date: label, n: count });
+        const text = t("{date}: решено задач — {n}", { date: label, n: count });
         const index = day - first;
         const cell = el("span", { class: "days-cell" + (day === today ? " is-today" : ""), title: text, text: count ? String(count) : "" });
         cell.dataset.level = count > 5 ? 3 : count > 2 ? 2 : count ? 1 : 0;

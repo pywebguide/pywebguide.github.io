@@ -388,7 +388,7 @@ async function calendar(browser, lang) {
     const day = Date.UTC(2026, 11, 23) / 86400000;
     const solve = async () => {
       const task = page.locator('[data-task="greet"]');
-      await task.locator("textarea").fill('def greet(name):\n    return f"Привет, {name}!"');
+      await task.locator("textarea").fill(await task.locator(".solution code").textContent());
       await task.locator("[data-check]").click();
       await task.locator(".run-output.is-ok").waitFor();
     };
