@@ -190,18 +190,21 @@
     writeJson("pyweb_review", review);
   }
 
-  // Верное решение. Ответ: saved — удалось ли сохранить, day — следующее повторение, done — пройдено последнее
+  // Верное решение. Ответ: saved — удалось ли сохранить, day — следующее повторение,
+  // counted — повторение засчитано, done — пройдено последнее
   function markReview(id, level, wasSolved) {
     if (LESSON_TASK.test(id)) return { saved: true };
     const review = readReview();
     const item = review[id];
     const today = dayNow();
+    let counted = false;
     if (item && item.stage !== undefined && wasSolved) {
       const day = reviewDay(item, today);
       // Раньше срока или всё уже пройдено: расписание не меняется
       if (day === null || day > today) return { saved: true };
       // Запись из будущего только переносим на сегодня: иначе после перевода часов назад день зачёлся бы дважды
-      review[id] = { first: Math.min(item.first, today), last: today, stage: item.last > today ? item.stage : item.stage + 1 };
+      counted = item.last <= today;
+      review[id] = { first: Math.min(item.first, today), last: today, stage: counted ? item.stage + 1 : item.stage };
     } else if (level === "hard" || (item && item.tries !== 1)) {
       review[id] = { first: today, last: today, stage: 0 };
     } else if (item) {
@@ -209,7 +212,10 @@
       return { saved: writeJson("pyweb_review", review) };
     } else return { saved: true };
     const saved = writeJson("pyweb_review", review);
-    return { saved: saved, day: saved ? reviewDay(review[id], today) : null, done: saved && review[id].stage === REVIEW_AFTER.length };
+    return {
+      saved: saved, counted: counted, day: saved ? reviewDay(review[id], today) : null,
+      done: saved && review[id].stage === REVIEW_AFTER.length
+    };
   }
 
   /* ---------- Меню «Ещё» ---------- */
@@ -1564,7 +1570,7 @@
           }
           track("task-" + id);
           node.classList.add("is-solved", "just-solved");
-          if (review.day || review.done) reviewPassed(node);
+          if (review.day || review.done) reviewPassed(node, review);
           if (onSolved) onSolved(marks);
         } else {
           status.textContent = t("Пока не получилось");
@@ -1598,8 +1604,10 @@
         head.insertAdjacentElement("afterend", note);
       }
       note.style.minHeight = "";
-      // Верное решение хранится отдельно для каждого языка. Нет его — не советуем «Сбросить»: пропал бы черновик
-      note.textContent = typeof readJson(taskKey(id) + ":passed", null) === "string" ?
+      // «Сбросить» советуем, только если в поле само верное решение и нет отложенного черновика: их сброс стирает.
+      // Верное решение хранится отдельно для каждого языка
+      note.textContent = node.querySelector("textarea").value === readJson(taskKey(id) + ":passed", null) &&
+        readJson(taskKey(id) + ":beforeRestore", null) === null ?
         t("Пора повторить. Нажмите «Сбросить» и решите задачу ещё раз. Прежнее решение можно вернуть.") :
         t("Пора повторить. Решите задачу ещё раз.");
     });
@@ -1607,11 +1615,11 @@
   }
 
   // Высота метки остаётся прежней: иначе ответ «Верно!» прыгнул бы вверх
-  function reviewPassed(node) {
+  function reviewPassed(node, review) {
     const note = node.querySelector(".task-review");
     if (!note || !node.classList.contains("is-due")) return;
     note.style.minHeight = note.offsetHeight + "px";
-    note.textContent = t("Повторение засчитано.");
+    note.textContent = review.counted ? t("Повторение засчитано.") : t("Повторите эту задачу {date}.", { date: dayName(review.day) });
     node.classList.remove("is-due");
   }
 
@@ -1755,9 +1763,12 @@
     // или загрузили файл прогресса, где её нет. Без localStorage отметки этой страницы не трогаем
     window.addEventListener("pageshow", function (event) {
       if (!event.persisted) return;
-      const marks = readJson("pyweb_tasks", null);
-      if (marks) taskNodes.forEach(function (node) { node.classList.toggle("is-solved", marks[node.dataset.task] === true); });
-      updateTasks(readObject("pyweb_tasks"));
+      const marks = readObject("pyweb_tasks");
+      try {
+        localStorage.getItem("pyweb_tasks");
+        taskNodes.forEach(function (node) { node.classList.toggle("is-solved", marks[node.dataset.task] === true); });
+      } catch (error) { /* хранилище закрыто: сравнивать не с чем */ }
+      updateTasks(marks);
     });
     // Решённая при фильтре «Нерешённые» задача остаётся на месте до следующего выбора фильтра:
     // иначе вместе с карточкой пропал бы ответ «Верно!», а страница прыгнула бы

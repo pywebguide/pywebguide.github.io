@@ -648,6 +648,11 @@ async function review(browser, lang) {
       const top = document.querySelector("#review").getBoundingClientRect().top;
       return top >= document.querySelector(".site-header").getBoundingClientRect().bottom && top < innerHeight / 2;
     });
+    // «Сбросить» советуем, только если стирать нечего: в evens лежит новый код, в total — само решение.
+    const resetHint = await words("Пора повторить. Нажмите «Сбросить» и решите задачу ещё раз. Прежнее решение можно вернуть.");
+    const shortHint = await words("Пора повторить. Решите задачу ещё раз.");
+    assert.equal(await note("evens"), shortHint);
+    assert.equal(await note("total"), resetHint);
     // Неверный ответ срок не трогает; верный засчитан, карточка с ответом остаётся на месте.
     await run("evens", "x = 3");
     assert.deepEqual((await stored()).evens, start);
@@ -663,16 +668,25 @@ async function review(browser, lang) {
     assert.deepEqual((await stored()).evens, { first, last: first + 1, stage: 1 });
     // «Сбросить» и повтор: прежнее решение возвращается.
     const good = await task("total").locator(".solution code").textContent();
-    const advice = await task("total").locator(".task-review").textContent();
     await task("total").locator("[data-reset]").evaluate(node => { node.click(); node.click(); });
     assert.notEqual(await task("total").locator("textarea").inputValue(), good);
     await task("total").locator("[data-restore]").click();
     assert.equal(await task("total").locator("textarea").inputValue(), good);
 
+    // Верное решение возвращено, но отложен черновик: сброс стёр бы и его.
+    await task("total").locator("textarea").fill("x = 5");
+    await task("total").locator("[data-restore]").click();
+    await page.reload();
+    assert.equal(await task("total").locator("textarea").inputValue(), good);
+    assert.equal(await note("total"), shortHint);
+    await task("total").locator("[data-restore]").click();
+    assert.equal(await task("total").locator("textarea").inputValue(), "x = 5");
+    await task("total").locator("textarea").fill(good);
+
     // На этом языке верного решения больше нет: сброс не советуем. Срок не сохранился — повторение не засчитано.
     await page.evaluate(() => Object.keys(localStorage).filter(key => key.endsWith("total:passed")).forEach(key => localStorage.removeItem(key)));
     await page.reload();
-    assert.notEqual(await task("total").locator(".task-review").textContent(), advice);
+    assert.equal(await note("total"), shortHint);
     await page.evaluate(() => {
       const real = Storage.prototype.setItem;
       Storage.prototype.setItem = function (key, value) {
@@ -711,6 +725,7 @@ async function review(browser, lang) {
     assert.deepEqual(await due(), ["total"]);
     await solve("total");
     assert.deepEqual((await stored()).total, { first: first + 9, last: first + 9, stage: 0 });
+    assert.notEqual(await note("total"), await words("Повторение засчитано."));
 
     // Перенос файлом: старый не трогает, новый заменяет, испорченный отклоняется, чужие ключи отбрасываются.
     await page.goto(folder + "progress.html");
@@ -767,8 +782,9 @@ async function review(browser, lang) {
     assert.equal(await page.locator("[data-filter-state]").inputValue(), "due");
     await page.locator("[data-filter-state]").selectOption("all");
     assert(await page.locator(".task:not([hidden])").count() > 100);
-    // Вернулись по «Назад», а отметок в загруженном файле уже нет.
+    // Вернулись по «Назад», а данные сайта в другой вкладке стёрли.
     await page.evaluate(() => {
+      localStorage.clear();
       document.querySelector('[data-task="greet"]').classList.add("is-solved");
       window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
     });
