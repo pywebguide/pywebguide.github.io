@@ -264,10 +264,13 @@ async function desktop(browser, lang) {
     assert.equal(await area.inputValue(), second);
     // Проверка закончилась, пока кнопка ждала подтверждения: ожидание снимается.
     await area.fill("import time\ntime.sleep(1.5)\n" + good);
-    await check.click();
-    await task.locator("[data-check]:disabled").waitFor();
-    await restore.click();
-    assert.equal(await restore.evaluate(node => node.classList.contains("is-armed")), true);
+    // Оба нажатия в одном такте страницы: на загруженной машине Python иначе успел бы закончить раньше.
+    assert.equal(await task.evaluate(node => {
+      node.querySelector("[data-check]").click();
+      const button = node.querySelector("[data-restore]");
+      button.click();
+      return button.classList.contains("is-armed");
+    }), true);
     await task.locator(".run-output.is-ok").waitFor();
     assert.equal(await restore.evaluate(node => node.classList.contains("is-armed")), false);
     await restore.click();
