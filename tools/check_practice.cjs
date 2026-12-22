@@ -374,6 +374,106 @@ async function oldDraft(browser) {
   }
 }
 
+// Календарь на «Моём прогрессе» и запись дней. Время подменяется: таймеры при этом идут как обычно.
+async function calendar(browser, lang) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  try {
+    await context.route("**/*", localFiles);
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    const folder = SITE + "/" + (lang === "ru" ? "" : lang + "/");
+    const box = page.locator("[data-days]");
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem("pyweb_days")));
+    const day = Date.UTC(2026, 11, 23) / 86400000;
+    const solve = async () => {
+      const task = page.locator('[data-task="greet"]');
+      await task.locator("textarea").fill('def greet(name):\n    return f"Привет, {name}!"');
+      await task.locator("[data-check]").click();
+      await task.locator(".run-output.is-ok").waitFor();
+    };
+    const load = async file => {
+      await page.locator("[data-dash-message]").evaluate(node => { node.textContent = ""; });
+      await page.locator("[data-dash-file]").setInputFiles({
+        name: "p.json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(file))
+      });
+      await page.waitForFunction(() => document.querySelector("[data-dash-message]").textContent);
+    };
+
+    // Пустой календарь; испорченное хранилище — тоже пустой.
+    await page.goto(folder + "progress.html");
+    for (const value of [null, "{", "7", "[1]", '{"20810":5,"x":["greet"],"20811":[]}']) {
+      await page.evaluate(text => text === null ? localStorage.removeItem("pyweb_days") : localStorage.setItem("pyweb_days", text), value);
+      await page.reload();
+      assert.equal(await box.locator(".days-cell").count() > 77, true);
+      assert.equal(await box.locator('.days-cell:not([data-level="0"])').count(), 0);
+      assert.equal(await box.locator("details").count(), 0);
+    }
+
+    // 22 декабря 18:59 UTC в Алматы ещё 22-е, 19:01 — уже 23-е. Повтор за день не считается.
+    await page.clock.setFixedTime(new Date("2026-12-22T18:59:00Z"));
+    await page.goto(folder + "practice.html");
+    await solve();
+    await solve();
+    assert.deepEqual(await stored(), { [day - 1]: ["greet"] });
+    // Другая вкладка успела записать свою задачу.
+    await page.evaluate(key => localStorage.setItem("pyweb_days", JSON.stringify({ [key]: ["greet", "even"] })), day - 1);
+    await page.clock.setFixedTime(new Date("2026-12-22T19:01:00Z"));
+    await solve();
+    assert.deepEqual(await stored(), { [day - 1]: ["greet", "even"], [day]: ["greet"] });
+
+    // Сегодня — среда: под понедельником и вторником этой недели, дальше клеток нет.
+    await page.goto(folder + "progress.html");
+    const today = box.locator(".days-cell.is-today");
+    assert.equal(await box.locator(".days-cell").count(), 11 * 7 + 3);
+    assert.equal(await today.evaluate(node => node.style.gridRow.split(" ")[0]), "4");
+    assert.equal(await today.textContent(), "1");
+    assert.equal(await box.locator('.days-cell:not([data-level="0"])').count(), 2);
+    await box.locator("summary").click();
+    const names = { ru: "декабря", kk: "желтоқсан", en: "December" };
+    const items = await box.locator("li").allTextContents();
+    assert(items[0].startsWith("23 " + names[lang]) && items[1].startsWith("22 " + names[lang]), items.join("; "));
+    assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), 390);
+
+    // Файл со старой версии сайта не трогает календарь, новый заменяет, испорченный отклоняется целиком.
+    const [saved] = await Promise.all([page.waitForEvent("download"), page.locator("[data-dash-export]").click()]);
+    const file = JSON.parse(fs.readFileSync(await saved.path(), "utf8"));
+    const before = await stored();
+    assert.deepEqual(file.days, before);
+    const { days, ...old } = file;
+    await load(old);
+    assert.deepEqual(await stored(), before);
+    await load({ ...file, tasks: {}, days: [] });
+    assert.deepEqual(await stored(), before);
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.pyweb_tasks).greet), true);
+    await load({ ...file, days: { [day - 7]: ["a", "a", "b", 5], bad: ["x"] } });
+    assert.deepEqual(await stored(), { [day - 7]: ["a", "b"] });
+    assert.equal(await box.locator("li").count(), 1);
+
+    // Часы устройства ушли на годы вперёд и вернулись: история цела, хранится не больше 366 дней.
+    await page.evaluate(last => {
+      const many = {};
+      for (let i = 0; i < 400; i++) many[last - i] = ["greet"];
+      localStorage.setItem("pyweb_days", JSON.stringify(many));
+    }, day - 1);
+    await page.clock.setFixedTime(new Date("2099-01-01T00:00:00Z"));
+    await page.goto(folder + "practice.html");
+    await solve();
+    await page.clock.setFixedTime(new Date("2026-12-22T19:01:00Z"));
+    assert.equal(Object.keys(await stored()).length, 366);
+    await page.goto(folder + "progress.html");
+    assert.equal(await box.locator('.days-cell:not([data-level="0"])').count(), 11 * 7 + 2);
+
+    // Кнопка ЕНТ на главной: на русском и казахском.
+    await page.goto(folder + "index.html");
+    assert.equal(await page.locator('.hero-actions a[href="ent.html"]').count(), lang === "en" ? 0 : 1);
+    assert.deepEqual(errors, []);
+    console.log(lang, "calendar OK");
+  } finally {
+    await context.close();
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   try {
@@ -381,6 +481,7 @@ async function oldDraft(browser) {
     await oldDraft(browser);
     for (const lang of LANGS) {
       await desktop(browser, lang);
+      await calendar(browser, lang);
       for (const touch of [false, true]) await practice(browser, touch, lang);
     }
   } finally {

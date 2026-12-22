@@ -62,6 +62,38 @@
     }
   }
 
+  /* ---------- Дни занятий ---------- */
+  // День — номер суток по времени Алматы (UTC+5), одинаково для календаря и «Задачи дня»
+  const DAY = 86400000;
+  const DAYS_KEPT = 366;
+
+  function dayNow() {
+    return Math.floor((Date.now() + 5 * 3600000) / DAY);
+  }
+
+  // pyweb_days: {"20809": ["greet", "even"]} — какие задачи решены в этот день. Хранятся id, а не число:
+  // повторное решение за день не считается дважды и в двух вкладках. Лишнее отбрасываем по количеству дней,
+  // а не по дате: сбитые на годы часы устройства не должны стереть историю
+  function cleanDays(value) {
+    const days = {};
+    if (value === null || typeof value !== "object" || Array.isArray(value)) return days;
+    Object.keys(value).filter(function (day) { return /^[1-9]\d{0,5}$/.test(day) && Array.isArray(value[day]); })
+      .sort(function (a, b) { return a - b; }).slice(-DAYS_KEPT).forEach(function (day) {
+        const ids = value[day].filter(function (id, index, all) { return typeof id === "string" && all.indexOf(id) === index; });
+        if (ids.length) days[day] = ids;
+      });
+    return days;
+  }
+
+  function markDay(id) {
+    const days = cleanDays(readJson("pyweb_days", null));
+    const today = dayNow();
+    const ids = days[today] || [];
+    if (ids.indexOf(id) !== -1) return;
+    days[today] = ids.concat(id);
+    writeJson("pyweb_days", cleanDays(days));
+  }
+
   /* ---------- Меню «Ещё» ---------- */
   const more = document.querySelector(".nav-more details");
 
@@ -1388,6 +1420,7 @@
           const marks = readObject("pyweb_tasks");
           marks[id] = true;
           writeJson("pyweb_tasks", marks);
+          markDay(id);
           track("task-" + id);
           node.classList.add("is-solved", "just-solved");
           if (onSolved) onSolved(marks);
@@ -1504,8 +1537,8 @@
   const daily = document.querySelector("[data-daily]");
 
   if (daily) {
-    const DAY = 86400000;
-    const today = Math.floor((Date.now() + 5 * 3600000) / DAY);
+    // День не пересчитывается после полуночи: на открытой странице осталась задача этого дня
+    const today = dayNow();
     const holder = daily.querySelector("[data-daily-task]");
     const status = daily.querySelector("[data-daily-status]");
 
@@ -1973,6 +2006,66 @@
       }));
       if (totalLine) totalLine.textContent = t("Пройдено {p}% курса: {d} из {n} отметок.", { p: Math.round(done / total * 100), d: done, n: total });
       if (window.pywebCertificate) window.pywebCertificate.refresh();
+      renderDays();
+    }
+
+    // Календарь: 12 недель столбцами, неделя с понедельника. Названия месяцев свои, а не из Intl:
+    // Chrome не знает казахских и пишет «M12 22»
+    function renderDays() {
+      const box = document.querySelector("[data-days]");
+      if (!box) return;
+      const WEEKS = 12;
+      const MONTHS = t("января февраля марта апреля мая июня июля августа сентября октября ноября декабря").split(" ");
+      const SHORT = t("янв фев мар апр май июн июл авг сен окт ноя дек").split(" ");
+      const WEEKDAYS = t("Пн Вт Ср Чт Пт Сб Вс").split(" ");
+      const days = cleanDays(readJson("pyweb_days", null));
+      const today = dayNow();
+      // Сутки номер 0 — четверг, 1 января 1970 года
+      const first = today - (today + 3) % 7 - (WEEKS - 1) * 7;
+      const grid = el("div", { class: "days-grid", "aria-hidden": "true" });
+      const list = el("ul", { class: "days-list" });
+      let active = 0;
+      let solved = 0;
+
+      function date(day) { return new Date(day * DAY); }
+      function month(week) { return date(first + week * 7).getUTCMonth(); }
+      function place(node, column, line) {
+        node.style.gridColumn = column;
+        node.style.gridRow = line;
+        grid.appendChild(node);
+      }
+
+      [0, 2, 4].forEach(function (index) { place(el("span", { class: "days-name", text: WEEKDAYS[index] }), 1, index + 2); });
+      for (let week = 0; week < WEEKS; week++) {
+        // Подпись первого столбца пропускаем, если через неделю уже новый месяц: подписи наехали бы друг на друга
+        if (week ? month(week) !== month(week - 1) : month(0) === month(1) && month(0) === month(2)) {
+          place(el("span", { class: "days-month", text: SHORT[month(week)] }), week + 2, 1);
+        }
+      }
+      for (let day = first; day <= today; day++) {
+        const count = days[day] ? days[day].length : 0;
+        const label = date(day).getUTCDate() + " " + MONTHS[date(day).getUTCMonth()];
+        const text = t("{date}: решено {n}", { date: label, n: count });
+        const index = day - first;
+        const cell = el("span", { class: "days-cell" + (day === today ? " is-today" : ""), title: text, text: count ? String(count) : "" });
+        cell.dataset.level = count > 5 ? 3 : count > 2 ? 2 : count ? 1 : 0;
+        place(cell, Math.floor(index / 7) + 2, index % 7 + 2);
+        if (!count) continue;
+        active++;
+        solved += count;
+        list.insertBefore(el("li", { text: text }), list.firstChild);
+      }
+
+      const wasOpen = box.querySelector("details[open]");
+      box.textContent = "";
+      box.appendChild(el("p", { class: "days-total", text: active
+        ? t("За 12 недель: дней с задачами — {d}, верных решений — {n}.", { d: active, n: solved })
+        : t("За последние 12 недель записей нет. Решите любую задачу, и здесь отметится первый день.") }));
+      box.appendChild(grid);
+      if (!active) return;
+      const details = el("details", { class: "days-details" }, [el("summary", { text: t("Список по дням") }), list]);
+      details.open = Boolean(wasOpen);
+      box.appendChild(details);
     }
 
     function validBackup(data) {
@@ -1985,7 +2078,9 @@
       // Результат теста — целое число от 0 до числа вопросов: файл с best: 999 не должен рисовать «999 из 20»
       const examOk = data.exam === null || (data.exam !== null && typeof data.exam === "object" && Number.isInteger(data.exam.best) &&
         data.exam.best >= 0 && data.exam.best <= examTotal(data.exam));
-      return progressOk && tasksOk && examOk;
+      // Календарь появился позже: в старых файлах его нет
+      const daysOk = data.days === undefined || (data.days !== null && typeof data.days === "object" && !Array.isArray(data.days));
+      return progressOk && tasksOk && examOk && daysOk;
     }
 
     // Blob.text() нет в Safari до 14 и старых WebView: там читаем через FileReader
@@ -2005,7 +2100,8 @@
         exported: new Date().toISOString(),
         progress: readObject("pyweb_progress"),
         tasks: readObject("pyweb_tasks"),
-        exam: readJson("pyweb_exam", null)
+        exam: readJson("pyweb_exam", null),
+        days: cleanDays(readJson("pyweb_days", null))
       };
       const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
       const link = el("a", { href: url, download: "pyweb-progress.json" });
@@ -2035,6 +2131,8 @@
             try { localStorage.removeItem("pyweb_exam"); } catch (error) { saved = false; }
           }
         }
+        // Файл без календаря сохранён старой версией сайта: дни в этом браузере не трогаем
+        if (saved && data.days) saved = writeJson("pyweb_days", cleanDays(data.days));
         render();
         message.textContent = saved ? t("Прогресс загружен.") : t("Не удалось сохранить прогресс: память браузера переполнена или запрещена.");
       }).catch(function () {
@@ -2045,6 +2143,8 @@
     });
 
     render();
+    // «Назад» может вернуть страницу из памяти браузера, а задачу тем временем решили
+    window.addEventListener("pageshow", function (event) { if (event.persisted) render(); });
   }
 
   /* ---------- Финальный тест и сертификат ---------- */
