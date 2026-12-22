@@ -560,6 +560,7 @@ async function review(browser, lang) {
   try {
     await context.route("**/*", localFiles);
     const page = await context.newPage();
+    page.setDefaultTimeout(90000); // Python загружается заново больше десяти раз: на медленной машине 30 секунд мало
     const errors = [];
     page.on("pageerror", error => errors.push(error.message));
     const folder = SITE + "/" + (lang === "ru" ? "" : lang + "/");
