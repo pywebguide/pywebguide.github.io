@@ -62,6 +62,31 @@
     }
   }
 
+  // Заменить несколько записей (null — удалить) или не менять ни одной: если память кончилась на середине,
+  // возвращаем прежние значения. Сначала удаляем новые: прежние помещались, значит, поместятся снова
+  function replaceAll(values) {
+    const keys = Object.keys(values);
+    const before = {};
+    try {
+      keys.forEach(function (key) { before[key] = localStorage.getItem(key); });
+    } catch (error) {
+      return false;
+    }
+    try {
+      keys.forEach(function (key) {
+        if (values[key] === null) localStorage.removeItem(key);
+        else localStorage.setItem(key, JSON.stringify(values[key]));
+      });
+      return true;
+    } catch (error) {
+      try {
+        keys.forEach(function (key) { localStorage.removeItem(key); });
+        keys.forEach(function (key) { if (before[key] !== null) localStorage.setItem(key, before[key]); });
+      } catch (failure) { /* хранилище запретили во время записи: сделать больше нечего */ }
+      return false;
+    }
+  }
+
   /* ---------- Дни занятий ---------- */
   // День — номер суток по времени Алматы (UTC+5), одинаково для календаря и «Задачи дня»
   const DAY = 86400000;
@@ -78,20 +103,25 @@
     const days = {};
     if (value === null || typeof value !== "object" || Array.isArray(value)) return days;
     Object.keys(value).filter(function (day) { return /^[1-9]\d{0,5}$/.test(day) && Array.isArray(value[day]); })
-      .sort(function (a, b) { return a - b; }).slice(-DAYS_KEPT).forEach(function (day) {
-        const ids = value[day].filter(function (id, index, all) { return typeof id === "string" && all.indexOf(id) === index; });
-        if (ids.length) days[day] = ids;
-      });
+      .map(function (day) {
+        const ids = value[day].filter(function (id) { return typeof id === "string" && /^[\w-]{1,40}$/.test(id); });
+        return { day: day, ids: Array.from(new Set(ids)) };
+      })
+      // Пустые дни убираем до обрезки: иначе они вытеснили бы настоящие
+      .filter(function (item) { return item.ids.length; })
+      .sort(function (a, b) { return a.day - b.day; }).slice(-DAYS_KEPT)
+      .forEach(function (item) { days[item.day] = item.ids; });
     return days;
   }
 
+  // Возвращает false, только если день не удалось сохранить
   function markDay(id) {
     const days = cleanDays(readJson("pyweb_days", null));
     const today = dayNow();
     const ids = days[today] || [];
-    if (ids.indexOf(id) !== -1) return;
+    if (ids.indexOf(id) !== -1) return true;
     days[today] = ids.concat(id);
-    writeJson("pyweb_days", cleanDays(days));
+    return writeJson("pyweb_days", cleanDays(days));
   }
 
   /* ---------- Меню «Ещё» ---------- */
@@ -1419,8 +1449,10 @@
           // Отметки могли измениться в другой вкладке или в «Задаче дня»: читаем заново
           const marks = readObject("pyweb_tasks");
           marks[id] = true;
-          writeJson("pyweb_tasks", marks);
-          markDay(id);
+          const marked = writeJson("pyweb_tasks", marks);
+          if (!markDay(id) || !marked) {
+            status.textContent += " " + t("Не удалось сохранить прогресс: память браузера переполнена или запрещена.");
+          }
           track("task-" + id);
           node.classList.add("is-solved", "just-solved");
           if (onSolved) onSolved(marks);
@@ -1560,7 +1592,8 @@
 
     function solvedNow() {
       const state = dailyState();
-      if (state.day === today) return;
+      // Вкладка со вчерашней задачей не должна сбросить серию, которую сегодня продолжили в другой
+      if (state.day === today || (state.day > today && state.day <= dayNow())) return;
       writeJson("pyweb_daily", { day: today, streak: state.day === today - 1 ? state.streak + 1 : 1 });
       track("daily-solved");
       showStatus();
@@ -2048,6 +2081,7 @@
         const text = t("{date}: решено задач — {n}", { date: label, n: count });
         const index = day - first;
         const cell = el("span", { class: "days-cell" + (day === today ? " is-today" : ""), title: text, text: count ? String(count) : "" });
+        if (count > 99) cell.classList.add("is-wide");
         cell.dataset.level = count > 5 ? 3 : count > 2 ? 2 : count ? 1 : 0;
         place(cell, Math.floor(index / 7) + 2, index % 7 + 2);
         if (!count) continue;
@@ -2078,8 +2112,9 @@
       // Результат теста — целое число от 0 до числа вопросов: файл с best: 999 не должен рисовать «999 из 20»
       const examOk = data.exam === null || (data.exam !== null && typeof data.exam === "object" && Number.isInteger(data.exam.best) &&
         data.exam.best >= 0 && data.exam.best <= examTotal(data.exam));
-      // Календарь появился позже: в старых файлах его нет
-      const daysOk = data.days === undefined || (data.days !== null && typeof data.days === "object" && !Array.isArray(data.days));
+      // Календарь появился позже: в старых файлах его нет. Непустой, но без единого верного дня — испорчен
+      const daysOk = data.days === undefined || (data.days !== null && typeof data.days === "object" && !Array.isArray(data.days) &&
+        (!Object.keys(data.days).length || Object.keys(cleanDays(data.days)).length > 0));
       return progressOk && tasksOk && examOk && daysOk;
     }
 
@@ -2100,9 +2135,11 @@
         exported: new Date().toISOString(),
         progress: readObject("pyweb_progress"),
         tasks: readObject("pyweb_tasks"),
-        exam: readJson("pyweb_exam", null),
-        days: cleanDays(readJson("pyweb_days", null))
+        exam: readJson("pyweb_exam", null)
       };
+      // Пустой календарь не записываем: иначе файл стёр бы дни на другом устройстве
+      const days = cleanDays(readJson("pyweb_days", null));
+      if (Object.keys(days).length) backup.days = days;
       const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
       const link = el("a", { href: url, download: "pyweb-progress.json" });
       document.body.appendChild(link);
@@ -2122,17 +2159,11 @@
         // Засчитываются только задачи со значением true: {"greet": false} — не решённая задача
         const tasks = {};
         Object.keys(data.tasks).forEach(function (id) { if (data.tasks[id] === true) tasks[id] = true; });
-        let saved = writeJson("pyweb_progress", data.progress) && writeJson("pyweb_tasks", tasks);
-        // Файл заменяет прогресс целиком: нет теста в файле — нет и здесь. Запрещённое хранилище бросает исключение
-        // и в removeItem: это не ошибка формата файла, а та же «память недоступна»
-        if (saved) {
-          if (data.exam) saved = writeJson("pyweb_exam", data.exam);
-          else {
-            try { localStorage.removeItem("pyweb_exam"); } catch (error) { saved = false; }
-          }
-        }
-        // Файл без календаря сохранён старой версией сайта: дни в этом браузере не трогаем
-        if (saved && data.days) saved = writeJson("pyweb_days", cleanDays(data.days));
+        // Файл заменяет прогресс целиком: нет теста в файле — нет и здесь
+        const values = { pyweb_progress: data.progress, pyweb_tasks: tasks, pyweb_exam: data.exam };
+        // Файл без календаря — старый или с устройства, где дней ещё нет: дни в этом браузере не трогаем
+        if (data.days) values.pyweb_days = cleanDays(data.days);
+        const saved = replaceAll(values);
         render();
         message.textContent = saved ? t("Прогресс загружен.") : t("Не удалось сохранить прогресс: память браузера переполнена или запрещена.");
       }).catch(function () {
@@ -2145,6 +2176,10 @@
     render();
     // «Назад» может вернуть страницу из памяти браузера, а задачу тем временем решили
     window.addEventListener("pageshow", function (event) { if (event.persisted) render(); });
+    // Задачу решили в другой вкладке
+    window.addEventListener("storage", function (event) {
+      if (event.key === null || ["pyweb_progress", "pyweb_tasks", "pyweb_exam", "pyweb_days"].indexOf(event.key) !== -1) render();
+    });
   }
 
   /* ---------- Финальный тест и сертификат ---------- */

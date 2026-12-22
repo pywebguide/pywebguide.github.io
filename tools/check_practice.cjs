@@ -117,9 +117,17 @@ async function practice(browser, touch, lang) {
 
     // Правки во время работы Python не получают результат старого запуска.
     await area.fill("import time\ntime.sleep(1.5)\n" + good);
+    // Правку вносит сама страница, когда кнопка сменила подпись: на медленной машине fill() мог бы опоздать.
+    await task.evaluate((node, text) => {
+      const field = node.querySelector("textarea");
+      new MutationObserver((changes, observer) => {
+        observer.disconnect();
+        field.value = text;
+        field.dispatchEvent(new Event("input", { bubbles: true }));
+      }).observe(node.querySelector("[data-check]"), { childList: true });
+    }, bad);
     await press(check);
-    await task.locator("[data-check]:disabled").waitFor();
-    await area.fill(bad);
+    await page.waitForFunction(text => document.querySelector('[data-task="greet"] textarea').value === text, bad);
     await task.locator("[data-check]:enabled").waitFor();
     await cleared();
     await press(restore);
@@ -379,7 +387,8 @@ async function oldDraft(browser) {
 
 // Календарь на «Моём прогрессе» и запись дней. Время подменяется: таймеры при этом идут как обычно.
 async function calendar(browser, lang) {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block" });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block",
+    timezoneId: "America/New_York" }); // не UTC и не Казахстан: видно, если день взяли по часам устройства
   try {
     await context.route("**/*", localFiles);
     const page = await context.newPage();
@@ -389,8 +398,8 @@ async function calendar(browser, lang) {
     const box = page.locator("[data-days]");
     const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem("pyweb_days")));
     const day = Date.UTC(2026, 11, 23) / 86400000;
-    const solve = async () => {
-      const task = page.locator('[data-task="greet"]');
+    const solve = async (id = "greet") => {
+      const task = page.locator(`[data-task="${id}"]`);
       await task.locator("textarea").fill(await task.locator(".solution code").textContent());
       await task.locator("[data-check]").click();
       await task.locator(".run-output.is-ok").waitFor();
@@ -403,6 +412,7 @@ async function calendar(browser, lang) {
       await page.waitForFunction(() => document.querySelector("[data-dash-message]").textContent);
     };
 
+    await page.clock.setFixedTime(new Date("2026-12-22T18:59:00Z"));
     // Пустой календарь; испорченное хранилище — тоже пустой.
     await page.goto(folder + "progress.html");
     for (const value of [null, "{", "7", "[1]", '{"20810":5,"x":["greet"],"20811":[]}']) {
@@ -414,16 +424,16 @@ async function calendar(browser, lang) {
     }
 
     // 22 декабря 18:59 UTC в Алматы ещё 22-е, 19:01 — уже 23-е. Повтор за день не считается.
-    await page.clock.setFixedTime(new Date("2026-12-22T18:59:00Z"));
     await page.goto(folder + "practice.html");
     await solve();
+    await solve("evens");
     await solve();
-    assert.deepEqual(await stored(), { [day - 1]: ["greet"] });
+    assert.deepEqual(await stored(), { [day - 1]: ["greet", "evens"] });
     // Другая вкладка успела записать свою задачу.
-    await page.evaluate(key => localStorage.setItem("pyweb_days", JSON.stringify({ [key]: ["greet", "even"] })), day - 1);
+    await page.evaluate(key => localStorage.setItem("pyweb_days", JSON.stringify({ [key]: ["greet", "evens", "top"] })), day - 1);
     await page.clock.setFixedTime(new Date("2026-12-22T19:01:00Z"));
     await solve();
-    assert.deepEqual(await stored(), { [day - 1]: ["greet", "even"], [day]: ["greet"] });
+    assert.deepEqual(await stored(), { [day - 1]: ["greet", "evens", "top"], [day]: ["greet"] });
 
     // Сегодня — среда: под понедельником и вторником этой недели, дальше клеток нет.
     await page.goto(folder + "progress.html");
@@ -432,6 +442,21 @@ async function calendar(browser, lang) {
     assert.equal(await today.evaluate(node => node.style.gridRow.split(" ")[0]), "4");
     assert.equal(await today.textContent(), "1");
     assert.equal(await box.locator('.days-cell:not([data-level="0"])').count(), 2);
+    assert.equal(await box.locator('.days-cell[data-level="2"]').textContent(), "3");
+    const labels = {
+      ru: ["Пн Ср Пт", "окт ноя дек", "За 12 недель: дней с задачами — 2, верных решений — 4.", "Список по дням"],
+      kk: ["Дс Ср Жм", "қаз қар жел", "12 аптада: есеп шешілген күндер — 2, дұрыс шешімдер — 4.", "Күндер тізімі"],
+      en: ["Mon Wed Fri", "Oct Nov Dec", "In 12 weeks: days with exercises: 2, correct solutions: 4.", "List by day"]
+    }[lang];
+    assert.deepEqual([
+      (await box.locator(".days-name").allTextContents()).join(" "), (await box.locator(".days-month").allTextContents()).join(" "),
+      await box.locator(".days-total").textContent(), await box.locator("summary").textContent()
+    ], labels);
+    // Первый столбец — неделя с 5 октября: ноябрь начинается с пятого, декабрь с десятого.
+    const spot = (selector, side) => box.locator(selector).evaluateAll((nodes, name) =>
+      nodes.map(node => parseInt(node.style[name], 10)), side);
+    assert.deepEqual(await spot(".days-name", "gridRow"), [2, 4, 6]);
+    assert.deepEqual(await spot(".days-month", "gridColumn"), [2, 6, 11]);
     await box.locator("summary").click();
     const names = { ru: "декабря", kk: "желтоқсан", en: "December" };
     const items = await box.locator("li").allTextContents();
@@ -445,14 +470,52 @@ async function calendar(browser, lang) {
     const before = await stored();
     assert.deepEqual(file.days, before);
     const { days, ...old } = file;
-    await load(old);
+    await load({ ...old, tasks: { greet: true, top: true } });
     assert.deepEqual(await stored(), before);
-    await load({ ...file, tasks: {}, days: [] });
-    assert.deepEqual(await stored(), before);
-    assert.equal(await page.evaluate(() => JSON.parse(localStorage.pyweb_tasks).greet), true);
-    await load({ ...file, days: { [day - 7]: ["a", "a", "b", 5], bad: ["x"] } });
+    assert.equal(await page.evaluate(() => JSON.parse(localStorage.pyweb_tasks).top), true);
+    const everything = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).sort()));
+    const kept = await everything();
+    for (const wrong of [[], null, { [day]: 3 }, { "2026-12-23": ["greet"] }]) {
+      await load({ ...file, tasks: {}, days: wrong });
+      assert.equal(await everything(), kept);
+    }
+    // Память кончилась на последней записи: прежний прогресс возвращается целиком.
+    await page.evaluate(() => {
+      const real = Storage.prototype.setItem;
+      let once = true;
+      Storage.prototype.setItem = function (key, value) {
+        if (key === "pyweb_days" && once) { once = false; throw new Error("quota"); }
+        return real.call(this, key, value);
+      };
+    });
+    await load({ ...file, tasks: {}, progress: { start: ["1"] }, days: { [day]: ["top"] } });
+    assert.equal(await everything(), kept);
+    await load({ ...file, days: { [day - 7]: ["a", "a", "b", 5, "<b>"], [day]: [7], bad: ["x"] } });
     assert.deepEqual(await stored(), { [day - 7]: ["a", "b"] });
     assert.equal(await box.locator("li").count(), 1);
+
+    // Задачи решили в другой вкладке, а потом вернулись по «Назад»: календарь обновляется, список остаётся открытым.
+    const other = await context.newPage();
+    await other.goto(folder + "terms.html");
+    await other.evaluate(key => localStorage.setItem("pyweb_days",
+      JSON.stringify({ [key]: ["a", "b", "c", "d", "e", "f"], [key - 1]: Array.from({ length: 120 }, (_, i) => "t" + i) })), day);
+    await other.close();
+    await box.locator('.is-today[data-level="3"]').waitFor();
+    assert.equal(await box.locator("details").evaluate(node => node.open), true);
+    // Число в клетке не вылезает за её края.
+    assert.deepEqual(await box.locator(".days-cell").evaluateAll(cells => cells.filter(cell => {
+      const range = document.createRange();
+      range.selectNodeContents(cell);
+      return range.getBoundingClientRect().width > cell.getBoundingClientRect().width;
+    }).map(cell => cell.textContent)), []);
+    await page.evaluate(() => {
+      localStorage.removeItem("pyweb_days");
+      window.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: true }));
+    });
+    assert.equal(await box.locator("li").count(), 0);
+    // Пустой календарь в файл не попадает: он стёр бы дни на другом устройстве.
+    const [empty] = await Promise.all([page.waitForEvent("download"), page.locator("[data-dash-export]").click()]);
+    assert.equal("days" in JSON.parse(fs.readFileSync(await empty.path(), "utf8")), false);
 
     // Часы устройства ушли на годы вперёд и вернулись: история цела, хранится не больше 366 дней.
     await page.evaluate(last => {
@@ -464,13 +527,26 @@ async function calendar(browser, lang) {
     await page.goto(folder + "practice.html");
     await solve();
     await page.clock.setFixedTime(new Date("2026-12-22T19:01:00Z"));
-    assert.equal(Object.keys(await stored()).length, 366);
+    const keptDays = Object.keys(await stored()).map(Number);
+    assert.equal(keptDays.length, 366);
+    assert.equal(keptDays[0], day - 365);
+    assert.equal(keptDays[364], day - 1);
     await page.goto(folder + "progress.html");
     assert.equal(await box.locator('.days-cell:not([data-level="0"])').count(), 11 * 7 + 2);
 
     // Кнопка ЕНТ на главной: на русском и казахском.
     await page.goto(folder + "index.html");
-    assert.equal(await page.locator('.hero-actions a[href="ent.html"]').count(), lang === "en" ? 0 : 1);
+    assert.equal(await page.locator('.hero-actions a[href="ent.html"]:visible').count(), lang === "en" ? 0 : 1);
+
+    // Прогресс не сохранился: ответ верный, но об этом сказано.
+    await page.goto(folder + "practice.html");
+    const plain = await page.locator('[data-task="greet"] .run-status').textContent() || "";
+    assert.equal(plain, "");
+    await page.evaluate(() => { Storage.prototype.setItem = () => { throw new Error("quota"); }; });
+    await solve();
+    const warning = { ru: "Не удалось сохранить", kk: "сақта", en: "save" }[lang];
+    const answer = await page.locator('[data-task="greet"] .run-status').textContent();
+    assert(answer.includes(warning), answer);
     assert.deepEqual(errors, []);
     console.log(lang, "calendar OK");
   } finally {

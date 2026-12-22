@@ -2324,6 +2324,7 @@ textarea[aria-invalid="true"] {
   max-width: 560px;
   font-size: 0.875rem;
   line-height: 1;
+  container-type: inline-size;
 }
 
 .days-name {
@@ -2345,8 +2346,9 @@ textarea[aria-invalid="true"] {
   aspect-ratio: 1;
   background: transparent;
   box-shadow: inset 0 0 0 1px var(--line);
-  /* Двузначное число помещается и в клетку 15 px на экране 320 px */
-  font-size: clamp(0.625rem, 3.2vw, 0.875rem);
+  /* Цифры растут вместе с клеткой, а не с размером текста: иначе «12» не поместится на телефоне с крупным шрифтом */
+  font-size: 0.625rem;
+  font-size: min(0.875rem, 4.2cqi);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -2364,8 +2366,28 @@ textarea[aria-invalid="true"] {
   color: var(--bg);
 }
 
+.days-cell.is-wide {
+  font-size: min(0.75rem, 2.7cqi);
+}
+
 .days-cell.is-today {
   box-shadow: inset 0 0 0 2px var(--text);
+}
+
+/* Клетка уже чёрная: рамку отделяет светлая полоска */
+.days-cell.is-today[data-level="3"] {
+  box-shadow: inset 0 0 0 2px var(--text), inset 0 0 0 4px var(--bg);
+}
+
+/* Режим высокой контрастности убирает фон и тени */
+@media (forced-colors: active) {
+  .days-cell {
+    border: 1px solid CanvasText;
+  }
+
+  .days-cell.is-today {
+    border: 3px solid Highlight;
+  }
 }
 
 .days-details {
