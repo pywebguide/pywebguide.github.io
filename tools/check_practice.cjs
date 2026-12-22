@@ -554,6 +554,163 @@ async function calendar(browser, lang) {
   }
 }
 
+// Повторение трудных задач через 1, 3 и 7 дней после первого решения.
+async function review(browser, lang) {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: "block", timezoneId: "America/New_York" });
+  try {
+    await context.route("**/*", localFiles);
+    const page = await context.newPage();
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    const folder = SITE + "/" + (lang === "ru" ? "" : lang + "/");
+    const first = Date.UTC(2026, 11, 23) / 86400000;
+    const stored = () => page.evaluate(() => JSON.parse(localStorage.getItem("pyweb_review")));
+    const task = id => page.locator(`[data-task="${id}"]`);
+    const at = async (offset, hash = "") => {
+      await page.clock.setFixedTime(new Date((first + offset) * 86400000));
+      await page.goto(folder + "terms.html"); // иначе смена одного якоря не перезагружает страницу
+      await page.goto(folder + "practice.html" + hash);
+    };
+    const run = async (id, code) => {
+      await task(id).locator("textarea").fill(code);
+      await task(id).locator("[data-check]").click();
+      await task(id).locator("[data-check]:enabled").waitFor();
+      await task(id).locator(".run-output.is-ok, .run-output.is-error").waitFor();
+      return task(id).locator(".run-status").textContent();
+    };
+    const solve = async id => run(id, await task(id).locator(".solution code").textContent());
+    const due = () => page.locator(".is-due").evaluateAll(nodes => nodes.map(node => node.dataset.task));
+    const names = { ru: "декабря", kk: "желтоқсан", en: "December" };
+
+    // Ученик со старыми отметками: повторять нечего, запись не появляется.
+    await at(0);
+    await page.evaluate(() => localStorage.setItem("pyweb_tasks", JSON.stringify({ greet: true, validate: true })));
+    await at(0, "#review");
+    assert.equal(await page.locator("[data-filter-state]").inputValue(), "due");
+    assert.equal(await page.locator(".task:not([hidden])").count(), 0);
+    assert.equal(await stored(), null);
+    await page.locator("[data-clear-filters]").click();
+    await page.evaluate(() => localStorage.setItem("pyweb_tasks", "{}"));
+    await page.reload();
+
+    // Лёгкая с первого раза и с одной ошибкой не трудная; то же неверное решение дважды — одна ошибка.
+    await solve("greet");
+    assert.equal(await stored(), null);
+    await run("words", "x = 1");
+    await run("words", "x = 1");
+    assert.deepEqual(await stored(), { words: { tries: 1 } });
+    await solve("words");
+    assert.deepEqual(await stored(), {});
+    // Две разные ошибки, открытое решение и уровень «Сложная» — трудные.
+    await run("evens", "x = 1");
+    await run("evens", "x = 2");
+    await task("total").locator(".solution summary").click();
+    await page.waitForFunction(() => (localStorage.pyweb_review || "").includes("total"));
+    assert.deepEqual(await stored(), { evens: { tries: 2 }, total: { tries: 2 } });
+    await page.reload(); // попытки помнятся и после обновления
+    for (const id of ["evens", "total", "validate"]) assert((await solve(id)).includes("24 " + names[lang]), id);
+    const start = { first, last: first, stage: 0 };
+    assert.deepEqual(await stored(), { evens: start, total: start, validate: start });
+    // Повтор в тот же день и ошибка расписание не меняют.
+    await solve("evens");
+    await run("evens", "x = 1");
+    assert.deepEqual((await stored()).evens, start);
+    assert.deepEqual(await due(), []);
+
+    // На следующий день: ссылка с «Моего прогресса», фильтр, метка. Код ученика на месте.
+    await at(1);
+    await page.goto(folder + "progress.html");
+    assert((await page.locator(".dash-review").textContent()).includes("3"));
+    await page.locator(".dash-review a").click();
+    await page.waitForURL(/practice\.html#review$/);
+    assert.deepEqual(await page.locator(".task:not([hidden])").evaluateAll(nodes => nodes.map(node => node.dataset.task).sort()), ["evens", "total", "validate"]);
+    assert((await page.locator('[value="due"]').textContent()).endsWith("(3)"));
+    assert.equal(await task("evens").locator("textarea").inputValue(), "x = 1");
+    await page.waitForFunction(() => {
+      const top = document.querySelector("#review").getBoundingClientRect().top;
+      return top >= document.querySelector(".site-header").getBoundingClientRect().bottom && top < innerHeight / 2;
+    });
+    // Неверный ответ срок не трогает; верный засчитан, карточка с ответом остаётся на месте.
+    await run("evens", "x = 3");
+    assert.deepEqual((await stored()).evens, start);
+    const height = () => task("evens").locator(".task-review").evaluate(node => node.offsetHeight);
+    const before = await height();
+    assert((await solve("evens")).includes("26 " + names[lang]));
+    assert.equal(await height(), before);
+    assert.equal(await task("evens").isVisible(), true);
+    assert((await page.locator('[value="due"]').textContent()).endsWith("(2)"));
+    assert.deepEqual((await stored()).evens, { first, last: first + 1, stage: 1 });
+    // «Сбросить» и повтор: прежнее решение возвращается.
+    const good = await task("total").locator(".solution code").textContent();
+    await task("total").locator("[data-reset]").click();
+    await task("total").locator("[data-reset]").click();
+    await task("total").locator("[data-restore]").click();
+    assert.equal(await task("total").locator("textarea").inputValue(), good);
+
+    await at(2);
+    assert.deepEqual(await due(), ["total", "validate"].sort());
+    await at(3);
+    assert.equal((await due()).includes("evens"), true);
+    assert((await solve("evens")).includes("30 " + names[lang]));
+    // Опоздание: за день засчитывается одно повторение, следующее — завтра.
+    await at(8);
+    assert((await solve("total")).length > 0);
+    await solve("total");
+    assert.deepEqual((await stored()).total, { first, last: first + 8, stage: 1 });
+    await solve("evens");
+    assert.deepEqual((await stored()).evens, { first, last: first + 8, stage: 3 });
+    await at(9);
+    assert.deepEqual((await due()).sort(), ["total", "validate"]);
+    // Пройденная до конца задача цикл не начинает заново.
+    await solve("evens");
+    assert.equal((await stored()).evens.stage, 3);
+
+    // Часы спешили на годы: задача ждёт не той даты, а повторяется сейчас.
+    await page.evaluate(day => localStorage.setItem("pyweb_review", JSON.stringify({ total: { first: day + 9000, last: day + 9000, stage: 0 } })), first);
+    await page.reload();
+    assert.deepEqual(await due(), ["total"]);
+    await solve("total");
+    assert.deepEqual((await stored()).total, { first: first + 9, last: first + 9, stage: 1 });
+
+    // Перенос файлом: старый не трогает, новый заменяет, испорченный отклоняется, чужие ключи отбрасываются.
+    await page.goto(folder + "progress.html");
+    const load = async file => {
+      await page.locator("[data-dash-message]").evaluate(node => { node.textContent = ""; });
+      await page.locator("[data-dash-file]").setInputFiles({ name: "p.json", mimeType: "application/json", buffer: Buffer.from(file) });
+      await page.waitForFunction(() => document.querySelector("[data-dash-message]").textContent);
+    };
+    const [saved] = await Promise.all([page.waitForEvent("download"), page.locator("[data-dash-export]").click()]);
+    const file = JSON.parse(fs.readFileSync(await saved.path(), "utf8"));
+    const kept = await stored();
+    assert.deepEqual(file.review, kept);
+    const { review: ignored, ...old } = file;
+    await load(JSON.stringify(old));
+    assert.deepEqual(await stored(), kept);
+    for (const wrong of ['[]', 'null', '7', '{"total":5}', '{"total":{"first":5,"last":4,"stage":0}}', '{"total":{"first":4,"last":5,"stage":9}}']) {
+      await load(JSON.stringify({ ...old, tasks: {} }).replace(/}$/, ',"review":' + wrong + "}"));
+      assert.deepEqual(await stored(), kept, wrong);
+    }
+    const item = JSON.stringify({ first, last: first, stage: 0 });
+    await load(JSON.stringify({ ...old, tasks: { evens: true } })
+      .replace(/}$/, `,"review":{"__proto__":${item},"constructor":7,"lesson-print":${item},"evens":${item},"total":${item}}}`));
+    assert.deepEqual(Object.keys(await stored()).filter(id => id !== "__proto__").sort(), ["evens", "total"]);
+    // Отметка total не пришла с файлом: повторять нерешённую задачу не предлагаем.
+    assert((await page.locator(".dash-review").textContent()).includes("1"));
+
+    // Сбой загрузки проверки — не ошибка ученика.
+    await page.goto(folder + "practice.html");
+    await page.evaluate(() => { localStorage.removeItem("pyweb_review"); localStorage.setItem("pyweb_tasks", "{}"); });
+    await context.route("**/checker.py", route => route.abort());
+    await page.reload();
+    await run("words", "x = 1");
+    assert.equal(await stored(), null);
+    assert.deepEqual(errors, []);
+    console.log(lang, "review OK");
+  } finally {
+    await context.close();
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
   try {
@@ -562,6 +719,7 @@ async function calendar(browser, lang) {
     for (const lang of LANGS) {
       await desktop(browser, lang);
       await calendar(browser, lang);
+      await review(browser, lang);
       for (const touch of [false, true]) await practice(browser, touch, lang);
     }
   } finally {

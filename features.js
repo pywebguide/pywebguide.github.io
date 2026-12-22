@@ -124,6 +124,92 @@
     return writeJson("pyweb_days", cleanDays(days));
   }
 
+  // Названия месяцев свои, а не из Intl: Chrome не знает казахских и пишет «M12 22»
+  function dayName(day) {
+    const date = new Date(day * DAY);
+    const months = t("января февраля марта апреля мая июня июля августа сентября октября ноября декабря").split(" ");
+    return date.getUTCDate() + " " + months[date.getUTCMonth()];
+  }
+
+  /* ---------- Повторение трудных задач через 1, 3 и 7 дней ---------- */
+  // pyweb_review: {"greet": {"first": 20809, "last": 20810, "stage": 1}} — день первого решения, день последнего
+  // засчитанного повторения и сколько повторений пройдено (3 — все). До решения вместо этого {"tries": 2}:
+  // сколько разных решений не прошло; открытое готовое решение считается за две неудачи.
+  // Задания уроков не повторяются: их нет в сборнике, показать их там негде
+  const LESSON_TASK = /^(lesson-|project-|html-|css-|py-)/;
+  const REVIEW_AFTER = [1, 3, 7];
+
+  function cleanReview(value) {
+    // Без прототипа: id «constructor» или «__proto__» из чужого файла останется обычным ключом
+    const review = Object.create(null);
+    if (value === null || typeof value !== "object" || Array.isArray(value)) return review;
+    Object.keys(value).forEach(function (id) {
+      const item = value[id];
+      if (!/^[\w-]{1,40}$/.test(id) || LESSON_TASK.test(id) || item === null || typeof item !== "object") return;
+      const isDay = function (day) { return Number.isInteger(day) && day > 0 && day < 1000000; };
+      if (isDay(item.first) && isDay(item.last) && item.first <= item.last && [0, 1, 2, 3].indexOf(item.stage) !== -1) {
+        review[id] = { first: item.first, last: item.last, stage: item.stage };
+      } else if (item.tries === 1 || item.tries === 2) review[id] = { tries: item.tries };
+    });
+    return review;
+  }
+
+  function readReview() {
+    return cleanReview(readJson("pyweb_review", null));
+  }
+
+  // День следующего повторения; null — повторять не нужно
+  function reviewDay(item, today) {
+    if (item.stage === undefined || item.stage >= REVIEW_AFTER.length) return null;
+    // Запись из будущего: часы устройства спешили. Ждать той даты не нужно
+    if (item.last > today) return today;
+    return Math.max(item.first + REVIEW_AFTER[item.stage], item.last + 1);
+  }
+
+  // Решённые задачи, у которых есть срок: {id: день}. Отметку могли убрать загрузкой старого файла прогресса
+  function reviewPlan() {
+    const review = readReview();
+    const marks = readObject("pyweb_tasks");
+    const today = dayNow();
+    const plan = Object.create(null);
+    Object.keys(review).forEach(function (id) {
+      const day = marks[id] === true ? reviewDay(review[id], today) : null;
+      if (day !== null) plan[id] = day;
+    });
+    return plan;
+  }
+
+  // Неудачная попытка до первого верного решения
+  function markTry(id, count) {
+    if (LESSON_TASK.test(id)) return;
+    const review = readReview();
+    const item = review[id] || { tries: 0 };
+    if (item.stage !== undefined || item.tries >= 2) return;
+    review[id] = { tries: Math.min(item.tries + count, 2) };
+    writeJson("pyweb_review", review);
+  }
+
+  // Верное решение. Ответ: saved — удалось ли сохранить, day — следующее повторение, done — пройдено последнее
+  function markReview(id, level, wasSolved) {
+    if (LESSON_TASK.test(id)) return { saved: true };
+    const review = readReview();
+    const item = review[id];
+    const today = dayNow();
+    if (item && item.stage !== undefined && wasSolved) {
+      const day = reviewDay(item, today);
+      // Раньше срока или всё уже пройдено: расписание не меняется
+      if (day === null || day > today) return { saved: true };
+      review[id] = { first: Math.min(item.first, today), last: today, stage: item.stage + 1 };
+    } else if (level === "hard" || (item && item.tries !== 1)) {
+      review[id] = { first: today, last: today, stage: 0 };
+    } else if (item) {
+      delete review[id];
+      return { saved: writeJson("pyweb_review", review) };
+    } else return { saved: true };
+    const saved = writeJson("pyweb_review", review);
+    return { saved: saved, day: saved ? reviewDay(review[id], today) : null, done: saved && review[id].stage === REVIEW_AFTER.length };
+  }
+
   /* ---------- Меню «Ещё» ---------- */
   const more = document.querySelector(".nav-more details");
 
@@ -739,9 +825,12 @@
 
       return new Promise(function (resolve) {
         let timer = null;
+        let started = false;
 
         function finish(result) {
           clearTimeout(timer);
+          // Код ученика действительно выполнялся: сбой загрузки Python — не ошибка в решении
+          result.ran = started;
           busy = false;
           // После остановки по таймеру потока уже нет
           if (worker) {
@@ -766,6 +855,7 @@
           else if (data.type === "out") onEvent("out", data.text);
           else if (data.type === "started") {
             loaded = true;
+            started = true;
             onEvent("status", t("Выполняется…"));
             timer = setTimeout(function () {
               worker.terminate();
@@ -1325,6 +1415,7 @@
     let previous = readJson(undoKey, null);
     if (previous === passed) previous = null;
     let revision = 0;
+    let failed = null;
     const disarm = [];
     const restore = el("button", { type: "button", class: "btn btn-secondary", "data-restore": "" });
 
@@ -1398,6 +1489,13 @@
       } catch (error) { /* черновик просто останется */ }
     }));
 
+    const answer = node.querySelector("details.solution");
+    if (answer) {
+      answer.addEventListener("toggle", function () {
+        if (answer.open && !node.classList.contains("is-solved")) markTry(id, 2);
+      });
+    }
+
     // Подсказки открываются по одной, перед решением
     const hintButton = node.querySelector("[data-hint-next]");
     if (hintButton) {
@@ -1448,19 +1546,59 @@
           updateRestore();
           // Отметки могли измениться в другой вкладке или в «Задаче дня»: читаем заново
           const marks = readObject("pyweb_tasks");
+          const review = markReview(id, node.dataset.level, marks[id] === true);
           marks[id] = true;
           const marked = writeJson("pyweb_tasks", marks);
-          if (!markDay(id) || !marked) {
+          if (review.done) status.textContent += " " + t("Все три повторения пройдены.");
+          else if (review.day) status.textContent += " " + t("Повторите эту задачу {date}.", { date: dayName(review.day) });
+          if (!markDay(id) || !marked || !review.saved) {
             status.textContent += " " + t("Не удалось сохранить прогресс: память браузера переполнена или запрещена.");
           }
           track("task-" + id);
           node.classList.add("is-solved", "just-solved");
+          reviewPassed(node);
           if (onSolved) onSolved(marks);
         } else {
           status.textContent = t("Пока не получилось");
+          // То же решение, проверенное ещё раз, второй неудачей не считается
+          if (result.ran && code !== failed && !node.classList.contains("is-solved")) {
+            failed = code;
+            markTry(id, 1);
+          }
         }
       });
     });
+  }
+
+  // Метка «Повторить» на карточках сборника. Код ученика сам не стирается: поле очистит кнопка «Сбросить»
+  function showReviews(tasks) {
+    const plan = reviewPlan();
+    const today = dayNow();
+    tasks.forEach(function (node) {
+      const due = plan[node.dataset.task] <= today;
+      let note = node.querySelector(".task-review");
+      node.classList.toggle("is-due", due);
+      if (!due) {
+        if (note) note.remove();
+        return;
+      }
+      if (!note) {
+        note = el("p", { class: "note task-review" });
+        node.querySelector(".task-head").insertAdjacentElement("afterend", note);
+      }
+      note.style.minHeight = "";
+      note.textContent = t("Пора повторить. Нажмите «Сбросить» и решите задачу ещё раз. Прежнее решение можно вернуть.");
+    });
+    return plan;
+  }
+
+  // Высота метки остаётся прежней: иначе ответ «Верно!» прыгнул бы вверх
+  function reviewPassed(node) {
+    const note = node.querySelector(".task-review");
+    if (!note || !node.classList.contains("is-due")) return;
+    note.style.minHeight = note.offsetHeight + "px";
+    note.textContent = t("Повторение засчитано.");
+    node.classList.remove("is-due");
   }
 
   // Фильтры есть только в сборнике задач. В уроках и «Задаче дня» редактор тот же.
@@ -1470,6 +1608,7 @@
     const level = filters.querySelector("[data-filter-level]");
     const state = filters.querySelector("[data-filter-state]");
     const count = filters.querySelector("[data-filter-count]");
+    const dueOption = state.querySelector('[value="due"]');
     const toc = document.querySelector(".page-toc");
     const sections = Array.from(document.querySelectorAll(".task-section"), function (section) {
       const link = toc.querySelector('a[href="#' + section.id + '"]');
@@ -1477,12 +1616,29 @@
       return { section, link, rail };
     });
 
+    function countDue() {
+      const due = Array.from(tasks).filter(function (task) { return task.classList.contains("is-due"); }).length;
+      const label = t("Повторить") + " (" + due + ")";
+      if (dueOption.textContent !== label) dueOption.textContent = label;
+    }
+
+    // Повторять пока нечего: говорим, когда зайти в следующий раз
+    function nothing(plan) {
+      if (state.value !== "due" || level.value !== "all") return t("Подходящих задач нет. Измените фильтры.");
+      const days = Object.keys(plan).map(function (id) { return plan[id]; });
+      return days.length ? t("Сегодня повторять нечего. Ближайшее повторение: {date}.", { date: dayName(Math.min.apply(null, days)) }) :
+        t("Повторять пока нечего. Трудные задачи появятся здесь на следующий день после решения.");
+    }
+
     function apply() {
+      const plan = showReviews(tasks);
+      countDue();
       let shown = 0;
       tasks.forEach(function (task) {
         const solved = task.classList.contains("is-solved");
         task.hidden = (level.value !== "all" && task.dataset.level !== level.value) ||
-          (state.value === "solved" && !solved) || (state.value === "unsolved" && solved);
+          (state.value === "solved" && !solved) || (state.value === "unsolved" && solved) ||
+          (state.value === "due" && !task.classList.contains("is-due"));
         if (!task.hidden) shown++;
       });
       // Оба оглавления должны вести только к видимым разделам.
@@ -1497,17 +1653,22 @@
         }
       });
       toc.hidden = !shown;
-      count.textContent = shown ? t("Показано {n} из {total}", { n: shown, total: tasks.length }) :
-        t("Подходящих задач нет. Измените фильтры.");
+      count.textContent = shown ? t("Показано {n} из {total}", { n: shown, total: tasks.length }) : nothing(plan);
+    }
+
+    // Выбор сделан вручную: адрес с #review после обновления страницы не должен его отменить
+    function choose() {
+      if (location.hash === "#review") history.replaceState(history.state, "", location.pathname + location.search);
+      apply();
     }
 
     function clear() {
       level.value = state.value = "all";
-      apply();
+      choose();
     }
 
     filters.hidden = false;
-    filters.addEventListener("change", apply);
+    filters.addEventListener("change", choose);
     filters.querySelector("[data-clear-filters]").addEventListener("click", clear);
     // По кнопке «Назад» браузер возвращает выбор в списках без события change
     window.addEventListener("pageshow", apply);
@@ -1515,6 +1676,14 @@
     // вне экрана приблизительная, и плавная прокрутка браузера к дальнему разделу останавливается не там:
     // переходим сразу и уточняем место, пока соседние разделы получают настоящую высоту
     function showTarget() {
+      // Ссылка со страницы «Мой прогресс»
+      if (location.hash === "#review") {
+        level.value = "all";
+        state.value = "due";
+        apply();
+        filters.scrollIntoView({ behavior: "instant" });
+        return;
+      }
       const target = document.getElementById(location.hash.slice(1));
       const section = target && target.closest(".task-section");
       if (!section) return;
@@ -1534,7 +1703,9 @@
       if (link && link.hash && link.hash === location.hash && link.pathname === location.pathname) setTimeout(showTarget);
     });
 
-    apply();
+    if (location.hash === "#review") showTarget();
+    else apply();
+    return countDue;
   }
 
   const taskNodes = document.querySelectorAll(".task[data-task]");
@@ -1553,14 +1724,20 @@
       if (fill) fill.style.transform = "scaleX(" + count / taskNodes.length + ")";
     }
 
+    let countDue = null;
     const solvedTasks = readObject("pyweb_tasks");
-    taskNodes.forEach(function (node) { setupTask(node, updateTasks, solvedTasks); });
+    taskNodes.forEach(function (node) {
+      setupTask(node, function (marks) {
+        updateTasks(marks);
+        if (countDue) countDue();
+      }, solvedTasks);
+    });
     updateTasks(solvedTasks);
     // «Назад» может вернуть страницу из памяти браузера, а задачу тем временем решили на главной
     window.addEventListener("pageshow", function (event) { if (event.persisted) updateTasks(readObject("pyweb_tasks")); });
     // Решённая при фильтре «Нерешённые» задача остаётся на месте до следующего выбора фильтра:
     // иначе вместе с карточкой пропал бы ответ «Верно!», а страница прыгнула бы
-    setupTaskFilters(taskNodes);
+    countDue = setupTaskFilters(taskNodes);
   }
 
   /* «Задача дня» на главной. Задачи берутся из assets/data/daily/<язык>/<номер>.json (собирает tools/build_practice.py):
@@ -1988,7 +2165,6 @@
     const totalLine = document.querySelector("[data-dash-total]");
     const TASK_TOTAL = Number(dash.dataset.tasks) || 0;
     const LESSON_TASK_TOTAL = Number(dash.dataset.lessonTasks) || 0;
-    const LESSON_TASK = /^(lesson-|project-|html-|css-|py-)/;
 
     function row(name, url, done, total) {
       const fill = el("div", { class: "progress-fill" });
@@ -2006,6 +2182,14 @@
       const exam = readJson("pyweb_exam", null);
 
       body.textContent = "";
+      const plan = reviewPlan();
+      const today = dayNow();
+      const due = Object.keys(plan).filter(function (id) { return plan[id] <= today; }).length;
+      if (due) {
+        body.appendChild(el("p", { class: "dash-review" }, [
+          el("a", { href: "practice.html#review", text: t("Пора повторить трудные задачи: {n}", { n: due }) })
+        ]));
+      }
       let done = 0;
       let total = 0;
       Object.keys(TRACKS).forEach(function (key) {
@@ -2042,13 +2226,11 @@
       renderDays();
     }
 
-    // Календарь: 12 недель столбцами, неделя с понедельника. Названия месяцев свои, а не из Intl:
-    // Chrome не знает казахских и пишет «M12 22»
+    // Календарь: 12 недель столбцами, неделя с понедельника
     function renderDays() {
       const box = document.querySelector("[data-days]");
       if (!box) return;
       const WEEKS = 12;
-      const MONTHS = t("января февраля марта апреля мая июня июля августа сентября октября ноября декабря").split(" ");
       const SHORT = t("янв фев мар апр май июн июл авг сен окт ноя дек").split(" ");
       const WEEKDAYS = t("Пн Вт Ср Чт Пт Сб Вс").split(" ");
       const days = cleanDays(readJson("pyweb_days", null));
@@ -2077,8 +2259,7 @@
       }
       for (let day = first; day <= today; day++) {
         const count = days[day] ? days[day].length : 0;
-        const label = date(day).getUTCDate() + " " + MONTHS[date(day).getUTCMonth()];
-        const text = t("{date}: решено задач — {n}", { date: label, n: count });
+        const text = t("{date}: решено задач — {n}", { date: dayName(day), n: count });
         const index = day - first;
         const cell = el("span", { class: "days-cell" + (day === today ? " is-today" : ""), title: text, text: count ? String(count) : "" });
         if (count > 99) cell.classList.add("is-wide");
@@ -2115,7 +2296,9 @@
       // Календарь появился позже: в старых файлах его нет. Непустой, но без единого верного дня — испорчен
       const daysOk = data.days === undefined || (data.days !== null && typeof data.days === "object" && !Array.isArray(data.days) &&
         (!Object.keys(data.days).length || Object.keys(cleanDays(data.days)).length > 0));
-      return progressOk && tasksOk && examOk && daysOk;
+      const reviewOk = data.review === undefined || (data.review !== null && typeof data.review === "object" && !Array.isArray(data.review) &&
+        (!Object.keys(data.review).length || Object.keys(cleanReview(data.review)).length > 0));
+      return progressOk && tasksOk && examOk && daysOk && reviewOk;
     }
 
     // Blob.text() нет в Safari до 14 и старых WebView: там читаем через FileReader
@@ -2137,9 +2320,11 @@
         tasks: readObject("pyweb_tasks"),
         exam: readJson("pyweb_exam", null)
       };
-      // Пустой календарь не записываем: иначе файл стёр бы дни на другом устройстве
+      // Пустые календарь и повторения не записываем: иначе файл стёр бы их на другом устройстве
       const days = cleanDays(readJson("pyweb_days", null));
       if (Object.keys(days).length) backup.days = days;
+      const review = readReview();
+      if (Object.keys(review).length) backup.review = review;
       const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
       const link = el("a", { href: url, download: "pyweb-progress.json" });
       document.body.appendChild(link);
@@ -2161,8 +2346,9 @@
         Object.keys(data.tasks).forEach(function (id) { if (data.tasks[id] === true) tasks[id] = true; });
         // Файл заменяет прогресс целиком: нет теста в файле — нет и здесь
         const values = { pyweb_progress: data.progress, pyweb_tasks: tasks, pyweb_exam: data.exam };
-        // Файл без календаря — старый или с устройства, где дней ещё нет: дни в этом браузере не трогаем
+        // Файл без календаря или повторений — старый или с устройства, где их ещё нет: здешние не трогаем
         if (data.days) values.pyweb_days = cleanDays(data.days);
+        if (data.review) values.pyweb_review = cleanReview(data.review);
         const saved = replaceAll(values);
         render();
         message.textContent = saved ? t("Прогресс загружен.") : t("Не удалось сохранить прогресс: память браузера переполнена или запрещена.");
@@ -2178,7 +2364,7 @@
     window.addEventListener("pageshow", function (event) { if (event.persisted) render(); });
     // Задачу решили в другой вкладке
     window.addEventListener("storage", function (event) {
-      if (event.key === null || ["pyweb_progress", "pyweb_tasks", "pyweb_exam", "pyweb_days"].indexOf(event.key) !== -1) render();
+      if (event.key === null || ["pyweb_progress", "pyweb_tasks", "pyweb_exam", "pyweb_days", "pyweb_review"].indexOf(event.key) !== -1) render();
     });
   }
 
