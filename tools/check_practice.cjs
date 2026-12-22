@@ -191,9 +191,19 @@ async function desktop(browser, lang) {
       await task.locator(".code-hint").waitFor({ state: "attached" });
       await area.evaluate(node => node.scrollIntoView({ block: "start", behavior: "instant" }));
       await task.evaluate(node => Promise.all(node.getAnimations().map(a => a.finished)));
-      await area.focus();
+      // Обычный focus() плавно прокручивает страницу, и клик пришёлся бы по старым координатам.
+      await area.evaluate(node => node.focus({ preventScroll: true }));
       const target = task.locator(selector);
       await target.evaluate(node => node.addEventListener("click", () => { window.clicked = true; }));
+      await target.evaluate(node => new Promise(done => {
+        let last = NaN, still = 0;
+        (function look() {
+          const top = node.getBoundingClientRect().top;
+          still = top === last ? still + 1 : 0;
+          last = top;
+          if (still >= 10) done(); else requestAnimationFrame(look);
+        })();
+      }));
       const place = await target.boundingBox();
       await page.mouse.click(place.x + 20, place.y + place.height * 0.75, { delay: 60 });
       assert.equal(await page.evaluate(() => window.clicked), true, "первый клик: " + selector);
