@@ -1615,7 +1615,7 @@ textarea[aria-invalid="true"] {
   color: var(--danger);
 }
 
-/* Подсказка про Tab нужна только при наборе с клавиатуры: видна, пока поле в фокусе.
+/* Подсказка про Tab нужна только при наборе с клавиатуры: появляется, когда поле получает фокус, и остаётся.
    Скринридер читает её всегда через aria-describedby */
 .code-hint {
   display: none;
@@ -1625,8 +1625,7 @@ textarea[aria-invalid="true"] {
 }
 
 @media (pointer: fine) {
-  textarea:focus-visible + .code-hint,
-  .task textarea:focus-visible + .tool-row + .code-hint {
+  .code-hint.is-shown {
     display: block;
   }
 }
@@ -2111,6 +2110,7 @@ textarea[aria-invalid="true"] {
 @media print {
   .page-rail,
   .rail-toggle,
+  .task-filters,
   .search-toggle {
     display: none !important;
   }
@@ -2146,6 +2146,7 @@ textarea[aria-invalid="true"] {
 
 .task-filters select {
   min-height: 52px;
+  padding-inline: 12px 8px; /* «Барлық есептер» помещается целиком и на телефоне 390 px */
 }
 
 .task-filters .note {
@@ -2153,8 +2154,13 @@ textarea[aria-invalid="true"] {
   margin: 0;
 }
 
+.task .code-hint {
+  padding-inline: 0;
+}
+
 .task .tool-row .btn {
   max-width: 100%;
+  padding-block: 8px; /* запас для подписей в две строки */
   white-space: normal;
   overflow-wrap: anywhere;
 }

@@ -1,5 +1,8 @@
 /* Регрессии практики на настоящей странице, с локальным Pyodide и checker.py.
-   node tools/check_practice.cjs (Playwright + Chromium, как для check_js.cjs). */
+   Нужны Playwright и Chromium, как для check_js.cjs; другой Chromium — через CHROMIUM_PATH.
+
+     node tools/check_practice.cjs         # ru, kk, en
+     node tools/check_practice.cjs kk      # один язык */
 const assert = require("node:assert/strict");
 const path = require("node:path");
 const { chromium } = require("playwright");
@@ -7,6 +10,9 @@ const { chromium } = require("playwright");
 const ROOT = path.resolve(__dirname, "..");
 const SITE = "https://pywebguide.github.io";
 const TYPES = { ".wasm": "application/wasm", ".js": "text/javascript", ".woff2": "font/woff2" };
+
+const only = process.argv.slice(2).filter(arg => ["ru", "kk", "en"].includes(arg));
+const LANGS = only.length ? only : ["ru", "kk", "en"];
 
 async function localFiles(route) {
   const url = new URL(route.request().url());
@@ -135,19 +141,111 @@ async function practice(browser, touch, lang) {
     assert.equal(await visible.count(), all);
     assert.equal(await area.inputValue(), good);
 
-    // Сразу после решения карточка должна покинуть список нерешённых.
+    // Решённая задача остаётся на месте вместе с ответом до следующего выбора фильтра: страница не прыгает.
     await level.selectOption("easy");
     await state.selectOption("unsolved");
-    const next = visible.first();
+    const id = await page.locator("#data .task:not([hidden])").first().getAttribute("data-task");
+    const next = page.locator('[data-task="' + id + '"]');
     await next.locator("textarea").fill(await next.locator(".solution code").textContent());
+    await next.locator("[data-check]").scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => scrollY);
     await press(next.locator("[data-check]"));
-    await page.waitForFunction(() => document.querySelector("[data-tasks-count]").textContent === "2");
-    assert.equal(await visible.count(), easy - 2);
+    await next.locator(".run-output.is-ok").waitFor();
+    assert.equal(await total.textContent(), "2");
+    assert.equal(await next.isVisible(), true);
+    assert(Math.abs(await page.evaluate(() => scrollY) - before) < 400);
+    await level.selectOption("all");
+    assert.equal(await next.isVisible(), false);
+    assert.equal(await visible.count(), all - 2);
     await reload();
     assert.equal(await total.textContent(), "2");
     assert.equal(await area.inputValue(), good);
     assert.deepEqual(errors, []);
     console.log(lang, touch ? "touch" : "mouse", "390 px OK");
+  } finally {
+    await context.close();
+  }
+}
+
+// Клавиатура, сохранность черновика, ссылки на скрытые разделы и кнопка «Назад» на широком экране.
+async function desktop(browser, lang) {
+  const context = await browser.newContext({ viewport: { width: 1366, height: 850 }, serviceWorkers: "block" });
+  try {
+    await context.route("**/*", localFiles);
+    const page = await context.newPage();
+    const folder = SITE + "/" + (lang === "ru" ? "" : lang + "/");
+    await page.goto(folder + "practice.html");
+    const task = page.locator('[data-task="greet"]');
+    const area = task.locator("textarea");
+    const check = task.locator("[data-check]");
+    const restore = task.locator("[data-restore]");
+    const level = page.locator("[data-filter-level]");
+    const visible = page.locator(".task:not([hidden])");
+    const all = await visible.count();
+    const good = await task.locator(".solution code").textContent();
+    const focused = locator => locator.evaluate(node => document.activeElement === node);
+
+    // Ничего ниже поля не сдвигается при потере фокуса: первый клик доходит до каждой кнопки.
+    for (const selector of ["[data-check]", "[data-hint-next]", ".solution summary"]) {
+      await page.reload();
+      await task.locator(".code-hint").waitFor({ state: "attached" });
+      await area.evaluate(node => node.scrollIntoView({ block: "start", behavior: "instant" }));
+      await task.evaluate(node => Promise.all(node.getAnimations().map(a => a.finished)));
+      await area.focus();
+      const target = task.locator(selector);
+      await target.evaluate(node => node.addEventListener("click", () => { window.clicked = true; }));
+      const place = await target.boundingBox();
+      await page.mouse.click(place.x + 20, place.y + place.height * 0.75, { delay: 60 });
+      assert.equal(await page.evaluate(() => window.clicked), true, "первый клик: " + selector);
+    }
+    await page.reload();
+
+    // Esc, Tab, Enter: из редактора к кнопке; после проверки фокус остаётся на ней.
+    await area.fill(good);
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Tab");
+    assert(await focused(check));
+    await page.keyboard.press("Enter");
+    await task.locator(".run-output.is-ok").waitFor({ timeout: 30000 });
+    assert(await focused(check));
+
+    // Отложенный черновик не теряется, если возвращённое решение снова поправить.
+    const draft = "# мой черновик";
+    await area.fill(draft);
+    await restore.click();
+    assert(await focused(restore));
+    await area.press("End");
+    await area.pressSequentially("#");
+    const edited = await area.inputValue();
+    const label = await restore.textContent();
+    await restore.click();
+    assert.equal(await area.inputValue(), edited);
+    assert.notEqual(await restore.textContent(), label);
+    await area.focus();
+    assert.equal(await restore.textContent(), label);
+    await restore.click();
+    await restore.click();
+    assert.equal(await area.inputValue(), good);
+    await page.reload();
+    assert.equal(await area.inputValue(), good);
+    await restore.click();
+    assert.equal(await area.inputValue(), draft);
+
+    // Ссылка в раздел, скрытый фильтром, показывает его.
+    await page.locator("[data-filter-state]").selectOption("solved");
+    assert.equal(await page.locator("#ent").isVisible(), false);
+    await page.evaluate(() => { location.hash = "ent"; });
+    await page.locator("#ent").waitFor();
+    assert.equal(await visible.count(), all);
+
+    // «Назад»: выбранный фильтр и список задач совпадают.
+    await level.selectOption("hard");
+    const hard = await visible.count();
+    await page.goto(folder + "progress.html");
+    await page.goBack();
+    await page.waitForFunction(() => document.readyState === "complete");
+    assert.equal(await visible.count(), await level.inputValue() === "hard" ? hard : all);
+    console.log(lang, "desktop OK");
   } finally {
     await context.close();
   }
@@ -213,7 +311,8 @@ async function oldDraft(browser) {
   try {
     console.log("Chromium", browser.version());
     await oldDraft(browser);
-    for (const lang of ["ru", "kk", "en"]) {
+    for (const lang of LANGS) {
+      await desktop(browser, lang);
       for (const touch of [false, true]) await practice(browser, touch, lang);
     }
   } finally {
