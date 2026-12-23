@@ -217,12 +217,19 @@ async function desktop(browser, lang) {
       await area.evaluate(node => node.focus({ preventScroll: true }));
       const target = task.locator(selector);
       await target.evaluate(node => node.addEventListener("click", () => { window.clicked = true; }));
+      // На медленной машине страница после перезагрузки прокручивается ещё раз, и кнопка уходит за край окна
+      // или под липкую шапку: тогда возвращаем её на место и снова ждём остановки.
       await target.evaluate(node => new Promise(done => {
-        let last = NaN, still = 0;
+        let last = NaN, still = 0, tries = 0;
         (function look() {
-          const top = node.getBoundingClientRect().top;
+          const { left, top, height } = node.getBoundingClientRect();
           still = top === last ? still + 1 : 0;
           last = top;
+          if (still >= 10 && tries < 10 && !node.contains(document.elementFromPoint(left + 20, top + height * 0.75))) {
+            tries++;
+            node.closest(".task").querySelector("textarea").scrollIntoView({ block: "start", behavior: "instant" });
+            still = 0;
+          }
           if (still >= 10) done(); else requestAnimationFrame(look);
         })();
       }));
