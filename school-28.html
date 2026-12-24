@@ -1,0 +1,510 @@
+<!doctype html>
+<!-- Страницу собирает tools/build_course.py из tools/course/. Правьте данные, а не этот файл. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Запись в файл в Python: write, режимы w и a — PyWeb Guide</title>
+  <meta name="description" content="Урок 28 курса Python для школьников: запись в файл, чем отличаются режимы w и a, команда write и перенос строки, как прочитать, изменить и сохранить.">
+  <link rel="canonical" href="https://pywebguide.github.io/school-28.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/school-28.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/school-28.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/kk/school-28.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Запись в файл в Python: write, режимы w и a">
+  <meta property="og:description" content="Урок 28 курса Python для школьников: запись в файл, чем отличаются режимы w и a, команда write и перенос строки, как прочитать, изменить и сохранить.">
+  <meta property="og:url" content="https://pywebguide.github.io/school-28.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta name="twitter:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="theme-color" content="#f9a21f">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/site/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/school-28.html#resource",
+     "name": "Запись в файл",
+     "description": "Урок 28 курса Python для школьников: запись в файл, чем отличаются режимы w и a, команда write и перенос строки, как прочитать, изменить и сохранить.",
+     "url": "https://pywebguide.github.io/school-28.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-24",
+     "image": "https://pywebguide.github.io/assets/og/ru/school.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/school-28.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Python для школы",
+       "item": "https://pywebguide.github.io/school.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "Блок 4",
+       "item": "https://pywebguide.github.io/school.html#block-4"
+      },
+      {
+       "@type": "ListItem",
+       "position": 4,
+       "name": "Урок 28",
+       "item": "https://pywebguide.github.io/school-28.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="orange" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="strings.html">Строки подробнее</a></li>
+              <li><a href="lists.html">Списки и словари</a></li>
+              <li><a href="functions.html">Функции подробнее</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html">Классы подробнее</a></li>
+              <li><a href="exceptions.html">Исключения</a></li>
+              <li><a href="modules.html">Модули и пакеты</a></li>
+              <li><a href="venv.html">venv и pip</a></li>
+              <li><a href="env.html">Переменные окружения</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="json.html">JSON подробнее</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="algorithms.html">Алгоритмы</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+              <li><a href="school.html" aria-current="true">Python для школы</a></li>
+              <li><a href="ent.html">Python для ЕНТ</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="school-28.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/school-28.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/index.html" hreflang="en" lang="en" data-untranslated="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Навигационная цепочка">
+<a href="index.html">Главная</a> <span aria-hidden="true">/</span> <a href="school.html">Python для школы</a> <span aria-hidden="true">/</span> <a href="school.html#block-4">Блок 4</a> <span aria-hidden="true">/</span> <span>Урок 28</span>
+</nav>
+<h1>Запись в файл</h1>
+<p class="lead">Когда программа заканчивается, переменные исчезают. Если результат понадобится завтра, записываем его в файл.</p>
+<div class="progress-box" data-progress="school" data-progress-total="40">
+<p class="progress-label" role="status" aria-live="polite">Пройдено уроков: <span data-progress-count>0</span> из 40</p>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+</div>
+</div></div>
+<section class="section" aria-label="Объяснение" data-school-lesson="28">
+<div class="container">
+<ol class="project-steps">
+<li class="project-step lesson" id="part-1">
+<div class="lesson-text"><h2>Пишем в новый файл</h2>
+<p>Вторым значением передаём в <code>open</code> букву <code>"w"</code>: это режим записи (от английского write). Если файла нет, Python его создаст.</p>
+<p><code>f.write(...)</code> записывает текст в файл. В отличие от <code>print</code>, на новую строку он сам не переходит, поэтому в конце каждой строки ставим <code>\n</code>. Число вставляем в f-строку или превращаем в текст через <code>str</code>.</p>
+<p>После записи открываем файл на чтение и проверяем, что внутри.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 1. Записали и проверили</span></div><pre><code>name = "Томирис"
+score = 47
+with open("result.txt", "w", encoding="utf-8") as f:
+    f.write(name + "\n")
+    f.write(f"Очки: {score}\n")
+    f.write(str(score * 2) + "\n")
+
+with open("result.txt", encoding="utf-8") as f:
+    print(f.read())</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>Томирис
+Очки: 47
+94</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-2">
+<div class="lesson-text"><h2>Дописываем в конец</h2>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Режим</th><th scope="col">Что делает</th></tr></thead><tbody><tr><td><code>"r"</code></td><td>читает, работает по умолчанию</td></tr><tr><td><code>"w"</code></td><td>очищает файл и пишет с начала</td></tr><tr><td><code>"a"</code></td><td>сохраняет прежнее и дописывает в конец</td></tr></tbody></table></div>
+<p><code>"a"</code> — от английского append, то есть «добавить». У списков <code>append</code> тоже добавляет в конец.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 2. Режим a</span></div><pre><code>with open("tasks.txt", "w", encoding="utf-8") as f:
+    f.write("Математика\n")
+
+with open("tasks.txt", "a", encoding="utf-8") as f:
+    f.write("Физика\n")
+
+with open("tasks.txt", encoding="utf-8") as f:
+    print(f.read())</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>Математика
+Физика</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-3">
+<div class="lesson-text"><h2>Прочитать, изменить, записать</h2>
+<p>Многие программы работают в три шага: читают данные из одного файла, обрабатывают и записывают результат в другой.</p>
+<p>Здесь к каждой цене прибавляем 50 тенге. Прочитанная строка — это текст, поэтому сначала нужен <code>int</code>, а при записи снова текст. Цены взяты для примера.</p>
+<details><summary>Частая ошибка: <code>w</code> стёр прежние записи</summary>
+<p>Если два раза записать в файл в режиме <code>"w"</code>, в нём останется только последнее: <code>вторая</code>. Если прежнее нужно, во второй раз открывайте в режиме <code>"a"</code>.</p></details>
+<details><summary>Частая ошибка: в <code>write</code> передали число</summary>
+<p><code>write</code> принимает только текст: <code class="error-text">TypeError: write() argument must be str, not int</code>. Пишите <code>f.write(str(5))</code> или <code>f.write(f"{5}")</code>.</p></details>
+<details><summary>Частая ошибка: забыли <code>\n</code></summary>
+<p><code>write</code> сам не переходит на новую строку, поэтому слова склеиваются: <code>АстанаАлматы</code>. Ставьте <code>\n</code> в конце каждой строки.</p></details></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 3. Новые цены</span></div><pre><code>with open("prices.txt", "w", encoding="utf-8") as f:
+    f.write("200\n350\n1200\n")
+
+prices = []
+with open("prices.txt", encoding="utf-8") as f:
+    for line in f:
+        prices.append(int(line))
+
+with open("new_prices.txt", "w", encoding="utf-8") as f:
+    for price in prices:
+        f.write(f"{price + 50}\n")
+
+with open("new_prices.txt", encoding="utf-8") as f:
+    print(f.read())</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>250
+400
+1250</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="life">
+<div class="lesson-text"><h2>Пример из жизни: журнал расходов</h2>
+<p>Хотите узнать, куда уходят карманные деньги? Записывайте каждую покупку в файл отдельной строкой, а сумму посчитает программа.</p>
+<p>Функция <code>add</code> пишет в файл в режиме <code>"a"</code>, поэтому прежние записи не пропадают. Первые две строки готовят пустой файл, чтобы пример каждый раз начинался с чистого листа. Суммы взяты для примера.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 4. Записываем и складываем расходы</span></div><pre><code>with open("money.txt", "w", encoding="utf-8") as f:
+    f.write("")
+
+def add(what, price):
+    with open("money.txt", "a", encoding="utf-8") as f:
+        f.write(f"{what} {price}\n")
+
+add("проезд", 120)
+add("обед", 900)
+add("тетрадь", 250)
+
+total = 0
+with open("money.txt", encoding="utf-8") as f:
+    for line in f:
+        parts = line.split()
+        print(parts[0], parts[1])
+        total += int(parts[1])
+print("Всего:", total, "тенге")</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>проезд 120
+обед 900
+тетрадь 250
+Всего: 1270 тенге</pre></div></div>
+</div>
+</li>
+</ol>
+</div>
+</section>
+<section class="section task-section" id="tasks" aria-labelledby="tasks-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="tasks-title">Задачи</h2>
+<p>Напишите код и нажмите «Проверить». Когда решены все задачи, урок сам отметится пройденным. <span data-lesson-solved></span></p>
+</div>
+<article class="task reveal" data-task="school-28-1" data-level="easy">
+<div class="task-head"><h3>1. Числа от 1 до n</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите функцию <code>write_numbers(filename, n)</code>. Она записывает в файл <code>filename</code> числа от 1 до <code>n</code>: каждое на своей строке, после каждого стоит <code>\n</code>. Функция ничего не возвращает.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 1. Числа от 1 до n">def write_numbers(filename, n):
+    with open(filename, "w", encoding="utf-8") as f:
+        # напишите код здесь
+        f.write("")</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Пока файл открыт, запустите цикл: <code>for i in range(1, n + 1):</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> <code>write</code> принимает только текст: <code>f.write(f"{i}\n")</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def write_numbers(filename, n):
+    with open(filename, "w", encoding="utf-8") as f:
+        for i in range(1, n + 1):
+            f.write(f"{i}\n")</code></pre></details>
+<template data-kind="tests"># files: {}
+case('write_numbers("three.txt", 3)', None, 'Функция пишет в файл, return не нужен.')
+case('written("three.txt")', '1\n2\n3', 'Каждое число должно быть на новой строке: пишите \\n после каждого.')
+case('write_numbers("one.txt", 1)', None)
+case('written("one.txt")', '1')</template>
+</article>
+<article class="task reveal" data-task="school-28-2" data-level="easy">
+<div class="task-head"><h3>2. Новая строка в дневнике</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите функцию <code>add_line(filename, text)</code>. Она добавляет в конец файла строку <code>text</code> и знак <code>\n</code>. Прежние строки должны сохраниться. Если файла ещё нет, он создаётся. Функция ничего не возвращает.</p>
+<div class="task-sample"><div class="sample-pair"><div><span>Файл diary.txt</span><pre>Физика
+Химия</pre></div></div></div>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 2. Новая строка в дневнике">def add_line(filename, text):
+    # напишите код здесь
+    return</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Режим, который дописывает в конец, — <code>"a"</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Добавьте к тексту знак новой строки: <code>f.write(text + "\n")</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def add_line(filename, text):
+    with open(filename, "a", encoding="utf-8") as f:
+        f.write(text + "\n")</code></pre></details>
+<template data-kind="tests"># files: {"diary.txt": "Физика\nХимия\n"}
+case('add_line("diary.txt", "Биология")', None, 'Функция пишет в файл, return не нужен.')
+case('written("diary.txt")', 'Физика\nХимия\nБиология', 'Если прежние строки пропали, замените режим w на a.')
+case('add_line("new.txt", "Python")', None)
+case('add_line("new.txt", "SQL")', None)
+case('written("new.txt")', 'Python\nSQL', 'После каждой строки нужен \\n, иначе слова склеятся.')</template>
+</article>
+<article class="task reveal" data-task="school-28-3" data-level="medium">
+<div class="task-head"><h3>3. Кто прошёл в следующий тур</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>В каждой строке файла <code>source</code> через пробел записаны имя ученика и его балл, например: <code>Дана 45</code>. Напишите функцию <code>passed(source, target, limit)</code>. Она записывает в файл <code>target</code> строки тех, чей балл не меньше <code>limit</code>, в том же порядке. В конце каждой строки стоит <code>\n</code>. Функция ничего не возвращает.</p>
+<div class="task-sample"><div class="sample-pair"><div><span>Файл all.txt</span><pre>Дана 45
+Марат 30
+Сабина 9
+Арсен 38</pre></div></div></div>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 3. Кто прошёл в следующий тур">def passed(source, target, limit):
+    # напишите код здесь
+    return</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Сначала прочитайте <code>source</code> и соберите нужные строки в список.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Балл: <code>int(line.split()[1])</code>. Условие: <code>&gt;= limit</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> В список добавляйте <code>line.strip()</code>, а при записи пишите <code>line + "\n"</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def passed(source, target, limit):
+    good = []
+    with open(source, encoding="utf-8") as f:
+        for line in f:
+            parts = line.split()
+            if int(parts[1]) &gt;= limit:
+                good.append(line.strip())
+    with open(target, "w", encoding="utf-8") as f:
+        for line in good:
+            f.write(line + "\n")</code></pre></details>
+<template data-kind="tests"># files: {"all.txt": "Дана 45\nМарат 30\nСабина 9\nАрсен 38"}
+case('passed("all.txt", "next.txt", 30)', None)
+case('written("next.txt")', 'Дана 45\nМарат 30\nАрсен 38', 'Сравнивайте баллы через int. Ровно 30 тоже проходит. Ставьте \\n в конце каждой строки.')
+case('passed("all.txt", "nobody.txt", 50)', None)
+case('written("nobody.txt")', '', 'Даже если никто не прошёл, должен появиться пустой файл.')</template>
+</article>
+<article class="task reveal" data-task="school-28-4" data-level="hard">
+<div class="task-head"><h3>4. Итог в конце файла</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p>В каждой строке файла записано одно целое число, каждая строка заканчивается знаком <code>\n</code>. Напишите функцию <code>add_total(filename)</code>. Она считает сумму чисел и дописывает в конец того же файла строку вида <code>Всего: 42</code>, тоже с <code>\n</code> в конце. Числа в файле сохраняются. Функция возвращает сумму. Для пустого файла сумма <code>0</code>.</p>
+<div class="task-sample"><div class="sample-pair"><div><span>Файл money.txt</span><pre>10
+25
+7</pre></div><div><span>Файл empty.txt</span><pre></pre></div></div></div>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 4. Итог в конце файла">def add_total(filename):
+    total = 0
+    # напишите код здесь
+    return total</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Файл открываем два раза: сначала для чтения, потом для дозаписи.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> В первом <code>with</code> посчитайте сумму: <code>total += int(line)</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Второй <code>with</code> открывает файл в режиме <code>"a"</code> и стоит после первого цикла.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def add_total(filename):
+    total = 0
+    with open(filename, encoding="utf-8") as f:
+        for line in f:
+            total += int(line)
+    with open(filename, "a", encoding="utf-8") as f:
+        f.write(f"Всего: {total}\n")
+    return total</code></pre></details>
+<template data-kind="tests"># files: {"money.txt": "10\n25\n7\n", "empty.txt": ""}
+case('add_total("money.txt")', 42)
+case('written("money.txt")', '10\n25\n7\nВсего: 42', 'Числа должны остаться, а в конце добавиться только одна строка.')
+case('add_total("empty.txt")', 0)
+case('written("empty.txt")', 'Всего: 0')</template>
+</article>
+</div>
+</section>
+<section class="section" id="summary" aria-labelledby="summary-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="summary-title">Коротко</h2>
+</div>
+<ol class="project-steps" data-progress-list="school">
+<li class="project-step">
+<ul class="list"><li><code>"w"</code> очищает файл и пишет заново, <code>"a"</code> дописывает в конец.</li><li><code>f.write(...)</code> пишет только текст: число передаём через <code>str</code> или f-строку.</li><li>Чтобы перейти на новую строку, пишем <code>\n</code>.</li><li>Чтобы изменить данные: читаем, обрабатываем, записываем.</li></ul>
+<label class="step-check"><input type="checkbox" data-step="28"> Урок пройден</label>
+</li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel"><div><h2 id="next-title">Строки посложнее</h2><p class="lead cta-lead">Срезы, <code>split</code>, <code>join</code>, <code>find</code> и коды символов</p></div><div class="cta-actions"><a class="btn btn-primary" href="school-29.html">Следующий урок</a><a class="btn btn-secondary" href="school.html">Страница курса</a></div></div>
+<nav class="part-nav stack-gap" aria-label="Уроки блока 4">
+<ol class="course-list part-list" style="counter-reset: lesson 24">
+<li><a href="school-25.html"><strong>Сортировка пузырьком</strong><span>Сравниваем соседние числа и приводим список в порядок</span></a></li>
+<li><a href="school-26.html"><strong>Выбором, вставками и sorted</strong><span>Ещё два алгоритма и готовые команды Python</span></a></li>
+<li><a href="school-27.html"><strong>Чтение файла</strong><span>Открываем файл, читаем из него строки и числа</span></a></li>
+<li><a href="school-28.html" aria-current="page"><strong>Запись в файл</strong><span>Сохраняем результат в файл и дописываем новые строки</span></a></li>
+<li><a href="school-29.html"><strong>Строки посложнее</strong><span>Срезы, <code>split</code>, <code>join</code>, <code>find</code> и коды символов</span></a></li>
+<li><a href="school-30.html"><strong>Что такое граф</strong><span>Вершины и рёбра, три способа хранить граф в коде</span></a></li>
+<li><a href="school-31.html"><strong>Обход графа</strong><span>Обход в ширину и в глубину, самый короткий путь</span></a></li>
+</ol>
+</nav>
+</div>
+</section>
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="strings.html">Строки подробнее</a></li><li><a href="lists.html">Списки и словари</a></li><li><a href="functions.html">Функции подробнее</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="modules.html">Модули и пакеты</a></li><li><a href="venv.html">venv и pip</a></li><li><a href="env.html">Переменные окружения</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="json.html">JSON подробнее</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="algorithms.html">Алгоритмы</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li><li><a href="school.html">Python для школы</a></li><li><a href="ent.html">Python для ЕНТ</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-24">24.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+  <script src="assets/school.js"></script>
+</body>
+</html>

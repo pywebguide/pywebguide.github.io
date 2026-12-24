@@ -1,0 +1,539 @@
+<!doctype html>
+<!-- Страницу собирает tools/build_course.py из tools/course/. Правьте данные, а не этот файл. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Обход графа в Python: в ширину и в глубину — PyWeb Guide</title>
+  <meta name="description" content="Урок 31 курса Python для школьников: очередь, обход графа в ширину, наименьшее число шагов, обход в глубину рекурсией, зачем отмечать посещённые вершины.">
+  <link rel="canonical" href="https://pywebguide.github.io/school-31.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/school-31.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/school-31.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/kk/school-31.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Обход графа в Python: в ширину и в глубину">
+  <meta property="og:description" content="Урок 31 курса Python для школьников: очередь, обход графа в ширину, наименьшее число шагов, обход в глубину рекурсией, зачем отмечать посещённые вершины.">
+  <meta property="og:url" content="https://pywebguide.github.io/school-31.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta name="twitter:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="theme-color" content="#f9a21f">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/site/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/school-31.html#resource",
+     "name": "Обход графа",
+     "description": "Урок 31 курса Python для школьников: очередь, обход графа в ширину, наименьшее число шагов, обход в глубину рекурсией, зачем отмечать посещённые вершины.",
+     "url": "https://pywebguide.github.io/school-31.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-24",
+     "image": "https://pywebguide.github.io/assets/og/ru/school.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/school-31.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Python для школы",
+       "item": "https://pywebguide.github.io/school.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "Блок 4",
+       "item": "https://pywebguide.github.io/school.html#block-4"
+      },
+      {
+       "@type": "ListItem",
+       "position": 4,
+       "name": "Урок 31",
+       "item": "https://pywebguide.github.io/school-31.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="orange" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="strings.html">Строки подробнее</a></li>
+              <li><a href="lists.html">Списки и словари</a></li>
+              <li><a href="functions.html">Функции подробнее</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html">Классы подробнее</a></li>
+              <li><a href="exceptions.html">Исключения</a></li>
+              <li><a href="modules.html">Модули и пакеты</a></li>
+              <li><a href="venv.html">venv и pip</a></li>
+              <li><a href="env.html">Переменные окружения</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="json.html">JSON подробнее</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="algorithms.html">Алгоритмы</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+              <li><a href="school.html" aria-current="true">Python для школы</a></li>
+              <li><a href="ent.html">Python для ЕНТ</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="school-31.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/school-31.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/index.html" hreflang="en" lang="en" data-untranslated="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Навигационная цепочка">
+<a href="index.html">Главная</a> <span aria-hidden="true">/</span> <a href="school.html">Python для школы</a> <span aria-hidden="true">/</span> <a href="school.html#block-4">Блок 4</a> <span aria-hidden="true">/</span> <span>Урок 31</span>
+</nav>
+<h1>Обход графа</h1>
+<p class="lead">Куда можно добраться по рёбрам из одной вершины и за сколько шагов? На этот вопрос отвечают алгоритмы обхода графа.</p>
+<div class="progress-box" data-progress="school" data-progress-total="40">
+<p class="progress-label" role="status" aria-live="polite">Пройдено уроков: <span data-progress-count>0</span> из 40</p>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+</div>
+</div></div>
+<section class="section" aria-label="Объяснение" data-school-lesson="31">
+<div class="container">
+<ol class="project-steps">
+<li class="project-step lesson" id="part-1">
+<div class="lesson-text"><h2>Очередь</h2>
+<p>В очереди в магазине кто первым пришёл, тот первым и уходит, а новый человек встаёт в конец. В коде так же: <code>append</code> добавляет в конец списка, а <code>pop(0)</code> убирает первый элемент и возвращает его.</p>
+<p>Такая очередь понадобится для обхода графа в ширину.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 1. Первым пришёл — первым ушёл</span></div><pre><code>queue = ["Асан", "Дана"]
+queue.append("Марат")
+print(queue)
+first = queue.pop(0)
+print(first, queue)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>['Асан', 'Дана', 'Марат']
+Асан ['Дана', 'Марат']</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-2">
+<div class="lesson-text"><h2>Обход в ширину</h2>
+<p>Сначала идём ко всем соседям начальной вершины, потом к соседям соседей. Так расходятся круги от камня, брошенного в воду.</p>
+<ol class="list"><li>Ставим начальную вершину в очередь и отмечаем как посещённую.</li><li>Берём из очереди первую вершину.</li><li>Отмечаем её ещё не отмеченных соседей и добавляем их в конец очереди.</li><li>Повторяем шаги 2 и 3, пока очередь не опустеет.</li></ol>
+<p>Список <code>visited</code> нужен потому, что по графу можно ходить кругами. Без него программа бесконечно ходила бы между A и B.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 2. Очередь на каждом шаге</span></div><pre><code>graph = {"A": ["B", "C"], "B": ["A", "D"], "C": ["A", "D"],
+         "D": ["B", "C", "E"], "E": ["D"]}
+queue = ["A"]
+visited = ["A"]
+while len(queue) &gt; 0:
+    v = queue.pop(0)
+    for u in graph[v]:
+        if u not in visited:
+            visited.append(u)
+            queue.append(u)
+    print(v, "очередь:", queue)
+print("Порядок обхода:", visited)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>A очередь: ['B', 'C']
+B очередь: ['C', 'D']
+C очередь: ['D']
+D очередь: ['E']
+E очередь: []
+Порядок обхода: ['A', 'B', 'C', 'D', 'E']</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-3">
+<div class="lesson-text"><h2>Наименьшее число шагов</h2>
+<p>Обход в ширину доходит до близких вершин раньше, чем до далёких. Поэтому первый путь, которым мы попали в вершину, — самый короткий по числу рёбер.</p>
+<p>Вместо списка <code>visited</code> берём словарь <code>dist</code>: ключ — вершина, значение — сколько до неё шагов от начальной. До соседа на один шаг больше: <code>dist[v] + 1</code>.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 3. Сколько шагов от A</span></div><pre><code>graph = {"A": ["B", "C"], "B": ["A", "D"], "C": ["A", "D"],
+         "D": ["B", "C", "E"], "E": ["D"]}
+queue = ["A"]
+dist = {"A": 0}
+while len(queue) &gt; 0:
+    v = queue.pop(0)
+    for u in graph[v]:
+        if u not in dist:
+            dist[u] = dist[v] + 1
+            queue.append(u)
+print(dist)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>{'A': 0, 'B': 1, 'C': 1, 'D': 2, 'E': 3}</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-4">
+<div class="lesson-text"><h2>Обход в глубину</h2>
+<p>В лабиринте ходят иначе: идём по одному пути до тупика, потом возвращаемся и пробуем следующий. Это обход в глубину.</p>
+<p>Его проще написать рекурсией: функция отмечает вершину и вызывает саму себя для каждого ещё не отмеченного соседа. Базовый случай — новых соседей не осталось. Список <code>visited</code> общий для всех вызовов, <code>append</code> дополняет именно его.</p>
+<details><summary>Частая ошибка: не отметили посещённые вершины</summary>
+<p>Если не проверять <code>visited</code>, из A мы пойдём в B, из B снова в A, и очередь никогда не опустеет. Такой код сайт сам остановит через 10 секунд. Отмечайте вершину сразу, как только добавили её в очередь.</p></details>
+<details><summary>Частая ошибка: <code>pop()</code> вместо <code>pop(0)</code></summary>
+<p><code>pop()</code> с пустыми скобками берёт последний элемент. Если в очереди A, B, C, то вместо A получим <code>C</code>. Тогда это уже не обход в ширину, и число шагов может оказаться неверным.</p></details></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 4. Обход рекурсией</span></div><pre><code>def dfs(graph, v, visited):
+    visited.append(v)
+    print(visited)
+    for u in graph[v]:
+        if u not in visited:
+            dfs(graph, u, visited)
+
+graph = {"A": ["B", "C"], "B": ["A", "D"], "C": ["A", "D"],
+         "D": ["B", "C", "E"], "E": ["D"]}
+dfs(graph, "A", [])</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>['A']
+['A', 'B']
+['A', 'B', 'D']
+['A', 'B', 'D', 'C']
+['A', 'B', 'D', 'C', 'E']</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="life">
+<div class="lesson-text"><h2>Пример из жизни: сколько пересадок</h2>
+<p>Остановки — это вершины. Если между двумя остановками ходит прямой автобус, они соединены ребром. Обход в ширину находит, на сколько автобусов нужно сесть, а пересадок на одну меньше.</p>
+<p>Остановки и маршруты взяты для примера. От школы до вокзала есть два пути: через базар и парк длиннее, через больницу короче.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 5. От школы до вокзала</span></div><pre><code>graph = {
+    "школа": ["базар", "больница"],
+    "базар": ["школа", "парк"],
+    "парк": ["базар", "вокзал"],
+    "больница": ["школа", "вокзал"],
+    "вокзал": ["парк", "больница"],
+}
+queue = ["школа"]
+dist = {"школа": 0}
+while len(queue) &gt; 0:
+    v = queue.pop(0)
+    for u in graph[v]:
+        if u not in dist:
+            dist[u] = dist[v] + 1
+            queue.append(u)
+buses = dist["вокзал"]
+print("Автобусов:", buses)
+print("Пересадок:", buses - 1)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>Автобусов: 2
+Пересадок: 1</pre></div></div>
+</div>
+</li>
+</ol>
+</div>
+</section>
+<section class="section task-section" id="tasks" aria-labelledby="tasks-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="tasks-title">Задачи</h2>
+<p>Напишите код и нажмите «Проверить». Когда решены все задачи, урок сам отметится пройденным. <span data-lesson-solved></span></p>
+</div>
+<article class="task reveal" data-task="school-31-1" data-level="easy">
+<div class="task-head"><h3>1. Куда можно добраться</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите функцию <code>reachable(graph, start)</code>. <code>graph</code> — словарь соседей. Функция возвращает список всех вершин, до которых можно дойти по рёбрам из <code>start</code>, по алфавиту. Сама вершина <code>start</code> тоже входит в список.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Решение: 1. Куда можно добраться">def reachable(graph, start):
+    queue = [start]
+    visited = [start]
+    # напишите код здесь
+    return sorted(visited)</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Повторяйте, пока очередь не пуста: <code>while len(queue) &gt; 0:</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Возьмите первую вершину: <code>v = queue.pop(0)</code>. Потом переберите её соседей.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Если соседа нет в <code>visited</code>, добавьте его и в <code>visited</code>, и в <code>queue</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def reachable(graph, start):
+    queue = [start]
+    visited = [start]
+    while len(queue) &gt; 0:
+        v = queue.pop(0)
+        for u in graph[v]:
+            if u not in visited:
+                visited.append(u)
+                queue.append(u)
+    return sorted(visited)</code></pre></details>
+<template data-kind="tests">case('reachable({"A": ["B"], "B": ["A", "C"], "C": ["B"], "D": []}, "A")', ['A', 'B', 'C'], 'Нужны и соседи соседей, а до D пути нет.')
+case('reachable({"A": ["B", "C"], "B": ["A", "C"], "C": ["A", "B"]}, "C")', ['A', 'B', 'C'])
+case('reachable({"A": ["B"], "B": ["A"], "D": []}, "D")', ['D'])</template>
+</article>
+<article class="task reveal" data-task="school-31-2" data-level="medium">
+<div class="task-head"><h3>2. Сколько нужно шагов</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите функцию <code>steps(graph, a, b)</code>. Она возвращает, через сколько рёбер нужно пройти самое меньшее, чтобы попасть из вершины <code>a</code> в вершину <code>b</code>. Если это одна и та же вершина, ответ <code>0</code>. Если пути нет, верните <code>-1</code>.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Решение: 2. Сколько нужно шагов">def steps(graph, a, b):
+    queue = [a]
+    dist = {a: 0}
+    # напишите код здесь
+    return -1</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Возьмите за основу пример из урока со словарём <code>dist</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Новому соседу запишите <code>dist[u] = dist[v] + 1</code> и добавьте его в очередь.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> В конце <code>dist.get(b, -1)</code>: если <code>b</code> в словаре нет, получится <code>-1</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def steps(graph, a, b):
+    queue = [a]
+    dist = {a: 0}
+    while len(queue) &gt; 0:
+        v = queue.pop(0)
+        for u in graph[v]:
+            if u not in dist:
+                dist[u] = dist[v] + 1
+                queue.append(u)
+    return dist.get(b, -1)</code></pre></details>
+<template data-kind="tests">case('steps({"A": ["B"], "B": ["A", "C"], "C": ["B"]}, "A", "C")', 2)
+case('steps({"A": ["C", "B", "F"], "B": ["A", "D"], "C": ["A", "E"], "D": ["B", "E", "G"], "E": ["C", "D"], "F": ["A", "G"], "G": ["F", "D"]}, "A", "D")', 2, 'Путей три, нужен самый короткий: берите из очереди через pop(0).')
+case('steps({"A": ["B"], "B": ["A"], "C": []}, "A", "C")', -1, 'До вершины C пути нет.')
+case('steps({"A": ["B"], "B": ["A"]}, "B", "B")', 0)</template>
+</article>
+<article class="task reveal" data-task="school-31-3" data-level="medium">
+<div class="task-head"><h3>3. Связный ли граф</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Граф называется связным, если из любой вершины можно дойти до любой другой. Напишите функцию <code>is_connected(graph)</code>: она возвращает <code>True</code> или <code>False</code>. В графе есть хотя бы одна вершина. Функцию <code>reachable</code> из первой задачи можно скопировать и использовать.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 3. Связный ли граф">def is_connected(graph):
+    # напишите код здесь
+    return</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Если из одной вершины мы дошли до всех, граф связный.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Начать можно с любой вершины, например с первого ключа словаря: <code>list(graph)[0]</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Сравните число посещённых вершин с <code>len(graph)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def reachable(graph, start):
+    queue = [start]
+    visited = [start]
+    while len(queue) &gt; 0:
+        v = queue.pop(0)
+        for u in graph[v]:
+            if u not in visited:
+                visited.append(u)
+                queue.append(u)
+    return visited
+
+def is_connected(graph):
+    start = list(graph)[0]
+    return len(reachable(graph, start)) == len(graph)</code></pre></details>
+<template data-kind="tests">case('is_connected({"A": ["B"], "B": ["A", "C"], "C": ["B"]})', True)
+case('is_connected({"A": ["B"], "B": ["A"], "C": ["D"], "D": ["C"]})', False, 'У каждой вершины есть сосед, но из A в C пути нет.')
+case('is_connected({"A": ["B"], "B": ["A"], "C": []})', False)
+case('is_connected({"A": []})', True)</template>
+</article>
+<article class="task reveal" data-task="school-31-4" data-level="hard">
+<div class="task-head"><h3>4. Из скольких частей состоит граф</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p>Граф может состоять из нескольких частей, не связанных друг с другом. Внутри одной части из любой вершины можно дойти до другой, а между частями пути нет. Напишите функцию <code>components(graph)</code>: она возвращает количество таких частей. Вершина без соседей — отдельная часть. Для пустого словаря <code>{}</code> ответ <code>0</code>.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Решение: 4. Из скольких частей состоит граф">def components(graph):
+    count = 0
+    visited = []
+    # напишите код здесь
+    return count</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Переберите все вершины: <code>for v in graph:</code>. Если встретилась непосещённая, нашли новую часть.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Нашли новую часть — сделайте <code>count += 1</code> и обойдите все её вершины, отмечая их.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Скопируйте из урока функцию <code>dfs(graph, v, visited)</code>: она сама заполнит список <code>visited</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def dfs(graph, v, visited):
+    visited.append(v)
+    for u in graph[v]:
+        if u not in visited:
+            dfs(graph, u, visited)
+
+def components(graph):
+    count = 0
+    visited = []
+    for v in graph:
+        if v not in visited:
+            count += 1
+            dfs(graph, v, visited)
+    return count</code></pre></details>
+<template data-kind="tests">case('components({"A": ["B"], "B": ["A"], "C": ["D"], "D": ["C"], "E": []})', 3, 'У вершины E нет соседей, но это тоже отдельная часть.')
+case('components({"A": ["C"], "B": ["C"], "C": ["A", "B"]})', 1, 'Обойдите все вершины одной части, тогда она не посчитается дважды.')
+case('components({})', 0)</template>
+</article>
+</div>
+</section>
+<section class="section" id="summary" aria-labelledby="summary-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="summary-title">Коротко</h2>
+</div>
+<ol class="project-steps" data-progress-list="school">
+<li class="project-step">
+<ul class="list"><li>Обход в ширину работает с очередью: <code>append</code> добавляет в конец, <code>pop(0)</code> берёт с начала.</li><li>Он находит самый короткий путь по числу рёбер.</li><li>Обход в глубину удобно писать рекурсией.</li><li>Если не отмечать посещённые вершины, программа будет ходить по кругу.</li></ul>
+<label class="step-check"><input type="checkbox" data-step="31"> Урок пройден</label>
+</li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel"><div><h2 id="next-title">Что делать дальше</h2><p class="lead cta-lead">Основы у вас в руках. Теперь можно сделать сайт, написать настоящего Telegram-бота или решать задачи дальше.</p></div><div class="cta-actions"><a class="btn btn-primary" href="telegram-bot.html">Написать Telegram-бота</a><a class="btn btn-secondary" href="project.html">Сделать сайт</a><a class="btn btn-secondary" href="practice.html">Другие задачи</a></div></div>
+<nav class="part-nav stack-gap" aria-label="Уроки блока 4">
+<ol class="course-list part-list" style="counter-reset: lesson 24">
+<li><a href="school-25.html"><strong>Сортировка пузырьком</strong><span>Сравниваем соседние числа и приводим список в порядок</span></a></li>
+<li><a href="school-26.html"><strong>Выбором, вставками и sorted</strong><span>Ещё два алгоритма и готовые команды Python</span></a></li>
+<li><a href="school-27.html"><strong>Чтение файла</strong><span>Открываем файл, читаем из него строки и числа</span></a></li>
+<li><a href="school-28.html"><strong>Запись в файл</strong><span>Сохраняем результат в файл и дописываем новые строки</span></a></li>
+<li><a href="school-29.html"><strong>Строки посложнее</strong><span>Срезы, <code>split</code>, <code>join</code>, <code>find</code> и коды символов</span></a></li>
+<li><a href="school-30.html"><strong>Что такое граф</strong><span>Вершины и рёбра, три способа хранить граф в коде</span></a></li>
+<li><a href="school-31.html" aria-current="page"><strong>Обход графа</strong><span>Обход в ширину и в глубину, самый короткий путь</span></a></li>
+</ol>
+</nav>
+</div>
+</section>
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="strings.html">Строки подробнее</a></li><li><a href="lists.html">Списки и словари</a></li><li><a href="functions.html">Функции подробнее</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="modules.html">Модули и пакеты</a></li><li><a href="venv.html">venv и pip</a></li><li><a href="env.html">Переменные окружения</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="json.html">JSON подробнее</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="algorithms.html">Алгоритмы</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li><li><a href="school.html">Python для школы</a></li><li><a href="ent.html">Python для ЕНТ</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-24">24.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+  <script src="assets/school.js"></script>
+</body>
+</html>

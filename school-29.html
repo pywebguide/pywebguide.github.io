@@ -1,0 +1,495 @@
+<!doctype html>
+<!-- Страницу собирает tools/build_course.py из tools/course/. Правьте данные, а не этот файл. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Строки Python: срезы, split, join, find — PyWeb Guide</title>
+  <meta name="description" content="Урок 29 курса Python для школьников: срезы строк, разворот, split и join, find и count, isdigit, ord и chr. Задачи про палиндром и шифр Цезаря.">
+  <link rel="canonical" href="https://pywebguide.github.io/school-29.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/school-29.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/school-29.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/kk/school-29.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Строки Python: срезы, split, join, find">
+  <meta property="og:description" content="Урок 29 курса Python для школьников: срезы строк, разворот, split и join, find и count, isdigit, ord и chr. Задачи про палиндром и шифр Цезаря.">
+  <meta property="og:url" content="https://pywebguide.github.io/school-29.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta name="twitter:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="theme-color" content="#f9a21f">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/site/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/school-29.html#resource",
+     "name": "Строки посложнее",
+     "description": "Урок 29 курса Python для школьников: срезы строк, разворот, split и join, find и count, isdigit, ord и chr. Задачи про палиндром и шифр Цезаря.",
+     "url": "https://pywebguide.github.io/school-29.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-24",
+     "image": "https://pywebguide.github.io/assets/og/ru/school.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/school-29.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Python для школы",
+       "item": "https://pywebguide.github.io/school.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "Блок 4",
+       "item": "https://pywebguide.github.io/school.html#block-4"
+      },
+      {
+       "@type": "ListItem",
+       "position": 4,
+       "name": "Урок 29",
+       "item": "https://pywebguide.github.io/school-29.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="orange" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="strings.html">Строки подробнее</a></li>
+              <li><a href="lists.html">Списки и словари</a></li>
+              <li><a href="functions.html">Функции подробнее</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html">Классы подробнее</a></li>
+              <li><a href="exceptions.html">Исключения</a></li>
+              <li><a href="modules.html">Модули и пакеты</a></li>
+              <li><a href="venv.html">venv и pip</a></li>
+              <li><a href="env.html">Переменные окружения</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="json.html">JSON подробнее</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="algorithms.html">Алгоритмы</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+              <li><a href="school.html" aria-current="true">Python для школы</a></li>
+              <li><a href="ent.html">Python для ЕНТ</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="school-29.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/school-29.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/index.html" hreflang="en" lang="en" data-untranslated="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Навигационная цепочка">
+<a href="index.html">Главная</a> <span aria-hidden="true">/</span> <a href="school.html">Python для школы</a> <span aria-hidden="true">/</span> <a href="school.html#block-4">Блок 4</a> <span aria-hidden="true">/</span> <span>Урок 29</span>
+</nav>
+<h1>Строки посложнее</h1>
+<p class="lead">Номер телефона, дата, имя и фамилия, тайное письмо — всё это строки. Сегодня учимся делить строку на части, собирать обратно и проверять каждый символ.</p>
+<div class="progress-box" data-progress="school" data-progress-total="40">
+<p class="progress-label" role="status" aria-live="polite">Пройдено уроков: <span data-progress-count>0</span> из 40</p>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+</div>
+</div></div>
+<section class="section" aria-label="Объяснение" data-school-lesson="29">
+<div class="container">
+<ol class="project-steps">
+<li class="project-step lesson" id="part-1">
+<div class="lesson-text"><h2>Срез: часть строки</h2>
+<p><code>s[a:b]</code> — часть строки, которая начинается с индекса <code>a</code> и останавливается, не доходя до <code>b</code>. Как и в <code>range(a, b)</code>, последний индекс не входит.</p>
+<p>Если не написать начало, срез идёт с начала строки: <code>s[:3]</code>. Если не написать конец — до самого конца: <code>s[3:]</code>. А <code>s[::-1]</code> даёт строку задом наперёд.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 1. Режем слово</span></div><pre><code>s = "программа"
+print(s[0:3])
+print(s[:3], s[3:])
+print(s[-3:])
+print(s[::-1])</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>про
+про грамма
+мма
+аммаргорп</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-2">
+<div class="lesson-text"><h2>Разделить, собрать, найти</h2>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Команда</th><th scope="col">Что даёт</th></tr></thead><tbody><tr><td><code>s.split()</code></td><td>список слов, разделённых пробелами</td></tr><tr><td><code>s.split(".")</code></td><td>части, разделённые точкой</td></tr><tr><td><code>"-".join(words)</code></td><td>одну строку, где слова соединены дефисом</td></tr><tr><td><code>s.find("а")</code></td><td>индекс первого найденного места или <code>-1</code>, если его нет</td></tr><tr><td><code>s.count("а")</code></td><td>сколько раз встречается</td></tr><tr><td><code>s.strip()</code></td><td>строку без пробелов по краям</td></tr></tbody></table></div>
+<p><code>join</code> работает только со списком текстов. Строка перед ним ставится между частями.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 2. Пробуем команды</span></div><pre><code>date = "16.12.2026"
+parts = date.split(".")
+print(parts)
+print("-".join(parts))
+text = "  Алматы  "
+city = text.strip()
+print(city, len(text), len(city))
+print(city.find("м"), city.find("я"))
+print("банан".count("ан"))</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>['16', '12', '2026']
+16-12-2026
+Алматы 10 6
+2 -1
+2</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-3">
+<div class="lesson-text"><h2>Символ и его код</h2>
+<p>В компьютере у каждого символа есть номер. <code>ord("a")</code> даёт код символа, а <code>chr(97)</code> — символ по коду. Коды латинских букв идут подряд: <code>a</code> — 97, <code>b</code> — 98, <code>z</code> — 122.</p>
+<p>Поэтому, прибавив к коду 1, получаем следующую букву. <code>isdigit()</code> проверяет, что строка состоит только из цифр: <code>True</code> или <code>False</code>.</p>
+<details><summary>Частая ошибка: не проверили результат <code>find</code></summary>
+<p>Если <code>find</code> ничего не нашёл, он возвращает <code>-1</code>. А <code>s[-1]</code> — это последний символ, поэтому сообщения об ошибке не будет, просто появится посторонняя буква: <code>n</code>. Сначала проверьте: <code>if i != -1:</code>.</p></details>
+<details><summary>Частая ошибка: попытались изменить одну букву</summary>
+<p>В отличие от списка, символ строки нельзя заменить по индексу: <code class="error-text">TypeError: 'str' object does not support item assignment</code>. Соберите новую строку: <code>s = "М" + s[1:]</code>.</p></details></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 3. Следующая буква</span></div><pre><code>print(ord("a"), chr(98))
+result = ""
+for ch in "cat":
+    result += chr(ord(ch) + 1)
+print(result)
+for ch in "a7":
+    print(ch, ch.isdigit())</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>97 b
+dbu
+a False
+7 True</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="life">
+<div class="lesson-text"><h2>Пример из жизни: дата рождения в ИИН</h2>
+<p>Первые шесть цифр индивидуального идентификационного номера (ИИН) — это две последние цифры года, месяц и день рождения. Достанем их срезами.</p>
+<p>Номер в примере выдуман, такого ИИН нет. Свой ИИН на чужих сайтах не вводите: это личные данные.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 4. Достаём дату рождения</span></div><pre><code>iin = "100315000000"
+year = iin[0:2]
+month = iin[2:4]
+day = iin[4:6]
+print("Длина:", len(iin), "только цифры:", iin.isdigit())
+print("Дата рождения:", ".".join([day, month, year]))</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>Длина: 12 только цифры: True
+Дата рождения: 15.03.10</pre></div></div>
+</div>
+</li>
+</ol>
+</div>
+</section>
+<section class="section task-section" id="tasks" aria-labelledby="tasks-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="tasks-title">Задачи</h2>
+<p>Напишите код и нажмите «Проверить». Когда решены все задачи, урок сам отметится пройденным. <span data-lesson-solved></span></p>
+</div>
+<article class="task reveal" data-task="school-29-1" data-level="easy">
+<div class="task-head"><h3>1. Сколько слов в тексте</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите функцию <code>count_words(s)</code>. Она возвращает, сколько слов в строке. Между словами может быть один или несколько пробелов, по краям они тоже встречаются. Для пустой строки ответ <code>0</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 1. Сколько слов в тексте">def count_words(s):
+    # напишите код здесь
+    return 0</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> <code>s.split()</code> делит строку на список слов.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Длину списка даёт <code>len</code>. Скобки <code>split</code> оставьте пустыми.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def count_words(s):
+    return len(s.split())</code></pre></details>
+<template data-kind="tests">case('count_words("Я учу Python")', 3)
+case('count_words("  добрый   день ")', 2, 'Не считайте пробелы: их может быть несколько подряд.')
+case('count_words("Python")', 1)
+case('count_words("")', 0)</template>
+</article>
+<article class="task reveal" data-task="school-29-2" data-level="easy">
+<div class="task-head"><h3>2. Только цифры</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Номер телефона каждый записывает по-своему. Напишите функцию <code>only_digits(s)</code>: она оставляет в строке только цифры и возвращает их одной строкой в том же порядке. Если цифр нет, верните пустую строку <code>""</code>.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 2. Только цифры">def only_digits(s):
+    result = ""
+    # напишите код здесь
+    return result</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Переберите символы строки в цикле: <code>for ch in s:</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Если верно <code>if ch.isdigit():</code>, делаем <code>result += ch</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def only_digits(s):
+    result = ""
+    for ch in s:
+        if ch.isdigit():
+            result += ch
+    return result</code></pre></details>
+<template data-kind="tests">case('only_digits("+7 (700) 000-00-00")', '77000000000')
+case('only_digits("007")', '007', 'Результат должен быть строкой, а не числом: иначе пропадут нули в начале.')
+case('only_digits("Python")', '')</template>
+</article>
+<article class="task reveal" data-task="school-29-3" data-level="medium">
+<div class="task-head"><h3>3. Инициалы</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите функцию <code>initials(full_name)</code>. Она делает из имени и фамилии инициалы: первая буква каждого слова, большая, после каждой точка, без пробелов. Например, для <code>Дана Ахметова</code> ответ <code>Д.А.</code> Слов может быть разное количество.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 3. Инициалы">def initials(full_name):
+    result = ""
+    # напишите код здесь
+    return result</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Сначала разделите на слова: <code>for word in full_name.split():</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Первая буква: <code>word[0].upper()</code>. Прибавьте к ней точку.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def initials(full_name):
+    result = ""
+    for word in full_name.split():
+        result += word[0].upper() + "."
+    return result</code></pre></details>
+<template data-kind="tests">case('initials("Дана Ахметова")', 'Д.А.')
+case('initials("марат оспанов")', 'М.О.', 'Сделайте букву большой через upper.')
+case('initials("Алия")', 'А.', 'Слово может быть одно: идите циклом.')
+case('initials("Арман Болат Сапаров")', 'А.Б.С.')</template>
+</article>
+<article class="task reveal" data-task="school-29-4" data-level="medium">
+<div class="task-head"><h3>4. Фраза-палиндром</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Палиндром одинаково читается с начала и с конца. Напишите функцию <code>is_palindrome(s)</code>. Пробелы и разницу между большими и маленькими буквами не учитываем. В строке есть только буквы, цифры и пробелы. Ответ — <code>True</code> или <code>False</code>. Решите без рекурсии.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 4. Фраза-палиндром">def is_palindrome(s):
+    # напишите код здесь
+    return False</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Сначала подготовьте строку: маленькие буквы, без пробелов.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Убрать пробелы: <code>s.replace(" ", "")</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Сравните со строкой задом наперёд: <code>s == s[::-1]</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def is_palindrome(s):
+    s = s.lower().replace(" ", "")
+    return s == s[::-1]</code></pre></details>
+<template data-kind="tests">case('is_palindrome("Шалаш")', True, 'Сделайте большую букву маленькой: s.lower().')
+case('is_palindrome("Never odd or even")', True, 'Уберите пробелы: replace(" ", "").')
+case('is_palindrome("Python")', False)
+case('is_palindrome("12 31")', False)</template>
+</article>
+<article class="task reveal" data-task="school-29-5" data-level="hard">
+<div class="task-head"><h3>5. Шифр Цезаря</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p>В шифре Цезаря каждая буква сдвигается по алфавиту на <code>k</code> мест вперёд: при <code>k = 3</code> вместо <code>a</code> пишут <code>d</code>. Если алфавит кончился, продолжаем с начала: после <code>z</code> идёт <code>a</code>.</p>
+<p>Напишите функцию <code>caesar(s, k)</code>. Она сдвигает только маленькие латинские буквы (<code>a</code>–<code>z</code>), остальные символы не меняются. <code>k</code> — число от 0 до 25. Верните зашифрованную строку.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 5. Шифр Цезаря">def caesar(s, k):
+    result = ""
+    # напишите код здесь
+    return result</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Пусть номер буквы в алфавите начинается с нуля: <code>ord(ch) - ord("a")</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Прибавьте <code>k</code> и возьмите остаток от деления на 26: тогда после <code>z</code> получится <code>a</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Обратно в букву: <code>chr(ord("a") + number)</code>. Маленькую латинскую букву проверяет <code>"a" &lt;= ch &lt;= "z"</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def caesar(s, k):
+    result = ""
+    for ch in s:
+        if "a" &lt;= ch &lt;= "z":
+            number = (ord(ch) - ord("a") + k) % 26
+            result += chr(ord("a") + number)
+        else:
+            result += ch
+    return result</code></pre></details>
+<template data-kind="tests">case('caesar("abc", 3)', 'def')
+case('caesar("xyz", 3)', 'abc', 'После z снова идёт a: поможет % 26.')
+case('caesar("hello, world!", 1)', 'ifmmp, xpsme!', 'Запятая, пробел и восклицательный знак не меняются.')
+case('caesar("Python 3", 0)', 'Python 3')</template>
+</article>
+</div>
+</section>
+<section class="section" id="summary" aria-labelledby="summary-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="summary-title">Коротко</h2>
+</div>
+<ol class="project-steps" data-progress-list="school">
+<li class="project-step">
+<ul class="list"><li><code>s[a:b]</code> — часть с индекса <code>a</code>, <code>b</code> не входит. <code>s[::-1]</code> — задом наперёд.</li><li><code>split</code> делит строку на список, <code>join</code> собирает список в строку.</li><li><code>find</code> возвращает индекс или <code>-1</code>.</li><li><code>ord</code> — код символа, <code>chr</code> — символ по коду.</li><li>Строку изменить нельзя, собираем новую.</li></ul>
+<label class="step-check"><input type="checkbox" data-step="29"> Урок пройден</label>
+</li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel"><div><h2 id="next-title">Что такое граф</h2><p class="lead cta-lead">Вершины и рёбра, три способа хранить граф в коде</p></div><div class="cta-actions"><a class="btn btn-primary" href="school-30.html">Следующий урок</a><a class="btn btn-secondary" href="school.html">Страница курса</a></div></div>
+<nav class="part-nav stack-gap" aria-label="Уроки блока 4">
+<ol class="course-list part-list" style="counter-reset: lesson 24">
+<li><a href="school-25.html"><strong>Сортировка пузырьком</strong><span>Сравниваем соседние числа и приводим список в порядок</span></a></li>
+<li><a href="school-26.html"><strong>Выбором, вставками и sorted</strong><span>Ещё два алгоритма и готовые команды Python</span></a></li>
+<li><a href="school-27.html"><strong>Чтение файла</strong><span>Открываем файл, читаем из него строки и числа</span></a></li>
+<li><a href="school-28.html"><strong>Запись в файл</strong><span>Сохраняем результат в файл и дописываем новые строки</span></a></li>
+<li><a href="school-29.html" aria-current="page"><strong>Строки посложнее</strong><span>Срезы, <code>split</code>, <code>join</code>, <code>find</code> и коды символов</span></a></li>
+<li><a href="school-30.html"><strong>Что такое граф</strong><span>Вершины и рёбра, три способа хранить граф в коде</span></a></li>
+<li><a href="school-31.html"><strong>Обход графа</strong><span>Обход в ширину и в глубину, самый короткий путь</span></a></li>
+</ol>
+</nav>
+</div>
+</section>
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="strings.html">Строки подробнее</a></li><li><a href="lists.html">Списки и словари</a></li><li><a href="functions.html">Функции подробнее</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="modules.html">Модули и пакеты</a></li><li><a href="venv.html">venv и pip</a></li><li><a href="env.html">Переменные окружения</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="json.html">JSON подробнее</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="algorithms.html">Алгоритмы</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li><li><a href="school.html">Python для школы</a></li><li><a href="ent.html">Python для ЕНТ</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-24">24.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+  <script src="assets/school.js"></script>
+</body>
+</html>

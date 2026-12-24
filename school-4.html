@@ -1,0 +1,455 @@
+<!doctype html>
+<!-- Страницу собирает tools/build_course.py из tools/course/. Правьте данные, а не этот файл. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Арифметика в Python: //, % и порядок — PyWeb Guide</title>
+  <meta name="description" content="Урок 4 курса Python для школьников: сложение, деление, деление нацело и остаток, степень, порядок действий. Задачи на // и %, частые на ЕНТ.">
+  <link rel="canonical" href="https://pywebguide.github.io/school-4.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/school-4.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/school-4.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/kk/school-4.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Арифметика в Python: //, % и порядок">
+  <meta property="og:description" content="Урок 4 курса Python для школьников: сложение, деление, деление нацело и остаток, степень, порядок действий. Задачи на // и %, частые на ЕНТ.">
+  <meta property="og:url" content="https://pywebguide.github.io/school-4.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta name="twitter:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="theme-color" content="#ffd249">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/site/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/school-4.html#resource",
+     "name": "Числа и действия",
+     "description": "Урок 4 курса Python для школьников: сложение, деление, деление нацело и остаток, степень, порядок действий. Задачи на // и %, частые на ЕНТ.",
+     "url": "https://pywebguide.github.io/school-4.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-24",
+     "image": "https://pywebguide.github.io/assets/og/ru/school.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/school-4.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Python для школы",
+       "item": "https://pywebguide.github.io/school.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "Блок 1",
+       "item": "https://pywebguide.github.io/school.html#block-1"
+      },
+      {
+       "@type": "ListItem",
+       "position": 4,
+       "name": "Урок 4",
+       "item": "https://pywebguide.github.io/school-4.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="strings.html">Строки подробнее</a></li>
+              <li><a href="lists.html">Списки и словари</a></li>
+              <li><a href="functions.html">Функции подробнее</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html">Классы подробнее</a></li>
+              <li><a href="exceptions.html">Исключения</a></li>
+              <li><a href="modules.html">Модули и пакеты</a></li>
+              <li><a href="venv.html">venv и pip</a></li>
+              <li><a href="env.html">Переменные окружения</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="json.html">JSON подробнее</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="algorithms.html">Алгоритмы</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+              <li><a href="school.html" aria-current="true">Python для школы</a></li>
+              <li><a href="ent.html">Python для ЕНТ</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="school-4.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/school-4.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/index.html" hreflang="en" lang="en" data-untranslated="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Навигационная цепочка">
+<a href="index.html">Главная</a> <span aria-hidden="true">/</span> <a href="school.html">Python для школы</a> <span aria-hidden="true">/</span> <a href="school.html#block-1">Блок 1</a> <span aria-hidden="true">/</span> <span>Урок 4</span>
+</nav>
+<h1>Числа и действия</h1>
+<p class="lead">Python — сильный калькулятор. В этом уроке будут и два действия, которые редки в школьной математике, а в программировании нужны каждый день: <code>//</code> и <code>%</code>.</p>
+<div class="progress-box" data-progress="school" data-progress-total="40">
+<p class="progress-label" role="status" aria-live="polite">Пройдено уроков: <span data-progress-count>0</span> из 40</p>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+</div>
+</div></div>
+<section class="section" aria-label="Объяснение" data-school-lesson="4">
+<div class="container">
+<ol class="project-steps">
+<li class="project-step lesson" id="part-1">
+<div class="lesson-text"><h2>Основные действия</h2>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Действие</th><th scope="col">Запись</th><th scope="col">Пример</th><th scope="col">Результат</th></tr></thead><tbody><tr><td>сложение, вычитание</td><td><code>+</code> <code>-</code></td><td><code>7 + 2</code></td><td>9</td></tr><tr><td>умножение</td><td><code>*</code></td><td><code>7 * 2</code></td><td>14</td></tr><tr><td>деление</td><td><code>/</code></td><td><code>7 / 2</code></td><td>3.5</td></tr><tr><td>степень</td><td><code>**</code></td><td><code>7 ** 2</code></td><td>49</td></tr></tbody></table></div>
+<p>Деление <code>/</code> всегда даёт дробное число: <code>6 / 2</code> равно <code>3.0</code>. Дробную часть отделяют точкой, а не запятой.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 1. Калькулятор</span></div><pre><code>print(7 + 2, 7 - 2, 7 * 2)
+print(7 / 2)
+print(6 / 2)
+print(2 ** 10)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>9 5 14
+3.5
+3.0
+1024</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-2">
+<div class="lesson-text"><h2>Деление нацело и остаток</h2>
+<p>Делим 17 конфет поровну между 5 детьми. Каждому достанется по 3, и 2 конфеты останутся.</p>
+<p><code>17 // 5</code> — целая часть: 3. <code>17 % 5</code> — остаток: 2. Если <code>n % 2 == 0</code>, число чётное: оно делится на два без остатка.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 2. Делим конфеты</span></div><pre><code>candies = 17
+children = 5
+print("Каждому:", candies // children)
+print("Осталось:", candies % children)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>Каждому: 3
+Осталось: 2</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-3">
+<div class="lesson-text"><h2>Порядок действий</h2>
+<p>Порядок как в математике: сначала скобки, потом степень, затем умножение и деление (<code>*</code> <code>/</code> <code>//</code> <code>%</code>), в конце сложение и вычитание.</p>
+<p>Сомневаетесь — ставьте скобки: и код читать легче. Чтобы округлить дробь, есть <code>round(число, 2)</code>: после точки останутся две цифры.</p>
+<details><summary>Частая ошибка: дробь написали через запятую</summary>
+<p>Если написать <code>price = 2,5</code>, Python поймёт это как два отдельных числа: <code>(2, 5)</code>. Правильно: <code>2.5</code>.</p></details>
+<details><summary>Частая ошибка: деление на ноль</summary>
+<p>На ноль делить нельзя, Python сразу остановится: <code class="error-text">ZeroDivisionError: division by zero</code>. Если делитель вводит человек, надо проверить, что он не ноль. Этому научимся в уроке 7.</p></details></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 3. Что меняют скобки</span></div><pre><code>print(2 + 3 * 4)
+print((2 + 3) * 4)
+average = (5 + 4 + 4) / 3
+print(average)
+print(round(average, 2))</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>14
+20
+4.333333333333333
+4.33</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="life">
+<div class="lesson-text"><h2>Пример из жизни: сколько едет поезд</h2>
+<p>Если время в пути дано в минутах, его удобно перевести в часы и минуты. Полные часы находит <code>//</code>, оставшиеся минуты — <code>%</code>.</p>
+<p>Число 500 взято для примера. Измените его в поле данных.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open data-input="500"><div class="code-head"><span>Пример 4. Из минут в часы</span></div><pre><code>minutes = int(input("Время в пути, минут: "))
+hours = minutes // 60
+rest = minutes % 60
+print(hours, "ч", rest, "мин")</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>Время в пути, минут: 500
+8 ч 20 мин</pre></div></div>
+</div>
+</li>
+</ol>
+</div>
+</section>
+<section class="section task-section" id="tasks" aria-labelledby="tasks-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="tasks-title">Задачи</h2>
+<p>Напишите код и нажмите «Проверить». Когда решены все задачи, урок сам отметится пройденным. <span data-lesson-solved></span></p>
+</div>
+<article class="task reveal" data-task="school-4-1" data-level="easy">
+<div class="task-head"><h3>1. Последняя цифра</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Прочитайте натуральное число и выведите его последнюю цифру.</p>
+<div class="task-sample"><p><strong>Например</strong></p>
+<div class="sample-pair"><div><span>Введено</span><pre>2026</pre></div><div><span>На экране</span><pre>6</pre></div></div></div>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 1. Последняя цифра">n = int(input())</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Остаток от деления на 10 — это последняя цифра числа.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Остаток находит <code>%</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>n = int(input())
+print(n % 10)</code></pre></details>
+<template data-kind="tests"># input: ["2026"]
+case('typed("2026")', '6')
+case('typed("7")', '7')
+case('typed("150")', '0')</template>
+</article>
+<article class="task reveal" data-task="school-4-2" data-level="easy">
+<div class="task-head"><h3>2. Среднее трёх оценок</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Прочитайте три оценки (каждая на своей строке). Найдите среднее и выведите его, округлив до двух цифр после точки.</p>
+<div class="task-sample"><p><strong>Например</strong></p>
+<div class="sample-pair"><div><span>Введено</span><pre>5
+4
+4</pre></div><div><span>На экране</span><pre>4.33</pre></div></div></div>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 2. Среднее трёх оценок">a = int(input())
+b = int(input())
+c = int(input())</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Сначала возьмите сумму в скобки: <code>(a + b + c) / 3</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Округление: <code>round(..., 2)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>a = int(input())
+b = int(input())
+c = int(input())
+print(round((a + b + c) / 3, 2))</code></pre></details>
+<template data-kind="tests"># input: ["5", "4", "4"]
+case('typed("5", "4", "4")', '4.33')
+case('typed("5", "5", "5")', '5.0')
+case('typed("3", "4", "4")', '3.67', 'Вы взяли сумму в скобки? Иначе на три разделится только последнее число.')</template>
+</article>
+<article class="task reveal" data-task="school-4-3" data-level="medium">
+<div class="task-head"><h3>3. Сколько автобусов</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>На экскурсию едут <code>n</code> учеников, в автобус помещается <code>k</code>. Прочитайте два числа: <code>n</code> и <code>k</code>. Выведите две строки: сколько автобусов заполнится целиком и сколько учеников останется без места.</p>
+<div class="task-sample"><p><strong>Например</strong></p>
+<div class="sample-pair"><div><span>Введено</span><pre>130
+45</pre></div><div><span>На экране</span><pre>2
+40</pre></div></div></div>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 3. Сколько автобусов">n = int(input())
+k = int(input())</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Полные автобусы: деление нацело <code>//</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Оставшиеся ученики: остаток <code>%</code>. Для каждого ответа свой <code>print</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>n = int(input())
+k = int(input())
+print(n // k)
+print(n % k)</code></pre></details>
+<template data-kind="tests"># input: ["130", "45"]
+case('typed("130", "45")', '2\n40')
+case('typed("90", "45")', '2\n0')
+case('typed("20", "50")', '0\n20')</template>
+</article>
+<article class="task reveal" data-task="school-4-4" data-level="hard">
+<div class="task-head"><h3>4. Цифры двузначного числа</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p>Прочитайте двузначное число и выведите сумму его цифр. Например, для 47 ответ такой: 4 + 7 = 11.</p>
+<div class="task-sample"><p><strong>Например</strong></p>
+<div class="sample-pair"><div><span>Введено</span><pre>47</pre></div><div><span>На экране</span><pre>11</pre></div></div></div>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 4. Цифры двузначного числа">n = int(input())</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Последняя цифра: <code>n % 10</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Первая цифра: <code>n // 10</code>. Сколько полных десятков в числе 47?</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Сложите их и выведите.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>n = int(input())
+tens = n // 10
+ones = n % 10
+print(tens + ones)</code></pre></details>
+<template data-kind="tests"># input: ["47"]
+case('typed("47")', '11')
+case('typed("10")', '1')
+case('typed("99")', '18')</template>
+</article>
+</div>
+</section>
+<section class="section" id="summary" aria-labelledby="summary-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="summary-title">Коротко</h2>
+</div>
+<ol class="project-steps" data-progress-list="school">
+<li class="project-step">
+<ul class="list"><li><code>/</code> даёт дробное число: <code>6 / 2</code> — это <code>3.0</code>.</li><li><code>//</code> находит целую часть, <code>%</code> — остаток.</li><li>Если <code>n % 2 == 0</code>, число чётное.</li><li>Порядок действий как в математике; если есть сомнение, ставим скобки.</li></ul>
+<label class="step-check"><input type="checkbox" data-step="4"> Урок пройден</label>
+</li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel"><div><h2 id="next-title">Типы данных</h2><p class="lead cta-lead">Целое число, дробь, текст: что где нужно</p></div><div class="cta-actions"><a class="btn btn-primary" href="school-5.html">Следующий урок</a><a class="btn btn-secondary" href="school.html">Страница курса</a></div></div>
+<nav class="part-nav stack-gap" aria-label="Уроки блока 1">
+<ol class="course-list part-list" style="counter-reset: lesson 0">
+<li><a href="school-1.html"><strong>Первая программа</strong><span>Выводим на экран текст и числа командой <code>print</code></span></a></li>
+<li><a href="school-2.html"><strong>Переменные</strong><span>Даём значению имя и пользуемся им дальше</span></a></li>
+<li><a href="school-3.html"><strong>Ввод данных</strong><span>С командой <code>input</code> программа задаёт вам вопросы</span></a></li>
+<li><a href="school-4.html" aria-current="page"><strong>Числа и действия</strong><span>Деление, деление нацело, остаток, степень и порядок действий</span></a></li>
+<li><a href="school-5.html"><strong>Типы данных</strong><span>Целое число, дробь, текст: что где нужно</span></a></li>
+<li><a href="school-6.html"><strong>Строки и f-строки</strong><span>Длина текста, его буквы и подстановка значений</span></a></li>
+<li><a href="school-7.html"><strong>Условие: if и else</strong><span>Программа выбирает один из двух путей</span></a></li>
+<li><a href="school-8.html"><strong>Несколько условий</strong><span><code>elif</code>, <code>and</code>, <code>or</code>, <code>not</code>: когда вариантов больше двух</span></a></li>
+</ol>
+</nav>
+</div>
+</section>
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="strings.html">Строки подробнее</a></li><li><a href="lists.html">Списки и словари</a></li><li><a href="functions.html">Функции подробнее</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="modules.html">Модули и пакеты</a></li><li><a href="venv.html">venv и pip</a></li><li><a href="env.html">Переменные окружения</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="json.html">JSON подробнее</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="algorithms.html">Алгоритмы</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li><li><a href="school.html">Python для школы</a></li><li><a href="ent.html">Python для ЕНТ</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-24">24.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+  <script src="assets/school.js"></script>
+</body>
+</html>

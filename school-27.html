@@ -1,0 +1,498 @@
+<!doctype html>
+<!-- Страницу собирает tools/build_course.py из tools/course/. Правьте данные, а не этот файл. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Чтение файла в Python: open, read, strip — PyWeb Guide</title>
+  <meta name="description" content="Урок 27 курса Python для школьников: как открыть файл через with open, прочитать его целиком и по строкам, зачем нужны strip и split, как сложить числа.">
+  <link rel="canonical" href="https://pywebguide.github.io/school-27.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/school-27.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/school-27.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/kk/school-27.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Чтение файла в Python: open, read, strip">
+  <meta property="og:description" content="Урок 27 курса Python для школьников: как открыть файл через with open, прочитать его целиком и по строкам, зачем нужны strip и split, как сложить числа.">
+  <meta property="og:url" content="https://pywebguide.github.io/school-27.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta name="twitter:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="theme-color" content="#f9a21f">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/site/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/school-27.html#resource",
+     "name": "Чтение файла",
+     "description": "Урок 27 курса Python для школьников: как открыть файл через with open, прочитать его целиком и по строкам, зачем нужны strip и split, как сложить числа.",
+     "url": "https://pywebguide.github.io/school-27.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-24",
+     "image": "https://pywebguide.github.io/assets/og/ru/school.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/school-27.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Python для школы",
+       "item": "https://pywebguide.github.io/school.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "Блок 4",
+       "item": "https://pywebguide.github.io/school.html#block-4"
+      },
+      {
+       "@type": "ListItem",
+       "position": 4,
+       "name": "Урок 27",
+       "item": "https://pywebguide.github.io/school-27.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="orange" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="strings.html">Строки подробнее</a></li>
+              <li><a href="lists.html">Списки и словари</a></li>
+              <li><a href="functions.html">Функции подробнее</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html">Классы подробнее</a></li>
+              <li><a href="exceptions.html">Исключения</a></li>
+              <li><a href="modules.html">Модули и пакеты</a></li>
+              <li><a href="venv.html">venv и pip</a></li>
+              <li><a href="env.html">Переменные окружения</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="json.html">JSON подробнее</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="algorithms.html">Алгоритмы</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+              <li><a href="school.html" aria-current="true">Python для школы</a></li>
+              <li><a href="ent.html">Python для ЕНТ</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="school-27.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/school-27.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/index.html" hreflang="en" lang="en" data-untranslated="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Навигационная цепочка">
+<a href="index.html">Главная</a> <span aria-hidden="true">/</span> <a href="school.html">Python для школы</a> <span aria-hidden="true">/</span> <a href="school.html#block-4">Блок 4</a> <span aria-hidden="true">/</span> <span>Урок 27</span>
+</nav>
+<h1>Чтение файла</h1>
+<p class="lead">До сих пор мы писали данные в коде или вводили с клавиатуры. Когда данных много, их хранят в файле. Сегодня программа сама откроет файл и прочитает его.</p>
+<div class="progress-box" data-progress="school" data-progress-total="40">
+<p class="progress-label" role="status" aria-live="polite">Пройдено уроков: <span data-progress-count>0</span> из 40</p>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+</div>
+</div></div>
+<section class="section" aria-label="Объяснение" data-school-lesson="27">
+<div class="container">
+<ol class="project-steps">
+<li class="project-step lesson" id="part-1">
+<div class="lesson-text"><h2>Открываем и читаем</h2>
+<p><code>open("cities.txt", encoding="utf-8")</code> открывает файл. <code>encoding="utf-8"</code> говорит, как буквы хранятся в файле, без этого кириллица может превратиться в набор непонятных знаков. <code>f.read()</code> возвращает весь текст одной строкой.</p>
+<p><code>with</code> сам закроет файл, когда работа закончится. <code>as f</code> — имя, которое мы дали открытому файлу. Строки, которые работают с файлом, пишут с отступом.</p>
+<p>На этом сайте файлы живут в памяти браузера. Поэтому первые две строки каждого примера создают нужный файл, а подробно о записи будет в следующем уроке. <code>\n</code> — знак перехода на новую строку.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 1. Читаем файл целиком</span></div><pre><code>with open("cities.txt", "w", encoding="utf-8") as f:
+    f.write("Астана\nАлматы\nТараз\n")
+
+with open("cities.txt", encoding="utf-8") as f:
+    text = f.read()
+print(text)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>Астана
+Алматы
+Тараз</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-2">
+<div class="lesson-text"><h2>Читаем по одной строке</h2>
+<p><code>for line in f</code> читает файл по строкам: на каждом шаге в <code>line</code> лежит очередная строка.</p>
+<p>В конце каждой строки стоит невидимый символ <code>\n</code>. <code>line.strip()</code> убирает пробелы и <code>\n</code> в начале и в конце. Разницу видно по длине.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 2. Что даёт strip</span></div><pre><code>with open("cities.txt", "w", encoding="utf-8") as f:
+    f.write("Астана\nАлматы\nТараз\n")
+
+with open("cities.txt", encoding="utf-8") as f:
+    for line in f:
+        city = line.strip()
+        print(city, len(line), len(city))</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>Астана 7 6
+Алматы 7 6
+Тараз 6 5</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-3">
+<div class="lesson-text"><h2>Числа из файла</h2>
+<p>Из файла всегда читается текст. Чтобы считать, превращаем его в число через <code>int</code>. На символ <code>\n</code> в конце строки <code>int</code> не обращает внимания.</p>
+<p>Если в строке несколько значений, <code>split()</code> делит её по пробелам и возвращает список. В примере <code>parts[0]</code> — имя ученика, а <code>parts[1:]</code> — его оценки, пока ещё в виде текста.</p>
+<details><summary>Частая ошибка: такого файла нет</summary>
+<p>Если имя файла написано с ошибкой или он лежит в другой папке, Python его не найдёт: <code class="error-text">FileNotFoundError: [Errno 2] No such file or directory: 'mark.txt'</code>. Проверьте имя, в том числе часть <code>.txt</code>.</p></details>
+<details><summary>Частая ошибка: забыли <code>strip</code></summary>
+<p>В файле записано слово <code>Астана</code>, а сравнение <code>line == "Астана"</code> даёт <code>False</code>. Дело в том, что в <code>line</code> после слова стоит ещё <code>\n</code>. Сначала напишите <code>line = line.strip()</code>.</p></details></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 3. Складываем оценки каждого</span></div><pre><code>with open("marks.txt", "w", encoding="utf-8") as f:
+    f.write("Амина 5 4 5\nДиас 3 4 4\n")
+
+with open("marks.txt", encoding="utf-8") as f:
+    for line in f:
+        parts = line.split()
+        marks = list(map(int, parts[1:]))
+        print(parts[0], marks, sum(marks))</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>Амина [5, 4, 5] 14
+Диас [3, 4, 4] 11</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="life">
+<div class="lesson-text"><h2>Пример из жизни: погода за неделю</h2>
+<p>Метеостанция каждый день записывает температуру в файл. Семь в нём строк или тысяча, программа одна и та же: она сама найдёт самый холодный день.</p>
+<p>Температура взята для примера.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 4. Самый холодный день</span></div><pre><code>with open("weather.txt", "w", encoding="utf-8") as f:
+    f.write("понедельник -12\nвторник -19\nсреда -7\nчетверг -15\nпятница -10\nсуббота -4\nвоскресенье -8\n")
+
+best_day = ""
+best_t = 100
+with open("weather.txt", encoding="utf-8") as f:
+    for line in f:
+        parts = line.split()
+        t = int(parts[1])
+        if t &lt; best_t:
+            best_t = t
+            best_day = parts[0]
+print(f"Самый холодный день: {best_day}, {best_t} градусов")</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>Самый холодный день: вторник, -19 градусов</pre></div></div>
+</div>
+</li>
+</ol>
+</div>
+</section>
+<section class="section task-section" id="tasks" aria-labelledby="tasks-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="tasks-title">Задачи</h2>
+<p>Напишите код и нажмите «Проверить». Когда решены все задачи, урок сам отметится пройденным. <span data-lesson-solved></span></p>
+</div>
+<article class="task reveal" data-task="school-27-1" data-level="easy">
+<div class="task-head"><h3>1. Сколько строк в файле</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите функцию <code>count_lines(filename)</code>. Она открывает файл с именем <code>filename</code> и возвращает, сколько в нём строк. Для пустого файла ответ <code>0</code>. Файлы уже готовы, их содержимое показано ниже.</p>
+<div class="task-sample"><div class="sample-pair"><div><span>Файл three.txt</span><pre>Астана
+Алматы
+Тараз</pre></div><div><span>Файл two.txt</span><pre>Абай
+Семей</pre></div><div><span>Файл empty.txt</span><pre></pre></div></div></div>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 1. Сколько строк в файле">def count_lines(filename):
+    count = 0
+    # откройте файл и посчитайте строки
+    return count</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Откройте файл через <code>with open(filename, encoding="utf-8") as f:</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> На каждом шаге цикла <code>for line in f:</code> делайте <code>count += 1</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def count_lines(filename):
+    count = 0
+    with open(filename, encoding="utf-8") as f:
+        for line in f:
+            count += 1
+    return count</code></pre></details>
+<template data-kind="tests"># files: {"three.txt": "Астана\nАлматы\nТараз\n", "two.txt": "Абай\nСемей", "empty.txt": ""}
+case('count_lines("three.txt")', 3)
+case('count_lines("two.txt")', 2, 'После последней строки может не быть \\n, но это тоже строка.')
+case('count_lines("empty.txt")', 0, 'В пустом файле нет ни одной строки.')</template>
+</article>
+<article class="task reveal" data-task="school-27-2" data-level="easy">
+<div class="task-head"><h3>2. Сумма чисел из файла</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>В каждой строке файла записано одно целое число. Напишите функцию <code>sum_numbers(filename)</code>: она возвращает сумму всех чисел. Для пустого файла ответ <code>0</code>.</p>
+<div class="task-sample"><div class="sample-pair"><div><span>Файл numbers.txt</span><pre>10
+25
+7</pre></div><div><span>Файл minus.txt</span><pre>-5
+3
+-10</pre></div><div><span>Файл empty.txt</span><pre></pre></div></div></div>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 2. Сумма чисел из файла">def sum_numbers(filename):
+    total = 0
+    # напишите код здесь
+    return total</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Откройте файл и читайте строки в цикле.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Строка — это текст. Превратите её в число и прибавьте: <code>total += int(line)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def sum_numbers(filename):
+    total = 0
+    with open(filename, encoding="utf-8") as f:
+        for line in f:
+            total += int(line)
+    return total</code></pre></details>
+<template data-kind="tests"># files: {"numbers.txt": "10\n25\n7\n", "minus.txt": "-5\n3\n-10", "empty.txt": ""}
+case('sum_numbers("numbers.txt")', 42, 'В этом файле числа 10, 25 и 7.')
+case('sum_numbers("minus.txt")', -12, 'В этом файле числа -5, 3 и -10.')
+case('sum_numbers("empty.txt")', 0)</template>
+</article>
+<article class="task reveal" data-task="school-27-3" data-level="medium">
+<div class="task-head"><h3>3. Самая длинная строка</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите функцию <code>longest_line(filename)</code>. Она возвращает самую длинную строку файла без <code>\n</code> в конце. Если таких строк несколько, верните первую. Файл не пустой.</p>
+<div class="task-sample"><div class="sample-pair"><div><span>Файл words.txt</span><pre>list
+function
+for</pre></div><div><span>Файл last.txt</span><pre>for
+else</pre></div><div><span>Файл equal.txt</span><pre>if
+print
+input</pre></div></div></div>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 3. Самая длинная строка">def longest_line(filename):
+    best = ""
+    # напишите код здесь
+    return best</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Это знакомый поиск максимума, только сравниваем не числа, а длины.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Сначала <code>line = line.strip()</code>, потом условие <code>len(line) &gt; len(best)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def longest_line(filename):
+    best = ""
+    with open(filename, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if len(line) &gt; len(best):
+                best = line
+    return best</code></pre></details>
+<template data-kind="tests"># files: {"words.txt": "list\nfunction\nfor\n", "last.txt": "for\nelse", "equal.txt": "if\nprint\ninput\n"}
+case('longest_line("words.txt")', 'function')
+case('longest_line("last.txt")', 'else', 'Измеряйте длину после strip: \\n тоже считается символом.')
+case('longest_line("equal.txt")', 'print', 'При равной длине остаётся первая: знак &gt;, а не &gt;=.')</template>
+</article>
+<article class="task reveal" data-task="school-27-4" data-level="hard">
+<div class="task-head"><h3>4. Средний балл ученика</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p>В каждой строке файла через пробел записаны имя ученика и его оценки, например: <code>Дана 5 4 3</code>. Оценок у разных учеников может быть разное количество, но хотя бы одна есть. Напишите функцию <code>average(filename, name)</code>: она возвращает средний балл ученика с именем <code>name</code>. Если такого ученика в файле нет, верните <code>0</code>.</p>
+<div class="task-sample"><div class="sample-pair"><div><span>Файл marks.txt</span><pre>Дана 5 4 3
+Алихан 5 4
+Али 3 3 4 2</pre></div></div></div>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 4. Средний балл ученика">def average(filename, name):
+    # напишите код здесь
+    return 0</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Разделите каждую строку через <code>parts = line.split()</code>: <code>parts[0]</code> — имя.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Оценки: <code>marks = list(map(int, parts[1:]))</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Если имя совпало, верните <code>sum(marks) / len(marks)</code>. <code>return 0</code> стоит после цикла.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def average(filename, name):
+    with open(filename, encoding="utf-8") as f:
+        for line in f:
+            parts = line.split()
+            if parts[0] == name:
+                marks = list(map(int, parts[1:]))
+                return sum(marks) / len(marks)
+    return 0</code></pre></details>
+<template data-kind="tests"># files: {"marks.txt": "Дана 5 4 3\nАлихан 5 4\nАли 3 3 4 2\n"}
+case('average("marks.txt", "Дана")', 4.0)
+case('average("marks.txt", "Алихан")', 4.5, 'Делите сумму не на 3, а на количество оценок: len(marks).')
+case('average("marks.txt", "Али")', 3.0, 'Сравнивайте имя целиком: Али и Алихан — разные ученики.')
+case('average("marks.txt", "Марат")', 0, 'Этого ученика в файле нет.')</template>
+</article>
+</div>
+</section>
+<section class="section" id="summary" aria-labelledby="summary-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="summary-title">Коротко</h2>
+</div>
+<ol class="project-steps" data-progress-list="school">
+<li class="project-step">
+<ul class="list"><li><code>with open(name, encoding="utf-8") as f:</code> открывает файл и сам его закроет.</li><li><code>f.read()</code> даёт весь текст, <code>for line in f</code> читает по строкам.</li><li><code>strip()</code> убирает <code>\n</code> в конце строки.</li><li>Из файла читается текст: если нужно число, используем <code>int</code>.</li></ul>
+<label class="step-check"><input type="checkbox" data-step="27"> Урок пройден</label>
+</li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel"><div><h2 id="next-title">Запись в файл</h2><p class="lead cta-lead">Сохраняем результат в файл и дописываем новые строки</p></div><div class="cta-actions"><a class="btn btn-primary" href="school-28.html">Следующий урок</a><a class="btn btn-secondary" href="school.html">Страница курса</a></div></div>
+<nav class="part-nav stack-gap" aria-label="Уроки блока 4">
+<ol class="course-list part-list" style="counter-reset: lesson 24">
+<li><a href="school-25.html"><strong>Сортировка пузырьком</strong><span>Сравниваем соседние числа и приводим список в порядок</span></a></li>
+<li><a href="school-26.html"><strong>Выбором, вставками и sorted</strong><span>Ещё два алгоритма и готовые команды Python</span></a></li>
+<li><a href="school-27.html" aria-current="page"><strong>Чтение файла</strong><span>Открываем файл, читаем из него строки и числа</span></a></li>
+<li><a href="school-28.html"><strong>Запись в файл</strong><span>Сохраняем результат в файл и дописываем новые строки</span></a></li>
+<li><a href="school-29.html"><strong>Строки посложнее</strong><span>Срезы, <code>split</code>, <code>join</code>, <code>find</code> и коды символов</span></a></li>
+<li><a href="school-30.html"><strong>Что такое граф</strong><span>Вершины и рёбра, три способа хранить граф в коде</span></a></li>
+<li><a href="school-31.html"><strong>Обход графа</strong><span>Обход в ширину и в глубину, самый короткий путь</span></a></li>
+</ol>
+</nav>
+</div>
+</section>
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="strings.html">Строки подробнее</a></li><li><a href="lists.html">Списки и словари</a></li><li><a href="functions.html">Функции подробнее</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="modules.html">Модули и пакеты</a></li><li><a href="venv.html">venv и pip</a></li><li><a href="env.html">Переменные окружения</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="json.html">JSON подробнее</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="algorithms.html">Алгоритмы</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li><li><a href="school.html">Python для школы</a></li><li><a href="ent.html">Python для ЕНТ</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-24">24.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+  <script src="assets/school.js"></script>
+</body>
+</html>

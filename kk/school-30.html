@@ -1,0 +1,488 @@
+<!doctype html>
+<!-- Страницу собирает tools/build_course.py из tools/course/. Правьте данные, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Граф Python-да: төбе, қыр, матрица — PyWeb Guide</title>
+  <meta name="description" content="Python курсының 30-сабағы: граф, төбе және қыр деген не, қырлар тізімі, көршілер сөздігі, сыбайластық матрицасы және төбенің дәрежесі. Есептері бар.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/school-30.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/school-30.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/school-30.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/kk/school-30.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Граф Python-да: төбе, қыр, матрица">
+  <meta property="og:description" content="Python курсының 30-сабағы: граф, төбе және қыр деген не, қырлар тізімі, көршілер сөздігі, сыбайластық матрицасы және төбенің дәрежесі. Есептері бар.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/school-30.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/school.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Python мектепке — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/school.png">
+  <meta name="twitter:image:alt" content="Python мектепке — PyWeb Guide">
+  <meta name="theme-color" content="#f9a21f">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/site/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/site/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/school-30.html#resource",
+     "name": "Граф деген не",
+     "description": "Python курсының 30-сабағы: граф, төбе және қыр деген не, қырлар тізімі, көршілер сөздігі, сыбайластық матрицасы және төбенің дәрежесі. Есептері бар.",
+     "url": "https://pywebguide.github.io/kk/school-30.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Сабақ",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-24",
+     "image": "https://pywebguide.github.io/assets/og/kk/school.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/school-30.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Python мектепке",
+       "item": "https://pywebguide.github.io/kk/school.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "4-блок",
+       "item": "https://pywebguide.github.io/kk/school.html#block-4"
+      },
+      {
+       "@type": "ListItem",
+       "position": 4,
+       "name": "30-сабақ",
+       "item": "https://pywebguide.github.io/kk/school-30.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="orange" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="idioms.html">Python тәсілдері</a></li>
+              <li><a href="strings.html">Жолдар тереңірек</a></li>
+              <li><a href="lists.html">Тізімдер мен сөздіктер</a></li>
+              <li><a href="functions.html">Функциялар тереңірек</a></li>
+              <li><a href="generators.html">Генераторлар</a></li>
+              <li><a href="oop.html">Кластар тереңірек</a></li>
+              <li><a href="exceptions.html">Ерекше жағдайлар</a></li>
+              <li><a href="modules.html">Модульдер мен пакеттер</a></li>
+              <li><a href="venv.html">venv және pip</a></li>
+              <li><a href="env.html">Орта айнымалылары</a></li>
+              <li><a href="types.html">Түр аннотациялары</a></li>
+              <li><a href="async.html">Асинхрондылық</a></li>
+              <li><a href="regex.html">Тұрақты өрнектер</a></li>
+              <li><a href="files.html">Файлдар мен қалталар</a></li>
+              <li><a href="json.html">JSON тереңірек</a></li>
+              <li><a href="dates.html">Күн мен уақыт</a></li>
+              <li><a href="csv.html">CSV және кестелер</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="algorithms.html">Алгоритмдер</a></li>
+              <li><a href="debugging.html">Қате іздеу</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Сыртқы API</a></li>
+              <li><a href="parser.html">Сайт парсері</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+              <li><a href="school.html" aria-current="true">Python мектепке</a></li>
+              <li><a href="ent.html">ҰБТ-ға арналған Python</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../school-30.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="school-30.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/index.html" hreflang="en" lang="en" data-untranslated="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Навигациялық тізбек">
+<a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <a href="school.html">Python мектепке</a> <span aria-hidden="true">/</span> <a href="school.html#block-4">4-блок</a> <span aria-hidden="true">/</span> <span>30-сабақ</span>
+</nav>
+<h1>Граф деген не</h1>
+<p class="lead">Қалалар мен жолдар, адамдар мен достық, беттер мен сілтемелер: осының бәрінде нысандар және олардың байланысы бар. Мұндай құрылымды граф дейді.</p>
+<div class="progress-box" data-progress="school" data-progress-total="40">
+<p class="progress-label" role="status" aria-live="polite">40 сабақтың <span data-progress-count>0</span> өтілді</p>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+</div>
+</div></div>
+<section class="section" aria-label="Түсіндірме" data-school-lesson="30">
+<div class="container">
+<ol class="project-steps">
+<li class="project-step lesson" id="part-1">
+<div class="lesson-text"><h2>Төбелер мен қырлар</h2>
+<p>Графтың нүктелері — <strong>төбелер</strong>, оларды қосатын сызықтар — <strong>қырлар</strong>. Қағазға төрт нүкте салып, A, B, C, D деп белгілеңіз. A мен B, A мен C, B мен C, C мен D нүктелерін қосыңыз. Граф дайын.</p>
+<p>Кодта ең оңайы — қырлар тізімі: әр қыр екі төбеден тұрады. Қырмен қосылған төбелер көрші деп аталады. Бұл сабақта қырдың бағыты жоқ: A төбесі B-мен көрші болса, B да A-мен көрші.</p>
+<p><code>for a, b in edges</code> әр қырдың екі төбесін бірден екі айнымалыға салады.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>1-мысал. Қырлар тізімі</span></div><pre><code>edges = [["A", "B"], ["A", "C"], ["B", "C"], ["C", "D"]]
+print("Қырлар саны:", len(edges))
+for a, b in edges:
+    print(a, "-", b)</code></pre>
+<div class="code-result"><p class="run-status">Нәтижесі</p><pre>Қырлар саны: 4
+A - B
+A - C
+B - C
+C - D</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-2">
+<div class="lesson-text"><h2>Көршілер сөздігі</h2>
+<p>Бағдарламаға көбіне «бұл төбеден қайда баруға болады?» деген сұрақтың жауабы керек. Оған сөздік ыңғайлы: кілт — төбе, мәні — көршілерінің тізімі.</p>
+<p>Қырдың бағыты жоқ болғандықтан, оны екі рет жазамыз: <code>b</code> төбесін <code>a</code>-ның тізіміне, <code>a</code> төбесін <code>b</code>-ның тізіміне. Көршілер саны төбенің <strong>дәрежесі</strong> деп аталады.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>2-мысал. Сөздікті құрамыз</span></div><pre><code>edges = [["A", "B"], ["A", "C"], ["B", "C"], ["C", "D"]]
+graph = {"A": [], "B": [], "C": [], "D": []}
+for a, b in edges:
+    graph[a].append(b)
+    graph[b].append(a)
+    print(graph)
+for v in graph:
+    print(v, "төбесінің дәрежесі:", len(graph[v]))</code></pre>
+<div class="code-result"><p class="run-status">Нәтижесі</p><pre>{'A': ['B'], 'B': ['A'], 'C': [], 'D': []}
+{'A': ['B', 'C'], 'B': ['A'], 'C': ['A'], 'D': []}
+{'A': ['B', 'C'], 'B': ['A', 'C'], 'C': ['A', 'B'], 'D': []}
+{'A': ['B', 'C'], 'B': ['A', 'C'], 'C': ['A', 'B', 'D'], 'D': ['C']}
+A төбесінің дәрежесі: 2
+B төбесінің дәрежесі: 2
+C төбесінің дәрежесі: 3
+D төбесінің дәрежесі: 1</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-3">
+<div class="lesson-text"><h2>Сыбайластық матрицасы</h2>
+<p>Үшінші тәсіл — кесте. Төбелерді 0, 1, 2, 3 деп нөмірлейміз. <code>matrix[i][j]</code> ұяшығында <code>i</code> мен <code>j</code> арасында қыр болса <code>1</code>, болмаса <code>0</code> тұрады.</p>
+<p>Бір жолдағы бірліктердің қосындысы — сол төбенің дәрежесі. Қыр екі рет жазылғандықтан, кесте диагоналі бойынша симметриялы: <code>matrix[0][1]</code> мен <code>matrix[1][0]</code> тең.</p>
+<details><summary>Жиі қате: қыр бір жаққа ғана жазылған</summary>
+<p>A мен B арасында қыр бар, бірақ B төбесінің көршілері <code>[]</code> болып шықты. Себебі <code>graph[b].append(a)</code> жолы жоқ. Бағыты жоқ графта қырды екі жаққа да жазыңыз.</p></details>
+<details><summary>Жиі қате: көршісі жоқ төбе сөздікке кірмеген</summary>
+<p>C төбесінен бірде-бір қыр шықпайды, сондықтан қырлар бойынша құрылған сөздікте ол жоқ: <code class="error-text">KeyError: 'C'</code>. Ондай төбеге бос тізім беріңіз: <code>graph["C"] = []</code>.</p></details></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>3-мысал. Сол граф кесте түрінде</span></div><pre><code>names = ["A", "B", "C", "D"]
+matrix = [[0, 1, 1, 0],
+          [1, 0, 1, 0],
+          [1, 1, 0, 1],
+          [0, 0, 1, 0]]
+for i in range(len(matrix)):
+    print(names[i], matrix[i], "дәрежесі:", sum(matrix[i]))
+print("B мен D көрші ме:", matrix[1][3] == 1)</code></pre>
+<div class="code-result"><p class="run-status">Нәтижесі</p><pre>A [0, 1, 1, 0] дәрежесі: 2
+B [1, 0, 1, 0] дәрежесі: 2
+C [1, 1, 0, 1] дәрежесі: 3
+D [0, 0, 1, 0] дәрежесі: 1
+B мен D көрші ме: False</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="life">
+<div class="lesson-text"><h2>Өмірден мысал: қалалар арасындағы жолдар</h2>
+<p>Карта да граф: қалалар — төбелер, жолдар — қырлар. Навигатор жолды осындай графтан іздейді.</p>
+<p>Мұндағы карта қарапайымдалған: бес-ақ жол алынған, шын мәнінде олар әлдеқайда көп. Бағдарлама әр қаладан қайда тікелей баруға болатынын көрсетеді.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>4-мысал. Қарапайымдалған карта</span></div><pre><code>roads = [["Астана", "Көкшетау"], ["Көкшетау", "Петропавл"], ["Астана", "Қарағанды"],
+         ["Қарағанды", "Алматы"], ["Астана", "Павлодар"]]
+graph = {}
+for a, b in roads:
+    if a not in graph:
+        graph[a] = []
+    if b not in graph:
+        graph[b] = []
+    graph[a].append(b)
+    graph[b].append(a)
+for city in graph:
+    print(f"{city}: {', '.join(graph[city])}")</code></pre>
+<div class="code-result"><p class="run-status">Нәтижесі</p><pre>Астана: Көкшетау, Қарағанды, Павлодар
+Көкшетау: Астана, Петропавл
+Петропавл: Көкшетау
+Қарағанды: Астана, Алматы
+Алматы: Қарағанды
+Павлодар: Астана</pre></div></div>
+</div>
+</li>
+</ol>
+</div>
+</section>
+<section class="section task-section" id="tasks" aria-labelledby="tasks-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="tasks-title">Есептер</h2>
+<p>Кодты жазып, «Тексеру» батырмасын басыңыз. Барлық есеп шешілсе, сабақ өзі «өтілді» деп белгіленеді. <span data-lesson-solved></span></p>
+</div>
+<article class="task reveal" data-task="school-30-1" data-level="easy">
+<div class="task-head"><h3>1. Төбенің дәрежесі</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
+<p><code>degree(matrix, i)</code> функциясын жазыңыз. <code>matrix</code> — 0 мен 1-ден тұратын сыбайластық матрицасы. Функция нөмірі <code>i</code> төбенің дәрежесін, яғни көршілерінің санын қайтарады. Нөмірлеу нөлден басталады.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Шешімі: 1. Төбенің дәрежесі">def degree(matrix, i):
+    # кодты осында жазыңыз
+    return 0</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> <code>i</code> төбесі туралы мәлімет <code>matrix[i]</code> жолында тұр.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Бірліктердің қосындысын <code>sum</code> есептейді.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def degree(matrix, i):
+    return sum(matrix[i])</code></pre></details>
+<template data-kind="tests">case('degree([[0, 1, 1], [1, 0, 0], [1, 0, 0]], 0)', 2)
+case('degree([[0, 1, 1], [1, 0, 0], [1, 0, 0]], 2)', 1, 'Жолдың ұзындығын емес, ондағы бірліктерді санаңыз.')
+case('degree([[0, 0], [0, 0]], 1)', 0)</template>
+</article>
+<article class="task reveal" data-task="school-30-2" data-level="easy">
+<div class="task-head"><h3>2. Төбенің көршілері</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
+<p><code>neighbors(edges, v)</code> функциясын жазыңыз. <code>edges</code> — қырлар тізімі, мысалы, <code>[["A", "B"], ["C", "A"]]</code>. Функция <code>v</code> төбесінің барлық көршісін әліпби ретімен тұрған тізім етіп қайтарады. Қырдың бағыты жоқ. Көршісі болмаса, бос тізім қайтарыңыз.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Шешімі: 2. Төбенің көршілері">def neighbors(edges, v):
+    result = []
+    # кодты осында жазыңыз
+    return result</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Қырларды қараңыз: <code>for a, b in edges:</code>.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> <code>a == v</code> болса, көрші — <code>b</code>. <code>b == v</code> болса, көрші — <code>a</code>.</li>
+<li hidden tabindex="-1"><strong>3-кеңес.</strong> Соңында <code>return sorted(result)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def neighbors(edges, v):
+    result = []
+    for a, b in edges:
+        if a == v:
+            result.append(b)
+        if b == v:
+            result.append(a)
+    return sorted(result)</code></pre></details>
+<template data-kind="tests">case('neighbors([["A", "B"], ["C", "A"], ["B", "C"]], "A")', ['B', 'C'], 'Төбе қырда екінші болып та тұруы мүмкін.')
+case('neighbors([["D", "A"], ["A", "C"], ["B", "A"]], "A")', ['B', 'C', 'D'], 'Нәтижені әліпби ретіне келтіріңіз: sorted.')
+case('neighbors([["A", "B"]], "C")', [])</template>
+</article>
+<article class="task reveal" data-task="school-30-3" data-level="medium">
+<div class="task-head"><h3>3. Матрицадағы қырлар саны</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p><code>count_edges(matrix)</code> функциясын жазыңыз. Ол сыбайластық матрицасы бойынша графта неше қыр бар екенін бүтін сан етіп қайтарады. Графтың бағыты жоқ, төбе өзімен өзі қосылмайды.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Шешімі: 3. Матрицадағы қырлар саны">def count_edges(matrix):
+    total = 0
+    # кодты осында жазыңыз
+    return total</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Алдымен кестедегі барлық бірлікті қосыңыз: <code>for row in matrix:</code>.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> A мен B арасындағы бір қыр екі ұяшықта тұр, сондықтан қосындыны 2-ге бөліңіз: <code>total // 2</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def count_edges(matrix):
+    total = 0
+    for row in matrix:
+        total += sum(row)
+    return total // 2</code></pre></details>
+<template data-kind="tests">case('count_edges([[0, 1, 1], [1, 0, 0], [1, 0, 0]])', 2, 'Матрицада әр қыр екі рет жазылған.')
+case('count_edges([[0, 1, 1, 0], [1, 0, 1, 0], [1, 1, 0, 1], [0, 0, 1, 0]])', 4)
+case('count_edges([[0, 0], [0, 0]])', 0)</template>
+</article>
+<article class="task reveal" data-task="school-30-4" data-level="hard">
+<div class="task-head"><h3>4. Көршілер сөздігін құру</h3><span class="level level-hard"><span class="visually-hidden">Деңгейі: </span>Күрделі</span></div>
+<p><code>build(edges)</code> функциясын жазыңыз. Ол қырлар тізімінен көршілер сөздігін құрып қайтарады: кілт — төбе, мәні — көршілерінің тізімі. Көршілер қырлар тізімінде кездескен ретімен тұрады. Қырдың бағыты жоқ. Мысалы, <code>[["A", "B"], ["B", "C"]]</code> үшін жауап <code>{"A": ["B"], "B": ["A", "C"], "C": ["B"]}</code>.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Шешімі: 4. Көршілер сөздігін құру">def build(edges):
+    graph = {}
+    # кодты осында жазыңыз
+    return graph</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Сөздікте төбе әлі жоқ болса, оған бос тізім беріңіз: <code>if a not in graph: graph[a] = []</code>.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Осыны <code>b</code> үшін де қайталаңыз.</li>
+<li hidden tabindex="-1"><strong>3-кеңес.</strong> Содан кейін екі жол: <code>graph[a].append(b)</code> және <code>graph[b].append(a)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def build(edges):
+    graph = {}
+    for a, b in edges:
+        if a not in graph:
+            graph[a] = []
+        if b not in graph:
+            graph[b] = []
+        graph[a].append(b)
+        graph[b].append(a)
+    return graph</code></pre></details>
+<template data-kind="tests">case('build([["A", "B"], ["B", "C"]])', {'A': ['B'], 'B': ['A', 'C'], 'C': ['B']}, 'Әр қырды екі жаққа да жазыңыз.')
+case('build([["D", "A"], ["D", "C"], ["D", "B"]])', {'D': ['A', 'C', 'B'], 'A': ['D'], 'C': ['D'], 'B': ['D']}, 'Төбе қайта кездескенде оның тізімін тазаламаңыз.')
+case('build([])', {})</template>
+</article>
+</div>
+</section>
+<section class="section" id="summary" aria-labelledby="summary-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="summary-title">Қысқаша</h2>
+</div>
+<ol class="project-steps" data-progress-list="school">
+<li class="project-step">
+<ul class="list"><li>Граф төбелерден және оларды қосатын қырлардан тұрады.</li><li>Графты қырлар тізімі, көршілер сөздігі немесе матрица түрінде сақтаймыз.</li><li>Бағыты жоқ қырды екі жаққа да жазамыз.</li><li>Төбенің дәрежесі — көршілерінің саны.</li></ul>
+<label class="step-check"><input type="checkbox" data-step="30"> Сабақ өтілді</label>
+</li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel"><div><h2 id="next-title">Графты аралау</h2><p class="lead cta-lead">Енінен және тереңінен аралау, ең қысқа жол</p></div><div class="cta-actions"><a class="btn btn-primary" href="school-31.html">Келесі сабақ</a><a class="btn btn-secondary" href="school.html">Курс беті</a></div></div>
+<nav class="part-nav stack-gap" aria-label="4-блок сабақтары">
+<ol class="course-list part-list" style="counter-reset: lesson 24">
+<li><a href="school-25.html"><strong>Көпіршікті сұрыптау</strong><span>Көрші сандарды салыстырып, тізімді ретке келтіреміз</span></a></li>
+<li><a href="school-26.html"><strong>Таңдау, енгізу және sorted</strong><span>Тағы екі алгоритм және Python-ның дайын командалары</span></a></li>
+<li><a href="school-27.html"><strong>Файлдан оқу</strong><span>Файлды ашып, жолдары мен сандарын оқимыз</span></a></li>
+<li><a href="school-28.html"><strong>Файлға жазу</strong><span>Нәтижені файлға сақтап, соңынан жаңа жол қосамыз</span></a></li>
+<li><a href="school-29.html"><strong>Күрделірек жолдар</strong><span>Қима, <code>split</code>, <code>join</code>, <code>find</code> және таңба кодтары</span></a></li>
+<li><a href="school-30.html" aria-current="page"><strong>Граф деген не</strong><span>Төбелер мен қырлар, графты кодта сақтаудың үш тәсілі</span></a></li>
+<li><a href="school-31.html"><strong>Графты аралау</strong><span>Енінен және тереңінен аралау, ең қысқа жол</span></a></li>
+</ol>
+</nav>
+</div>
+</section>
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="idioms.html">Python тәсілдері</a></li><li><a href="strings.html">Жолдар тереңірек</a></li><li><a href="lists.html">Тізімдер мен сөздіктер</a></li><li><a href="functions.html">Функциялар тереңірек</a></li><li><a href="generators.html">Генераторлар</a></li><li><a href="oop.html">Кластар тереңірек</a></li><li><a href="exceptions.html">Ерекше жағдайлар</a></li><li><a href="modules.html">Модульдер мен пакеттер</a></li><li><a href="venv.html">venv және pip</a></li><li><a href="env.html">Орта айнымалылары</a></li><li><a href="types.html">Түр аннотациялары</a></li><li><a href="async.html">Асинхрондылық</a></li><li><a href="regex.html">Тұрақты өрнектер</a></li><li><a href="files.html">Файлдар мен қалталар</a></li><li><a href="json.html">JSON тереңірек</a></li><li><a href="dates.html">Күн мен уақыт</a></li><li><a href="csv.html">CSV және кестелер</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="algorithms.html">Алгоритмдер</a></li><li><a href="debugging.html">Қате іздеу</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Сыртқы API</a></li><li><a href="parser.html">Сайт парсері</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li><li><a href="school.html">Python мектепке</a></li><li><a href="ent.html">ҰБТ-ға арналған Python</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-24">24.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+  <script src="../assets/school.js"></script>
+</body>
+</html>

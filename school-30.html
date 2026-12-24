@@ -1,0 +1,486 @@
+<!doctype html>
+<!-- Страницу собирает tools/build_course.py из tools/course/. Правьте данные, а не этот файл. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Графы в Python: вершины, рёбра, матрица — PyWeb Guide</title>
+  <meta name="description" content="Урок 30 курса Python для школьников: что такое граф, вершина и ребро, список рёбер, словарь соседей, матрица смежности и степень вершины, задачи.">
+  <link rel="canonical" href="https://pywebguide.github.io/school-30.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/school-30.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/school-30.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/kk/school-30.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Графы в Python: вершины, рёбра, матрица">
+  <meta property="og:description" content="Урок 30 курса Python для школьников: что такое граф, вершина и ребро, список рёбер, словарь соседей, матрица смежности и степень вершины, задачи.">
+  <meta property="og:url" content="https://pywebguide.github.io/school-30.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta name="twitter:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="theme-color" content="#f9a21f">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/site/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/school-30.html#resource",
+     "name": "Что такое граф",
+     "description": "Урок 30 курса Python для школьников: что такое граф, вершина и ребро, список рёбер, словарь соседей, матрица смежности и степень вершины, задачи.",
+     "url": "https://pywebguide.github.io/school-30.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-24",
+     "image": "https://pywebguide.github.io/assets/og/ru/school.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/school-30.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Python для школы",
+       "item": "https://pywebguide.github.io/school.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "Блок 4",
+       "item": "https://pywebguide.github.io/school.html#block-4"
+      },
+      {
+       "@type": "ListItem",
+       "position": 4,
+       "name": "Урок 30",
+       "item": "https://pywebguide.github.io/school-30.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="orange" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="strings.html">Строки подробнее</a></li>
+              <li><a href="lists.html">Списки и словари</a></li>
+              <li><a href="functions.html">Функции подробнее</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html">Классы подробнее</a></li>
+              <li><a href="exceptions.html">Исключения</a></li>
+              <li><a href="modules.html">Модули и пакеты</a></li>
+              <li><a href="venv.html">venv и pip</a></li>
+              <li><a href="env.html">Переменные окружения</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="json.html">JSON подробнее</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="algorithms.html">Алгоритмы</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+              <li><a href="school.html" aria-current="true">Python для школы</a></li>
+              <li><a href="ent.html">Python для ЕНТ</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="school-30.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/school-30.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/index.html" hreflang="en" lang="en" data-untranslated="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Навигационная цепочка">
+<a href="index.html">Главная</a> <span aria-hidden="true">/</span> <a href="school.html">Python для школы</a> <span aria-hidden="true">/</span> <a href="school.html#block-4">Блок 4</a> <span aria-hidden="true">/</span> <span>Урок 30</span>
+</nav>
+<h1>Что такое граф</h1>
+<p class="lead">Города и дороги, люди и дружба, страницы и ссылки: везде есть объекты и связи между ними. Такую структуру называют графом.</p>
+<div class="progress-box" data-progress="school" data-progress-total="40">
+<p class="progress-label" role="status" aria-live="polite">Пройдено уроков: <span data-progress-count>0</span> из 40</p>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+</div>
+</div></div>
+<section class="section" aria-label="Объяснение" data-school-lesson="30">
+<div class="container">
+<ol class="project-steps">
+<li class="project-step lesson" id="part-1">
+<div class="lesson-text"><h2>Вершины и рёбра</h2>
+<p>Точки графа — это <strong>вершины</strong>, а линии, которые их соединяют, — <strong>рёбра</strong>. Поставьте на бумаге четыре точки и подпишите их A, B, C, D. Соедините A с B, A с C, B с C, C с D. Граф готов.</p>
+<p>Проще всего хранить в коде список рёбер: каждое ребро — это две вершины. Вершины, соединённые ребром, называют соседями. В этом уроке у рёбер нет направления: если A сосед B, то и B сосед A.</p>
+<p><code>for a, b in edges</code> сразу кладёт две вершины ребра в две переменные.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 1. Список рёбер</span></div><pre><code>edges = [["A", "B"], ["A", "C"], ["B", "C"], ["C", "D"]]
+print("Рёбер:", len(edges))
+for a, b in edges:
+    print(a, "-", b)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>Рёбер: 4
+A - B
+A - C
+B - C
+C - D</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-2">
+<div class="lesson-text"><h2>Словарь соседей</h2>
+<p>Программе чаще всего нужен ответ на вопрос «куда можно пойти из этой вершины?». Для этого удобен словарь: ключ — вершина, значение — список её соседей.</p>
+<p>У ребра нет направления, поэтому записываем его дважды: <code>b</code> в список вершины <code>a</code>, а <code>a</code> в список вершины <code>b</code>. Количество соседей называется <strong>степенью</strong> вершины.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 2. Строим словарь</span></div><pre><code>edges = [["A", "B"], ["A", "C"], ["B", "C"], ["C", "D"]]
+graph = {"A": [], "B": [], "C": [], "D": []}
+for a, b in edges:
+    graph[a].append(b)
+    graph[b].append(a)
+    print(graph)
+for v in graph:
+    print(v, "- степень вершины:", len(graph[v]))</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>{'A': ['B'], 'B': ['A'], 'C': [], 'D': []}
+{'A': ['B', 'C'], 'B': ['A'], 'C': ['A'], 'D': []}
+{'A': ['B', 'C'], 'B': ['A', 'C'], 'C': ['A', 'B'], 'D': []}
+{'A': ['B', 'C'], 'B': ['A', 'C'], 'C': ['A', 'B', 'D'], 'D': ['C']}
+A - степень вершины: 2
+B - степень вершины: 2
+C - степень вершины: 3
+D - степень вершины: 1</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-3">
+<div class="lesson-text"><h2>Матрица смежности</h2>
+<p>Третий способ — таблица. Нумеруем вершины: 0, 1, 2, 3. В ячейке <code>matrix[i][j]</code> стоит <code>1</code>, если между <code>i</code> и <code>j</code> есть ребро, и <code>0</code>, если нет.</p>
+<p>Сумма единиц в строке — это степень вершины. Каждое ребро записано дважды, поэтому таблица симметрична относительно диагонали: <code>matrix[0][1]</code> и <code>matrix[1][0]</code> равны.</p>
+<details><summary>Частая ошибка: ребро записали только в одну сторону</summary>
+<p>Между A и B есть ребро, но список соседей B получился <code>[]</code>. Не хватает строки <code>graph[b].append(a)</code>. В графе без направлений записывайте ребро в обе стороны.</p></details>
+<details><summary>Частая ошибка: вершины без соседей нет в словаре</summary>
+<p>Из вершины C не выходит ни одного ребра, поэтому в словаре, построенном по рёбрам, её нет: <code class="error-text">KeyError: 'C'</code>. Дайте такой вершине пустой список: <code>graph["C"] = []</code>.</p></details></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 3. Тот же граф таблицей</span></div><pre><code>names = ["A", "B", "C", "D"]
+matrix = [[0, 1, 1, 0],
+          [1, 0, 1, 0],
+          [1, 1, 0, 1],
+          [0, 0, 1, 0]]
+for i in range(len(matrix)):
+    print(names[i], matrix[i], "степень:", sum(matrix[i]))
+print("B и D соседи:", matrix[1][3] == 1)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>A [0, 1, 1, 0] степень: 2
+B [1, 0, 1, 0] степень: 2
+C [1, 1, 0, 1] степень: 3
+D [0, 0, 1, 0] степень: 1
+B и D соседи: False</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="life">
+<div class="lesson-text"><h2>Пример из жизни: дороги между городами</h2>
+<p>Карта — тоже граф: города — вершины, дороги — рёбра. Навигатор ищет путь именно в таком графе.</p>
+<p>Карта здесь упрощённая: взято всего пять дорог, на самом деле их намного больше. Программа показывает, куда можно поехать напрямую из каждого города.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 4. Упрощённая карта</span></div><pre><code>roads = [["Астана", "Кокшетау"], ["Кокшетау", "Петропавловск"], ["Астана", "Караганда"],
+         ["Караганда", "Алматы"], ["Астана", "Павлодар"]]
+graph = {}
+for a, b in roads:
+    if a not in graph:
+        graph[a] = []
+    if b not in graph:
+        graph[b] = []
+    graph[a].append(b)
+    graph[b].append(a)
+for city in graph:
+    print(f"{city}: {', '.join(graph[city])}")</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>Астана: Кокшетау, Караганда, Павлодар
+Кокшетау: Астана, Петропавловск
+Петропавловск: Кокшетау
+Караганда: Астана, Алматы
+Алматы: Караганда
+Павлодар: Астана</pre></div></div>
+</div>
+</li>
+</ol>
+</div>
+</section>
+<section class="section task-section" id="tasks" aria-labelledby="tasks-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="tasks-title">Задачи</h2>
+<p>Напишите код и нажмите «Проверить». Когда решены все задачи, урок сам отметится пройденным. <span data-lesson-solved></span></p>
+</div>
+<article class="task reveal" data-task="school-30-1" data-level="easy">
+<div class="task-head"><h3>1. Степень вершины</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите функцию <code>degree(matrix, i)</code>. <code>matrix</code> — матрица смежности из нулей и единиц. Функция возвращает степень вершины с номером <code>i</code>, то есть число её соседей. Нумерация идёт с нуля.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 1. Степень вершины">def degree(matrix, i):
+    # напишите код здесь
+    return 0</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Сведения о вершине <code>i</code> лежат в строке <code>matrix[i]</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Сумму единиц посчитает <code>sum</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def degree(matrix, i):
+    return sum(matrix[i])</code></pre></details>
+<template data-kind="tests">case('degree([[0, 1, 1], [1, 0, 0], [1, 0, 0]], 0)', 2)
+case('degree([[0, 1, 1], [1, 0, 0], [1, 0, 0]], 2)', 1, 'Считайте не длину строки, а единицы в ней.')
+case('degree([[0, 0], [0, 0]], 1)', 0)</template>
+</article>
+<article class="task reveal" data-task="school-30-2" data-level="easy">
+<div class="task-head"><h3>2. Соседи вершины</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите функцию <code>neighbors(edges, v)</code>. <code>edges</code> — список рёбер, например <code>[["A", "B"], ["C", "A"]]</code>. Функция возвращает список всех соседей вершины <code>v</code> по алфавиту. У рёбер нет направления. Если соседей нет, верните пустой список.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 2. Соседи вершины">def neighbors(edges, v):
+    result = []
+    # напишите код здесь
+    return result</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Переберите рёбра: <code>for a, b in edges:</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Если <code>a == v</code>, сосед — <code>b</code>. Если <code>b == v</code>, сосед — <code>a</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> В конце <code>return sorted(result)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def neighbors(edges, v):
+    result = []
+    for a, b in edges:
+        if a == v:
+            result.append(b)
+        if b == v:
+            result.append(a)
+    return sorted(result)</code></pre></details>
+<template data-kind="tests">case('neighbors([["A", "B"], ["C", "A"], ["B", "C"]], "A")', ['B', 'C'], 'Вершина может стоять в ребре и второй.')
+case('neighbors([["D", "A"], ["A", "C"], ["B", "A"]], "A")', ['B', 'C', 'D'], 'Приведите результат к алфавитному порядку: sorted.')
+case('neighbors([["A", "B"]], "C")', [])</template>
+</article>
+<article class="task reveal" data-task="school-30-3" data-level="medium">
+<div class="task-head"><h3>3. Сколько рёбер в матрице</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите функцию <code>count_edges(matrix)</code>. По матрице смежности она возвращает целое число: сколько в графе рёбер. Граф без направлений, вершина сама с собой не соединена.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 3. Сколько рёбер в матрице">def count_edges(matrix):
+    total = 0
+    # напишите код здесь
+    return total</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Сначала сложите все единицы таблицы: <code>for row in matrix:</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Одно ребро между A и B занимает две ячейки, поэтому разделите сумму на 2: <code>total // 2</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def count_edges(matrix):
+    total = 0
+    for row in matrix:
+        total += sum(row)
+    return total // 2</code></pre></details>
+<template data-kind="tests">case('count_edges([[0, 1, 1], [1, 0, 0], [1, 0, 0]])', 2, 'В матрице каждое ребро записано дважды.')
+case('count_edges([[0, 1, 1, 0], [1, 0, 1, 0], [1, 1, 0, 1], [0, 0, 1, 0]])', 4)
+case('count_edges([[0, 0], [0, 0]])', 0)</template>
+</article>
+<article class="task reveal" data-task="school-30-4" data-level="hard">
+<div class="task-head"><h3>4. Построить словарь соседей</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p>Напишите функцию <code>build(edges)</code>. Она строит по списку рёбер словарь соседей и возвращает его: ключ — вершина, значение — список её соседей. Соседи стоят в том порядке, в каком встретились в списке рёбер. У рёбер нет направления. Например, для <code>[["A", "B"], ["B", "C"]]</code> ответ <code>{"A": ["B"], "B": ["A", "C"], "C": ["B"]}</code>.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 4. Построить словарь соседей">def build(edges):
+    graph = {}
+    # напишите код здесь
+    return graph</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Если вершины ещё нет в словаре, дайте ей пустой список: <code>if a not in graph: graph[a] = []</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> То же самое повторите для <code>b</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Потом две строки: <code>graph[a].append(b)</code> и <code>graph[b].append(a)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def build(edges):
+    graph = {}
+    for a, b in edges:
+        if a not in graph:
+            graph[a] = []
+        if b not in graph:
+            graph[b] = []
+        graph[a].append(b)
+        graph[b].append(a)
+    return graph</code></pre></details>
+<template data-kind="tests">case('build([["A", "B"], ["B", "C"]])', {'A': ['B'], 'B': ['A', 'C'], 'C': ['B']}, 'Записывайте каждое ребро в обе стороны.')
+case('build([["D", "A"], ["D", "C"], ["D", "B"]])', {'D': ['A', 'C', 'B'], 'A': ['D'], 'C': ['D'], 'B': ['D']}, 'Когда вершина встретилась снова, не очищайте её список.')
+case('build([])', {})</template>
+</article>
+</div>
+</section>
+<section class="section" id="summary" aria-labelledby="summary-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="summary-title">Коротко</h2>
+</div>
+<ol class="project-steps" data-progress-list="school">
+<li class="project-step">
+<ul class="list"><li>Граф состоит из вершин и рёбер, которые их соединяют.</li><li>Граф хранят списком рёбер, словарём соседей или матрицей.</li><li>Ребро без направления записываем в обе стороны.</li><li>Степень вершины — количество её соседей.</li></ul>
+<label class="step-check"><input type="checkbox" data-step="30"> Урок пройден</label>
+</li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel"><div><h2 id="next-title">Обход графа</h2><p class="lead cta-lead">Обход в ширину и в глубину, самый короткий путь</p></div><div class="cta-actions"><a class="btn btn-primary" href="school-31.html">Следующий урок</a><a class="btn btn-secondary" href="school.html">Страница курса</a></div></div>
+<nav class="part-nav stack-gap" aria-label="Уроки блока 4">
+<ol class="course-list part-list" style="counter-reset: lesson 24">
+<li><a href="school-25.html"><strong>Сортировка пузырьком</strong><span>Сравниваем соседние числа и приводим список в порядок</span></a></li>
+<li><a href="school-26.html"><strong>Выбором, вставками и sorted</strong><span>Ещё два алгоритма и готовые команды Python</span></a></li>
+<li><a href="school-27.html"><strong>Чтение файла</strong><span>Открываем файл, читаем из него строки и числа</span></a></li>
+<li><a href="school-28.html"><strong>Запись в файл</strong><span>Сохраняем результат в файл и дописываем новые строки</span></a></li>
+<li><a href="school-29.html"><strong>Строки посложнее</strong><span>Срезы, <code>split</code>, <code>join</code>, <code>find</code> и коды символов</span></a></li>
+<li><a href="school-30.html" aria-current="page"><strong>Что такое граф</strong><span>Вершины и рёбра, три способа хранить граф в коде</span></a></li>
+<li><a href="school-31.html"><strong>Обход графа</strong><span>Обход в ширину и в глубину, самый короткий путь</span></a></li>
+</ol>
+</nav>
+</div>
+</section>
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="strings.html">Строки подробнее</a></li><li><a href="lists.html">Списки и словари</a></li><li><a href="functions.html">Функции подробнее</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="modules.html">Модули и пакеты</a></li><li><a href="venv.html">venv и pip</a></li><li><a href="env.html">Переменные окружения</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="json.html">JSON подробнее</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="algorithms.html">Алгоритмы</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li><li><a href="school.html">Python для школы</a></li><li><a href="ent.html">Python для ЕНТ</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-24">24.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+  <script src="assets/school.js"></script>
+</body>
+</html>

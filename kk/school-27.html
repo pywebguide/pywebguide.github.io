@@ -1,0 +1,500 @@
+<!doctype html>
+<!-- Страницу собирает tools/build_course.py из tools/course/. Правьте данные, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python: файлдан оқу, open және read — PyWeb Guide</title>
+  <meta name="description" content="Python курсының 27-сабағы: файлды with open арқылы ашу, read, жолдарды циклмен оқу, strip пен split, файлдағы сандарды қосу. Есептер автотексерумен.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/school-27.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/school-27.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/school-27.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/kk/school-27.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python: файлдан оқу, open және read">
+  <meta property="og:description" content="Python курсының 27-сабағы: файлды with open арқылы ашу, read, жолдарды циклмен оқу, strip пен split, файлдағы сандарды қосу. Есептер автотексерумен.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/school-27.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/school.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Python мектепке — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/school.png">
+  <meta name="twitter:image:alt" content="Python мектепке — PyWeb Guide">
+  <meta name="theme-color" content="#f9a21f">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/site/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/site/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/school-27.html#resource",
+     "name": "Файлдан оқу",
+     "description": "Python курсының 27-сабағы: файлды with open арқылы ашу, read, жолдарды циклмен оқу, strip пен split, файлдағы сандарды қосу. Есептер автотексерумен.",
+     "url": "https://pywebguide.github.io/kk/school-27.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Сабақ",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-24",
+     "image": "https://pywebguide.github.io/assets/og/kk/school.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/school-27.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Python мектепке",
+       "item": "https://pywebguide.github.io/kk/school.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "4-блок",
+       "item": "https://pywebguide.github.io/kk/school.html#block-4"
+      },
+      {
+       "@type": "ListItem",
+       "position": 4,
+       "name": "27-сабақ",
+       "item": "https://pywebguide.github.io/kk/school-27.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="orange" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="idioms.html">Python тәсілдері</a></li>
+              <li><a href="strings.html">Жолдар тереңірек</a></li>
+              <li><a href="lists.html">Тізімдер мен сөздіктер</a></li>
+              <li><a href="functions.html">Функциялар тереңірек</a></li>
+              <li><a href="generators.html">Генераторлар</a></li>
+              <li><a href="oop.html">Кластар тереңірек</a></li>
+              <li><a href="exceptions.html">Ерекше жағдайлар</a></li>
+              <li><a href="modules.html">Модульдер мен пакеттер</a></li>
+              <li><a href="venv.html">venv және pip</a></li>
+              <li><a href="env.html">Орта айнымалылары</a></li>
+              <li><a href="types.html">Түр аннотациялары</a></li>
+              <li><a href="async.html">Асинхрондылық</a></li>
+              <li><a href="regex.html">Тұрақты өрнектер</a></li>
+              <li><a href="files.html">Файлдар мен қалталар</a></li>
+              <li><a href="json.html">JSON тереңірек</a></li>
+              <li><a href="dates.html">Күн мен уақыт</a></li>
+              <li><a href="csv.html">CSV және кестелер</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="algorithms.html">Алгоритмдер</a></li>
+              <li><a href="debugging.html">Қате іздеу</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Сыртқы API</a></li>
+              <li><a href="parser.html">Сайт парсері</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+              <li><a href="school.html" aria-current="true">Python мектепке</a></li>
+              <li><a href="ent.html">ҰБТ-ға арналған Python</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../school-27.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="school-27.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/index.html" hreflang="en" lang="en" data-untranslated="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Навигациялық тізбек">
+<a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <a href="school.html">Python мектепке</a> <span aria-hidden="true">/</span> <a href="school.html#block-4">4-блок</a> <span aria-hidden="true">/</span> <span>27-сабақ</span>
+</nav>
+<h1>Файлдан оқу</h1>
+<p class="lead">Осыған дейін деректерді кодқа жаздық немесе пернетақтадан енгіздік. Деректер көп болса, олар файлда сақталады. Бүгін бағдарлама файлды өзі ашып оқиды.</p>
+<div class="progress-box" data-progress="school" data-progress-total="40">
+<p class="progress-label" role="status" aria-live="polite">40 сабақтың <span data-progress-count>0</span> өтілді</p>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+</div>
+</div></div>
+<section class="section" aria-label="Түсіндірме" data-school-lesson="27">
+<div class="container">
+<ol class="project-steps">
+<li class="project-step lesson" id="part-1">
+<div class="lesson-text"><h2>Файлды ашып, оқимыз</h2>
+<p><code>open("cities.txt", encoding="utf-8")</code> файлды ашады. <code>encoding="utf-8"</code> — әріптердің файлда қалай сақталғаны, онсыз қазақ әріптері бұзылып шығуы мүмкін. <code>f.read()</code> бүкіл мәтінді бір жол етіп қайтарады.</p>
+<p><code>with</code> файлды жұмыс біткен соң өзі жабады. <code>as f</code> — ашылған файлға берілген ат. Файлмен жұмыс істейтін жолдар шегініспен жазылады.</p>
+<p>Бұл сайтта файлдар браузердің жадында сақталады. Сондықтан әр мысалдың алғашқы екі жолы керекті файлды жасап алады, жазу командаларын келесі сабақта толық үйренеміз. <code>\n</code> — жаңа жолға көшу белгісі.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>1-мысал. Бүкіл файлды оқу</span></div><pre><code>with open("cities.txt", "w", encoding="utf-8") as f:
+    f.write("Астана\nАлматы\nТараз\n")
+
+with open("cities.txt", encoding="utf-8") as f:
+    text = f.read()
+print(text)</code></pre>
+<div class="code-result"><p class="run-status">Нәтижесі</p><pre>Астана
+Алматы
+Тараз</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-2">
+<div class="lesson-text"><h2>Жолдарды бір-бірлеп оқу</h2>
+<p><code>for line in f</code> файлды жол-жолымен оқиды: әр қадамда <code>line</code> ішінде кезекті жол болады.</p>
+<p>Әр жолдың соңында көрінбейтін <code>\n</code> таңбасы тұрады. <code>line.strip()</code> жолдың басы мен соңындағы бос орындарды және <code>\n</code> таңбасын алып тастайды. Айырмасын ұзындығынан көреміз.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>2-мысал. strip не береді</span></div><pre><code>with open("cities.txt", "w", encoding="utf-8") as f:
+    f.write("Астана\nАлматы\nТараз\n")
+
+with open("cities.txt", encoding="utf-8") as f:
+    for line in f:
+        city = line.strip()
+        print(city, len(line), len(city))</code></pre>
+<div class="code-result"><p class="run-status">Нәтижесі</p><pre>Астана 7 6
+Алматы 7 6
+Тараз 6 5</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-3">
+<div class="lesson-text"><h2>Файлдағы сандар</h2>
+<p>Файлдан әрқашан мәтін оқылады. Есептеу үшін оны <code>int</code> арқылы санға айналдырамыз. <code>int</code> жолдың соңындағы <code>\n</code> таңбасын елемейді.</p>
+<p>Бір жолда бірнеше мән тұрса, <code>split()</code> жолды бос орындар бойынша бөліп, тізім қайтарады. Мысалда <code>parts[0]</code> — оқушының аты, ал <code>parts[1:]</code> — оның бағалары, әзірге мәтін күйінде.</p>
+<details><summary>Жиі қате: мұндай файл жоқ</summary>
+<p>Файлдың аты қате жазылса немесе ол басқа бумада тұрса, Python оны таппайды: <code class="error-text">FileNotFoundError: [Errno 2] No such file or directory: 'mark.txt'</code>. Атын, соның ішінде <code>.txt</code> бөлігін тексеріңіз.</p></details>
+<details><summary>Жиі қате: <code>strip</code> ұмытылған</summary>
+<p>Файлда <code>Астана</code> сөзі тұр, ал <code>line == "Астана"</code> салыстыруы <code>False</code> береді. Себебі <code>line</code> ішінде сөзден кейін тағы <code>\n</code> бар. Алдымен <code>line = line.strip()</code> деп жазыңыз.</p></details></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>3-мысал. Әр оқушының бағаларын қосу</span></div><pre><code>with open("marks.txt", "w", encoding="utf-8") as f:
+    f.write("Амина 5 4 5\nДиас 3 4 4\n")
+
+with open("marks.txt", encoding="utf-8") as f:
+    for line in f:
+        parts = line.split()
+        marks = list(map(int, parts[1:]))
+        print(parts[0], marks, sum(marks))</code></pre>
+<div class="code-result"><p class="run-status">Нәтижесі</p><pre>Амина [5, 4, 5] 14
+Диас [3, 4, 4] 11</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="life">
+<div class="lesson-text"><h2>Өмірден мысал: апталық ауа райы</h2>
+<p>Метеостанция температураны күн сайын файлға жазып отырады. Файлда жеті жол болса да, мың жол болса да, бағдарлама бірдей: ол ең суық күнді өзі табады.</p>
+<p>Температуралар мысал үшін алынған.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>4-мысал. Ең суық күн</span></div><pre><code>with open("weather.txt", "w", encoding="utf-8") as f:
+    f.write("дүйсенбі -12\nсейсенбі -19\nсәрсенбі -7\nбейсенбі -15\nжұма -10\nсенбі -4\nжексенбі -8\n")
+
+best_day = ""
+best_t = 100
+with open("weather.txt", encoding="utf-8") as f:
+    for line in f:
+        parts = line.split()
+        t = int(parts[1])
+        if t &lt; best_t:
+            best_t = t
+            best_day = parts[0]
+print(f"Ең суық күн: {best_day}, {best_t} градус")</code></pre>
+<div class="code-result"><p class="run-status">Нәтижесі</p><pre>Ең суық күн: сейсенбі, -19 градус</pre></div></div>
+</div>
+</li>
+</ol>
+</div>
+</section>
+<section class="section task-section" id="tasks" aria-labelledby="tasks-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="tasks-title">Есептер</h2>
+<p>Кодты жазып, «Тексеру» батырмасын басыңыз. Барлық есеп шешілсе, сабақ өзі «өтілді» деп белгіленеді. <span data-lesson-solved></span></p>
+</div>
+<article class="task reveal" data-task="school-27-1" data-level="easy">
+<div class="task-head"><h3>1. Файлда неше жол бар</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
+<p><code>count_lines(filename)</code> функциясын жазыңыз. Ол <code>filename</code> атты файлды ашып, ондағы жолдар санын қайтарады. Бос файл үшін жауап <code>0</code>. Файлдар дайын, олардың мазмұны төменде көрсетілген.</p>
+<div class="task-sample"><div class="sample-pair"><div><span>three.txt файлы</span><pre>Астана
+Алматы
+Тараз</pre></div><div><span>two.txt файлы</span><pre>Абай
+Семей</pre></div><div><span>empty.txt файлы</span><pre></pre></div></div></div>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Шешімі: 1. Файлда неше жол бар">def count_lines(filename):
+    count = 0
+    # файлды ашып, жолдарды санаңыз
+    return count</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Файлды <code>with open(filename, encoding="utf-8") as f:</code> арқылы ашыңыз.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> <code>for line in f:</code> циклінің әр қадамында <code>count += 1</code> жасаңыз.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def count_lines(filename):
+    count = 0
+    with open(filename, encoding="utf-8") as f:
+        for line in f:
+            count += 1
+    return count</code></pre></details>
+<template data-kind="tests"># files: {"three.txt": "Астана\nАлматы\nТараз\n", "two.txt": "Абай\nСемей", "empty.txt": ""}
+case('count_lines("three.txt")', 3)
+case('count_lines("two.txt")', 2, 'Соңғы жолдан кейін \\n болмауы мүмкін, бірақ ол да жол.')
+case('count_lines("empty.txt")', 0, 'Бос файлда бірде-бір жол жоқ.')</template>
+</article>
+<article class="task reveal" data-task="school-27-2" data-level="easy">
+<div class="task-head"><h3>2. Файлдағы сандардың қосындысы</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
+<p>Файлдың әр жолында бір бүтін сан тұр. <code>sum_numbers(filename)</code> функциясын жазыңыз: ол барлық санның қосындысын қайтарады. Бос файл үшін жауап <code>0</code>.</p>
+<div class="task-sample"><div class="sample-pair"><div><span>numbers.txt файлы</span><pre>10
+25
+7</pre></div><div><span>minus.txt файлы</span><pre>-5
+3
+-10</pre></div><div><span>empty.txt файлы</span><pre></pre></div></div></div>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Шешімі: 2. Файлдағы сандардың қосындысы">def sum_numbers(filename):
+    total = 0
+    # кодты осында жазыңыз
+    return total</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Файлды ашып, жолдарды циклмен оқыңыз.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Жол — мәтін. Оны санға айналдырып қосыңыз: <code>total += int(line)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def sum_numbers(filename):
+    total = 0
+    with open(filename, encoding="utf-8") as f:
+        for line in f:
+            total += int(line)
+    return total</code></pre></details>
+<template data-kind="tests"># files: {"numbers.txt": "10\n25\n7\n", "minus.txt": "-5\n3\n-10", "empty.txt": ""}
+case('sum_numbers("numbers.txt")', 42, 'Бұл файлда 10, 25 және 7 сандары бар.')
+case('sum_numbers("minus.txt")', -12, 'Бұл файлда -5, 3 және -10 сандары бар.')
+case('sum_numbers("empty.txt")', 0)</template>
+</article>
+<article class="task reveal" data-task="school-27-3" data-level="medium">
+<div class="task-head"><h3>3. Ең ұзын жол</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p><code>longest_line(filename)</code> функциясын жазыңыз. Ол файлдағы ең ұзын жолды соңындағы <code>\n</code> таңбасынсыз қайтарады. Ұзындығы бірдей жолдар болса, біріншісін қайтарыңыз. Файл бос емес.</p>
+<div class="task-sample"><div class="sample-pair"><div><span>words.txt файлы</span><pre>list
+function
+for</pre></div><div><span>last.txt файлы</span><pre>for
+else</pre></div><div><span>equal.txt файлы</span><pre>if
+print
+input</pre></div></div></div>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Шешімі: 3. Ең ұзын жол">def longest_line(filename):
+    best = ""
+    # кодты осында жазыңыз
+    return best</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Бұл — таныс максимум іздеу, тек сандарды емес, ұзындықтарды салыстырасыз.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Алдымен <code>line = line.strip()</code>, содан кейін <code>len(line) &gt; len(best)</code> шартын тексеріңіз.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def longest_line(filename):
+    best = ""
+    with open(filename, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if len(line) &gt; len(best):
+                best = line
+    return best</code></pre></details>
+<template data-kind="tests"># files: {"words.txt": "list\nfunction\nfor\n", "last.txt": "for\nelse", "equal.txt": "if\nprint\ninput\n"}
+case('longest_line("words.txt")', 'function')
+case('longest_line("last.txt")', 'else', 'Ұзындықты strip қолданғаннан кейін өлшеңіз: \\n де таңба болып саналады.')
+case('longest_line("equal.txt")', 'print', 'Ұзындығы тең болса, біріншісі қалады: белгі &gt;, &gt;= емес.')</template>
+</article>
+<article class="task reveal" data-task="school-27-4" data-level="hard">
+<div class="task-head"><h3>4. Оқушының орташа бағасы</h3><span class="level level-hard"><span class="visually-hidden">Деңгейі: </span>Күрделі</span></div>
+<p>Файлдың әр жолында оқушының аты мен бағалары бос орын арқылы жазылған, мысалы: <code>Дана 5 4 3</code>. Бағалар саны әр оқушыда әртүрлі болуы мүмкін, бірақ кемінде біреу бар. <code>average(filename, name)</code> функциясын жазыңыз: ол <code>name</code> атты оқушының орташа бағасын қайтарады. Ондай оқушы файлда жоқ болса, <code>0</code> қайтарыңыз.</p>
+<div class="task-sample"><div class="sample-pair"><div><span>marks.txt файлы</span><pre>Дана 5 4 3
+Алихан 5 4
+Али 3 3 4 2</pre></div></div></div>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Шешімі: 4. Оқушының орташа бағасы">def average(filename, name):
+    # кодты осында жазыңыз
+    return 0</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Әр жолды <code>parts = line.split()</code> арқылы бөліңіз: <code>parts[0]</code> — аты.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Бағалар: <code>marks = list(map(int, parts[1:]))</code>.</li>
+<li hidden tabindex="-1"><strong>3-кеңес.</strong> Аты сәйкес келсе, <code>sum(marks) / len(marks)</code> қайтарыңыз. <code>return 0</code> циклден кейін тұрады.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def average(filename, name):
+    with open(filename, encoding="utf-8") as f:
+        for line in f:
+            parts = line.split()
+            if parts[0] == name:
+                marks = list(map(int, parts[1:]))
+                return sum(marks) / len(marks)
+    return 0</code></pre></details>
+<template data-kind="tests"># files: {"marks.txt": "Дана 5 4 3\nАлихан 5 4\nАли 3 3 4 2\n"}
+case('average("marks.txt", "Дана")', 4.0)
+case('average("marks.txt", "Алихан")', 4.5, 'Қосындыны 3-ке емес, баға санына бөліңіз: len(marks).')
+case('average("marks.txt", "Али")', 3.0, 'Атты толық салыстырыңыз: Али мен Алихан — екі бөлек оқушы.')
+case('average("marks.txt", "Марат")', 0, 'Бұл оқушы файлда жоқ.')</template>
+</article>
+</div>
+</section>
+<section class="section" id="summary" aria-labelledby="summary-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="summary-title">Қысқаша</h2>
+</div>
+<ol class="project-steps" data-progress-list="school">
+<li class="project-step">
+<ul class="list"><li><code>with open(name, encoding="utf-8") as f:</code> файлды ашады және соңында өзі жабады.</li><li><code>f.read()</code> бүкіл мәтінді береді, <code>for line in f</code> жол-жолымен оқиды.</li><li><code>strip()</code> жолдың соңындағы <code>\n</code> таңбасын алып тастайды.</li><li>Файлдан мәтін оқылады: сан керек болса, <code>int</code> қолданамыз.</li></ul>
+<label class="step-check"><input type="checkbox" data-step="27"> Сабақ өтілді</label>
+</li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel"><div><h2 id="next-title">Файлға жазу</h2><p class="lead cta-lead">Нәтижені файлға сақтап, соңынан жаңа жол қосамыз</p></div><div class="cta-actions"><a class="btn btn-primary" href="school-28.html">Келесі сабақ</a><a class="btn btn-secondary" href="school.html">Курс беті</a></div></div>
+<nav class="part-nav stack-gap" aria-label="4-блок сабақтары">
+<ol class="course-list part-list" style="counter-reset: lesson 24">
+<li><a href="school-25.html"><strong>Көпіршікті сұрыптау</strong><span>Көрші сандарды салыстырып, тізімді ретке келтіреміз</span></a></li>
+<li><a href="school-26.html"><strong>Таңдау, енгізу және sorted</strong><span>Тағы екі алгоритм және Python-ның дайын командалары</span></a></li>
+<li><a href="school-27.html" aria-current="page"><strong>Файлдан оқу</strong><span>Файлды ашып, жолдары мен сандарын оқимыз</span></a></li>
+<li><a href="school-28.html"><strong>Файлға жазу</strong><span>Нәтижені файлға сақтап, соңынан жаңа жол қосамыз</span></a></li>
+<li><a href="school-29.html"><strong>Күрделірек жолдар</strong><span>Қима, <code>split</code>, <code>join</code>, <code>find</code> және таңба кодтары</span></a></li>
+<li><a href="school-30.html"><strong>Граф деген не</strong><span>Төбелер мен қырлар, графты кодта сақтаудың үш тәсілі</span></a></li>
+<li><a href="school-31.html"><strong>Графты аралау</strong><span>Енінен және тереңінен аралау, ең қысқа жол</span></a></li>
+</ol>
+</nav>
+</div>
+</section>
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="idioms.html">Python тәсілдері</a></li><li><a href="strings.html">Жолдар тереңірек</a></li><li><a href="lists.html">Тізімдер мен сөздіктер</a></li><li><a href="functions.html">Функциялар тереңірек</a></li><li><a href="generators.html">Генераторлар</a></li><li><a href="oop.html">Кластар тереңірек</a></li><li><a href="exceptions.html">Ерекше жағдайлар</a></li><li><a href="modules.html">Модульдер мен пакеттер</a></li><li><a href="venv.html">venv және pip</a></li><li><a href="env.html">Орта айнымалылары</a></li><li><a href="types.html">Түр аннотациялары</a></li><li><a href="async.html">Асинхрондылық</a></li><li><a href="regex.html">Тұрақты өрнектер</a></li><li><a href="files.html">Файлдар мен қалталар</a></li><li><a href="json.html">JSON тереңірек</a></li><li><a href="dates.html">Күн мен уақыт</a></li><li><a href="csv.html">CSV және кестелер</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="algorithms.html">Алгоритмдер</a></li><li><a href="debugging.html">Қате іздеу</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Сыртқы API</a></li><li><a href="parser.html">Сайт парсері</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li><li><a href="school.html">Python мектепке</a></li><li><a href="ent.html">ҰБТ-ға арналған Python</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-24">24.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+  <script src="../assets/school.js"></script>
+</body>
+</html>

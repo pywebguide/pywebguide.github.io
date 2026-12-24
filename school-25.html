@@ -1,0 +1,512 @@
+<!doctype html>
+<!-- Страницу собирает tools/build_course.py из tools/course/. Правьте данные, а не этот файл. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Сортировка пузырьком в Python по шагам — PyWeb Guide</title>
+  <meta name="description" content="Урок 25 курса Python для школьников: как работает сортировка пузырьком, один проход, два цикла, сколько нужно проходов. Список виден на каждом шаге.">
+  <link rel="canonical" href="https://pywebguide.github.io/school-25.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/school-25.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/school-25.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/kk/school-25.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Сортировка пузырьком в Python по шагам">
+  <meta property="og:description" content="Урок 25 курса Python для школьников: как работает сортировка пузырьком, один проход, два цикла, сколько нужно проходов. Список виден на каждом шаге.">
+  <meta property="og:url" content="https://pywebguide.github.io/school-25.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta name="twitter:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="theme-color" content="#f9a21f">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/site/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/school-25.html#resource",
+     "name": "Сортировка пузырьком",
+     "description": "Урок 25 курса Python для школьников: как работает сортировка пузырьком, один проход, два цикла, сколько нужно проходов. Список виден на каждом шаге.",
+     "url": "https://pywebguide.github.io/school-25.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-24",
+     "image": "https://pywebguide.github.io/assets/og/ru/school.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/school-25.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Python для школы",
+       "item": "https://pywebguide.github.io/school.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "Блок 4",
+       "item": "https://pywebguide.github.io/school.html#block-4"
+      },
+      {
+       "@type": "ListItem",
+       "position": 4,
+       "name": "Урок 25",
+       "item": "https://pywebguide.github.io/school-25.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="orange" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="strings.html">Строки подробнее</a></li>
+              <li><a href="lists.html">Списки и словари</a></li>
+              <li><a href="functions.html">Функции подробнее</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html">Классы подробнее</a></li>
+              <li><a href="exceptions.html">Исключения</a></li>
+              <li><a href="modules.html">Модули и пакеты</a></li>
+              <li><a href="venv.html">venv и pip</a></li>
+              <li><a href="env.html">Переменные окружения</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="json.html">JSON подробнее</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="algorithms.html">Алгоритмы</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+              <li><a href="school.html" aria-current="true">Python для школы</a></li>
+              <li><a href="ent.html">Python для ЕНТ</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="school-25.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/school-25.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/index.html" hreflang="en" lang="en" data-untranslated="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Навигационная цепочка">
+<a href="index.html">Главная</a> <span aria-hidden="true">/</span> <a href="school.html">Python для школы</a> <span aria-hidden="true">/</span> <a href="school.html#block-4">Блок 4</a> <span aria-hidden="true">/</span> <span>Урок 25</span>
+</nav>
+<h1>Сортировка пузырьком</h1>
+<p class="lead">Сортировка — это приведение списка в порядок, например от меньшего к большему. Начнём с самого простого способа: сравниваем двух соседей и меняем их местами, если они стоят неправильно.</p>
+<div class="progress-box" data-progress="school" data-progress-total="40">
+<p class="progress-label" role="status" aria-live="polite">Пройдено уроков: <span data-progress-count>0</span> из 40</p>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+</div>
+</div></div>
+<section class="section" aria-label="Объяснение" data-school-lesson="25">
+<div class="container">
+<ol class="project-steps">
+<li class="project-step lesson" id="part-1">
+<div class="lesson-text"><h2>Один проход</h2>
+<p>Идём с начала списка и сравниваем двух соседей: <code>a[i]</code> и <code>a[i + 1]</code>. Если левое число больше, меняем их местами. Потом переходим к следующей паре.</p>
+<p>Код печатает список после каждого сравнения. Число 5 с каждым шагом сдвигается вправо и доходит до самого конца. Большое число «всплывает», как пузырёк в воде, отсюда и название.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 1. Шаги одного прохода</span></div><pre><code>a = [5, 2, 4, 1]
+print(a)
+for i in range(len(a) - 1):
+    if a[i] &gt; a[i + 1]:
+        a[i], a[i + 1] = a[i + 1], a[i]
+    print(a)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>[5, 2, 4, 1]
+[2, 5, 4, 1]
+[2, 4, 5, 1]
+[2, 4, 1, 5]</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-2">
+<div class="lesson-text"><h2>Два цикла: полная сортировка</h2>
+<p>После одного прохода на своём месте стоит только самое большое число. Поэтому проход повторяем: после второго на месте два последних числа, после третьего — три.</p>
+<p>Если в списке <code>n</code> чисел, хватит <code>n - 1</code> проходов: последнее оставшееся число само окажется на своём месте. Внешний цикл считает проходы, внутренний сравнивает соседей.</p>
+<p>Числа в конце уже на месте, проверять их снова не нужно. Поэтому внутренний цикл каждый раз короче на один шаг: <code>n - 1 - step</code>.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 2. Список после каждого прохода</span></div><pre><code>def bubble_sort(a):
+    n = len(a)
+    for step in range(n - 1):
+        for i in range(n - 1 - step):
+            if a[i] &gt; a[i + 1]:
+                a[i], a[i + 1] = a[i + 1], a[i]
+        print(f"{step + 1}-й проход: {a}")
+    return a
+
+print("Результат:", bubble_sort([5, 2, 4, 1]))</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>1-й проход: [2, 4, 1, 5]
+2-й проход: [2, 1, 4, 5]
+3-й проход: [1, 2, 4, 5]
+Результат: [1, 2, 4, 5]</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-3">
+<div class="lesson-text"><h2>Остановиться раньше</h2>
+<p>Иногда список готов уже через несколько проходов. Как это узнать? Если за весь проход не было ни одного обмена, все соседи стоят правильно, то есть список отсортирован.</p>
+<p>Переменная <code>swapped</code> запоминает, был ли обмен. Если она осталась равна <code>False</code>, <code>break</code> останавливает цикл. Для пяти чисел понадобилось бы четыре прохода, а здесь хватило двух.</p>
+<details><summary>Частая ошибка: при обмене потеряли число</summary>
+<p>Поменять два числа двумя обычными строками нельзя: из списка <code>[5, 2]</code> получится <code>[2, 2]</code>. После первой строки число 5 уже стёрто. Пишите одной строкой: <code>a[0], a[1] = a[1], a[0]</code>.</p></details>
+<details><summary>Частая ошибка: цикл вышел за границу списка</summary>
+<p>У последнего числа нет соседа справа. Если написать <code>range(len(a))</code>, Python станет искать элемент, которого нет: <code class="error-text">IndexError: list index out of range</code>. Правильно: <code>range(len(a) - 1)</code>.</p></details></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 3. Нет обменов — останавливаемся</span></div><pre><code>a = [1, 2, 3, 5, 4]
+n = len(a)
+for step in range(n - 1):
+    swapped = False
+    for i in range(n - 1 - step):
+        if a[i] &gt; a[i + 1]:
+            a[i], a[i + 1] = a[i + 1], a[i]
+            swapped = True
+    print(a, swapped)
+    if not swapped:
+        break</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>[1, 2, 3, 4, 5] True
+[1, 2, 3, 4, 5] False</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="life">
+<div class="lesson-text"><h2>Пример из жизни: построиться по росту</h2>
+<p>На физкультуре ученики строятся по росту. Вы сравниваете свой рост с соседом и, если нужно, меняетесь с ним местами: это тоже сортировка пузырьком.</p>
+<p>Каждый ученик — список из двух элементов: рост и имя. <code>pupils[i][0]</code> — рост, его и сравниваем. Первым должен стоять самый высокий, поэтому знак поменялся на <code>&lt;</code>. Рост взят для примера.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 4. Строимся по росту</span></div><pre><code>pupils = [[158, "Амина"], [171, "Дамир"], [164, "Алия"], [176, "Санжар"]]
+n = len(pupils)
+for step in range(n - 1):
+    for i in range(n - 1 - step):
+        if pupils[i][0] &lt; pupils[i + 1][0]:
+            pupils[i], pupils[i + 1] = pupils[i + 1], pupils[i]
+for height, name in pupils:
+    print(height, name)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>176 Санжар
+171 Дамир
+164 Алия
+158 Амина</pre></div></div>
+</div>
+</li>
+</ol>
+</div>
+</section>
+<section class="section task-section" id="tasks" aria-labelledby="tasks-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="tasks-title">Задачи</h2>
+<p>Напишите код и нажмите «Проверить». Когда решены все задачи, урок сам отметится пройденным. <span data-lesson-solved></span></p>
+</div>
+<article class="task reveal" data-task="school-25-1" data-level="easy">
+<div class="task-head"><h3>1. Один проход</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите функцию <code>one_pass(a)</code>. Она делает со списком чисел только один проход сортировки пузырьком и возвращает полученный список. Порядок — от меньшего к большему. Например, из <code>[5, 2, 4, 1]</code> получится <code>[2, 4, 1, 5]</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 1. Один проход">def one_pass(a):
+    # напишите код здесь
+    return a</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Хватит одного цикла: <code>for i in range(len(a) - 1):</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Если <code>a[i] &gt; a[i + 1]</code>, поменяйте их местами одной строкой.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> <code>return a</code> должен стоять после цикла, на одном уровне с <code>for</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def one_pass(a):
+    for i in range(len(a) - 1):
+        if a[i] &gt; a[i + 1]:
+            a[i], a[i + 1] = a[i + 1], a[i]
+    return a</code></pre></details>
+<template data-kind="tests">case('one_pass([5, 2, 4, 1])', [2, 4, 1, 5])
+case('one_pass([3, 2, 1])', [2, 1, 3], 'Нужен только один проход: список может остаться не до конца отсортированным.')
+case('one_pass([1, 2, 3])', [1, 2, 3])
+case('one_pass([7])', [7])</template>
+</article>
+<article class="task reveal" data-task="school-25-2" data-level="easy">
+<div class="task-head"><h3>2. Отсортирован ли список</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите функцию <code>is_sorted(a)</code>. Она возвращает <code>True</code>, если числа стоят от меньшего к большему, и <code>False</code>, если нет. Равные числа рядом порядок не нарушают. Пустой список и список из одного числа считаются отсортированными.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 2. Отсортирован ли список">def is_sorted(a):
+    # напишите код здесь
+    return False</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Если нашлась хотя бы одна пара не по порядку, ответ сразу <code>False</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Внутри цикла: <code>if a[i] &gt; a[i + 1]: return False</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> <code>return True</code> стоит только после окончания цикла.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def is_sorted(a):
+    for i in range(len(a) - 1):
+        if a[i] &gt; a[i + 1]:
+            return False
+    return True</code></pre></details>
+<template data-kind="tests">case('is_sorted([1, 3, 5])', True)
+case('is_sorted([1, 2, 5, 4])', False, 'Нельзя отвечать уже по первой паре: проверьте все.')
+case('is_sorted([4, 1, 2])', False)
+case('is_sorted([2, 2, 3])', True, 'Равные числа порядок не нарушают.')
+case('is_sorted([])', True)</template>
+</article>
+<article class="task reveal" data-task="school-25-3" data-level="medium">
+<div class="task-head"><h3>3. Полная сортировка</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите функцию <code>bubble_sort(a)</code> сами. Она сортирует список чисел пузырьком от меньшего к большему и возвращает его, на экран ничего не выводит. Обойдитесь без готовых команд <code>sorted</code> и <code>sort</code>.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 3. Полная сортировка">def bubble_sort(a):
+    # напишите код здесь
+    return a</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Проход из первой задачи нужно повторить несколько раз.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Внешний цикл: <code>for step in range(len(a) - 1):</code>. Внутри — цикл, который сравнивает соседей.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> <code>return a</code> стоит после обоих циклов, на внешнем уровне функции.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def bubble_sort(a):
+    n = len(a)
+    for step in range(n - 1):
+        for i in range(n - 1 - step):
+            if a[i] &gt; a[i + 1]:
+                a[i], a[i + 1] = a[i + 1], a[i]
+    return a</code></pre></details>
+<template data-kind="tests">case('bubble_sort([5, 2, 4, 1])', [1, 2, 4, 5])
+case('bubble_sort([9, 7, 5, 3, 1])', [1, 3, 5, 7, 9], 'Списку в обратном порядке нужно больше всего проходов: n - 1.')
+case('bubble_sort([3, -1, 3, 0])', [-1, 0, 3, 3])
+case('bubble_sort([])', [])</template>
+</article>
+<article class="task reveal" data-task="school-25-4" data-level="medium">
+<div class="task-head"><h3>4. От большего к меньшему</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>В результатах олимпиады первым стоит самый высокий балл. Напишите функцию <code>sort_desc(a)</code>: она сортирует список чисел от большего к меньшему и возвращает его.</p>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 4. От большего к меньшему">def sort_desc(a):
+    # напишите код здесь
+    return a</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Алгоритм остаётся тем же, меняется только знак сравнения.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Теперь меняем местами, если левое число меньше: <code>if a[i] &lt; a[i + 1]:</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def sort_desc(a):
+    n = len(a)
+    for step in range(n - 1):
+        for i in range(n - 1 - step):
+            if a[i] &lt; a[i + 1]:
+                a[i], a[i + 1] = a[i + 1], a[i]
+    return a</code></pre></details>
+<template data-kind="tests">case('sort_desc([34, 50, 41])', [50, 41, 34])
+case('sort_desc([1, 2, 3, 4, 5])', [5, 4, 3, 2, 1])
+case('sort_desc([0, -5, 7, 7])', [7, 7, 0, -5])
+case('sort_desc([8])', [8])</template>
+</article>
+<article class="task reveal" data-task="school-25-5" data-level="hard">
+<div class="task-head"><h3>5. Сколько было обменов</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p>Напишите функцию <code>count_swaps(a)</code>. Она возвращает, сколько обменов произошло при сортировке списка пузырьком от меньшего к большему. Равные числа местами не меняем. Например, для <code>[3, 2, 1]</code> ответ <code>3</code>.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 5. Сколько было обменов">def count_swaps(a):
+    count = 0
+    # напишите код здесь
+    return count</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Напишите полную сортировку и добавьте в неё счётчик.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> <code>count = 0</code> стоит до обоих циклов.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Строку <code>count += 1</code> пишем после обмена, внутри <code>if</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def count_swaps(a):
+    count = 0
+    n = len(a)
+    for step in range(n - 1):
+        for i in range(n - 1 - step):
+            if a[i] &gt; a[i + 1]:
+                a[i], a[i + 1] = a[i + 1], a[i]
+                count += 1
+    return count</code></pre></details>
+<template data-kind="tests">case('count_swaps([3, 2, 1])', 3, 'Считайте обмены во всех проходах, а не только в первом.')
+case('count_swaps([1, 2, 3])', 0)
+case('count_swaps([5, 2, 4, 1])', 5)
+case('count_swaps([2, 2, 1])', 2, 'Равные числа менять не нужно: знак должен быть &gt;, а не &gt;=.')</template>
+</article>
+</div>
+</section>
+<section class="section" id="summary" aria-labelledby="summary-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="summary-title">Коротко</h2>
+</div>
+<ol class="project-steps" data-progress-list="school">
+<li class="project-step">
+<ul class="list"><li>Сортировка пузырьком сравнивает двух соседей и при необходимости меняет их местами.</li><li>После первого прохода самое большое число стоит в конце списка.</li><li>Чтобы отсортировать <code>n</code> чисел, хватит <code>n - 1</code> проходов.</li><li>Если за проход не было обменов, список отсортирован.</li><li>Для порядка от большего к меньшему вместо <code>&gt;</code> пишем <code>&lt;</code>.</li></ul>
+<label class="step-check"><input type="checkbox" data-step="25"> Урок пройден</label>
+</li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel"><div><h2 id="next-title">Выбором, вставками и sorted</h2><p class="lead cta-lead">Ещё два алгоритма и готовые команды Python</p></div><div class="cta-actions"><a class="btn btn-primary" href="school-26.html">Следующий урок</a><a class="btn btn-secondary" href="school.html">Страница курса</a></div></div>
+<nav class="part-nav stack-gap" aria-label="Уроки блока 4">
+<ol class="course-list part-list" style="counter-reset: lesson 24">
+<li><a href="school-25.html" aria-current="page"><strong>Сортировка пузырьком</strong><span>Сравниваем соседние числа и приводим список в порядок</span></a></li>
+<li><a href="school-26.html"><strong>Выбором, вставками и sorted</strong><span>Ещё два алгоритма и готовые команды Python</span></a></li>
+<li><a href="school-27.html"><strong>Чтение файла</strong><span>Открываем файл, читаем из него строки и числа</span></a></li>
+<li><a href="school-28.html"><strong>Запись в файл</strong><span>Сохраняем результат в файл и дописываем новые строки</span></a></li>
+<li><a href="school-29.html"><strong>Строки посложнее</strong><span>Срезы, <code>split</code>, <code>join</code>, <code>find</code> и коды символов</span></a></li>
+<li><a href="school-30.html"><strong>Что такое граф</strong><span>Вершины и рёбра, три способа хранить граф в коде</span></a></li>
+<li><a href="school-31.html"><strong>Обход графа</strong><span>Обход в ширину и в глубину, самый короткий путь</span></a></li>
+</ol>
+</nav>
+</div>
+</section>
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="strings.html">Строки подробнее</a></li><li><a href="lists.html">Списки и словари</a></li><li><a href="functions.html">Функции подробнее</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="modules.html">Модули и пакеты</a></li><li><a href="venv.html">venv и pip</a></li><li><a href="env.html">Переменные окружения</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="json.html">JSON подробнее</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="algorithms.html">Алгоритмы</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li><li><a href="school.html">Python для школы</a></li><li><a href="ent.html">Python для ЕНТ</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-24">24.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+  <script src="assets/school.js"></script>
+</body>
+</html>
