@@ -4,6 +4,7 @@
 """
 import ast
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -48,8 +49,10 @@ def main():
                 runs.append((name, label, block["code"], block["input"]))
             elif label.endswith(".py") or "WSGI" in label or not any(mark in label for mark in NOT_PYTHON):
                 checked += 1
+                # Пропуск ___ в вопросе теста, под которым стоит блок с отступом: здесь должна быть строка вроде while …:
+                code = re.sub(r"(?m)^( *)___$(?=\n\1 +\S)", r"\1if True:", textwrap.dedent(block["code"]))
                 try:
-                    ast.parse(textwrap.dedent(block["code"]))
+                    ast.parse(code)
                 except SyntaxError as error:
                     failed += 1
                     print(f"ОШИБКА синтаксиса {name} «{label}»: {error}")
