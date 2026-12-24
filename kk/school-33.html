@@ -1,0 +1,558 @@
+<!doctype html>
+<!-- Страницу собирает tools/build_course.py из tools/course/. Правьте данные, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ҰБТ Python: бағдарлама не шығарады — PyWeb Guide</title>
+  <meta name="description" content="Python курсының 33-сабағы: трассировка кестесі арқылы циклдің, жолдың, тізімнің және рекурсияның нәтижесін қағазда табу. Бес жаттығу және жиі қателер.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/school-33.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/school-33.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/school-33.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/kk/school-33.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="ҰБТ Python: бағдарлама не шығарады">
+  <meta property="og:description" content="Python курсының 33-сабағы: трассировка кестесі арқылы циклдің, жолдың, тізімнің және рекурсияның нәтижесін қағазда табу. Бес жаттығу және жиі қателер.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/school-33.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/school.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Python мектепке — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/school.png">
+  <meta name="twitter:image:alt" content="Python мектепке — PyWeb Guide">
+  <meta name="theme-color" content="#f9a21f">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/site/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/site/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/school-33.html#resource",
+     "name": "ҰБТ: бағдарлама не шығарады",
+     "description": "Python курсының 33-сабағы: трассировка кестесі арқылы циклдің, жолдың, тізімнің және рекурсияның нәтижесін қағазда табу. Бес жаттығу және жиі қателер.",
+     "url": "https://pywebguide.github.io/kk/school-33.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Сабақ",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-25",
+     "image": "https://pywebguide.github.io/assets/og/kk/school.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/school-33.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Python мектепке",
+       "item": "https://pywebguide.github.io/kk/school.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "4-блок",
+       "item": "https://pywebguide.github.io/kk/school.html#block-4"
+      },
+      {
+       "@type": "ListItem",
+       "position": 4,
+       "name": "33-сабақ",
+       "item": "https://pywebguide.github.io/kk/school-33.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="orange" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="idioms.html">Python тәсілдері</a></li>
+              <li><a href="strings.html">Жолдар тереңірек</a></li>
+              <li><a href="lists.html">Тізімдер мен сөздіктер</a></li>
+              <li><a href="functions.html">Функциялар тереңірек</a></li>
+              <li><a href="generators.html">Генераторлар</a></li>
+              <li><a href="oop.html">Кластар тереңірек</a></li>
+              <li><a href="exceptions.html">Ерекше жағдайлар</a></li>
+              <li><a href="modules.html">Модульдер мен пакеттер</a></li>
+              <li><a href="venv.html">venv және pip</a></li>
+              <li><a href="env.html">Орта айнымалылары</a></li>
+              <li><a href="types.html">Түр аннотациялары</a></li>
+              <li><a href="async.html">Асинхрондылық</a></li>
+              <li><a href="regex.html">Тұрақты өрнектер</a></li>
+              <li><a href="files.html">Файлдар мен қалталар</a></li>
+              <li><a href="json.html">JSON тереңірек</a></li>
+              <li><a href="dates.html">Күн мен уақыт</a></li>
+              <li><a href="csv.html">CSV және кестелер</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="algorithms.html">Алгоритмдер</a></li>
+              <li><a href="debugging.html">Қате іздеу</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Сыртқы API</a></li>
+              <li><a href="parser.html">Сайт парсері</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+              <li><a href="school.html" aria-current="true">Python мектепке</a></li>
+              <li><a href="ent.html">ҰБТ-ға арналған Python</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../school-33.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="school-33.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/index.html" hreflang="en" lang="en" data-untranslated="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Навигациялық тізбек">
+<a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <a href="school.html">Python мектепке</a> <span aria-hidden="true">/</span> <a href="school.html#block-4">4-блок</a> <span aria-hidden="true">/</span> <span>33-сабақ</span>
+</nav>
+<h1>ҰБТ: бағдарлама не шығарады</h1>
+<p class="lead">Емтиханда бағдарламаны іске қосуға болмайды: оны ойша орындау керек. Бұл сабақта Python-ның орнына өзіміз жұмыс істейміз, ал компьютер тек тексереді.</p>
+<div class="progress-box" data-progress="school" data-progress-total="40">
+<p class="progress-label" role="status" aria-live="polite">40 сабақтың <span data-progress-count>0</span> өтілді</p>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+</div>
+</div></div>
+<section class="section" aria-label="Түсіндірме" data-school-lesson="33">
+<div class="container">
+<ol class="project-steps">
+<li class="project-step lesson" id="part-1">
+<div class="lesson-text"><h2>Трассировка кестесі</h2>
+<p>Айнымалылардың мәнін есте сақтауға тырыспаңыз, қағазға жазыңыз. Әр айнымалыға бір баған, циклдің әр қадамына бір жол беріледі. Мұндай жазба <strong>трассировка кестесі</strong> деп аталады.</p>
+<p>Төмендегі бағдарлама үшін:</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Қадам</th><th scope="col"><code>a</code></th><th scope="col"><code>b</code></th><th scope="col"><code>a &lt; b</code></th></tr></thead><tbody><tr><td>басында</td><td>3</td><td>20</td><td>иә</td></tr><tr><td>1</td><td>7</td><td>18</td><td>иә</td></tr><tr><td>2</td><td>11</td><td>16</td><td>иә</td></tr><tr><td>3</td><td>15</td><td>14</td><td>жоқ</td></tr></tbody></table></div>
+<p>Үшінші қадамнан кейін шарт орындалмайды, цикл тоқтайды. Соңғы жол <code>15 + 14</code>, яғни 29 санын шығарады. Шарт тек келесі қадамның басында тексеріледі, сондықтан <code>a</code> мен <code>b</code> соңғы рет те өзгеріп үлгереді.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>1-мысал. Кестені тексереміз</span></div><pre><code>a = 3
+b = 20
+while a &lt; b:
+    a += 4
+    b -= 2
+    print(a, b)
+print(a + b)</code></pre>
+<div class="code-result"><p class="run-status">Нәтижесі</p><pre>7 18
+11 16
+15 14
+29</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-2">
+<div class="lesson-text"><h2>Жол қалай жиналады</h2>
+<p>Жолмен жұмыс істейтін бағдарламада алдымен әр таңбаның астына индексін жазып алыңыз: P — 0, y — 1, t — 2, h — 3, o — 4, n — 5.</p>
+<p><code>range(0, 6, 2)</code> 0, 2, 4 индекстерін береді. Енді қосу ретіне қараңыз: <code>s[i] + result</code> жаңа таңбаны <strong>алдына</strong> қояды, ал <code>result + s[i]</code> соңына қояр еді.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col"><code>i</code></th><th scope="col"><code>s[i]</code></th><th scope="col"><code>result</code></th></tr></thead><tbody><tr><td>0</td><td>P</td><td>P</td></tr><tr><td>2</td><td>t</td><td>tP</td></tr><tr><td>4</td><td>o</td><td>otP</td></tr></tbody></table></div></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>2-мысал. Алдына қосу</span></div><pre><code>s = "Python"
+result = ""
+for i in range(0, len(s), 2):
+    result = s[i] + result
+    print(i, result)
+print(result[1:])</code></pre>
+<div class="code-result"><p class="run-status">Нәтижесі</p><pre>0 P
+2 tP
+4 otP
+tP</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-3">
+<div class="lesson-text"><h2>Тізім және оның екінші аты</h2>
+<p>Тізімге арналған командалардың айырмашылығын есте сақтаңыз.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Команда</th><th scope="col">Не істейді</th></tr></thead><tbody><tr><td><code>a.append(x)</code></td><td><code>x</code> мәнін соңына қосады</td></tr><tr><td><code>a.insert(i, x)</code></td><td><code>x</code> мәнін <code>i</code> индексіне қояды, қалғандары оңға жылжиды</td></tr><tr><td><code>a.pop(i)</code></td><td><code>i</code> индексіндегі элементті алып тастап, соны қайтарады</td></tr></tbody></table></div>
+<p><code>b = a</code> тізімді көшірмейді: бір тізімнің екі аты болады. Сондықтан кестеде оған бір ғана баған беріңіз. Көшірме керек болса, <code>b = a[:]</code> деп жазады.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>3-мысал. Бір тізім, екі ат</span></div><pre><code>a = [4, 7, 1]
+b = a
+a.append(9)
+print(b)
+a.insert(1, 5)
+print(b)
+x = b.pop(0)
+print(x, a)</code></pre>
+<div class="code-result"><p class="run-status">Нәтижесі</p><pre>[4, 7, 1, 9]
+[4, 5, 7, 1, 9]
+4 [5, 7, 1, 9]</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-4">
+<div class="lesson-text"><h2>Функция мен рекурсия</h2>
+<p>Рекурсивті функцияда шақыруларды базалық жағдайға жеткенше бірінің астына бірін жазыңыз. Содан кейін төменнен жоғары қарай мәндерді қойып шығыңыз.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Шақыру</th><th scope="col">Не қайтарады</th></tr></thead><tbody><tr><td><code>f(7)</code></td><td><code>f(5) + 7 = 9 + 7 = 16</code></td></tr><tr><td><code>f(5)</code></td><td><code>f(3) + 5 = 4 + 5 = 9</code></td></tr><tr><td><code>f(3)</code></td><td><code>f(1) + 3 = 1 + 3 = 4</code></td></tr><tr><td><code>f(1)</code></td><td>базалық жағдай: 1</td></tr></tbody></table></div>
+<p>Сол жақ бағанды жоғарыдан төмен, оң жақ бағанды төменнен жоғары толтырамыз.</p>
+<details><summary>Жиі қате: <code>range</code> соңғы санын да қосып жіберген</summary>
+<p><code>range(2, 8, 2)</code> 2, 4, 6 сандарын береді, 8 кірмейді. Сондықтан бағдарлама 20 емес, <code>12</code> шығарады. Кестені бастамас бұрын <code>i</code> қабылдайтын барлық мәнді бір қатарға жазып алыңыз.</p></details>
+<details><summary>Жиі қате: <code>print(a.sort())</code> сұрыпталған тізім шығарады деп ойлаған</summary>
+<p><code>a.sort()</code> тізімнің өзін сұрыптайды, бірақ ештеңе қайтармайды, сондықтан экранға <code>None</code> шығады. Сұрыпталған тізімді бірден шығару үшін <code>print(sorted(a))</code> деп жазады.</p></details></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>4-мысал. f(7) неге тең</span></div><pre><code>def f(n):
+    if n &lt; 3:
+        return n
+    return f(n - 2) + n
+
+print(f(1), f(3), f(5), f(7))</code></pre>
+<div class="code-result"><p class="run-status">Нәтижесі</p><pre>1 4 9 16</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="life">
+<div class="lesson-text"><h2>Өмірден мысал: қайтарым дұрыс па</h2>
+<p>Досыңыз дүкен туралы бағдарлама жазды: сатып алу 5000 теңгеден асса, 10% жеңілдік беріледі. Бағалар мысал үшін алынған. Іске қоспай тұрып, қағазда тексерейік.</p>
+<p>Циклден кейін <code>total</code> 1800 + 2500 + 900 = 5200 болады. 5200 &gt; 5000, демек, жеңілдік бар: 5200 · 90 // 100 = 4680. Қайтарым: 10000 − 4680 = 5320 теңге.</p>
+<p>Енді бағдарламаны іске қосып, жауапты салыстырыңыз. Содан кейін 900 орнына 700 қойсақ, не шығатынын ойша табыңыз: <code>total</code> тура 5000 болады, ал шартта <code>&gt;</code> тұр.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>5-мысал. Досыңыздың бағдарламасы</span></div><pre><code>prices = [1800, 2500, 900]
+total = 0
+for p in prices:
+    total += p
+if total &gt; 5000:
+    total = total * 90 // 100
+print("Төлем:", total)
+print("Қайтарым:", 10000 - total)</code></pre>
+<div class="code-result"><p class="run-status">Нәтижесі</p><pre>Төлем: 4680
+Қайтарым: 5320</pre></div></div>
+</div>
+</li>
+</ol>
+</div>
+</section>
+<section class="section task-section" id="tasks" aria-labelledby="tasks-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="tasks-title">Есептер</h2>
+<p>Кодты жазып, «Тексеру» батырмасын басыңыз. Барлық есеп шешілсе, сабақ өзі «өтілді» деп белгіленеді. <span data-lesson-solved></span></p>
+</div>
+<article class="task reveal" data-task="school-33-1" data-level="easy">
+<div class="task-head"><h3>1. Ойша орындаңыз: цикл</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
+<p>Бағдарлама түсініктемелерде жазылған. Оны іске қоспай, қағазда орындаңыз. Бағдарлама екі сан шығарады: біріншісін <code>first</code>, екіншісін <code>second</code> айнымалысына нөлдің орнына жазыңыз.</p>
+<textarea class="editor-area" rows="13" spellcheck="false" aria-label="Шешімі: 1. Ойша орындаңыз: цикл"># total = 0
+# count = 0
+# for i in range(2, 14, 3):
+#     if i % 2 == 0:
+#         total += i
+#     else:
+#         count += 1
+# print(total, count)
+
+first = 0
+second = 0</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> <code>i</code> 2-ден басталып, 3-ке артып отырады және 14-ке жетпей тоқтайды.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Үш бағанды кесте сызыңыз: <code>i</code>, <code>total</code>, <code>count</code>. Әр <code>i</code> үшін екі айнымалының біреуі ғана өзгереді.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>first = 10
+second = 2</code></pre></details>
+<template data-kind="tests">def traced():
+    total = 0
+    count = 0
+    for i in range(2, 14, 3):
+        if i % 2 == 0:
+            total += i
+        else:
+            count += 1
+    return total, count
+case('first == traced()[0]', True, 'i қабылдайтын мәндерді жазып шығыңыз, содан кейін тек жұптарын қосыңыз.')
+case('second == traced()[1]', True, 'Тақ сандар қосылмайды, саналады. 14 саны range ішіне кірмейді.')</template>
+</article>
+<article class="task reveal" data-task="school-33-2" data-level="medium">
+<div class="task-head"><h3>2. Ойша орындаңыз: тізім</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p>Бағдарлама түсініктемелерде жазылған. Оны іске қоспай, қағазда орындаңыз. Бағдарлама бір жолға үш сан шығарады: оларды ретімен <code>first</code>, <code>second</code>, <code>third</code> айнымалыларына жазыңыз.</p>
+<textarea class="editor-area" rows="12" spellcheck="false" aria-label="Шешімі: 2. Ойша орындаңыз: тізім"># a = [3, 8, 5]
+# b = a
+# b.append(2)
+# a.insert(0, 6)
+# a.pop(2)
+# print(len(b), b[1], sum(a[1:3]))
+
+first = 0
+second = 0
+third = 0</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Тізімді әр командадан кейін қайта жазып шығыңыз. <code>b</code> үшін бөлек баған керек емес.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> <code>insert</code> командасынан кейін тізімде бес сан болады. Енді индексі 2 санды табыңыз: санау нөлден басталады.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>first = 4
+second = 3
+third = 8</code></pre></details>
+<template data-kind="tests">def traced():
+    a = [3, 8, 5]
+    b = a
+    b.append(2)
+    a.insert(0, 6)
+    a.pop(2)
+    return len(b), b[1], sum(a[1:3])
+case('first == traced()[0]', True, 'a мен b — бір тізімнің екі аты: барлық өзгеріс екеуінен де көрінеді.')
+case('second == traced()[1]', True, 'insert(0, 6) санды тізімнің басына қояды, қалғандары оңға жылжиды.')
+case('third == traced()[2]', True, 'pop(2) 2 санын емес, 2 индексіндегі элементті алып тастайды. a[1:3] — екі элемент.')</template>
+</article>
+<article class="task reveal" data-task="school-33-3" data-level="medium">
+<div class="task-head"><h3>3. Ойша орындаңыз: рекурсия</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p><code>g</code> функциясы түсініктемелерде жазылған. <code>g(50)</code> мен <code>g(38)</code> не қайтаратынын іске қоспай, қағазда табыңыз. <code>g(50)</code> мәнін <code>first</code>, <code>g(38)</code> мәнін <code>second</code> айнымалысына жазыңыз.</p>
+<textarea class="editor-area" rows="11" spellcheck="false" aria-label="Шешімі: 3. Ойша орындаңыз: рекурсия"># def g(n):
+#     if n &lt; 10:
+#         return n
+#     if n % 2 == 0:
+#         return g(n // 2)
+#     return g(n - 9) + 1
+
+first = 0
+second = 0</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Әр шақыруда алдымен <code>n &lt; 10</code> шартын, содан кейін санның жұп-тағын тексеріңіз.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Базалық жағдайға жеткенде <code>n</code> санының өзі қайтады. Оған жолда кездескен, 10-нан кіші емес әр тақ сан үшін 1 қосыңыз.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>first = 9
+second = 6</code></pre></details>
+<template data-kind="tests">def traced(n):
+    if n &lt; 10:
+        return n
+    if n % 2 == 0:
+        return traced(n // 2)
+    return traced(n - 9) + 1
+case('first == traced(50)', True, 'Шақырулар тізбегін жазыңыз: g(50), g(25), g(16), … 25 — тақ сан: оның жауабына 1 қосылады.')
+case('second == traced(38)', True, '10 саны n &lt; 10 шартына сай емес: тағы бір шақыру болады.')</template>
+</article>
+<article class="task reveal" data-task="school-33-4" data-level="medium">
+<div class="task-head"><h3>4. Бос орынды толтырыңыз: сүзгі</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p>Бағдарламада екі жер <code>___</code> белгісімен жабылған. Ол тізімнің кейбір сандарын таңдап, өзгертіп, жаңа тізімге жинайды. Белгілі нәтижелер:</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col"><code>a</code></th><th scope="col">Бағдарлама не шығарады</th></tr></thead><tbody><tr><td><code>[7, 2, 9, 4]</code></td><td><code>[14, 18]</code></td></tr><tr><td><code>[1, 6, 5, 8]</code></td><td><code>[12, 16]</code></td></tr><tr><td><code>[3, 5]</code></td><td><code>[]</code></td></tr></tbody></table></div>
+<p>Екі <code>___</code> орнына шарт пен өрнек жазыңыз. Қалған жолдарды өзгертпеңіз.</p>
+<textarea class="editor-area" rows="8" spellcheck="false" aria-label="Шешімі: 4. Бос орынды толтырыңыз: сүзгі">a = [7, 2, 9, 4]
+result = []
+for x in a:
+    if ___:
+        result.append(___)
+print(result)</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Кестеден таңдалған сандарды табыңыз: 7, 9, 6, 8. Таңдалмағандары: 2, 4, 1, 5, 3.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> 7-ден 14, 9-дан 18 шыққан. Санға не істелген?</li>
+<li hidden tabindex="-1"><strong>3-кеңес.</strong> Шарт <code>x</code> пен 5 санын салыстырады, ал <code>append</code> ішінде <code>x</code> көбейтіледі.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>a = [7, 2, 9, 4]
+result = []
+for x in a:
+    if x &gt; 5:
+        result.append(x * 2)
+print(result)</code></pre></details>
+<template data-kind="tests">case('printed()', '[14, 18]')
+case('printed_with(a=[1, 6, 5, 8])', '[12, 16]', '6 таңдалды, ал 5 таңдалған жоқ: шекара осы екеуінің арасында.')
+case('printed_with(a=[3, 5])', '[]')</template>
+</article>
+<article class="task reveal" data-task="school-33-5" data-level="hard">
+<div class="task-head"><h3>5. Бос орынды толтырыңыз: range</h3><span class="level level-hard"><span class="visually-hidden">Деңгейі: </span>Күрделі</span></div>
+<p><code>pick(s)</code> функциясы жолдың соңғы таңбасынан бастап, бір таңбадан аттап, басына қарай жүреді және кездескен таңбаларды жинайды. Мысалы, <code>pick("Python")</code> — <code>"nhy"</code>, ал <code>pick("abcde")</code> — <code>"eca"</code>. <code>range</code> ішіндегі үш <code>___</code> орнына басын, шегін және қадамын жазыңыз.</p>
+<textarea class="editor-area" rows="9" spellcheck="false" aria-label="Шешімі: 5. Бос орынды толтырыңыз: range">def pick(s):
+    result = ""
+    for i in range(___, ___, ___):
+        result += s[i]
+    return result
+
+print(pick("Python"))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> <code>"abcde"</code> үшін <code>i</code> қандай мәндер қабылдайтынын жазыңыз: 4, 2, 0.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Артқа қарай жүргенде қадам теріс болады: <code>-2</code>. Басы — соңғы таңбаның индексі.</li>
+<li hidden tabindex="-1"><strong>3-кеңес.</strong> 0 кіруі үшін шек <code>-1</code> болуы керек.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def pick(s):
+    result = ""
+    for i in range(len(s) - 1, -1, -2):
+        result += s[i]
+    return result
+
+print(pick("Python"))</code></pre></details>
+<template data-kind="tests">case('pick("Python")', 'nhy', 'Соңғы таңбаның индексі — len(s) - 1.')
+case('pick("abcde")', 'eca', 'Индексі 0 таңба да керек, ал range шегі кірмейді: шек нөлден кіші болуы тиіс.')
+case('pick("a")', 'a')
+case('pick("0123456789")', '97531')</template>
+</article>
+</div>
+</section>
+<section class="section" id="summary" aria-labelledby="summary-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="summary-title">Қысқаша</h2>
+</div>
+<ol class="project-steps" data-progress-list="school">
+<li class="project-step">
+<ul class="list"><li>Әр айнымалыға — баған, циклдің әр қадамына — жол.</li><li>Алдымен <code>range</code> беретін сандарды жазып алыңыз: соңғысы кірмейді.</li><li><code>b = a</code> — бір тізімнің екінші аты, <code>a[:]</code> — көшірме.</li><li>Рекурсияда базалық жағдайға дейін түсіп, жауаптармен жоғары қайтамыз.</li><li>Алдымен өзіңіз жауап беріңіз, содан кейін ғана іске қосыңыз.</li></ul>
+<label class="step-check"><input type="checkbox" data-step="33"> Сабақ өтілді</label>
+</li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel"><div><h2 id="next-title">Сынақ тестіне дайындық</h2><p class="lead cta-lead">40 минутты қалай бөлу керек, қиын тапсырмамен не істеу, балл қалай саналады</p></div><div class="cta-actions"><a class="btn btn-primary" href="school-34.html">Келесі сабақ</a><a class="btn btn-secondary" href="school.html">Курс беті</a></div></div>
+<nav class="part-nav stack-gap" aria-label="4-блок сабақтары">
+<ol class="course-list part-list" style="counter-reset: lesson 24">
+<li><a href="school-25.html"><strong>Көпіршікті сұрыптау</strong><span>Көрші сандарды салыстырып, тізімді ретке келтіреміз</span></a></li>
+<li><a href="school-26.html"><strong>Таңдау, енгізу және sorted</strong><span>Тағы екі алгоритм және Python-ның дайын командалары</span></a></li>
+<li><a href="school-27.html"><strong>Файлдан оқу</strong><span>Файлды ашып, жолдары мен сандарын оқимыз</span></a></li>
+<li><a href="school-28.html"><strong>Файлға жазу</strong><span>Нәтижені файлға сақтап, соңынан жаңа жол қосамыз</span></a></li>
+<li><a href="school-29.html"><strong>Күрделірек жолдар</strong><span>Қима, <code>split</code>, <code>join</code>, <code>find</code> және таңба кодтары</span></a></li>
+<li><a href="school-30.html"><strong>Граф деген не</strong><span>Төбелер мен қырлар, графты кодта сақтаудың үш тәсілі</span></a></li>
+<li><a href="school-31.html"><strong>Графты аралау</strong><span>Енінен және тереңінен аралау, ең қысқа жол</span></a></li>
+<li><a href="school-32.html"><strong>ҰБТ: санау жүйелері</strong><span>Екілік, сегіздік, он алтылық жазу және <code>//</code> пен <code>%</code> тапсырмалары</span></a></li>
+<li><a href="school-33.html" aria-current="page"><strong>ҰБТ: бағдарлама не шығарады</strong><span>Трассировка кестесі: бағдарламаны іске қоспай, ойша орындаймыз</span></a></li>
+<li><a href="school-34.html"><strong>Сынақ тестіне дайындық</strong><span>40 минутты қалай бөлу керек, қиын тапсырмамен не істеу, балл қалай саналады</span></a></li>
+</ol>
+</nav>
+</div>
+</section>
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="idioms.html">Python тәсілдері</a></li><li><a href="strings.html">Жолдар тереңірек</a></li><li><a href="lists.html">Тізімдер мен сөздіктер</a></li><li><a href="functions.html">Функциялар тереңірек</a></li><li><a href="generators.html">Генераторлар</a></li><li><a href="oop.html">Кластар тереңірек</a></li><li><a href="exceptions.html">Ерекше жағдайлар</a></li><li><a href="modules.html">Модульдер мен пакеттер</a></li><li><a href="venv.html">venv және pip</a></li><li><a href="env.html">Орта айнымалылары</a></li><li><a href="types.html">Түр аннотациялары</a></li><li><a href="async.html">Асинхрондылық</a></li><li><a href="regex.html">Тұрақты өрнектер</a></li><li><a href="files.html">Файлдар мен қалталар</a></li><li><a href="json.html">JSON тереңірек</a></li><li><a href="dates.html">Күн мен уақыт</a></li><li><a href="csv.html">CSV және кестелер</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="algorithms.html">Алгоритмдер</a></li><li><a href="debugging.html">Қате іздеу</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Сыртқы API</a></li><li><a href="parser.html">Сайт парсері</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li><li><a href="school.html">Python мектепке</a></li><li><a href="ent.html">ҰБТ-ға арналған Python</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-25">25.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+  <script src="../assets/school.js"></script>
+</body>
+</html>

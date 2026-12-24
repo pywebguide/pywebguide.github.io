@@ -1,0 +1,527 @@
+<!doctype html>
+<!-- Страницу собирает tools/build_course.py из tools/course/. Правьте данные, а не этот файл. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ЕНТ: системы счисления на Python — PyWeb Guide</title>
+  <meta name="description" content="Урок 32 курса Python для школьников: перевод числа в двоичную систему и обратно, восьмеричная и шестнадцатеричная запись, bin, oct, hex. Четыре задачи.">
+  <link rel="canonical" href="https://pywebguide.github.io/school-32.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/school-32.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/school-32.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/kk/school-32.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="ЕНТ: системы счисления на Python">
+  <meta property="og:description" content="Урок 32 курса Python для школьников: перевод числа в двоичную систему и обратно, восьмеричная и шестнадцатеричная запись, bin, oct, hex. Четыре задачи.">
+  <meta property="og:url" content="https://pywebguide.github.io/school-32.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta name="twitter:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="theme-color" content="#f9a21f">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/site/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/school-32.html#resource",
+     "name": "ЕНТ: системы счисления",
+     "description": "Урок 32 курса Python для школьников: перевод числа в двоичную систему и обратно, восьмеричная и шестнадцатеричная запись, bin, oct, hex. Четыре задачи.",
+     "url": "https://pywebguide.github.io/school-32.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-25",
+     "image": "https://pywebguide.github.io/assets/og/ru/school.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/school-32.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Python для школы",
+       "item": "https://pywebguide.github.io/school.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "Блок 4",
+       "item": "https://pywebguide.github.io/school.html#block-4"
+      },
+      {
+       "@type": "ListItem",
+       "position": 4,
+       "name": "Урок 32",
+       "item": "https://pywebguide.github.io/school-32.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="orange" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="strings.html">Строки подробнее</a></li>
+              <li><a href="lists.html">Списки и словари</a></li>
+              <li><a href="functions.html">Функции подробнее</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html">Классы подробнее</a></li>
+              <li><a href="exceptions.html">Исключения</a></li>
+              <li><a href="modules.html">Модули и пакеты</a></li>
+              <li><a href="venv.html">venv и pip</a></li>
+              <li><a href="env.html">Переменные окружения</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="json.html">JSON подробнее</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="algorithms.html">Алгоритмы</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+              <li><a href="school.html" aria-current="true">Python для школы</a></li>
+              <li><a href="ent.html">Python для ЕНТ</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="school-32.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/school-32.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/index.html" hreflang="en" lang="en" data-untranslated="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Навигационная цепочка">
+<a href="index.html">Главная</a> <span aria-hidden="true">/</span> <a href="school.html">Python для школы</a> <span aria-hidden="true">/</span> <a href="school.html#block-4">Блок 4</a> <span aria-hidden="true">/</span> <span>Урок 32</span>
+</nav>
+<h1>ЕНТ: системы счисления</h1>
+<p class="lead">Компьютер хранит числа нулями и единицами. Сегодня переводим числа из одной системы в другую на бумаге и проверяем ответ через Python.</p>
+<div class="progress-box" data-progress="school" data-progress-total="40">
+<p class="progress-label" role="status" aria-live="polite">Пройдено уроков: <span data-progress-count>0</span> из 40</p>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+</div>
+</div></div>
+<section class="section" aria-label="Объяснение" data-school-lesson="32">
+<div class="container">
+<ol class="project-steps">
+<li class="project-step lesson" id="part-1">
+<div class="lesson-text"><h2>Из десятичной в двоичную</h2>
+<p>Каждый день мы пользуемся десятичной системой: в ней десять цифр, от 0 до 9. В двоичной системе цифр всего две: 0 и 1.</p>
+<p>Чтобы перевести десятичное число в двоичную систему, делим его на 2 снова и снова и записываем остатки. Когда получился ноль, останавливаемся.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Число</th><th scope="col">Делим на 2</th><th scope="col">Остаток</th></tr></thead><tbody><tr><td>26</td><td>13</td><td>0</td></tr><tr><td>13</td><td>6</td><td>1</td></tr><tr><td>6</td><td>3</td><td>0</td></tr><tr><td>3</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0</td><td>1</td></tr></tbody></table></div>
+<p>Остатки читаем <strong>снизу вверх</strong>: 11010. В коде каждую новую цифру приписываем слева, поэтому порядок сразу получается верным.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 1. Переводим число 26</span></div><pre><code>n = 26
+digits = ""
+while n &gt; 0:
+    digits = str(n % 2) + digits
+    print(n, "остаток", n % 2, "запись", digits)
+    n = n // 2
+print("Ответ:", digits)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>26 остаток 0 запись 0
+13 остаток 1 запись 10
+6 остаток 0 запись 010
+3 остаток 1 запись 1010
+1 остаток 1 запись 11010
+Ответ: 11010</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-2">
+<div class="lesson-text"><h2>Из двоичной в десятичную</h2>
+<p>В десятичной системе 352 — это 3 сотни, 5 десятков и 2 единицы. В двоичной системе места стоят столько, сколько степени двойки. Справа налево: 1, 2, 4, 8, 16, 32 и дальше.</p>
+<p>Пишем над каждой цифрой, сколько стоит её место, и складываем только те места, где стоит 1.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Сколько стоит место</th><th scope="col">16</th><th scope="col">8</th><th scope="col">4</th><th scope="col">2</th><th scope="col">1</th></tr></thead><tbody><tr><td>Цифра</td><td>1</td><td>1</td><td>0</td><td>1</td><td>0</td></tr></tbody></table></div>
+<p>16 + 8 + 2 = 26. Значит, перевели верно.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 2. Переводим 11010 обратно</span></div><pre><code>s = "11010"
+total = 0
+for i in range(len(s)):
+    place = 2 ** (len(s) - 1 - i)
+    total += int(s[i]) * place
+    print(s[i], "*", place, "-&gt;", total)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>1 * 16 -&gt; 16
+1 * 8 -&gt; 24
+0 * 4 -&gt; 24
+1 * 2 -&gt; 26
+0 * 1 -&gt; 26</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-3">
+<div class="lesson-text"><h2>Восьмеричная и шестнадцатеричная</h2>
+<p>В восьмеричной системе есть цифры 0–7. В шестнадцатеричной нужно шестнадцать цифр, поэтому после 9 идут буквы.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Цифра</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">D</th><th scope="col">E</th><th scope="col">F</th></tr></thead><tbody><tr><td>Значение</td><td>10</td><td>11</td><td>12</td><td>13</td><td>14</td><td>15</td></tr></tbody></table></div>
+<p>Способ перевода тот же, только вместо 2 делим на 8 или на 16. Например, 202 делим на 16: получается 12, остаток 10. Значит, запись — CA.</p>
+<p>В Python есть готовые функции: <code>bin</code>, <code>oct</code>, <code>hex</code>. Перед записью они ставят приставку, по которой видно систему: <code>0b</code>, <code>0o</code>, <code>0x</code>. К цифрам числа приставка не относится. Обратный перевод: <code>int(запись, основание)</code>. Основание — это сколько в системе цифр.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 3. Число 202 в четырёх системах</span></div><pre><code>n = 202
+print(bin(n), oct(n), hex(n))
+print(int("11001010", 2))
+print(int("312", 8))
+print(int("CA", 16))</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>0b11001010 0o312 0xca
+202
+202
+202</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-4">
+<div class="lesson-text"><h2><code>//</code> и <code>%</code>: части числа</h2>
+<p>Запомните смысл двух действий: <code>n // k</code> — сколько раз <code>k</code> целиком помещается в <code>n</code>, а <code>n % k</code> — что осталось.</p>
+<p>Деление на 10 убирает у числа последнюю цифру. Поэтому цифру десятков находим в два шага: <code>417 // 10</code> — это 41, а <code>41 % 10</code> — это 1. <code>//</code> и <code>%</code> выполняются слева направо, так что можно записать одной строкой: <code>417 // 10 % 10</code>.</p>
+<p>Так же делится и время: 125 минут — это 2 часа и 5 минут.</p>
+<details><summary>Частая ошибка: остатки прочитали сверху вниз</summary>
+<p>Если приписывать новую цифру справа, запись получится задом наперёд: для 26 выходит <code>01011</code>, а верно 11010. Первый остаток — это самая последняя цифра. В коде пишите <code>str(n % 2) + digits</code>, на бумаге читайте снизу вверх.</p></details>
+<details><summary>Частая ошибка: цифра, которой в системе нет</summary>
+<p>В двоичной записи не бывает цифры 2: <code class="error-text">ValueError: invalid literal for int() with base 2: '102'</code>. Самая большая цифра в системе с основанием <code>k</code> — это <code>k - 1</code>: в двоичной 1, в восьмеричной 7, в шестнадцатеричной F. В тесте такой вариант ответа можно сразу отбросить.</p></details></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 4. Цифры и время</span></div><pre><code>n = 417
+print(n // 100, n // 10 % 10, n % 10)
+minutes = 125
+print(minutes // 60, minutes % 60)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>4 1 7
+2 5</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="life">
+<div class="lesson-text"><h2>Пример из жизни: код цвета на сайте</h2>
+<p>На сайтах цвет записывают кодом вроде <code>#FFC800</code>. После решётки стоят три шестнадцатеричных числа: сколько красного, зелёного и синего. На каждое отведено две цифры.</p>
+<p>Самая большая запись из двух цифр — FF, это 15 · 16 + 15 = 255. Значит, каждого цвета может быть от 0 до 255. В этом коде красный включён полностью, зелёного тоже много, а синего совсем нет: получается жёлтый.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 5. Разбираем цвет на части</span></div><pre><code>color = "#FFC800"
+red = int(color[1:3], 16)
+green = int(color[3:5], 16)
+blue = int(color[5:7], 16)
+print("Красный:", red)
+print("Зелёный:", green)
+print("Синий:", blue)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>Красный: 255
+Зелёный: 200
+Синий: 0</pre></div></div>
+</div>
+</li>
+</ol>
+</div>
+</section>
+<section class="section task-section" id="tasks" aria-labelledby="tasks-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="tasks-title">Задачи</h2>
+<p>Напишите код и нажмите «Проверить». Когда решены все задачи, урок сам отметится пройденным. <span data-lesson-solved></span></p>
+</div>
+<article class="task reveal" data-task="school-32-1" data-level="easy">
+<div class="task-head"><h3>1. Единицы в двоичной записи</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите функцию <code>ones(n)</code>. Она возвращает, сколько цифр <code>1</code> в двоичной записи неотрицательного целого числа <code>n</code>. Например, 26 в двоичной системе — это 11010, поэтому ответ 3.</p>
+<textarea class="editor-area" rows="8" spellcheck="false" aria-label="Решение: 1. Единицы в двоичной записи">def ones(n):
+    count = 0
+    # напишите код здесь
+    return count
+
+print(ones(26))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Делите число на 2 снова и снова. Остаток — очередная двоичная цифра.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Остаток бывает только 0 или 1, поэтому его можно просто прибавлять к <code>count</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Цикл: <code>while n &gt; 0:</code>, внутри <code>count += n % 2</code> и <code>n = n // 2</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def ones(n):
+    count = 0
+    while n &gt; 0:
+        count += n % 2
+        n = n // 2
+    return count
+
+print(ones(26))</code></pre></details>
+<template data-kind="tests">case('ones(26)', 3)
+case('ones(11)', 3, 'Считайте единицы в двоичной записи, а не в десятичной: 11 — это 1011.')
+case('ones(64)', 1)
+case('ones(255)', 8)
+case('ones(0)', 0)</template>
+</article>
+<article class="task reveal" data-task="school-32-2" data-level="medium">
+<div class="task-head"><h3>2. Числа с двумя условиями</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите функцию <code>count_numbers(a, b)</code>. Среди натуральных чисел от <code>a</code> до <code>b</code> включительно она считает те, для которых верны сразу два условия:</p>
+<ul class="list"><li>при делении числа на 3 остаётся 1;</li><li>цифра десятков равна 4.</li></ul>
+<p>Например, от 100 до 199 таких чисел три: 142, 145, 148.</p>
+<textarea class="editor-area" rows="8" spellcheck="false" aria-label="Решение: 2. Числа с двумя условиями">def count_numbers(a, b):
+    count = 0
+    # напишите код здесь
+    return count
+
+print(count_numbers(100, 199))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Переберите все числа через <code>range(a, b + 1)</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Цифра десятков: <code>n // 10 % 10</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Соедините два условия через <code>and</code>: <code>n % 3 == 1 and n // 10 % 10 == 4</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def count_numbers(a, b):
+    count = 0
+    for n in range(a, b + 1):
+        if n % 3 == 1 and n // 10 % 10 == 4:
+            count += 1
+    return count
+
+print(count_numbers(100, 199))</code></pre></details>
+<template data-kind="tests">case('count_numbers(100, 199)', 3, 'У трёхзначного числа n // 10 даёт две цифры. Последнюю возьмите через % 10.')
+case('count_numbers(40, 49)', 4, 'Обе границы входят в счёт: подходят и 40, и 49.')
+case('count_numbers(1, 30)', 0)
+case('count_numbers(1, 1000)', 34)</template>
+</article>
+<article class="task reveal" data-task="school-32-3" data-level="medium">
+<div class="task-head"><h3>3. Из шестнадцатеричной в десятичную</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите функцию <code>from_hex(s)</code>. <code>s</code> — шестнадцатеричная запись числа, в ней только цифры 0–9 и большие буквы A–F. Функция возвращает это число в десятичной системе, целым числом. Посчитайте сами, без <code>int(s, 16)</code>. Например, для <code>"C8"</code> ответ: 12 · 16 + 8 = 200.</p>
+<textarea class="editor-area" rows="9" spellcheck="false" aria-label="Решение: 3. Из шестнадцатеричной в десятичную">def from_hex(s):
+    digits = "0123456789ABCDEF"
+    total = 0
+    # напишите код здесь
+    return total
+
+print(from_hex("C8"))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Значение цифры — её индекс в строке <code>digits</code>: <code>digits.find(ch)</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Идите слева направо. Когда добавляется новая цифра, прежнее число становится в 16 раз больше.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Внутри цикла: <code>total = total * 16 + digits.find(ch)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def from_hex(s):
+    digits = "0123456789ABCDEF"
+    total = 0
+    for ch in s:
+        total = total * 16 + digits.find(ch)
+    return total
+
+print(from_hex("C8"))</code></pre></details>
+<template data-kind="tests">case('from_hex("C8")', 200)
+case('from_hex("10")', 16, 'Шестнадцатеричное 10 — это не десять, а 1 · 16 + 0.')
+case('from_hex("F")', 15)
+case('from_hex("1A3")', 419, 'Цифр может быть больше двух: идите циклом.')
+case('from_hex("0")', 0)</template>
+</article>
+<article class="task reveal" data-task="school-32-4" data-level="hard">
+<div class="task-head"><h3>4. В любую систему</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p>Напишите функцию <code>to_base(n, base)</code>. Она возвращает строкой запись неотрицательного целого числа <code>n</code> в системе с основанием <code>base</code>. <code>base</code> — число от 2 до 16. Цифры больше 9 пишутся большими буквами A–F, приставок вроде <code>0b</code> нет. Для числа 0 ответ <code>"0"</code>. Например, <code>to_base(202, 16)</code> — это <code>"CA"</code>.</p>
+<textarea class="editor-area" rows="9" spellcheck="false" aria-label="Решение: 4. В любую систему">def to_base(n, base):
+    digits = "0123456789ABCDEF"
+    result = ""
+    # напишите код здесь
+    return result
+
+print(to_base(202, 16))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Возьмите пример с числом 26 из урока и поставьте <code>base</code> вместо 2.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Цифра для остатка: <code>digits[n % base]</code>. Приписывайте её перед <code>result</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> До цикла напишите проверку <code>if n == 0: return "0"</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def to_base(n, base):
+    digits = "0123456789ABCDEF"
+    if n == 0:
+        return "0"
+    result = ""
+    while n &gt; 0:
+        result = digits[n % base] + result
+        n = n // base
+    return result
+
+print(to_base(202, 16))</code></pre></details>
+<template data-kind="tests">case('to_base(26, 2)', '11010', 'Новая цифра приписывается слева: result = цифра + result.')
+case('to_base(202, 8)', '312')
+case('to_base(202, 16)', 'CA', 'Если остаток больше 9, нужна буква: digits[n % base].')
+case('to_base(100, 3)', '10201')
+case('to_base(0, 2)', '0', 'Если n равно нулю, цикл не выполнится ни разу. Проверьте этот случай отдельно.')</template>
+</article>
+</div>
+</section>
+<section class="section" id="summary" aria-labelledby="summary-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="summary-title">Коротко</h2>
+</div>
+<ol class="project-steps" data-progress-list="school">
+<li class="project-step">
+<ul class="list"><li>Из десятичной в другую: делим на основание, остатки читаем снизу вверх.</li><li>В десятичную: умножаем каждую цифру на то, сколько стоит её место, и складываем.</li><li>В шестнадцатеричной A — это 10, F — это 15.</li><li><code>bin</code>, <code>oct</code>, <code>hex</code> переводят, <code>int(s, 2)</code> возвращает обратно.</li><li>Цифра десятков: <code>n // 10 % 10</code>.</li></ul>
+<label class="step-check"><input type="checkbox" data-step="32"> Урок пройден</label>
+</li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel"><div><h2 id="next-title">ЕНТ: что выведет программа</h2><p class="lead cta-lead">Таблица трассировки: выполняем программу в уме, без запуска</p></div><div class="cta-actions"><a class="btn btn-primary" href="school-33.html">Следующий урок</a><a class="btn btn-secondary" href="school.html">Страница курса</a></div></div>
+<nav class="part-nav stack-gap" aria-label="Уроки блока 4">
+<ol class="course-list part-list" style="counter-reset: lesson 24">
+<li><a href="school-25.html"><strong>Сортировка пузырьком</strong><span>Сравниваем соседние числа и приводим список в порядок</span></a></li>
+<li><a href="school-26.html"><strong>Выбором, вставками и sorted</strong><span>Ещё два алгоритма и готовые команды Python</span></a></li>
+<li><a href="school-27.html"><strong>Чтение файла</strong><span>Открываем файл, читаем из него строки и числа</span></a></li>
+<li><a href="school-28.html"><strong>Запись в файл</strong><span>Сохраняем результат в файл и дописываем новые строки</span></a></li>
+<li><a href="school-29.html"><strong>Строки посложнее</strong><span>Срезы, <code>split</code>, <code>join</code>, <code>find</code> и коды символов</span></a></li>
+<li><a href="school-30.html"><strong>Что такое граф</strong><span>Вершины и рёбра, три способа хранить граф в коде</span></a></li>
+<li><a href="school-31.html"><strong>Обход графа</strong><span>Обход в ширину и в глубину, самый короткий путь</span></a></li>
+<li><a href="school-32.html" aria-current="page"><strong>ЕНТ: системы счисления</strong><span>Двоичная, восьмеричная, шестнадцатеричная запись, задания на <code>//</code> и <code>%</code></span></a></li>
+<li><a href="school-33.html"><strong>ЕНТ: что выведет программа</strong><span>Таблица трассировки: выполняем программу в уме, без запуска</span></a></li>
+<li><a href="school-34.html"><strong>Готовимся к пробному тесту</strong><span>Как разделить 40 минут, что делать с трудным заданием, как считают баллы</span></a></li>
+</ol>
+</nav>
+</div>
+</section>
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="strings.html">Строки подробнее</a></li><li><a href="lists.html">Списки и словари</a></li><li><a href="functions.html">Функции подробнее</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="modules.html">Модули и пакеты</a></li><li><a href="venv.html">venv и pip</a></li><li><a href="env.html">Переменные окружения</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="json.html">JSON подробнее</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="algorithms.html">Алгоритмы</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li><li><a href="school.html">Python для школы</a></li><li><a href="ent.html">Python для ЕНТ</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-25">25.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+  <script src="assets/school.js"></script>
+</body>
+</html>
