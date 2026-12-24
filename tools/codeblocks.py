@@ -17,8 +17,9 @@ class Blocks(HTMLParser):
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if tag == "div" and "code-block" in (attrs.get("class") or "").split():
+            # input: строки, которые пример прочитает через input() (поле «Данные для input()» на странице)
             # lang: что запускает кнопка блока — "python" или "html" (предпросмотр страницы); пусто, если кнопки нет
-            self.block = {"run": "data-run" in attrs, "lang": attrs.get("data-run") or "", "label": "", "code": "", "depth": self.depth}
+            self.block = {"run": "data-run" in attrs, "lang": attrs.get("data-run") or "", "input": attrs.get("data-input") or "", "label": "", "code": "", "depth": self.depth}
         if tag == "div":
             self.depth += 1
         if self.block is not None and tag == "span" and not self.block["label"]:

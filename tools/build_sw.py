@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 # .venv и venv — локальное окружение Python рядом с проектом: на сайт не попадает, а в нём сотни HTML-файлов Django
-SKIP_DIRS = {".git", ".github", "tools", "docs", "drafts", "examples", "pagefind", "node_modules", "__pycache__", ".venv", "venv", ".ai-handoff"}
+SKIP_DIRS = {".git", ".github", "tools", "docs", "drafts", "examples", "pagefind", "node_modules", "__pycache__", ".venv", "venv", ".ai-handoff", "course"}
 # Не публикуются (см. .github/workflows/pages.yml): их правка не должна менять версию кэша
 SKIP_FILES = {"sw.js", "README.txt", "README.md", "LICENSE", "CLAUDE.md", "AGENTS.md", ".gitignore", ".gitattributes"}
 LANGS = ("ru", "kk", "en")
@@ -35,6 +35,8 @@ LANG_SHELL = {"ru": [], "kk": ["assets/i18n.js"], "en": ["assets/i18n.js"]}
 # открытии. Главная языка предзагружается всегда: с неё начинают и на неё ведёт страница «Нет сети»
 HEAVY_BYTES = 35 * 1024
 LAZY = {"privacy.html", "terms.html", "contacts.html"}
+# Уроки и тесты курса для школы: 40 с лишним страниц, каждая сохраняется при первом открытии
+LAZY_PREFIX = "school-"
 # Первый визит: оболочка + страницы одного языка, не больше стольких адресов
 BUDGET = 30
 
@@ -73,7 +75,7 @@ def pages():
     казахский длиннее, и по своему размеру у каждого языка получился бы свой курс офлайн."""
     files = set(site_files())
     light = sorted(rel for rel in files if is_page(rel) and "/" not in rel
-                   and (rel == "index.html" or (rel not in LAZY and len(read_lf(rel)) <= HEAVY_BYTES)))
+                   and (rel == "index.html" or (rel not in LAZY and not rel.startswith(LAZY_PREFIX) and len(read_lf(rel)) <= HEAVY_BYTES)))
     out = {}
     for lang in LANGS:
         folder = "" if lang == "ru" else lang + "/"

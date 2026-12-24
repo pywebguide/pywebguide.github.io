@@ -1,14 +1,16 @@
 """Эталонные решения задач проходят свои скрытые тесты, а стартовый код — нет.
 
-Для каждой <article class="task"> в practice.html (и в переводах kk/, en/):
+Для каждой <article class="task"> в practice.html, уроках «С нуля» и курсе для школы (и в переводах kk/, en/):
   - решение из «Показать решение» + тесты из <template data-kind="tests"> должны пройти;
   - стартовый код из <textarea> + те же тесты должны упасть (иначе задача решается ничем).
 Тесты запускаются тем же способом, что и в браузере: функция check() из assets/checker.py.
 Код выхода 1 при ошибках.
 """
+import os
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -54,41 +56,43 @@ class Tasks(HTMLParser):
 
 
 def run(code, tests):
-    script = CHECKER + "\n" + f"check({code!r}, {tests!r})\n"
-    with tempfile.NamedTemporaryFile("w", suffix=".py", delete=False, encoding="utf-8") as f:
-        f.write(script)
-    try:
-        return subprocess.run([sys.executable, "-I", "-X", "utf8", f.name], capture_output=True, text=True, encoding="utf-8", timeout=60, cwd=tempfile.gettempdir())
-    finally:
-        Path(f.name).unlink()
+    """Каждый запуск — отдельный процесс в своей папке: задачи проверяются одновременно и не видят файлы друг друга."""
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+        script = Path(folder) / "check.py"
+        script.write_text(CHECKER + "\n" + f"check({code!r}, {tests!r})\n", encoding="utf-8")
+        return subprocess.run([sys.executable, "-I", "-X", "utf8", str(script)], capture_output=True, text=True,
+                              encoding="utf-8", timeout=60, cwd=folder)
+
+
+def problems(item):
+    """Что не так с одной задачей: [] — всё в порядке."""
+    name, task = item
+    if not task["solution"].strip() or not task["tests"].strip():
+        return [f"{name} {task['id']}: нет решения или тестов"]
+    out = []
+    good = run(task["solution"], task["tests"])
+    if good.returncode != 0:
+        out.append(f"{name} {task['id']}: решение не проходит тесты\n{good.stdout}{good.stderr}")
+    if run(task["starter"], task["tests"]).returncode == 0:
+        out.append(f"{name} {task['id']}: стартовый код проходит тесты, задача решается без кода")
+    return out
 
 
 def main():
-    errors = []
-    total = 0
-    # Задачи есть на странице «Задачи» и в уроках «С нуля», на всех языках
-    pages = [ROOT / lang / name for name in ("practice.html", "start.html", "start-2.html", "start-3.html", "start-4.html", "start-5.html", "html-css.html")
-             for lang in ("", "kk", "en")]
-    for page in pages:
-        if not page.exists():
-            continue
-        parser = Tasks()
-        parser.feed(page.read_text(encoding="utf-8"))
-        name = page.relative_to(ROOT).as_posix()
-        for task in parser.tasks:
-            total += 1
-            if not task["solution"].strip() or not task["tests"].strip():
-                errors.append(f"{name} {task['id']}: нет решения или тестов")
-                continue
-            good = run(task["solution"], task["tests"])
-            if good.returncode != 0:
-                errors.append(f"{name} {task['id']}: решение не проходит тесты\n{good.stdout}{good.stderr}")
-            bad = run(task["starter"], task["tests"])
-            if bad.returncode == 0:
-                errors.append(f"{name} {task['id']}: стартовый код проходит тесты, задача решается без кода")
+    # Задачи есть на странице «Задачи», в уроках «С нуля» и в курсе для школы, на всех языках
+    names = ["practice.html", "start.html", "start-2.html", "start-3.html", "start-4.html", "start-5.html", "html-css.html",
+             *sorted(path.name for path in ROOT.glob("school-*.html"))]
+    tasks = []
+    for page in (ROOT / lang / name for name in names for lang in ("", "kk", "en")):
+        if page.exists():
+            parser = Tasks()
+            parser.feed(page.read_text(encoding="utf-8"))
+            tasks += [(page.relative_to(ROOT).as_posix(), task) for task in parser.tasks]
+    with ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 2)) as pool:
+        errors = [error for found in pool.map(problems, tasks) for error in found]
     for error in errors:
         print(error)
-    print(f"Задач: {total}, ошибок: {len(errors)}")
+    print(f"Задач: {len(tasks)}, ошибок: {len(errors)}")
     sys.exit(1 if errors else 0)
 
 

@@ -3,10 +3,12 @@
 Проверяются и переводы kk/, en/: код в них переведён (tools/i18n/code-<язык>.json) и тоже должен работать.
 """
 import ast
+import os
 import subprocess
 import sys
 import tempfile
 import textwrap
+from concurrent.futures import ThreadPoolExecutor
 from html.parser import HTMLParser
 from pathlib import Path
 
@@ -17,8 +19,16 @@ NOT_PYTHON = ("Терминал", "PowerShell", ".env", ".html", "SQL", "JSON", 
               "Как должно получиться", "Terminal", "How it should look", "Қалай шығуы керек")
 
 
+def run(code, typed):
+    """Запуск примера в пустой папке; typed — то, что набирают в ответ на input(), каждое значение с новой строки."""
+    with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as folder:
+        return subprocess.run([sys.executable, "-c", code], cwd=folder, input=typed + "\n", capture_output=True,
+                              text=True, encoding="utf-8", errors="replace", timeout=60, env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+
+
 def main():
-    failed = checked = ran = 0
+    failed = checked = 0
+    runs = []
     for path in sorted(ROOT.glob("*.html")) + sorted(ROOT.glob("kk/*.html")) + sorted(ROOT.glob("en/*.html")):
         name = path.relative_to(ROOT).as_posix()
         for block in read(path):
@@ -35,12 +45,7 @@ def main():
                     failed += 1
                     print(f"ОШИБКА разбора HTML {name} «{label}»: {error}")
             elif block["run"]:
-                ran += 1
-                with tempfile.TemporaryDirectory() as folder:
-                    result = subprocess.run([sys.executable, "-c", block["code"]], cwd=folder, capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60, env={**__import__("os").environ, "PYTHONIOENCODING": "utf-8"})
-                if result.returncode:
-                    failed += 1
-                    print(f"ОШИБКА запуска {name} «{label}»:\n{result.stderr[-600:]}")
+                runs.append((name, label, block["code"], block["input"]))
             elif label.endswith(".py") or "WSGI" in label or not any(mark in label for mark in NOT_PYTHON):
                 checked += 1
                 try:
@@ -48,7 +53,12 @@ def main():
                 except SyntaxError as error:
                     failed += 1
                     print(f"ОШИБКА синтаксиса {name} «{label}»: {error}")
-    print(f"Запущено: {ran}, проверено на синтаксис: {checked}, ошибок: {failed}")
+    with ThreadPoolExecutor(max_workers=min(8, os.cpu_count() or 2)) as pool:
+        for (name, label, _, _), result in zip(runs, pool.map(lambda item: run(item[2], item[3]), runs)):
+            if result.returncode:
+                failed += 1
+                print(f"ОШИБКА запуска {name} «{label}»:\n{result.stderr[-600:]}")
+    print(f"Запущено: {len(runs)}, проверено на синтаксис: {checked}, ошибок: {failed}")
     return 1 if failed else 0
 
 

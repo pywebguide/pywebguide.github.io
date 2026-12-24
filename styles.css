@@ -1274,6 +1274,38 @@ th {
   outline-offset: -2px;
 }
 
+/* «Данные для input()»: значения, которые программа прочитает вместо ввода с клавиатуры */
+.code-input {
+  background: var(--code-bar);
+  color: var(--code-text);
+}
+
+.code-input label {
+  display: block;
+  padding: 10px 16px;
+  color: #c9d1da;
+  font-size: var(--fs-small);
+}
+
+.code-input .code-edit {
+  min-height: 0;
+}
+
+/* Что напечатает пример: видно до запуска, потом вместо него — настоящий вывод */
+.code-result {
+  padding: 12px 16px;
+  background: var(--code-bar);
+  color: var(--code-text);
+}
+
+.code-block .code-result pre {
+  padding: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--mono); /* taste-skill-ignore: моноширинный шрифт только для кода */
+  font-size: var(--fs-small);
+}
+
 .run-output {
   padding: 12px 16px;
   background: var(--code-bar);
@@ -5197,4 +5229,128 @@ html[data-theme] .page-hero .hero-try .code-head {
   html[data-theme][lang="ru"] .page-hero .hero-try .code-head {
     min-height: 112px;
   }
+}
+
+/* ---------- Курс «Python мектепке»: уроки, задачи с вводом, тесты на время (tools/build_course.py) ---------- */
+.lesson--text {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Состояние урока на странице курса: третья строка карточки под названием и описанием */
+.course-list a:has(.lesson-state)::before {
+  grid-row: span 3;
+}
+
+.course-list .lesson-state {
+  grid-column: 2;
+  font-size: var(--fs-small);
+  font-weight: 700;
+}
+
+/* Пример к задаче: что ввели и что напечатала программа */
+.task-sample p {
+  margin: 0 0 6px;
+}
+
+.sample-pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+  gap: 4px;
+  max-width: 640px;
+}
+
+.sample-pair > div {
+  padding: 10px 14px;
+  background: var(--surface-2);
+}
+
+.sample-pair span {
+  font-size: var(--fs-small);
+}
+
+.sample-pair pre {
+  margin: 4px 0 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: var(--mono); /* taste-skill-ignore: моноширинный шрифт только для кода */
+  font-size: var(--fs-small);
+}
+
+/* Код внутри вопроса теста: без шапки и кнопок */
+.quiz-code {
+  margin: 10px 0 12px;
+}
+
+/* Пробный тест */
+.test-clock {
+  position: sticky;
+  z-index: 5;
+  top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 20px;
+  width: fit-content;
+  margin-bottom: 20px;
+  padding: 10px 18px;
+  background: #0a0a0a;
+  color: #ffffff;
+}
+
+.test-clock strong {
+  font-family: var(--display);
+  font-size: var(--step-tile);
+  font-weight: 900;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.test-clock.is-late strong {
+  color: #ffd249;
+}
+
+.school-test fieldset,
+.test-context {
+  margin-top: 28px;
+}
+
+.test-context h3 {
+  margin: 0 0 8px;
+  font-size: var(--fs-h3);
+}
+
+.match-list {
+  margin-bottom: 12px;
+}
+
+.match-rows {
+  display: grid;
+  gap: 4px;
+}
+
+.match-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding: 12px 14px;
+  background: var(--surface-2);
+}
+
+.match-row select {
+  min-height: 44px;
+}
+
+.school-test .is-right:is(.quiz-option, .match-row) {
+  background: color-mix(in srgb, var(--success) 22%, var(--surface));
+}
+
+.school-test .is-wrong:is(.quiz-option, .match-row) {
+  background: color-mix(in srgb, var(--danger) 18%, var(--surface));
+}
+
+.test-points {
+  margin: 10px 0 0;
+  font-weight: 700;
 }

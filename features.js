@@ -136,7 +136,33 @@
   // засчитанного повторения и сколько повторений пройдено (3 — все). До решения вместо этого {"tries": 2}:
   // сколько разных решений не прошло; открытое готовое решение считается за две неудачи.
   // Задания уроков не повторяются: их нет в сборнике, показать их там негде
-  const LESSON_TASK = /^(lesson-|project-|html-|css-|py-)/;
+  const LESSON_TASK = /^(lesson-|project-|html-|css-|py-|school-)/;
+  // Курс для школы (school.html) отдельный: его задания не входят в итог основного курса
+  const SCHOOL_TASK = /^school-/;
+  const SCHOOL_LESSONS = 40;
+
+  // pyweb_school: {"tests": {"1": {"best": 18, "total": 25, "date": "…"}}, "final": {…}} — результаты пробных
+  // и итогового тестов курса для школы (assets/school.js). Берём только верные записи
+  function cleanSchool(value) {
+    const out = {};
+    if (value === null || typeof value !== "object" || Array.isArray(value)) return out;
+    function result(item) {
+      if (item === null || typeof item !== "object" || !Number.isInteger(item.best) || !Number.isInteger(item.total)) return null;
+      if (item.best < 0 || item.best > item.total || item.total > 100) return null;
+      return { best: item.best, total: item.total, date: typeof item.date === "string" ? item.date.slice(0, 30) : "" };
+    }
+    const tests = {};
+    if (value.tests !== null && typeof value.tests === "object") {
+      ["1", "2", "3"].forEach(function (id) {
+        const item = result(value.tests[id] || null);
+        if (item) tests[id] = item;
+      });
+    }
+    if (Object.keys(tests).length) out.tests = tests;
+    const final = result(value.final || null);
+    if (final) out.final = final;
+    return out;
+  }
   const REVIEW_AFTER = [1, 3, 7];
 
   function cleanReview(value) {
@@ -645,6 +671,24 @@
       .replace(/^(if __name__ == ["']__main__["']:[ \t]*\n[ \t]+)asyncio\.run\((.*)\)[ \t]*$/gm, "$1await $2");
   }
 
+  // input() в примерах: ждать ответа с клавиатуры поток не может, поэтому значения вписывают заранее в поле под кодом
+  // (inputField). Приглашение и ответ печатаются, как в терминале. То же делает reader() в assets/checker.py,
+  // совпадение проверяет tools/test_tools.py
+  const INPUT_PY = [
+    "def __make_input(lines):",
+    "    rest = iter(lines)",
+    "    def read(prompt=''):",
+    "        try:",
+    "            value = next(rest)",
+    "        except StopIteration:",
+    "            raise EOFError('input') from None",
+    "        print(f'{prompt}{value}')",
+    "        return value",
+    "    return read",
+    "input = __make_input(__lines)",
+    "del __make_input, __lines"
+  ].join("\n");
+
   const WORKER_SOURCE = [
     'const MIRRORS = ' + JSON.stringify(PYODIDE_MIRRORS) + ';',
     topAwait.toString(),
@@ -754,6 +798,10 @@
     '      ns.set("__code", job.code); ns.set("__tests", job.tests); ns.set("__lang", job.lang || "ru");',
     '      await py.runPythonAsync("check(__code, __tests, __lang)", { globals: ns });',
     '    } else {',
+    '      if (job.input) {',
+    '        ns.set("__lines", py.toPy(job.input));',
+    '        await py.runPythonAsync(' + JSON.stringify(INPUT_PY) + ', { globals: ns });',
+    '      }',
     '      await py.runPythonAsync(topAwait(job.code), { globals: ns });',
     '      if (job.tests) await py.runPythonAsync(job.tests, { globals: ns });',
     '    }',
@@ -812,8 +860,11 @@
       if (first === -1) first = lines.findIndex(function (line) { return line.indexOf('File "<exec>"') !== -1; });
       const shown = (first === -1 ? text : "Traceback (most recent call last):\n" + lines.slice(first).join("\n")).trim();
 
-      if (/EOFError|I\/O error/.test(shown)) {
-        return shown + t("\n\nПодсказка: input() в браузере не работает. Задайте значение прямо в коде.");
+      if (/EOFError: input$/m.test(shown)) {
+        return shown + t("\n\nПодсказка: программе не хватило данных. Впишите их в поле «Данные для input()» под кодом, каждое значение с новой строки.");
+      }
+      if (/I\/O error/.test(shown)) {
+        return shown + t("\n\nПодсказка: в этой задаче input() не нужен. Задайте значение прямо в коде.");
       }
       return shown;
     }
@@ -1219,6 +1270,35 @@
     requestAnimationFrame(function () { if (area.isConnected) fitObserver.observe(area); });
   }
 
+  /* Поле «Данные для input()» под кодом. Видно, только когда в коде есть input( : остальным примерам оно не нужно */
+  let inputCount = 0;
+
+  function inputField(readCode, initial) {
+    const id = "code-input-" + (++inputCount);
+    const area = el("textarea", { id: id, class: "code-edit", spellcheck: "false" });
+    const box = el("div", { class: "code-input" }, [
+      el("label", { for: id, text: t("Данные для input(), каждое значение с новой строки") }), area
+    ]);
+    area.value = initial || "";
+
+    function update() {
+      box.hidden = !/\binput\s*\(/.test(readCode());
+      area.rows = Math.min(8, area.value.split("\n").length);
+    }
+
+    area.addEventListener("input", update);
+    update();
+    return {
+      box: box,
+      update: update,
+      // Последний перевод строки — не ещё одно пустое значение
+      lines: function () {
+        const text = area.value.replace(/\n$/, "");
+        return box.hidden ? null : text ? text.split("\n") : [];
+      }
+    };
+  }
+
   /* Примеры на страницах: кнопки «Запустить» и «Изменить» */
   document.querySelectorAll(".code-block[data-run]").forEach(function (block) {
     const head = block.querySelector(".code-head");
@@ -1230,6 +1310,9 @@
 
     head.insertBefore(edit, copy);
     head.insertBefore(run, edit);
+    const data = block.dataset.run === "python" ? inputField(function () { return codeOf(block); }, block.dataset.input) : null;
+    // Поле ввода стоит сразу под кодом: сначала данные, потом результат
+    if (data) block.insertBefore(data.box, block.querySelector(".code-result"));
     block.appendChild(box);
 
     function openEditor(focus) {
@@ -1244,6 +1327,7 @@
         if (area.scrollHeight > area.clientHeight) area.style.height = area.scrollHeight + 4 + "px";
       }
       area.addEventListener("input", fit);
+      if (data) area.addEventListener("input", data.update);
       window.addEventListener("resize", fit);
       // Первая подгонка — когда поле подходит к экрану: замер высоты раскладывает страницу,
       // и делать его сразу для всех примеров длинного урока — сотни миллисекунд на телефоне
@@ -1303,7 +1387,9 @@
         runJs(box, codeOf(block), block.dataset.run);
         return;
       }
-      runInto(box, { code: codeOf(block) }, run).then(function (result) {
+      const sample = block.querySelector(".code-result");
+      if (sample) sample.hidden = true;
+      runInto(box, { code: codeOf(block), input: data ? data.lines() : null }, run).then(function (result) {
         // На главной вывод программы показывается большими буквами
         const poster = block.dataset.poster ? document.querySelector(block.dataset.poster) : null;
         const printed = box.querySelector(".run-text").textContent.trim();
@@ -1336,17 +1422,24 @@
 
     const saved = readJson("pyweb_playground", null);
     area.value = typeof saved === "string" && saved ? saved : samples[select.options[0].value];
+    const data = inputField(function () { return area.value; }, "");
+    out.insertBefore(data.box, box);
 
-    area.addEventListener("input", function () { writeJson("pyweb_playground", area.value); });
+    area.addEventListener("input", function () {
+      writeJson("pyweb_playground", area.value);
+      data.update();
+    });
     select.addEventListener("change", function () {
       area.value = samples[select.value];
       writeJson("pyweb_playground", area.value);
+      data.update();
     });
     confirmTwice(reset, function () {
       area.value = samples[select.value];
       writeJson("pyweb_playground", area.value);
+      data.update();
     });
-    run.addEventListener("click", function () { runInto(box, { code: area.value }, run); });
+    run.addEventListener("click", function () { runInto(box, { code: area.value, input: data.lines() }, run); });
     area.addEventListener("keydown", function (event) {
       if ((event.ctrlKey || event.metaKey) && event.key === "Enter") run.click();
     });
@@ -1572,6 +1665,7 @@
           node.classList.add("is-solved", "just-solved");
           if (review.day || review.done) reviewPassed(node, review);
           if (onSolved) onSolved(marks);
+          document.dispatchEvent(new CustomEvent("pyweb:solved", { detail: { id: id } }));
         } else {
           status.textContent = t("Пока не получилось");
           // То же решение, проверенное ещё раз, второй неудачей не считается
@@ -2095,12 +2189,12 @@
   }
 
   const certificatePrint = (function () {
-    function sheet(name, score, date, total) {
+    function sheet(name, score, date, total, text) {
       return el("div", { class: "cert-sheet", lang: document.documentElement.lang }, [
         el("p", { class: "cert-brand", text: "PYWEB GUIDE" }),
         el("p", { class: "cert-kind", text: t("Сертификат о прохождении") }),
         el("p", { class: "cert-name", text: name || t("Ваше имя") }),
-        el("p", { class: "cert-text", text: t("прошёл(ла) финальный тест курса «Python для веб-разработки»") }),
+        el("p", { class: "cert-text", text: text || t("прошёл(ла) финальный тест курса «Python для веб-разработки»") }),
         el("p", { class: "cert-score", text: t("Результат: {s} из {n} · {d}", { s: score, n: total, d: date }) }),
         el("p", { class: "cert-note", text: t("Учебный сертификат для самопроверки. Не является официальным документом.") })
       ]);
@@ -2109,9 +2203,9 @@
     // В части мобильных браузеров afterprint не приходит при отмене печати: прошлый обработчик снимаем при новом вызове,
     // а после печати убираем сертификат и по возвращению фокуса в окно — иначе класс print-cert ломал бы обычную печать
     let finishPrint = null;
-    function print(name, score, date, total) {
+    function print(name, score, date, total, text) {
       if (finishPrint) finishPrint();
-      const root = el("div", { id: "cert-print", "aria-hidden": "true" }, [sheet(name, score, date, total)]);
+      const root = el("div", { id: "cert-print", "aria-hidden": "true" }, [sheet(name, score, date, total, text)]);
       document.body.appendChild(root);
       document.documentElement.classList.add("print-cert");
       const done = function () {
@@ -2236,7 +2330,7 @@
         body.appendChild(row(TRACKS[key].name, url, steps, TRACKS[key].total));
       });
       // Задания из уроков и проектов лежат в том же pyweb_tasks, но считаются отдельной строкой
-      const ids = Object.keys(tasks);
+      const ids = Object.keys(tasks).filter(function (id) { return !SCHOOL_TASK.test(id); });
       const lessonIds = ids.filter(function (id) { return LESSON_TASK.test(id); });
       const solved = Math.min(ids.length - lessonIds.length, TASK_TOTAL);
       done += solved;
@@ -2256,6 +2350,11 @@
         class: "note",
         text: exam && typeof exam.best === "number" ? t("Лучший результат финального теста: {b} из {n}.", { b: exam.best, n: examTotal(exam) }) : t("Финальный тест пока не пройден.")
       }));
+      // Курс для школы идёт отдельно: в процент основного курса он не входит. Английской версии у него нет
+      const school = Array.isArray(progress.school) ? Math.min(progress.school.length, SCHOOL_LESSONS) : 0;
+      if (school || LANG !== "en") {
+        body.appendChild(row(t("Курс «Python для школы»"), LANG === "en" ? "../kk/school.html" : "school.html", school, SCHOOL_LESSONS));
+      }
       if (totalLine) totalLine.textContent = t("Пройдено {p}% курса: {d} из {n} отметок.", { p: Math.round(done / total * 100), d: done, n: total });
       if (window.pywebCertificate) window.pywebCertificate.refresh();
       renderDays();
@@ -2333,7 +2432,9 @@
         (!Object.keys(data.days).length || Object.keys(cleanDays(data.days)).length > 0));
       const reviewOk = data.review === undefined || (data.review !== null && typeof data.review === "object" && !Array.isArray(data.review) &&
         (!Object.keys(data.review).length || Object.keys(cleanReview(data.review)).length > 0));
-      return progressOk && tasksOk && examOk && daysOk && reviewOk;
+      const schoolOk = data.school === undefined || (data.school !== null && typeof data.school === "object" && !Array.isArray(data.school) &&
+        (!Object.keys(data.school).length || Object.keys(cleanSchool(data.school)).length > 0));
+      return progressOk && tasksOk && examOk && daysOk && reviewOk && schoolOk;
     }
 
     // Blob.text() нет в Safari до 14 и старых WebView: там читаем через FileReader
@@ -2360,6 +2461,8 @@
       if (Object.keys(days).length) backup.days = days;
       const review = readReview();
       if (Object.keys(review).length) backup.review = review;
+      const school = cleanSchool(readJson("pyweb_school", null));
+      if (Object.keys(school).length) backup.school = school;
       const url = URL.createObjectURL(new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" }));
       const link = el("a", { href: url, download: "pyweb-progress.json" });
       document.body.appendChild(link);
@@ -2381,9 +2484,10 @@
         Object.keys(data.tasks).forEach(function (id) { if (data.tasks[id] === true) tasks[id] = true; });
         // Файл заменяет прогресс целиком: нет теста в файле — нет и здесь
         const values = { pyweb_progress: data.progress, pyweb_tasks: tasks, pyweb_exam: data.exam };
-        // Файл без календаря или повторений — старый или с устройства, где их ещё нет: здешние не трогаем
+        // Файл без календаря, повторений или тестов курса для школы — старый или с устройства, где их ещё нет: здешние не трогаем
         if (data.days) values.pyweb_days = cleanDays(data.days);
         if (data.review) values.pyweb_review = cleanReview(data.review);
+        if (data.school) values.pyweb_school = cleanSchool(data.school);
         const saved = replaceAll(values);
         render();
         message.textContent = saved ? t("Прогресс загружен.") : t("Не удалось сохранить прогресс: память браузера переполнена или запрещена.");
@@ -2399,7 +2503,7 @@
     window.addEventListener("pageshow", function (event) { if (event.persisted) render(); });
     // Задачу решили в другой вкладке
     window.addEventListener("storage", function (event) {
-      if (event.key === null || ["pyweb_progress", "pyweb_tasks", "pyweb_exam", "pyweb_days", "pyweb_review"].indexOf(event.key) !== -1) render();
+      if (event.key === null || ["pyweb_progress", "pyweb_tasks", "pyweb_exam", "pyweb_days", "pyweb_review", "pyweb_school"].indexOf(event.key) !== -1) render();
     });
   }
 
@@ -2418,6 +2522,28 @@
     const shareStatus = document.getElementById("cert-share-status");
     const SITE = "pywebguide.github.io";
     let score = 0;
+    let when = new Date();
+    // Итоговый тест курса для школы (school-40.html) устроен так же. У его формы есть data-store="school":
+    // результат хранится отдельно, а подписи сертификата написаны на самой странице
+    const forSchool = examForm.dataset.store === "school";
+    const certText = examForm.dataset.certText || t("прошёл(ла) финальный тест курса «Python для веб-разработки»");
+    const shareText = examForm.dataset.shareText || t("Я прошёл(ла) финальный тест курса «Python для веб-разработки» на PyWeb Guide");
+
+    function bestResult() {
+      return forSchool ? readObject("pyweb_school").final || null : readJson("pyweb_exam", null);
+    }
+
+    function saveResult(result) {
+      if (!forSchool) return writeJson("pyweb_exam", result);
+      const all = readObject("pyweb_school");
+      all.final = result;
+      return writeJson("pyweb_school", all);
+    }
+
+    // Курс для школы открывает сертификат ещё и за проект: условие проверяет school.js
+    function allowed() {
+      return !window.pywebSchoolReady || window.pywebSchoolReady();
+    }
 
     // Шрифт заголовков как на картинках превью (assets/og): Sofia Sans Extra Condensed, а для казахских букв
     // (ә ғ қ ң ө ұ ү һ і) — Fira Sans Extra Condensed: в Sofia их нет. Казахское имя бывает и на русской странице,
@@ -2434,7 +2560,7 @@
       return Promise.all([
         document.fonts.load('900 100px "Sofia Sans Extra Condensed"', sample),
         document.fonts.load('900 100px "Fira Sans Extra Condensed"', sample),
-        document.fonts.load("500 30px Onest", t("прошёл(ла) финальный тест курса «Python для веб-разработки»") + name),
+        document.fonts.load("500 30px Onest", certText + name),
         document.fonts.load("700 30px Onest", "0123456789")
       ]).catch(function () {});
     }
@@ -2472,7 +2598,7 @@
     function draw() {
       const ctx = canvas.getContext("2d");
       const name = nameInput.value.trim() || t("Ваше имя");
-      const date = new Date().toLocaleDateString(window.pywebLocale || "ru-RU");
+      const date = when.toLocaleDateString(window.pywebLocale || "ru-RU");
       const w = canvas.width;
       const h = canvas.height;
       const pad = 64;
@@ -2493,7 +2619,7 @@
 
       ctx.font = "500 34px " + body;
       let y = 310;
-      lines(ctx, t("прошёл(ла) финальный тест курса «Python для веб-разработки»"), w - 2 * pad).forEach(function (line) {
+      lines(ctx, certText, w - 2 * pad).forEach(function (line) {
         ctx.fillText(line, pad, y);
         y += 44;
       });
@@ -2554,7 +2680,7 @@
       }
       draw();
       canvas.toBlob(function (blob) {
-        const data = { title: "PyWeb Guide", text: t("Я прошёл(ла) финальный тест курса «Python для веб-разработки» на PyWeb Guide"), url: url };
+        const data = { title: "PyWeb Guide", text: shareText, url: url };
         // Картинку прикладываем, если система умеет делиться файлами (телефоны); иначе только ссылка.
         // blob бывает null на старых телефонах при нехватке памяти — тогда тоже только ссылка
         if (blob) try {
@@ -2586,13 +2712,15 @@
       }
 
       score = right;
+      when = new Date();
       // Лучший результат сравнивается в долях: старый результат мог быть из 15 вопросов
-      const previous = readJson("pyweb_exam", null);
+      const previous = bestResult();
       if (!previous || typeof previous.best !== "number" || right / EXAM_TOTAL > previous.best / examTotal(previous)) {
-        writeJson("pyweb_exam", { best: right, total: EXAM_TOTAL, date: new Date().toISOString() });
+        saveResult({ best: right, total: EXAM_TOTAL, date: when.toISOString() });
       }
+      document.dispatchEvent(new CustomEvent("pyweb:exam", { detail: { right: right, total: EXAM_TOTAL } }));
 
-      if (right < PASS) {
+      if (right < PASS || !allowed()) {
         hideCertificate();
         return;
       }
@@ -2606,9 +2734,21 @@
     const printButton = document.getElementById("cert-print-btn");
     if (printButton) {
       printButton.addEventListener("click", function () {
-        certificatePrint.print(nameInput.value.trim(), score, new Date().toLocaleDateString(window.pywebLocale || "ru-RU"), EXAM_TOTAL);
+        certificatePrint.print(nameInput.value.trim(), score, when.toLocaleDateString(window.pywebLocale || "ru-RU"), EXAM_TOTAL, certText);
       });
     }
+
+    // Сертификат курса для школы открывается и при следующем заходе: по лучшему сохранённому результату
+    window.pywebExam = {
+      reopen: function () {
+        const best = bestResult();
+        if (!examPassed(best) || !allowed()) return false;
+        score = best.best;
+        when = best.date && !isNaN(new Date(best.date)) ? new Date(best.date) : new Date();
+        certificate.hidden = false;
+        return true;
+      }
+    };
 
     download.addEventListener("click", function () {
       draw();

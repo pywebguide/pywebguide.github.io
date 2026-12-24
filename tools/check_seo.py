@@ -229,6 +229,10 @@ def main():
         if (head.meta.get("og:url") or [""])[0] != url:
             errors.append(f"{name}: og:url не совпадает с canonical")
         for other in (*layout.LANGS, "x-default"):
+            if other == "en" and slug in layout.NO_ENGLISH:
+                if head.alternates.get("en"):
+                    errors.append(f"{name}: hreflang en есть, а английской версии у курса для школы нет")
+                continue
             want = layout.page_url(layout.default_lang(slug) if other == "x-default" else other, slug)
             got = head.alternates.get(other)
             if got != want:

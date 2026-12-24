@@ -150,7 +150,8 @@ def targets():
     for lang in layout.LANGS:
         for path in layout.pages():
             page_lang, slug = layout.page_lang(path)
-            if page_lang == lang:
+            # У уроков курса для школы картинка общая: рисуем её один раз
+            if page_lang == lang and layout.og_slug(slug) == slug:
                 yield lang, slug, ROOT / layout.og_image(lang, slug)
 
 

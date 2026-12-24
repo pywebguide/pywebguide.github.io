@@ -29,7 +29,7 @@ ALPHABETS = ("АБВГДЕЁЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯ
 
 def site_text():
     files = [*ROOT.glob("*.html"), *ROOT.glob("kk/*.html"), *ROOT.glob("en/*.html"),
-             ROOT / "features.js", ROOT / "script.js", ROOT / "assets" / "i18n.js", ROOT / "styles.css"]
+             ROOT / "features.js", ROOT / "script.js", ROOT / "assets" / "i18n.js", ROOT / "assets" / "school.js", ROOT / "styles.css"]
     return "".join(p.read_text(encoding="utf-8") for p in files if not p.name.startswith("google"))
 
 

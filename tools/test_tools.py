@@ -1,4 +1,6 @@
 """Тесты инструментов сборки: python tools/test_tools.py"""
+import contextlib
+import io
 import json
 import re
 import sys
@@ -7,10 +9,13 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
+sys.path.insert(0, str(ROOT / "assets"))
 
+import build_course  # noqa: E402
 import build_practice  # noqa: E402
 import build_sw  # noqa: E402
 import check_site  # noqa: E402
+import checker  # noqa: E402
 import codeblocks  # noqa: E402
 import indexnow  # noqa: E402
 import layout  # noqa: E402
@@ -311,6 +316,88 @@ class StartParts(unittest.TestCase):
         for lang in ("", "kk", "en"):
             text = (ROOT / lang / "progress.html").read_text(encoding="utf-8")
             self.assertIn(f'data-lesson-tasks="{total}"', text, f"{lang}/progress.html")
+
+
+class Checker(unittest.TestCase):
+    """assets/checker.py: задачи с input() и с файлами."""
+
+    def verdict(self, code, tests, lang="ru"):
+        """None — решение принято, иначе текст, который увидит ученик."""
+        with contextlib.redirect_stdout(io.StringIO()):
+            try:
+                checker.check(code, tests, lang)
+            except Exception as error:
+                return f"{type(error).__name__}: {error}"
+        return None
+
+    def test_typed_runs_the_program_again_with_other_values(self):
+        tests = '# input: ["5", "7"]\ncase(\'typed("5", "7")\', "12")\ncase(\'typed("1", "-3")\', "-2")'
+        self.assertIsNone(self.verdict('a = int(input("Число: "))\nb = int(input())\nprint(a + b)', tests))
+        self.assertIn("Введено: 1, -3", self.verdict("print(12)", tests))  # ответ вписан в код
+        self.assertIn("57", self.verdict("print(input() + input())", tests))
+        self.assertIn("EOFError", self.verdict("print(int(input()) + int(input()))\ninput()", tests))
+
+    def test_spaces_at_line_ends_do_not_matter_but_inside_do(self):
+        tests = 'case("printed()", "1 2\\n3")'
+        self.assertIsNone(self.verdict('print(1, 2, "")\nprint(3, end=" ")\nprint()', tests))
+        self.assertIn("пробелы", self.verdict('print("1  2")\nprint(3)', tests))
+
+    def test_files_are_ready_before_the_program_and_are_not_left_behind(self):
+        tests = '# files: {"marks.txt": "5\\n4\\n"}\ncase("printed()", "9")\ncase(\'printed_files({"marks.txt": "1\\\\n1\\\\n"})\', "2")'
+        good = 'with open("marks.txt", encoding="utf-8") as f:\n    print(sum(int(line) for line in f))'
+        before = Path.cwd()
+        self.assertIsNone(self.verdict(good, tests))
+        self.assertIn("marks.txt", self.verdict("print(9)", tests))
+        self.assertEqual(Path.cwd(), before)
+        self.assertFalse(Path("marks.txt").exists())
+        # Файл, оставшийся от прошлого запуска, чужое решение не спасёт: папка каждый раз чистая
+        written = '# files: {}\ncase(\'written("out.txt")\', "1")'
+        self.assertIsNone(self.verdict('with open("out.txt", "w", encoding="utf-8") as f:\n    f.write("1\\n")', written))
+        self.assertIn("файл out.txt не создан", self.verdict("pass", written))
+
+
+class SchoolCourse(unittest.TestCase):
+    """Курс «Python для школы»: страницы собирает tools/build_course.py из tools/course/."""
+
+    def test_plan_covers_forty_lessons(self):
+        numbers = [n for block in build_course.BLOCKS for n in block["lessons"]]
+        self.assertEqual(numbers, list(range(1, 41)))
+        self.assertIn(f"const SCHOOL_LESSONS = {len(numbers)};", (ROOT / "features.js").read_text(encoding="utf-8"))
+
+    def test_input_prints_the_same_in_browser_checker_and_build(self):
+        script = (ROOT / "features.js").read_text(encoding="utf-8")
+        block = re.search(r'const INPUT_PY = \[\n(.*?)\n  \]\.join\("\\n"\);', script, re.S).group(1)
+        browser = "\n".join(json.loads(line.strip().rstrip(",")) for line in block.split("\n"))
+        code = 'name = input("Имя: ")\nprint(name, input())'
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            ns = {"__lines": ["Дана", "5"]}
+            exec(browser, ns)
+            exec(code, ns)
+        seen = io.StringIO()
+        with contextlib.redirect_stdout(seen):
+            checker.check(code, '# input: ["Дана", "5"]\ncase(\'typed("Дана", "5")\', "Дана 5")', "ru")
+        built, error = build_course.run_jobs([(code, ["Дана", "5"], {})])[0]
+        self.assertIsNone(error)
+        self.assertEqual(out.getvalue(), "Имя: Дана\n5\nДана 5\n")
+        self.assertEqual(seen.getvalue(), out.getvalue())
+        self.assertEqual(built, out.getvalue())
+
+    def test_translation_replaces_long_pieces_first_and_only_once(self):
+        change = build_course.translator([("бар", "есть"), ("барлығы", "всего"), ("есть", "ОШИБКА")])
+        self.assertEqual(change('print("барлығы", "бар")'), 'print("всего", "есть")')
+
+    def test_forgotten_translation_is_an_error(self):
+        errors = []
+        build_course.check_translation('print("Сәлем")\nprint("дом")', 'print("Привет")\nprint("дом")', [("Сәлем", "Привет")], "урок", errors)
+        self.assertEqual(len(errors), 1)
+        self.assertIn("дом", errors[0])
+
+    def test_marks_and_tests_do_not_depend_on_order_of_build(self):
+        # Варианты ответа перемешаны, но всегда одинаково: иначе страница менялась бы при каждой сборке
+        items = [f"вариант {i}" for i in range(6)]
+        self.assertEqual(build_course.shuffled(items, "test-1-5"), build_course.shuffled(items, "test-1-5"))
+        self.assertEqual(sorted(build_course.shuffled(items, "test-1-5")), items)
 
 
 class TranslatedLinks(unittest.TestCase):

@@ -37,6 +37,8 @@ jobs:
         run: python tools/check_examples.py
       - name: Эталонные решения задач проходят тесты
         run: python tools/check_tasks.py
+      - name: «Python для школы» — примеры, вывод и ответы тестов проверены запуском, страницы совпадают с tools/course
+        run: python tools/build_course.py --check
       - name: Задачи на страницах совпадают с tools/build_practice.py
         run: python tools/build_practice.py --check
       - name: Примеры Django в настоящем проекте
@@ -111,7 +113,7 @@ jobs:
         run: python tools/build_sw.py --check
       - name: Скрипты сайта разбираются, следов конфликта слияния нет
         run: |
-          for f in sw.js script.js features.js assets/i18n.js; do node --check "$f"; done
+          for f in sw.js script.js features.js assets/i18n.js assets/school.js; do node --check "$f"; done
           ! git grep -n -I -E '^(<{7}|>{7})( |$)' -- . ':(exclude)assets/pyodide'
       - name: Индекс поиска актуален
         run: |

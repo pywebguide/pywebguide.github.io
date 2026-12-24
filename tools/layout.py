@@ -41,6 +41,10 @@ def is_service(path):
 # Раньше число писали руками (и словами): при 197 задачах главная говорила «шестнадцать», kk/ и en/ — «десять»
 sys.path.insert(0, str(ROOT / "tools"))
 import build_practice  # noqa: E402
+import build_course  # noqa: E402
+
+# Курс «Python мектепке» (tools/course/): названия, title и description его страниц — из данных уроков
+SEO["pages"].update(build_course.seo_pages())
 
 # Задания внутри уроков и проектов: id начинаются так же, как LESSON_TASK в features.js
 LESSON_TASK = re.compile(r'data-task="(?:lesson-|project-|html-|css-|py-)')
@@ -137,13 +141,15 @@ def fill_counts(text, lang):
 
 
 # README.md: «246 exercises with automatic checking» — все задачи с автопроверкой: практика и задания в уроках
+README_SCHOOL = re.compile(r"\d+(?= exercises in the school course| (?:задач|есеп) \(school\))")
 README_COUNTS = re.compile(r"\d+(?= exercises with automatic checking| тапсырма және қадамдық)|\d+ (задач[а-я]*)(?= с автопроверкой)")
 
 
 def readme():
     n = build_practice.total() + lesson_tasks()
-    return README_COUNTS.sub(lambda m: f"{n} {agree(n, m.group(1), 'ru')}" if m.group(1) else str(n),
+    text = README_COUNTS.sub(lambda m: f"{n} {agree(n, m.group(1), 'ru')}" if m.group(1) else str(n),
                              (ROOT / "README.md").read_text(encoding="utf-8"))
+    return README_SCHOOL.sub(str(build_course.task_total()), text)
 
 
 # Статистика GoatCounter без cookies (описана в privacy.html).
@@ -211,9 +217,12 @@ NAMES = {
     "terms.html": ("Условия использования", "Пайдалану шарттары", "Terms of use"),
 }
 
-# Продолжения страницы: части курса «Python с нуля». В меню и подвале их нет — пункт раздела подсвечен
-# и на них, а в llms.txt они идут сразу после первой части
+NAMES.update(build_course.names())
+
+# Продолжения страницы: части курса «Python с нуля» и уроки курса для школы. В меню и подвале их нет — пункт раздела
+# подсвечен и на них, а в llms.txt они идут сразу после первой части
 PARTS = {"start-2.html": "start.html", "start-3.html": "start.html", "start-4.html": "start.html", "start-5.html": "start.html"}
+PARTS.update({slug: "school.html" for slug in build_course.names() if slug != "school.html"})
 
 # Верхняя строка меню; у первого пункта короткая подпись
 TOP = [
@@ -229,7 +238,7 @@ GROUPS = [
     (("Начать", "Бастау", "Start"), ["start.html", "html-css.html", "javascript.html", "glossary.html", "playground.html"], False),
     (("Понять", "Түсіну", "Understand"), ["about.html", "idioms.html", "strings.html", "lists.html", "functions.html", "generators.html", "oop.html", "exceptions.html", "modules.html", "venv.html", "env.html", "types.html", "async.html", "regex.html", "files.html", "json.html", "dates.html", "csv.html", "frameworks.html", "databases.html", "templates.html", "auth.html", "api.html", "algorithms.html", "debugging.html", "testing.html", "git.html"], True),
     (("Сделать", "Жасау", "Build"), ["setup.html", "project.html", "django-next.html", "fastapi.html", "telegram-bot.html", "requests.html", "parser.html", "project2.html", "deploy.html"], True),
-    (("Практика", "Практика", "Practice"), ["practice.html", "cheatsheet.html", "exam.html", "ent.html"], True),
+    (("Практика", "Практика", "Practice"), ["practice.html", "cheatsheet.html", "exam.html", "school.html", "ent.html"], True),
     (("Сайт", "Сайт", "Site"), ["course.html", "progress.html", "contacts.html"], True),
 ]
 
@@ -284,7 +293,8 @@ def nav_html(lang, slug):
         cls = "nav-link active" if current or PARTS.get(slug) == s else "nav-link"
         cur = ' aria-current="page"' if current else ""
         out.append(f'          <li><a class="{cls}" href="{url}"{attr}{cur}>{label}</a></li>')
-    in_more = slug not in top_slugs and any(slug in pages for _, pages, more in GROUPS if more)
+    home = PARTS.get(slug, slug)
+    in_more = home not in top_slugs and any(home in pages for _, pages, more in GROUPS if more)
     out.append('          <li class="nav-more"><details>')
     out.append(f'          <summary class="{"nav-link active" if in_more else "nav-link"}">{UI["more"][n]} <span class="caret" aria-hidden="true"></span></summary>')
     out.append('          <div class="nav-more-list">')
@@ -296,7 +306,7 @@ def nav_html(lang, slug):
         out.append(f'            <div class="nav-group"><p class="nav-group-title" id="{gid}">{title[n]}</p><ul aria-labelledby="{gid}">')
         for p in items:
             url, attr, mark = link_to(lang, p)
-            cur = ' aria-current="page"' if p == slug else ""
+            cur = ' aria-current="page"' if p == slug else ' aria-current="true"' if p == home else ""
             out.append(f'              <li><a href="{url}"{attr}{cur}>{NAMES[p][n]}{mark}</a></li>')
         out.append("            </ul></div>")
     out.append("          </div>")
@@ -331,7 +341,9 @@ def footer_links_html(lang):
 
 
 # Страницы для школьников Казахстана: для тех, чей язык не ru и не en, лучше казахская версия
-KK_DEFAULT = {"ent.html"}
+KK_DEFAULT = {"ent.html", *build_course.names()}
+# Курс для школы — на казахском и русском: английской версии у него нет намеренно (см. tools/check_seo.py)
+NO_ENGLISH = set(build_course.names())
 
 
 def default_lang(slug):
@@ -466,14 +478,20 @@ def seo(lang, slug):
     return {key: fill_seo_counts(value, lang) if isinstance(value, str) else value for key, value in SEO["pages"][slug][lang].items()}
 
 
+def og_slug(slug):
+    """Страница, чья картинка превью показывается: у уроков курса для школы одна картинка на весь курс."""
+    return "school.html" if slug in NO_ENGLISH else slug
+
+
 def card_text(lang, slug):
     """Крупная надпись на картинке превью."""
+    slug = og_slug(slug)
     return seo(lang, slug).get("card") or NAMES[slug][i(lang)]
 
 
 def og_image(lang, slug):
     """Путь картинки превью от корня сайта (рисует tools/build_og.py)."""
-    return f"assets/og/{lang}/{slug[:-5]}.png"
+    return f"assets/og/{lang}/{og_slug(slug)[:-5]}.png"
 
 
 def attr(value):
@@ -555,10 +573,10 @@ def faq(text):
 
 
 def course_parts(text, lang):
-    """Уроки из программы на course.html (ol.course-list) в том порядке, в каком они показаны."""
-    m = re.search(r'<ol class="course-list">(.*?)</ol>', text, re.S)
+    """Уроки из программы на course.html и school.html (ol.course-list) в том порядке, в каком они показаны."""
+    lists = "".join(re.findall(r'<ol class="course-list"[^>]*>(.*?)</ol>', text, re.S))
     parts = []
-    for li in re.finditer(r'<a href="([^"]+)"[^>]*><strong>(.*?)</strong><span>(.*?)</span></a>', m.group(1) if m else "", re.S):
+    for li in re.finditer(r'<a href="([^"]+)"[^>]*><strong>(.*?)</strong><span>(.*?)</span></a>', lists, re.S):
         parts.append({"@type": "LearningResource", "name": plain(li.group(2)), "description": plain(li.group(3)),
                       "url": urljoin(page_url(lang, "course.html"), li.group(1))})
     return parts
