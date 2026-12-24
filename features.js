@@ -752,6 +752,10 @@
     // «Попробовать в браузере»: приложение Flask живёт между запросами, каждый запрос идёт через test_client
     'const REQUEST = "__r = __client.open(__req[\\"path\\"], method=__req[\\"method\\"], data=__req.get(\\"form\\") or None)\\n" +',
     '  "{\\"status\\": __r.status_code, \\"location\\": __r.headers.get(\\"Location\\"), \\"type\\": __r.content_type, \\"body\\": __r.get_data(as_text=True)}";',
+    // Строку без переноса в конце (print(..., end=" ")) Python держит в буфере: без сброса она терялась
+    // и всплывала в следующем запуске. flush отдаёт её Pyodide, fsync — странице
+    'const FLUSH = "import os, sys\\nfor f in (sys.__stdout__, sys.__stderr__):\\n    f.flush()\\nfor n in (1, 2):\\n    os.fsync(n)";',
+    'function flush() { try { py.runPython(FLUSH, { globals: py.globals.get("dict")() }); } catch (error) {} }',
     'onmessage = async function (event) {',
     '  const job = event.data;',
     '  try {',
@@ -785,6 +789,7 @@
     '      const answer = await py.runPythonAsync(REQUEST, { globals: appNs });',
     '      const response = answer.toJs({ dict_converter: Object.fromEntries });',
     '      answer.destroy();',
+    '      flush();',
     '      postMessage({ type: "done", ok: true, response: response });',
     '      return;',
     '    }',
@@ -806,8 +811,10 @@
     '      if (job.tests) await py.runPythonAsync(job.tests, { globals: ns });',
     '    }',
     '    } finally { ns.destroy(); }',
+    '    flush();',
     '    postMessage({ type: "done", ok: true });',
     '  } catch (error) {',
+    '    flush();',
     '    postMessage({ type: "done", ok: false, error: String(error && error.message || error) });',
     '  }',
     '};'
