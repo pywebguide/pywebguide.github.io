@@ -16,7 +16,7 @@
 - **Python from scratch:** 18 short lessons. Every example has a Run button, and the code runs on the page.
 - **HTML, CSS and a JavaScript minimum:** tags and forms, then the DOM, events and `fetch` explained through Python, with a to-do list that runs on the page.
 - **246 exercises with automatic checking:** hints, a solution and an explanation when the code fails, in plain words.
-- **Python for school, in Kazakh and Russian:** a 40-lesson course for school students and for the Python part of Kazakhstan's national university entrance test (UNT). It has 128 exercises in the school course, three timed trial tests, a game or a bot as the final project, and its own certificate.
+- **Python for school, in Kazakh and Russian:** a 40-lesson course for school students and for the Python part of Kazakhstan's national university entrance test (UNT). It has 164 exercises in the school course, three timed trial tests, a game or a bot as the final project, and its own certificate.
 - **How a website works:** requests and responses, routes, templates and forms, databases and SQL, sign-in and sessions, REST APIs, debugging, testing, Git.
 - **Django or Flask:** a mini quiz suggests which one to start with. FastAPI is covered too.
 - **First project, a to-do list** with Flask or Django, step by step. Every step shows the terminal output and has its code as a `.zip`. The Flask version can be tried right on the page: the app runs in the browser, and every click goes through Flask's test client.
