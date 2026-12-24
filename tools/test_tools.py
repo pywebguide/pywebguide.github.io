@@ -337,6 +337,15 @@ class Checker(unittest.TestCase):
         self.assertIn("57", self.verdict("print(input() + input())", tests))
         self.assertIn("EOFError", self.verdict("print(int(input()) + int(input()))\ninput()", tests))
 
+    def test_too_much_output_with_other_values_is_stopped(self):
+        """Цикл бывает бесконечным не на всех данных. Здесь он конечный, чтобы без предела тест упал, а не завис."""
+        flood = "print(n)\nif n == 3:\n    for i in range(10 ** 6):\n        print(i)"
+        for code, tests in ((f"n = int(input())\n{flood}", '# input: ["4"]\ncase(\'typed("4")\', "4")\ncase(\'typed("3")\', "3")'),
+                            (f"n = 4\n{flood}", 'case("printed()", "4")\ncase("printed_with(n=3)", "3")'),
+                            (f'n = int(open("n.txt").read())\n{flood}',
+                             '# files: {"n.txt": "4"}\ncase("printed()", "4")\ncase(\'printed_files({"n.txt": "3"})\', "3")')):
+            self.assertIn("ошибка RuntimeError: Код напечатал слишком много", self.verdict(code, tests) or "принято", tests)
+
     def test_spaces_at_line_ends_do_not_matter_but_inside_do(self):
         tests = 'case("printed()", "1 2\\n3")'
         self.assertIsNone(self.verdict('print(1, 2, "")\nprint(3, end=" ")\nprint()', tests))

@@ -27,16 +27,20 @@ LABELS = {
     "ru": ("Проверка", "Ожидалось", "Получено", "Подсказка", "ошибка", "в коде нет строки «{} = …»",
            "Введено", "input() вызван больше раз, чем введено значений", "Проверяем вывод программы", "Вывод при {}",
            "ничего", "Отличаются только пробелы или переносы строк.", "Вывод, если в файле {}: {}",
-           "Содержимое файла {}", "файл {} не создан"),
+           "Содержимое файла {}", "файл {} не создан",
+           "Код напечатал слишком много и был остановлен. Возможно, в нём бесконечный цикл."),
     "kk": ("Тексеру", "Күтілгені", "Алынғаны", "Кеңес", "қате", "кодта «{} = …» жолы жоқ",
            "Енгізілді", "input() енгізілген мәндер санынан көп рет шақырылды", "Бағдарламаның шығарғанын тексереміз", "{} болғандағы нәтиже",
            "ештеңе", "Айырмашылық тек бос орындарда немесе жол ауысуында.", "{} файлында мынау болғандағы нәтиже: {}",
-           "{} файлының мазмұны", "{} файлы жасалмаған"),
+           "{} файлының мазмұны", "{} файлы жасалмаған",
+           "Код тым көп мәтін шығарғандықтан тоқтатылды. Мүмкін, онда шексіз цикл бар."),
     "en": ("Check", "Expected", "Got", "Hint", "error", 'the code has no line "{} = …"',
            "Typed", "input() was called more times than there are values", "Checking what the program prints", "Output with {}",
            "nothing", "Only spaces or line breaks differ.", "Output when {} contains: {}",
-           "Contents of {}", "the file {} was not created"),
+           "Contents of {}", "the file {} was not created",
+           "The code printed too much and was stopped. It may contain an endless loop."),
 }
+ROOM = 200_000  # знаков вывода на один запуск, как на странице (features.js)
 
 
 class CaseFailed(AssertionError):
@@ -111,6 +115,19 @@ def reader(lines, words, echo=None):
         return value
 
     return read
+
+
+class Paper(io.StringIO):
+    """Вывод при запуске с другими данными: бесконечный цикл с print останавливаем, пока он не занял всю память."""
+
+    def __init__(self, words):
+        super().__init__()
+        self.words = words
+
+    def write(self, text):
+        if self.tell() + len(text) > ROOM:
+            raise RuntimeError(self.words[15])
+        return super().write(text)
 
 
 def asked(expr, words):
@@ -197,6 +214,13 @@ def run_check(code, tests, lang, files=None):
             sys.stdout = real_stdout
         ns["printed"] = lambda: tidy("".join(printed_parts))
 
+        def again(source, **names):
+            """Запустить программу ещё раз и вернуть то, что она напечатала"""
+            out = Paper(words)
+            with contextlib.redirect_stdout(out):
+                exec(compile(source, "<code>", "exec"), {"__name__": "__main__", **names})
+            return tidy(out.getvalue())
+
         def printed_with(**values):
             changed = code
             for name, value in values.items():
@@ -205,29 +229,20 @@ def run_check(code, tests, lang, files=None):
                     raise LookupError(words[5].format(name))
                 changed = changed[:found.start()] + f"{name} = {value!r}" + changed[found.end():]
             put_files(files)
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out):
-                exec(compile(changed, "<code>", "exec"), {"__name__": "__main__"})
-            return tidy(out.getvalue())
+            return again(changed)
 
         ns["printed_with"] = printed_with
 
         def typed(*lines):
             put_files(files)
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out):
-                exec(compile(code, "<code>", "exec"), {"__name__": "__main__", "input": reader(lines, words)})
-            return tidy(out.getvalue())
+            return again(code, input=reader(lines, words))
 
         ns["typed"] = typed
 
         def printed_files(other):
             """Вывод программы, если в файлах задачи другое содержимое: готовый ответ в коде так не пройдёт"""
             put_files({**(files or {}), **other})
-            out = io.StringIO()
-            with contextlib.redirect_stdout(out):
-                exec(compile(code, "<code>", "exec"), {"__name__": "__main__"})
-            return tidy(out.getvalue())
+            return again(code)
 
         ns["printed_files"] = printed_files
 

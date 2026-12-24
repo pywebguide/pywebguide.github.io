@@ -87,6 +87,12 @@ async function lesson(browser, lang) {
     await run('name = input("? ")\nprint(name + "!")');
     await printed("? \n!\n");
 
+    // Цикл бесконечный только на других данных: проверка задачи тоже останавливает вывод сама, не дожидаясь 10 секунд
+    const halves = page.locator(".task").nth(1);
+    await halves.locator("textarea").first().fill("n = int(input())\nwhile n != 40:\n    print(n)\nprint(3)");
+    await halves.locator("[data-check]").click();
+    await halves.locator(".run-output.is-error", { hasText: SAY[lang].flood }).waitFor({ timeout: 60000 });
+
     // Все задачи решены — урок сам отмечается пройденным, и это видно на странице курса в другой вкладке
     const board = await open("school.html");
     for (const task of await page.locator(".task").all()) {
