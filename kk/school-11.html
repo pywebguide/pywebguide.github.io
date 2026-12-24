@@ -1,0 +1,496 @@
+<!doctype html>
+<!-- Страницу собирает tools/build_course.py из tools/course/. Правьте данные, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python while циклі: мысалдар мен есептер — PyWeb Guide</title>
+  <meta name="description" content="Python курсының 11-сабағы: while циклі қалай жұмыс істейді, for циклінен айырмасы неде, нөлге дейін енгізу және шексіз циклден қалай сақтануға болады.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/school-11.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/school-11.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/school-11.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/kk/school-11.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python while циклі: мысалдар мен есептер">
+  <meta property="og:description" content="Python курсының 11-сабағы: while циклі қалай жұмыс істейді, for циклінен айырмасы неде, нөлге дейін енгізу және шексіз циклден қалай сақтануға болады.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/school-11.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/school.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Python мектепке — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/school.png">
+  <meta name="twitter:image:alt" content="Python мектепке — PyWeb Guide">
+  <meta name="theme-color" content="#ffc4ef">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/site/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/site/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/school-11.html#resource",
+     "name": "while циклі",
+     "description": "Python курсының 11-сабағы: while циклі қалай жұмыс істейді, for циклінен айырмасы неде, нөлге дейін енгізу және шексіз циклден қалай сақтануға болады.",
+     "url": "https://pywebguide.github.io/kk/school-11.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Сабақ",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-24",
+     "image": "https://pywebguide.github.io/assets/og/kk/school.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/school-11.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Python мектепке",
+       "item": "https://pywebguide.github.io/kk/school.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "2-блок",
+       "item": "https://pywebguide.github.io/kk/school.html#block-2"
+      },
+      {
+       "@type": "ListItem",
+       "position": 4,
+       "name": "11-сабақ",
+       "item": "https://pywebguide.github.io/kk/school-11.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="pink" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="idioms.html">Python тәсілдері</a></li>
+              <li><a href="strings.html">Жолдар тереңірек</a></li>
+              <li><a href="lists.html">Тізімдер мен сөздіктер</a></li>
+              <li><a href="functions.html">Функциялар тереңірек</a></li>
+              <li><a href="generators.html">Генераторлар</a></li>
+              <li><a href="oop.html">Кластар тереңірек</a></li>
+              <li><a href="exceptions.html">Ерекше жағдайлар</a></li>
+              <li><a href="modules.html">Модульдер мен пакеттер</a></li>
+              <li><a href="venv.html">venv және pip</a></li>
+              <li><a href="env.html">Орта айнымалылары</a></li>
+              <li><a href="types.html">Түр аннотациялары</a></li>
+              <li><a href="async.html">Асинхрондылық</a></li>
+              <li><a href="regex.html">Тұрақты өрнектер</a></li>
+              <li><a href="files.html">Файлдар мен қалталар</a></li>
+              <li><a href="json.html">JSON тереңірек</a></li>
+              <li><a href="dates.html">Күн мен уақыт</a></li>
+              <li><a href="csv.html">CSV және кестелер</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="algorithms.html">Алгоритмдер</a></li>
+              <li><a href="debugging.html">Қате іздеу</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Сыртқы API</a></li>
+              <li><a href="parser.html">Сайт парсері</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+              <li><a href="school.html" aria-current="true">Python мектепке</a></li>
+              <li><a href="ent.html">ҰБТ-ға арналған Python</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../school-11.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="school-11.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/index.html" hreflang="en" lang="en" data-untranslated="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Навигациялық тізбек">
+<a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <a href="school.html">Python мектепке</a> <span aria-hidden="true">/</span> <a href="school.html#block-2">2-блок</a> <span aria-hidden="true">/</span> <span>11-сабақ</span>
+</nav>
+<h1>while циклі</h1>
+<p class="lead"><code>for</code> үшін қайталау санын алдын ала білу керек. Ал «ақша жеткенше жинаймын» дегенде қанша ай кететінін ешкім айтпайды. Мұндайда <code>while</code> қолданамыз.</p>
+<div class="progress-box" data-progress="school" data-progress-total="40">
+<p class="progress-label" role="status" aria-live="polite">40 сабақтың <span data-progress-count>0</span> өтілді</p>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+</div>
+</div></div>
+<section class="section" aria-label="Түсіндірме" data-school-lesson="11">
+<div class="container">
+<ol class="project-steps">
+<li class="project-step lesson" id="part-1">
+<div class="lesson-text"><h2>Шарт орындалып тұрғанша</h2>
+<p><code>while</code> сөзінен кейін <code>if</code> сияқты шарт жазылады. Python шартты тексереді: ол орындалса, шегінісі бар жолдарды іске қосып, шартқа қайта оралады. Орындалмаса, цикл тоқтайды.</p>
+<p>Мына мысалда ақша 180 теңгеден аз қалғанша тоқаш сатып аламыз. <code>money -= 180</code> деген <code>money = money - 180</code> жазбасының қысқа түрі.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>1-мысал. Неше тоқаш алуға болады</span></div><pre><code>money = 700
+count = 0
+while money &gt;= 180:
+    money -= 180
+    count += 1
+    print("Тоқаш:", count, "қалған ақша:", money)
+print("Ақша енді жетпейді")</code></pre>
+<div class="code-result"><p class="run-status">Нәтижесі</p><pre>Тоқаш: 1 қалған ақша: 520
+Тоқаш: 2 қалған ақша: 340
+Тоқаш: 3 қалған ақша: 160
+Ақша енді жетпейді</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-2">
+<div class="lesson-text"><h2>for ба, while ба</h2>
+<ul class="list"><li><code>for</code> — қайталау саны белгілі болса: 7 күн, 10 жол, <code>n</code> баға.</li><li><code>while</code> — тоқтау шарты ғана белгілі болса: «жеткенше», «нөлге дейін», «таусылғанша».</li></ul>
+<p><code>while</code> ішінде санауышты өзіміз ашып, өзіміз арттырамыз. Мысалда жаңалықты бір оқушы біледі, әр сағат сайын білетіндер саны үш есе көбейеді.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>2-мысал. Жаңалық қалай тарайды</span></div><pre><code>people = 1
+hours = 0
+while people &lt; 500:
+    people *= 3
+    hours += 1
+print("Сағат:", hours)
+print("Білетіндер саны:", people)</code></pre>
+<div class="code-result"><p class="run-status">Нәтижесі</p><pre>Сағат: 6
+Білетіндер саны: 729</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-3">
+<div class="lesson-text"><h2>Нөлге дейін енгізу</h2>
+<p>Кейде неше сан енгізілетіні белгісіз, бірақ соңында 0 тұрады. Бірінші санды циклге дейін оқимыз, келесілерін циклдің соңында оқимыз.</p>
+<p>Осылайша <code>while</code> әр жаңа санды өңдеуден бұрын тексереді, ал 0 есепке кірмейді.</p>
+<details><summary>Жиі қате: шарттағы айнымалы өзгермейді</summary>
+<p><code>while money &gt;= 180:</code> циклінде <code>money -= 180</code> жолын ұмытсаңыз, шарт әрқашан орындалып тұрады. Цикл өзі ешқашан тоқтамайды: мұны шексіз цикл дейді.</p>
+<p>Бұл бетте қорықпаңыз: сайт кодты 10 секундтан кейін өзі тоқтатады. Циклдің ішінде шарттағы айнымалыны өзгертетін жол бар ма, соны тексеріңіз.</p></details>
+<details><summary>Жиі қате: шарт басынан-ақ орындалмайды</summary>
+<p>3-тен 1-ге дейін кері санағымыз келді, бірақ экранға тек <code>Кеттік!</code> шықты. <code>i</code> әуелден 3-ке тең, ал шарт <code>i &lt; 1</code>, сондықтан цикл бірде-бір рет орындалмады. <code>while</code> қашан тоқтау керегін емес, қашан жалғастыру керегін сұрайды: <code>i &gt; 0</code>.</p></details></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open data-input="14
+8
+25
+0"><div class="code-head"><span>3-мысал. Неше сан енгізілді</span></div><pre><code>count = 0
+number = int(input())
+while number != 0:
+    count += 1
+    number = int(input())
+print("Нөлге дейін енгізілген сандар:", count)</code></pre>
+<div class="code-result"><p class="run-status">Нәтижесі</p><pre>14
+8
+25
+0
+Нөлге дейін енгізілген сандар: 3</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="life">
+<div class="lesson-text"><h2>Өмірден мысал: велосипедке ақша жинау</h2>
+<p>Самат велосипед алғысы келеді. Оның біраз ақшасы бар, ай сайын бірдей сома қосып отырады. Неше айдан кейін ақша жетеді?</p>
+<p><code>while</code> ақша бағадан аз болып тұрғанша ай қоса береді. Сомалар мысал үшін алынған, өз сандарыңызды қойып көріңіз.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open data-input="95000
+20000
+12000"><div class="code-head"><span>4-мысал. Неше ай жинау керек</span></div><pre><code>price = int(input("Велосипед бағасы: "))
+saved = int(input("Қазір бар ақша: "))
+step = int(input("Айына қосатыны: "))
+months = 0
+while saved &lt; price:
+    saved += step
+    months += 1
+print(f"{months} айдан кейін {saved} теңге болады")</code></pre>
+<div class="code-result"><p class="run-status">Нәтижесі</p><pre>Велосипед бағасы: 95000
+Қазір бар ақша: 20000
+Айына қосатыны: 12000
+7 айдан кейін 104000 теңге болады</pre></div></div>
+</div>
+</li>
+</ol>
+</div>
+</section>
+<section class="section task-section" id="tasks" aria-labelledby="tasks-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="tasks-title">Есептер</h2>
+<p>Кодты жазып, «Тексеру» батырмасын басыңыз. Барлық есеп шешілсе, сабақ өзі «өтілді» деп белгіленеді. <span data-lesson-solved></span></p>
+</div>
+<article class="task reveal" data-task="school-11-1" data-level="easy">
+<div class="task-head"><h3>1. Нөлге дейінгі қосынды</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
+<p>Бүтін сандар енгізіледі, әрқайсысы жаңа жолда. Соңғысы — 0. Барлық санның қосындысын шығарыңыз. Сандар теріс болуы да мүмкін.</p>
+<div class="task-sample"><p><strong>Мысалы</strong></p>
+<div class="sample-pair"><div><span>Енгізілді</span><pre>5
+8
+2
+0</pre></div><div><span>Экранда</span><pre>15</pre></div></div></div>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Шешімі: 1. Нөлге дейінгі қосынды">total = 0
+number = int(input())</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Шарт: <code>while number != 0:</code>.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Цикл ішінде алдымен <code>total += number</code>, содан кейін келесі санды оқыңыз.</li>
+<li hidden tabindex="-1"><strong>3-кеңес.</strong> <code>print(total)</code> циклден кейін тұрады.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>total = 0
+number = int(input())
+while number != 0:
+    total += number
+    number = int(input())
+print(total)</code></pre></details>
+<template data-kind="tests"># input: ["5", "8", "2", "0"]
+case('typed("5", "8", "2", "0")', '15')
+case('typed("4", "-6", "10", "0")', '8', 'Теріс санда тоқтамау керек: шарт number != 0.')
+case('typed("0")', '0')</template>
+</article>
+<article class="task reveal" data-task="school-11-2" data-level="medium">
+<div class="task-head"><h3>2. Екіге неше рет бөлінеді</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p>Натурал сан оқыңыз. Оны 2-ге қатарынан неше рет қалдықсыз бөлуге болады? Мысалы, 40: 40 → 20 → 10 → 5, яғни 3 рет. Экранға тек санын шығарыңыз.</p>
+<div class="task-sample"><p><strong>Мысалы</strong></p>
+<div class="sample-pair"><div><span>Енгізілді</span><pre>40</pre></div><div><span>Экранда</span><pre>3</pre></div></div></div>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Шешімі: 2. Екіге неше рет бөлінеді">n = int(input())
+count = 0</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Сан жұп болып тұрғанша қайталаңыз: <code>while n % 2 == 0:</code>.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Цикл ішінде <code>n = n // 2</code> деп бөліп, санауышқа 1 қосыңыз.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>n = int(input())
+count = 0
+while n % 2 == 0:
+    n = n // 2
+    count += 1
+print(count)</code></pre></details>
+<template data-kind="tests"># input: ["40"]
+case('typed("40")', '3')
+case('typed("7")', '0', 'Тақ сан екіге бөлінбейді, жауап 0.')
+case('typed("64")', '6')
+case('typed("1")', '0')</template>
+</article>
+<article class="task reveal" data-task="school-11-3" data-level="medium">
+<div class="task-head"><h3>3. Екінің дәрежесі</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p>Екінің дәрежелері: 1, 2, 4, 8, 16, 32 және т. б. Натурал <code>n</code> санын оқып, <code>n</code> санынан кем емес (яғни үлкен немесе тең) ең кіші дәрежені шығарыңыз. Мысалы, 100 үшін жауап — 128, ал 64 үшін — 64.</p>
+<div class="task-sample"><p><strong>Мысалы</strong></p>
+<div class="sample-pair"><div><span>Енгізілді</span><pre>100</pre></div><div><span>Экранда</span><pre>128</pre></div></div></div>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Шешімі: 3. Екінің дәрежесі">n = int(input())
+power = 1</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> <code>power = 1</code> санынан бастап, оны екіге көбейте беріңіз.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> <code>power</code> санынан <code>n</code> үлкен болып тұрғанша жалғастырыңыз: <code>while power &lt; n:</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>n = int(input())
+power = 1
+while power &lt; n:
+    power *= 2
+print(power)</code></pre></details>
+<template data-kind="tests"># input: ["100"]
+case('typed("100")', '128')
+case('typed("64")', '64', '64-тің өзі — екінің дәрежесі. Шартта &lt; белгісі керек, &lt;= емес.')
+case('typed("1")', '1')
+case('typed("65")', '128')</template>
+</article>
+<article class="task reveal" data-task="school-11-4" data-level="hard">
+<div class="task-head"><h3>4. Ауыл халқы өседі</h3><span class="level level-hard"><span class="visually-hidden">Деңгейі: </span>Күрделі</span></div>
+<p>Ауылда <code>n</code> адам тұрады. Халық саны жыл сайын <code>p</code> пайызға өседі. Өсімді әр жылы сол жылғы халық санынан есептеңіз, бөлшек бөлігін алып тастаңыз: <code>n * p // 100</code>.</p>
+<p>Үш бүтін сан оқыңыз: <code>n</code>, <code>p</code> және <code>k</code>. Неше жылдан кейін халық саны <code>k</code> болады немесе одан асады? Экранға тек жыл санын шығарыңыз. Әр жылғы өсім кемінде 1 адам болады.</p>
+<div class="task-sample"><p><strong>Мысалы</strong></p>
+<div class="sample-pair"><div><span>Енгізілді</span><pre>1000
+10
+1300</pre></div><div><span>Экранда</span><pre>3</pre></div></div></div>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Шешімі: 4. Ауыл халқы өседі">n = int(input())
+p = int(input())
+k = int(input())</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Жылдарды санайтын айнымалы ашыңыз: <code>years = 0</code>.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Шарт: <code>while n &lt; k:</code>.</li>
+<li hidden tabindex="-1"><strong>3-кеңес.</strong> Цикл ішінде екі жол: <code>n += n * p // 100</code> және <code>years += 1</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>n = int(input())
+p = int(input())
+k = int(input())
+years = 0
+while n &lt; k:
+    n += n * p // 100
+    years += 1
+print(years)</code></pre></details>
+<template data-kind="tests"># input: ["1000", "10", "1300"]
+case('typed("1000", "10", "1300")', '3')
+case('typed("1000", "10", "2000")', '8', 'Өсім жыл сайын көбейеді: оны бастапқы саннан емес, өзгерген n санынан есептеңіз.')
+case('typed("5000", "2", "5000")', '0', 'Халық саны қазірдің өзінде жеткілікті: жауап 0.')
+case('typed("1000", "50", "1500")', '1')</template>
+</article>
+</div>
+</section>
+<section class="section" id="summary" aria-labelledby="summary-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="summary-title">Қысқаша</h2>
+</div>
+<ol class="project-steps" data-progress-list="school">
+<li class="project-step">
+<ul class="list"><li><code>while шарт:</code> шарт орындалып тұрғанша қайталайды.</li><li>Қайталау саны белгілі болса — <code>for</code>, белгісіз болса — <code>while</code>.</li><li>Цикл ішінде шарттағы айнымалы міндетті түрде өзгеруі керек.</li><li>Нөлге дейін енгізу: бірінші санды циклге дейін, қалғанын цикл соңында оқимыз.</li></ul>
+<label class="step-check"><input type="checkbox" data-step="11"> Сабақ өтілді</label>
+</li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel"><div><h2 id="next-title">Цифрлар, break және continue</h2><p class="lead cta-lead">Санды цифрларға бөлеміз, циклді тоқтатамыз және қадам өткіземіз</p></div><div class="cta-actions"><a class="btn btn-primary" href="school-12.html">Келесі сабақ</a><a class="btn btn-secondary" href="school.html">Курс беті</a></div></div>
+<nav class="part-nav stack-gap" aria-label="2-блок сабақтары">
+<ol class="course-list part-list" style="counter-reset: lesson 8">
+<li><a href="school-9.html"><strong>for циклі және range</strong><span>Бір команданы керегінше қайталаймыз: <code>for</code> және <code>range</code></span></a></li>
+<li><a href="school-10.html"><strong>Қосынды және санауыш</strong><span>Цикл ішінде қосындыны, санды және көбейтіндіні табамыз</span></a></li>
+<li><a href="school-11.html" aria-current="page"><strong>while циклі</strong><span>Неше рет қайталау керегі белгісіз болса, <code>while</code> көмектеседі</span></a></li>
+<li><a href="school-12.html"><strong>Цифрлар, break және continue</strong><span>Санды цифрларға бөлеміз, циклді тоқтатамыз және қадам өткіземіз</span></a></li>
+<li><a href="school-13.html"><strong>Тізімдер</strong><span>Көп мәнді бір айнымалыда сақтаймыз және бір жолдан оқимыз</span></a></li>
+<li><a href="school-14.html"><strong>Тізімді қарап шығу</strong><span>Тізімнің әр элементін цикл арқылы қарап шығамыз</span></a></li>
+<li><a href="school-15.html"><strong>Максимум, минимум, іздеу</strong><span>Тізімнен ең үлкен, ең кіші және керек элементті табамыз</span></a></li>
+<li><a href="school-16.html"><strong>Кірістірілген цикл және кестелер</strong><span>Цикл ішіндегі цикл және қатарлар мен бағандардан тұратын кесте</span></a></li>
+</ol>
+</nav>
+</div>
+</section>
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="idioms.html">Python тәсілдері</a></li><li><a href="strings.html">Жолдар тереңірек</a></li><li><a href="lists.html">Тізімдер мен сөздіктер</a></li><li><a href="functions.html">Функциялар тереңірек</a></li><li><a href="generators.html">Генераторлар</a></li><li><a href="oop.html">Кластар тереңірек</a></li><li><a href="exceptions.html">Ерекше жағдайлар</a></li><li><a href="modules.html">Модульдер мен пакеттер</a></li><li><a href="venv.html">venv және pip</a></li><li><a href="env.html">Орта айнымалылары</a></li><li><a href="types.html">Түр аннотациялары</a></li><li><a href="async.html">Асинхрондылық</a></li><li><a href="regex.html">Тұрақты өрнектер</a></li><li><a href="files.html">Файлдар мен қалталар</a></li><li><a href="json.html">JSON тереңірек</a></li><li><a href="dates.html">Күн мен уақыт</a></li><li><a href="csv.html">CSV және кестелер</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="algorithms.html">Алгоритмдер</a></li><li><a href="debugging.html">Қате іздеу</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Сыртқы API</a></li><li><a href="parser.html">Сайт парсері</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li><li><a href="school.html">Python мектепке</a></li><li><a href="ent.html">ҰБТ-ға арналған Python</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-24">24.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+  <script src="../assets/school.js"></script>
+</body>
+</html>

@@ -1,0 +1,468 @@
+<!doctype html>
+<!-- Страницу собирает tools/build_course.py из tools/course/. Правьте данные, а не этот файл. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Списки в Python: индексы, append, срезы — PyWeb Guide</title>
+  <meta name="description" content="Урок 13 курса Python для школьников: как создать список, взять и изменить элемент, append, in, sum, срезы и чтение чисел из одной строки. С задачами.">
+  <link rel="canonical" href="https://pywebguide.github.io/school-13.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/school-13.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/school-13.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/kk/school-13.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Списки в Python: индексы, append, срезы">
+  <meta property="og:description" content="Урок 13 курса Python для школьников: как создать список, взять и изменить элемент, append, in, sum, срезы и чтение чисел из одной строки. С задачами.">
+  <meta property="og:url" content="https://pywebguide.github.io/school-13.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta name="twitter:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="theme-color" content="#ffc4ef">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/site/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/school-13.html#resource",
+     "name": "Списки",
+     "description": "Урок 13 курса Python для школьников: как создать список, взять и изменить элемент, append, in, sum, срезы и чтение чисел из одной строки. С задачами.",
+     "url": "https://pywebguide.github.io/school-13.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-24",
+     "image": "https://pywebguide.github.io/assets/og/ru/school.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/school-13.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Python для школы",
+       "item": "https://pywebguide.github.io/school.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "Блок 2",
+       "item": "https://pywebguide.github.io/school.html#block-2"
+      },
+      {
+       "@type": "ListItem",
+       "position": 4,
+       "name": "Урок 13",
+       "item": "https://pywebguide.github.io/school-13.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="pink" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="strings.html">Строки подробнее</a></li>
+              <li><a href="lists.html">Списки и словари</a></li>
+              <li><a href="functions.html">Функции подробнее</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html">Классы подробнее</a></li>
+              <li><a href="exceptions.html">Исключения</a></li>
+              <li><a href="modules.html">Модули и пакеты</a></li>
+              <li><a href="venv.html">venv и pip</a></li>
+              <li><a href="env.html">Переменные окружения</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="json.html">JSON подробнее</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="algorithms.html">Алгоритмы</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+              <li><a href="school.html" aria-current="true">Python для школы</a></li>
+              <li><a href="ent.html">Python для ЕНТ</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="school-13.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/school-13.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/index.html" hreflang="en" lang="en" data-untranslated="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Навигационная цепочка">
+<a href="index.html">Главная</a> <span aria-hidden="true">/</span> <a href="school.html">Python для школы</a> <span aria-hidden="true">/</span> <a href="school.html#block-2">Блок 2</a> <span aria-hidden="true">/</span> <span>Урок 13</span>
+</nav>
+<h1>Списки</h1>
+<p class="lead">Для оценок тридцати учеников не заводят тридцать переменных. Список хранит много значений под одним именем и по порядку.</p>
+<div class="progress-box" data-progress="school" data-progress-total="40">
+<p class="progress-label" role="status" aria-live="polite">Пройдено уроков: <span data-progress-count>0</span> из 40</p>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+</div>
+</div></div>
+<section class="section" aria-label="Объяснение" data-school-lesson="13">
+<div class="container">
+<ol class="project-steps">
+<li class="project-step lesson" id="part-1">
+<div class="lesson-text"><h2>Создаём список, берём по индексу</h2>
+<p>Список пишут в квадратных скобках, элементы разделяют запятыми. Индексы, как у строки, идут с нуля: <code>a[0]</code> — первый элемент, <code>a[-1]</code> — последний. Сколько всего элементов, скажет <code>len(a)</code>.</p>
+<p>Есть и отличие от строки: элемент списка можно изменить. <code>marks[1] = 5</code> поставит 5 на место второго элемента.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 1. Список оценок</span></div><pre><code>marks = [4, 3, 5, 4]
+print(marks[0], marks[-1])
+print("Элементов:", len(marks))
+marks[1] = 5
+print(marks)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>4 4
+Элементов: 4
+[4, 5, 5, 4]</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-2">
+<div class="lesson-text"><h2>Добавить, найти, взять часть</h2>
+<ul class="list"><li><code>a.append(x)</code> добавляет <code>x</code> в конец списка.</li><li><code>x in a</code> проверяет, есть ли значение в списке.</li><li><code>sum(a)</code> находит сумму чисел.</li><li><code>a[1:3]</code> — срез: новый список из элементов с индексами 1 и 2. Как и в <code>range</code>, последняя граница не входит.</li></ul>
+<p>Пустой список записывают так: <code>[]</code>. Потом его можно заполнить через <code>append</code>.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 2. Команды для списка</span></div><pre><code>prices = [450, 200, 380]
+prices.append(150)
+print(prices)
+print(200 in prices)
+print(sum(prices))
+print(prices[1:3])</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>[450, 200, 380, 150]
+True
+1180
+[200, 380]</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-3">
+<div class="lesson-text"><h2>Читаем список из одной строки</h2>
+<p>В задачах числа обычно дают в одной строке через пробел: <code>5 8 3</code>. Их читает такая запись: <code>list(map(int, input().split()))</code>. Разберём её по частям, начиная изнутри.</p>
+<ol class="list"><li><code>input()</code> читает строку целиком: <code>"5 8 3"</code>.</li><li><code>.split()</code> делит её по пробелам: <code>["5", "8", "3"]</code>. Это пока тексты.</li><li><code>map(int, ...)</code> применяет <code>int</code> к каждой части: текст становится числом.</li><li><code>list(...)</code> собирает числа в список: <code>[5, 8, 3]</code>.</li></ol>
+<p>Пока пользуйтесь этой строкой как готовым образцом: в следующих уроках она нужна постоянно.</p>
+<details><summary>Частая ошибка: спросили индекс, которого нет</summary>
+<p>В списке три элемента, их индексы 0, 1, 2. <code>a[3]</code> даёт ошибку: <code class="error-text">IndexError: list index out of range</code>. Нужен последний элемент — пишите <code>a[-1]</code>.</p></details>
+<details><summary>Частая ошибка: написали <code>a = a.append(5)</code></summary>
+<p><code>append</code> меняет сам список, а новый не возвращает. Поэтому список из <code>a</code> пропал, а на экране <code>None</code>. Правильно: <code>a.append(5)</code>, без знака равенства.</p></details></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open data-input="5 8 3
+5 8 3"><div class="code-head"><span>Пример 3. Из текста в список</span></div><pre><code>parts = input().split()
+print(parts)
+a = list(map(int, input().split()))
+print(a)
+print("Сумма:", sum(a))</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>5 8 3
+['5', '8', '3']
+5 8 3
+[5, 8, 3]
+Сумма: 16</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="life">
+<div class="lesson-text"><h2>Пример из жизни: остановки автобуса</h2>
+<p>Табло в автобусе показывает остановки по порядку. Это готовый список: первая — начало маршрута, последняя — конечная.</p>
+<p>Если маршрут продлили, <code>append</code> добавит новую остановку. Есть ли нужная, проверит <code>in</code>. Остановки взяты для примера.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 4. Маршрут автобуса</span></div><pre><code>stops = ["Вокзал", "Рынок", "Школа"]
+stops.append("Парк")
+print("Начало:", stops[0])
+print("Конечная:", stops[-1])
+print("Остановок:", len(stops))
+if "Рынок" in stops:
+    print("Идёт до рынка")</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>Начало: Вокзал
+Конечная: Парк
+Остановок: 4
+Идёт до рынка</pre></div></div>
+</div>
+</li>
+</ol>
+</div>
+</section>
+<section class="section task-section" id="tasks" aria-labelledby="tasks-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="tasks-title">Задачи</h2>
+<p>Напишите код и нажмите «Проверить». Когда решены все задачи, урок сам отметится пройденным. <span data-lesson-solved></span></p>
+</div>
+<article class="task reveal" data-task="school-13-1" data-level="easy">
+<div class="task-head"><h3>1. Первый и последний</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>В одной строке через пробел даны целые числа (хотя бы одно). Выведите первое и последнее число в одну строку через пробел.</p>
+<div class="task-sample"><p><strong>Например</strong></p>
+<div class="sample-pair"><div><span>Введено</span><pre>7 2 9 4</pre></div><div><span>На экране</span><pre>7 4</pre></div></div></div>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 1. Первый и последний">a = list(map(int, input().split()))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Индекс первого элемента — 0.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Последний — <code>a[-1]</code>. Запишите оба в один <code>print</code> через запятую.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>a = list(map(int, input().split()))
+print(a[0], a[-1])</code></pre></details>
+<template data-kind="tests"># input: ["7 2 9 4"]
+case('typed("7 2 9 4")', '7 4')
+case('typed("10 20")', '10 20')
+case('typed("5")', '5 5', 'Если число одно, оно и первое, и последнее. Последнее даёт a[-1].')</template>
+</article>
+<article class="task reveal" data-task="school-13-2" data-level="easy">
+<div class="task-head"><h3>2. Добавить в конец</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>В первой строке даны целые числа через пробел, во второй — число <code>x</code>. Добавьте <code>x</code> в конец списка. Выведите в первой строке список через <code>print(a)</code>, во второй — его длину.</p>
+<div class="task-sample"><p><strong>Например</strong></p>
+<div class="sample-pair"><div><span>Введено</span><pre>3 8 1
+6</pre></div><div><span>На экране</span><pre>[3, 8, 1, 6]
+4</pre></div></div></div>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 2. Добавить в конец">a = list(map(int, input().split()))
+x = int(input())</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Команда добавления: <code>a.append(x)</code>. Писать перед ней <code>a =</code> не нужно.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Нужны два <code>print</code>: <code>print(a)</code> и <code>print(len(a))</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>a = list(map(int, input().split()))
+x = int(input())
+a.append(x)
+print(a)
+print(len(a))</code></pre></details>
+<template data-kind="tests"># input: ["3 8 1", "6"]
+case('typed("3 8 1", "6")', '[3, 8, 1, 6]\n4', 'Считайте длину после того, как сработал append.')
+case('typed("5", "5")', '[5, 5]\n2')</template>
+</article>
+<article class="task reveal" data-task="school-13-3" data-level="medium">
+<div class="task-head"><h3>3. Исправить оценку</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>В журнале одна оценка стоит неверно. В первой строке даны оценки, во второй — индекс неверной оценки <code>i</code> (счёт с 0), в третьей — правильная оценка <code>x</code>. Замените оценку, выведите список через <code>print(a)</code>, а на следующей строке — сумму оценок.</p>
+<div class="task-sample"><p><strong>Например</strong></p>
+<div class="sample-pair"><div><span>Введено</span><pre>4 2 5
+1
+4</pre></div><div><span>На экране</span><pre>[4, 4, 5]
+13</pre></div></div></div>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 3. Исправить оценку">a = list(map(int, input().split()))
+i = int(input())
+x = int(input())</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Замените элемент по индексу: <code>a[i] = x</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Сумму найдёт <code>sum(a)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>a = list(map(int, input().split()))
+i = int(input())
+x = int(input())
+a[i] = x
+print(a)
+print(sum(a))</code></pre></details>
+<template data-kind="tests"># input: ["4 2 5", "1", "4"]
+case('typed("4 2 5", "1", "4")', '[4, 4, 5]\n13', 'Индексы считаются с 0: индекс 1 — вторая оценка. Сумму находите после замены.')
+case('typed("3 3 3 3", "0", "5")', '[5, 3, 3, 3]\n14')
+case('typed("5 4 2", "2", "3")', '[5, 4, 3]\n12')</template>
+</article>
+<article class="task reveal" data-task="school-13-4" data-level="medium">
+<div class="task-head"><h3>4. Поменять крайние местами</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>В одной строке через пробел даны целые числа (хотя бы одно). Поменяйте местами первый и последний элементы и выведите список через <code>print(a)</code>.</p>
+<div class="task-sample"><p><strong>Например</strong></p>
+<div class="sample-pair"><div><span>Введено</span><pre>1 2 3 4</pre></div><div><span>На экране</span><pre>[4, 2, 3, 1]</pre></div></div></div>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 4. Поменять крайние местами">a = list(map(int, input().split()))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Вспомните обмен двух переменных: <code>a, b = b, a</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> С элементами так же: <code>a[0], a[-1] = a[-1], a[0]</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>a = list(map(int, input().split()))
+a[0], a[-1] = a[-1], a[0]
+print(a)</code></pre></details>
+<template data-kind="tests"># input: ["1 2 3 4"]
+case('typed("1 2 3 4")', '[4, 2, 3, 1]', 'Если сразу написать a[0] = a[-1], первое число потеряется. Меняйте оба в одной строке.')
+case('typed("8 5")', '[5, 8]')
+case('typed("6")', '[6]')</template>
+</article>
+</div>
+</section>
+<section class="section" id="summary" aria-labelledby="summary-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="summary-title">Коротко</h2>
+</div>
+<ol class="project-steps" data-progress-list="school">
+<li class="project-step">
+<ul class="list"><li>Список — значения в квадратных скобках: <code>a = [4, 3, 5]</code>.</li><li><code>a[0]</code> — первый, <code>a[-1]</code> — последний, <code>len(a)</code> — сколько элементов.</li><li><code>a[i] = x</code> заменяет элемент, <code>a.append(x)</code> добавляет в конец.</li><li><code>a[1:3]</code> — элементы с индексами 1 и 2, без 3.</li><li>Читаем числа из одной строки: <code>list(map(int, input().split()))</code>.</li></ul>
+<label class="step-check"><input type="checkbox" data-step="13"> Урок пройден</label>
+</li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel"><div><h2 id="next-title">Обход списка</h2><p class="lead cta-lead">Просматриваем каждый элемент списка в цикле</p></div><div class="cta-actions"><a class="btn btn-primary" href="school-14.html">Следующий урок</a><a class="btn btn-secondary" href="school.html">Страница курса</a></div></div>
+<nav class="part-nav stack-gap" aria-label="Уроки блока 2">
+<ol class="course-list part-list" style="counter-reset: lesson 8">
+<li><a href="school-9.html"><strong>Цикл for и range</strong><span>Повторяем команду сколько нужно раз: <code>for</code> и <code>range</code></span></a></li>
+<li><a href="school-10.html"><strong>Сумма и счётчик</strong><span>Собираем в цикле сумму, количество и произведение</span></a></li>
+<li><a href="school-11.html"><strong>Цикл while</strong><span><code>while</code> помогает, когда число повторов заранее неизвестно</span></a></li>
+<li><a href="school-12.html"><strong>Цифры числа, break и continue</strong><span>Делим число на цифры, выходим из цикла и пропускаем шаг</span></a></li>
+<li><a href="school-13.html" aria-current="page"><strong>Списки</strong><span>Храним много значений в одной переменной и читаем их одной строкой</span></a></li>
+<li><a href="school-14.html"><strong>Обход списка</strong><span>Просматриваем каждый элемент списка в цикле</span></a></li>
+<li><a href="school-15.html"><strong>Максимум, минимум, поиск</strong><span>Находим в списке наибольший, наименьший и нужный элемент</span></a></li>
+<li><a href="school-16.html"><strong>Вложенные циклы и таблицы</strong><span>Цикл внутри цикла и таблица из строк и столбцов</span></a></li>
+</ol>
+</nav>
+</div>
+</section>
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="strings.html">Строки подробнее</a></li><li><a href="lists.html">Списки и словари</a></li><li><a href="functions.html">Функции подробнее</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="modules.html">Модули и пакеты</a></li><li><a href="venv.html">venv и pip</a></li><li><a href="env.html">Переменные окружения</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="json.html">JSON подробнее</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="algorithms.html">Алгоритмы</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li><li><a href="school.html">Python для школы</a></li><li><a href="ent.html">Python для ЕНТ</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-24">24.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+  <script src="assets/school.js"></script>
+</body>
+</html>
