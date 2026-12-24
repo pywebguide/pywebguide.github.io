@@ -1,0 +1,956 @@
+<!doctype html>
+<!-- Страницу собирает tools/build_course.py из tools/course/. Правьте данные, а не этот файл. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Готовый проект на Python: код игры и бота — PyWeb Guide</title>
+  <meta name="description" content="Урок 40 курса Python для школьников: полный код игры в асыки и программы «Байт-бот», итоговый тест, сертификат и что изучать дальше. С задачами.">
+  <link rel="canonical" href="https://pywebguide.github.io/school-40.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/school-40.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/school-40.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/kk/school-40.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Готовый проект на Python: код игры и бота">
+  <meta property="og:description" content="Урок 40 курса Python для школьников: полный код игры в асыки и программы «Байт-бот», итоговый тест, сертификат и что изучать дальше. С задачами.">
+  <meta property="og:url" content="https://pywebguide.github.io/school-40.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta name="twitter:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="theme-color" content="#ffd249">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/site/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/school-40.html#resource",
+     "name": "Готовый проект и итоги",
+     "description": "Урок 40 курса Python для школьников: полный код игры в асыки и программы «Байт-бот», итоговый тест, сертификат и что изучать дальше. С задачами.",
+     "url": "https://pywebguide.github.io/school-40.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-25",
+     "image": "https://pywebguide.github.io/assets/og/ru/school.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/school-40.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Python для школы",
+       "item": "https://pywebguide.github.io/school.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "Блок 5",
+       "item": "https://pywebguide.github.io/school.html#block-5"
+      },
+      {
+       "@type": "ListItem",
+       "position": 4,
+       "name": "Урок 40",
+       "item": "https://pywebguide.github.io/school-40.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="strings.html">Строки подробнее</a></li>
+              <li><a href="lists.html">Списки и словари</a></li>
+              <li><a href="functions.html">Функции подробнее</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html">Классы подробнее</a></li>
+              <li><a href="exceptions.html">Исключения</a></li>
+              <li><a href="modules.html">Модули и пакеты</a></li>
+              <li><a href="venv.html">venv и pip</a></li>
+              <li><a href="env.html">Переменные окружения</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="json.html">JSON подробнее</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="algorithms.html">Алгоритмы</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+              <li><a href="school.html" aria-current="true">Python для школы</a></li>
+              <li><a href="ent.html">Python для ЕНТ</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="school-40.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/school-40.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/index.html" hreflang="en" lang="en" data-untranslated="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Навигационная цепочка">
+<a href="index.html">Главная</a> <span aria-hidden="true">/</span> <a href="school.html">Python для школы</a> <span aria-hidden="true">/</span> <a href="school.html#block-5">Блок 5</a> <span aria-hidden="true">/</span> <span>Урок 40</span>
+</nav>
+<h1>Готовый проект и итоги</h1>
+<p class="lead">Все функции написаны и проверены. Соберём их в одну программу и закончим проект.</p>
+<div class="progress-box" data-progress="school" data-progress-total="40">
+<p class="progress-label" role="status" aria-live="polite">Пройдено уроков: <span data-progress-count>0</span> из 40</p>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+</div>
+</div></div>
+<section class="section" aria-label="Объяснение" data-school-lesson="40">
+<div class="container">
+<ol class="project-steps">
+<li class="project-step lesson" id="part-1">
+<div class="lesson-text"><h2>Вариант А: игра целиком</h2>
+<p>Порядок в программе всегда один: <code>import</code>, постоянные значения (<code>POINTS</code>, <code>SIDES</code>), функции и в самом конце главная часть. Здесь шесть функций из уроков 36–39, новая только главная часть, которая их соединяет.</p>
+<p>В поле введите сначала имя, потом стороны асыка, в конце <code>стоп</code>. В примере нарочно написано с ошибкой <code>алш</code>: игра не остановится, а предупредит. Асык компьютера каждый раз падает по-разному.</p>
+<p>Если запустить программу на компьютере, она сама будет спрашивать про каждый асык. Как установить Python, написано на странице <a href="setup.html">подготовки компьютера</a>.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open data-input="Дана
+алшы
+алш
+Тәйке
+стоп"><div class="code-head"><span>Пример 1. Игра в асыки</span></div><pre><code>import random
+
+POINTS = {"алшы": 5, "тәйке": 3, "бүк": 1, "шік": 1}
+SIDES = ["алшы", "тәйке", "бүк", "шік"]
+
+def points(side):
+    return POINTS.get(side, 0)
+
+def total_points(throws):
+    total = 0
+    for side in throws:
+        total += points(side)
+    return total
+
+def winner(name1, score1, name2, score2):
+    if score1 &gt; score2:
+        return name1
+    if score2 &gt; score1:
+        return name2
+    return "Ничья"
+
+def save_result(filename, name, score):
+    with open(filename, "a", encoding="utf-8") as f:
+        f.write(f"{name};{score}\n")
+
+def best_player(filename):
+    with open(filename, "a", encoding="utf-8") as f:
+        f.write("")
+    best_name = ""
+    best_score = -1
+    with open(filename, encoding="utf-8") as f:
+        for line in f:
+            parts = line.strip().split(";")
+            if len(parts) != 2:
+                continue
+            try:
+                score = int(parts[1])
+            except ValueError:
+                continue
+            if score &gt; best_score:
+                best_name = parts[0]
+                best_score = score
+    return best_name
+
+def read_side(text):
+    side = text.strip().lower()
+    if side in SIDES:
+        return side
+    return ""
+
+# Главная часть
+name = input("Ваше имя: ")
+mine = []
+other = []
+while True:
+    text = input("Ваш асык: ")
+    if text.strip().lower() == "стоп":
+        break
+    side = read_side(text)
+    if side == "":
+        print("Такой стороны нет. Напишите ещё раз")
+        continue
+    computer = random.choice(SIDES)
+    mine.append(side)
+    other.append(computer)
+    print("Асык компьютера:", computer)
+
+score1 = total_points(mine)
+score2 = total_points(other)
+print(f"{name}: {score1}")
+print(f"Компьютер: {score2}")
+print("Итог:", winner(name, score1, "Компьютер", score2))
+save_result("results.txt", name, score1)
+print("Рекордсмен:", best_player("results.txt"))</code></pre></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-2">
+<div class="lesson-text"><h2>Вариант Б: бот целиком</h2>
+<p>В боте семь функций. К функции <code>reply</code> из урока 39 добавились две команды: <code>запиши</code> сохраняет заметку, <code>заметки</code> показывает их все с номерами.</p>
+<p>Главная часть совсем короткая: читаем сообщение, проверяем слово-остановку, выводим ответ <code>reply</code>. Остальную работу делают функции.</p>
+<p>Настройте бота под себя: впишите в словарь <code>SCHEDULE</code> своё расписание, а в <code>ANSWERS</code> новые ответы.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open data-input="Привет!
+расписание вторник
+сложи 12 30
+запиши купить хлеб
+заметки
+выход"><div class="code-head"><span>Пример 2. Программа «Байт-бот»</span></div><pre><code>NOTES = "notes.txt"
+ANSWERS = {
+    "привет": "Привет! Я Байт-бот.",
+    "как дела": "Хорошо, спасибо!",
+    "помощь": "Команды: расписание, сложи, запиши, заметки, выход",
+}
+UNKNOWN = "Я пока не знаю ответа на этот вопрос"
+SCHEDULE = {
+    "понедельник": ["Алгебра", "Информатика", "История"],
+    "вторник": ["Физика", "Химия"],
+}
+
+def clean(text):
+    for sign in "!?.,":
+        text = text.replace(sign, "")
+    return text.strip().lower()
+
+def answer(text):
+    return ANSWERS.get(clean(text), UNKNOWN)
+
+def schedule(text):
+    parts = clean(text).split()
+    if len(parts) &lt; 2:
+        return "Какой день? Например: расписание понедельник"
+    day = parts[1]
+    if day not in SCHEDULE:
+        return "На этот день расписания нет"
+    return ", ".join(SCHEDULE[day])
+
+def add_note(filename, text):
+    note = text.strip()
+    if note == "":
+        return "Что записать? Например: запиши купить хлеб"
+    with open(filename, "a", encoding="utf-8") as f:
+        f.write(note + "\n")
+    return f"Записал: {note}"
+
+def read_notes(filename):
+    with open(filename, "a", encoding="utf-8") as f:
+        f.write("")
+    notes = []
+    with open(filename, encoding="utf-8") as f:
+        for line in f:
+            note = line.strip()
+            if note != "":
+                notes.append(note)
+    return notes
+
+def add_numbers(text):
+    parts = text.split()
+    if len(parts) != 3:
+        return "Напишите два целых числа. Например: сложи 12 30"
+    try:
+        return str(int(parts[1]) + int(parts[2]))
+    except ValueError:
+        return "Напишите два целых числа. Например: сложи 12 30"
+
+def reply(text):
+    parts = clean(text).split()
+    if len(parts) == 0:
+        return "Сообщение пустое. Напишите что-нибудь"
+    if parts[0] == "расписание":
+        return schedule(text)
+    if parts[0] == "сложи":
+        return add_numbers(text)
+    if parts[0] == "запиши":
+        return add_note(NOTES, " ".join(text.split()[1:]))
+    if parts[0] == "заметки":
+        notes = read_notes(NOTES)
+        if len(notes) == 0:
+            return "Заметок пока нет"
+        lines = []
+        for i in range(len(notes)):
+            lines.append(f"{i + 1}. {notes[i]}")
+        return "; ".join(lines)
+    return answer(text)
+
+# Главная часть
+while True:
+    text = input("Вы: ")
+    if clean(text) == "выход":
+        break
+    print("Бот:", reply(text))
+print("Бот: До свидания!")</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>Вы: Привет!
+Бот: Привет! Я Байт-бот.
+Вы: расписание вторник
+Бот: Физика, Химия
+Вы: сложи 12 30
+Бот: 42
+Вы: запиши купить хлеб
+Бот: Записал: купить хлеб
+Вы: заметки
+Бот: 1. купить хлеб
+Вы: выход
+Бот: До свидания!</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson lesson--text" id="part-3">
+<div class="lesson-text"><h2>Итоговый тест и сертификат</h2>
+<p>Итоговый тест находится ниже на этой странице: 20 вопросов по всему курсу. Время не ограничено, пересдавать можно.</p>
+<p>Чтобы открылся сертификат, нужно выполнить два условия:</p>
+<ul class="list"><li>набрать в тесте не меньше 16 баллов из 20;</li><li>решить в уроках 36–39 все задачи одного варианта проекта: или А, или Б.</li></ul>
+<p>Перед тестом повторите те уроки, где какие-то задачи не получились.</p></div>
+</li>
+<li class="project-step lesson lesson--text" id="part-4">
+<div class="lesson-text"><h2>Куда идти дальше</h2>
+<p>Курс закончился, а писать программы можно и дальше. Выберите то, что вам нравится:</p>
+<ul class="list"><li><a href="telegram-bot.html">Telegram-бот</a>: перенести функции, которые отвечают, в настоящего Telegram-бота;</li><li><a href="practice.html">Задачи</a>: ещё много задач по темам;</li><li><a href="start.html">Python с нуля</a>: изучить язык глубже, в том числе классы и модули;</li><li><a href="ent.html">Python для ЕНТ</a>: для тех, кто готовится к экзамену.</li></ul>
+<p>Не бросайте и свой проект. Попробуйте добавить в игру третьего игрока, а бота научите команде, которая удаляет заметку.</p>
+<details><summary>Частая ошибка: функцию скопировали, а её словарь забыли</summary>
+<p>Функция <code>points</code> пользуется словарём <code>POINTS</code>. Если при сборке программы словарь не скопировать, будет ошибка: <code class="error-text">NameError: name 'POINTS' is not defined</code>. Вместе с функцией копируйте и значения, которые ей нужны.</p></details>
+<details><summary>Частая ошибка: одна функция записана дважды</summary>
+<p>На экране будет <code>0</code>. Если у двух функций одно имя, Python помнит только последнюю. Собирая программу, не забудьте удалить старый набросок.</p></details></div>
+</li>
+<li class="project-step lesson" id="life">
+<div class="lesson-text"><h2>Пример из жизни: показать проект друзьям</h2>
+<p>Если проверять программу только самому, часть ошибок останется незамеченной: вы-то знаете, как надо писать. Дайте её другу без объяснений и запишите, что произошло.</p>
+<p>В примере игру попробовали четыре друга, пустая строка значит, что всё прошло хорошо. Программа выводит список того, что нужно исправить.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 3. Отзывы друзей</span></div><pre><code>reviews = {
+    "Арман": "",
+    "Мадина": "непонятны правила",
+    "Тимур": "",
+    "Сабина": "что будет, если ввести пустую строку",
+}
+todo = []
+for name, text in reviews.items():
+    if text != "":
+        todo.append(f"{name}: {text}")
+
+print("Попробовали:", len(reviews))
+print("Нужно исправить:", len(todo))
+for line in todo:
+    print("-", line)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>Попробовали: 4
+Нужно исправить: 2
+- Мадина: непонятны правила
+- Сабина: что будет, если ввести пустую строку</pre></div></div>
+</div>
+</li>
+</ol>
+</div>
+</section>
+<section class="section task-section" id="tasks" aria-labelledby="tasks-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="tasks-title">Задачи</h2>
+<p>Напишите код и нажмите «Проверить». Когда решены все задачи, урок сам отметится пройденным. <span data-lesson-solved></span></p>
+</div>
+<article class="task reveal" data-task="school-40-1" data-level="easy">
+<div class="task-head"><h3>1. Дни, когда цель достигнута</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Телефон каждый день считает ваши шаги. Напишите функцию <code>good_days(steps, goal)</code>. <code>steps</code> — список шагов по дням, <code>goal</code> — цель. Функция возвращает список номеров дней, когда шагов было не меньше <code>goal</code>, по возрастанию. Первый день имеет номер 1.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 1. Дни, когда цель достигнута">def good_days(steps, goal):
+    pass
+
+print(good_days([9000, 4000, 8000], 8000))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Идите по индексам: <code>for i in range(len(steps)):</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Если верно <code>steps[i] &gt;= goal</code>, добавьте в список <code>i + 1</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def good_days(steps, goal):
+    result = []
+    for i in range(len(steps)):
+        if steps[i] &gt;= goal:
+            result.append(i + 1)
+    return result
+
+print(good_days([9000, 4000, 8000], 8000))</code></pre></details>
+<template data-kind="tests">case('good_days([9000, 4000, 8000], 8000)', [1, 3], 'Номер дня на единицу больше индекса, а ровно столько же шагов тоже подходит: &gt;=.')
+case('good_days([5000, 7000, 5000, 7000], 6000)', [2, 4], 'Число шагов может повторяться: берите не index, а счётчик цикла.')
+case('good_days([100, 200], 6000)', [])
+case('good_days([], 6000)', [])</template>
+</article>
+<article class="task reveal" data-task="school-40-2" data-level="medium">
+<div class="task-head"><h3>2. Переводчик по словам</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите функцию <code>translate(text, words)</code>. <code>text</code> — слова через пробел, <code>words</code> — словарь перевода. Функция заменяет каждое слово его переводом из словаря и возвращает одну строку. Перевод должен найтись, даже если слово написано большими буквами: ключи словаря записаны маленькими. Слово, которого в словаре нет, остаётся как было. Для пустого текста верните <code>""</code>.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 2. Переводчик по словам">def translate(text, words):
+    pass
+
+print(translate("Мой друг Асан", {"мой": "my", "друг": "friend"}))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Разделите текст на слова и собирайте переводы в новый список.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Перевод одного слова: <code>words.get(word.lower(), word)</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> В конце <code>return " ".join(result)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def translate(text, words):
+    result = []
+    for word in text.split():
+        result.append(words.get(word.lower(), word))
+    return " ".join(result)
+
+print(translate("Мой друг Асан", {"мой": "my", "друг": "friend"}))</code></pre></details>
+<template data-kind="tests">case('translate("Мой друг Асан", {"мой": "my", "друг": "friend"})', 'my friend Асан', 'Слово, которого нет в словаре, не меняется: второе значение в get — само слово.')
+case('translate("БОЛЬШОЙ дом", {"дом": "house", "большой": "big"})', 'big house', 'Ищите в словаре через word.lower().')
+case('translate("Python", {})', 'Python')
+case('translate("", {"дом": "house"})', '')</template>
+</article>
+<article class="task reveal" data-task="school-40-3" data-level="hard">
+<div class="task-head"><h3>3. Таблица турнира</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p>Напишите функцию <code>make_rating(source, target)</code>. Каждая строка файла <code>source</code> имеет вид <code>Дана;14</code>, один игрок может встретиться несколько раз. Сложите очки каждого игрока и запишите в файл <code>target</code> от большего к меньшему: <code>1. Дана 19</code>, то есть место, точка, имя, очки, в конце <code>\n</code>. Если очков поровну, имена идут по алфавиту. Функция ничего не возвращает.</p>
+<div class="task-sample"><div class="sample-pair"><div><span>Файл games.txt</span><pre>Дана;14
+Марат;9
+Дана;5
+Асан;30</pre></div><div><span>Файл equal.txt</span><pre>Тимур;7
+Алия;3
+Диас;10
+Алия;4</pre></div></div></div>
+<textarea class="editor-area" rows="5" spellcheck="false" aria-label="Решение: 3. Таблица турнира">def make_rating(source, target):
+    # напишите код здесь
+    return</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Сложите очки в словаре: <code>total[name] = total.get(name, 0) + score</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Сделайте из словаря список пар <code>[-score, name]</code> и примените <code>sorted</code>: из-за минуса большие очки окажутся первыми, а при равных сравнятся имена.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> При записи снова уберите минус: <code>-rows[i][0]</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def make_rating(source, target):
+    total = {}
+    with open(source, encoding="utf-8") as f:
+        for line in f:
+            parts = line.strip().split(";")
+            total[parts[0]] = total.get(parts[0], 0) + int(parts[1])
+    rows = []
+    for name, score in total.items():
+        rows.append([-score, name])
+    rows = sorted(rows)
+    with open(target, "w", encoding="utf-8") as f:
+        for i in range(len(rows)):
+            f.write(f"{i + 1}. {rows[i][1]} {-rows[i][0]}\n")</code></pre></details>
+<template data-kind="tests"># files: {"games.txt": "Дана;14\nМарат;9\nДана;5\nАсан;30\n", "equal.txt": "Тимур;7\nАлия;3\nДиас;10\nАлия;4\n"}
+case('make_rating("games.txt", "rating.txt")', None)
+case('written("rating.txt")', '1. Асан 30\n2. Дана 19\n3. Марат 9', 'Складывайте очки одного игрока в словаре, а потом сортируйте их как числа.')
+case('make_rating("equal.txt", "rating2.txt")', None)
+case('written("rating2.txt")', '1. Диас 10\n2. Алия 7\n3. Тимур 7', 'Если очков поровну, имена должны идти по алфавиту.')</template>
+</article>
+</div>
+</section>
+<section class="section" id="test" aria-labelledby="test-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="test-title">Итоговый тест</h2>
+<p>20 вопросов по всему курсу. Время не ограничено, пересдавать можно. После проверки под каждым вопросом появится объяснение.</p>
+</div>
+<form class="quiz knowledge-check reveal" novalidate id="exam-form" data-store="school" data-cert-text="прошёл(ла) курс «Python для школы» и выполнил(а) проект" data-share-text="Я прошёл(ла) курс «Python для школы» на PyWeb Guide">
+<fieldset data-answer="d">
+<legend>1. Что выведет программа?</legend>
+<div class="code-block quiz-code"><pre><code>a = 5
+b = 8
+a = b
+b = a
+print(a, b)</code></pre></div>
+<div class="quiz-options">
+<label class="quiz-option"><input type="radio" name="fin1" value="a"> <span>A) 5 8</span></label>
+<label class="quiz-option"><input type="radio" name="fin1" value="b"> <span>B) 5 5</span></label>
+<label class="quiz-option"><input type="radio" name="fin1" value="c"> <span>C) 8 5</span></label>
+<label class="quiz-option"><input type="radio" name="fin1" value="d"> <span>D) 8 8</span></label>
+</div>
+<p class="check-explain" hidden>После строки <code>a = b</code> число 5 потеряно, в обеих переменных 8. Чтобы обменять значения, пишут <code>a, b = b, a</code>. <a href="school-2.html">Урок 2. Переменные</a></p>
+</fieldset>
+<fieldset data-answer="a">
+<legend>2. Что выведет программа?</legend>
+<div class="code-block quiz-code"><pre><code>print(17 // 5 + 17 % 5 * 2)</code></pre></div>
+<div class="quiz-options">
+<label class="quiz-option"><input type="radio" name="fin2" value="a"> <span>A) 7</span></label>
+<label class="quiz-option"><input type="radio" name="fin2" value="b"> <span>B) 7.4</span></label>
+<label class="quiz-option"><input type="radio" name="fin2" value="c"> <span>C) 8</span></label>
+<label class="quiz-option"><input type="radio" name="fin2" value="d"> <span>D) 10</span></label>
+</div>
+<p class="check-explain" hidden><code>17 // 5</code> — это 3, <code>17 % 5</code> — это 2. Сначала умножение: 2 * 2 = 4, потом сложение: 3 + 4 = 7. <a href="school-4.html">Урок 4. Числа и действия</a></p>
+</fieldset>
+<fieldset data-answer="c">
+<legend>3. Ввели сначала 4, потом 3. Что выведет программа?</legend>
+<div class="code-block quiz-code"><pre><code>a = input()
+b = input()
+print(a + b)</code></pre></div>
+<div class="quiz-options">
+<label class="quiz-option"><input type="radio" name="fin3" value="a"> <span>A) 4 3</span></label>
+<label class="quiz-option"><input type="radio" name="fin3" value="b"> <span>B) Сообщение об ошибке</span></label>
+<label class="quiz-option"><input type="radio" name="fin3" value="c"> <span>C) 43</span></label>
+<label class="quiz-option"><input type="radio" name="fin3" value="d"> <span>D) 7</span></label>
+</div>
+<p class="check-explain" hidden><code>input()</code> всегда даёт текст, а <code>+</code> склеивает тексты. Чтобы сложить числа, нужен <code>int(input())</code>. <a href="school-5.html">Урок 5. Типы данных</a></p>
+</fieldset>
+<fieldset data-answer="b">
+<legend>4. Что выведет программа?</legend>
+<div class="code-block quiz-code"><pre><code>x = 15
+n = 0
+if x &gt; 10:
+    n += 1
+elif x &gt; 5:
+    n += 2
+if x % 5 == 0:
+    n += 4
+print(n)</code></pre></div>
+<div class="quiz-options">
+<label class="quiz-option"><input type="radio" name="fin4" value="a"> <span>A) 1</span></label>
+<label class="quiz-option"><input type="radio" name="fin4" value="b"> <span>B) 5</span></label>
+<label class="quiz-option"><input type="radio" name="fin4" value="c"> <span>C) 6</span></label>
+<label class="quiz-option"><input type="radio" name="fin4" value="d"> <span>D) 7</span></label>
+</div>
+<p class="check-explain" hidden>Условие <code>x &gt; 10</code> верно, поэтому <code>elif</code> не проверяется: <code>n</code> равно 1. Второй <code>if</code> — отдельное условие, 15 делится на 5: 1 + 4 = 5. <a href="school-8.html">Урок 8. Несколько условий</a></p>
+</fieldset>
+<fieldset data-answer="c">
+<legend>5. Что выведет программа?</legend>
+<div class="code-block quiz-code"><pre><code>total = 0
+for i in range(2, 14, 4):
+    total += i
+print(total)</code></pre></div>
+<div class="quiz-options">
+<label class="quiz-option"><input type="radio" name="fin5" value="a"> <span>A) 8</span></label>
+<label class="quiz-option"><input type="radio" name="fin5" value="b"> <span>B) 10</span></label>
+<label class="quiz-option"><input type="radio" name="fin5" value="c"> <span>C) 18</span></label>
+<label class="quiz-option"><input type="radio" name="fin5" value="d"> <span>D) 32</span></label>
+</div>
+<p class="check-explain" hidden><code>range(2, 14, 4)</code> даёт числа 2, 6, 10, а 14 не входит. Сумма равна 18. <a href="school-9.html">Урок 9. Цикл for и range</a></p>
+</fieldset>
+<fieldset data-answer="c">
+<legend>6. Программа должна складывать числа, пока не введут 0. Какая строка стоит на месте <code>___</code>?</legend>
+<div class="code-block quiz-code"><pre><code>total = 0
+n = int(input())
+___
+    total += n
+    n = int(input())
+print(total)</code></pre></div>
+<div class="quiz-options">
+<label class="quiz-option"><input type="radio" name="fin6" value="a"> <span>A) <code>while n == 0:</code></span></label>
+<label class="quiz-option"><input type="radio" name="fin6" value="b"> <span>B) <code>for i in range(n):</code></span></label>
+<label class="quiz-option"><input type="radio" name="fin6" value="c"> <span>C) <code>while n != 0:</code></span></label>
+<label class="quiz-option"><input type="radio" name="fin6" value="d"> <span>D) <code>if n != 0:</code></span></label>
+</div>
+<p class="check-explain" hidden>Сколько будет чисел, неизвестно, поэтому нужен <code>while</code>. Цикл идёт, пока <code>n</code> не равно нулю. А <code>if</code> выполнился бы только один раз. <a href="school-11.html">Урок 11. Цикл while</a></p>
+</fieldset>
+<fieldset data-answer="a">
+<legend>7. Что выведет программа?</legend>
+<div class="code-block quiz-code"><pre><code>n = 4725
+total = 0
+while n &gt; 0:
+    digit = n % 10
+    if digit == 2:
+        break
+    total += digit
+    n = n // 10
+print(total)</code></pre></div>
+<div class="quiz-options">
+<label class="quiz-option"><input type="radio" name="fin7" value="a"> <span>A) 5</span></label>
+<label class="quiz-option"><input type="radio" name="fin7" value="b"> <span>B) 7</span></label>
+<label class="quiz-option"><input type="radio" name="fin7" value="c"> <span>C) 11</span></label>
+<label class="quiz-option"><input type="radio" name="fin7" value="d"> <span>D) 16</span></label>
+</div>
+<p class="check-explain" hidden>Цифры идут с конца: прибавили 5, следующая цифра — 2, и <code>break</code> сразу останавливает цикл. До 7 и 4 дело не доходит. <a href="school-12.html">Урок 12. Цифры числа, break и continue</a></p>
+</fieldset>
+<fieldset data-answer="b">
+<legend>8. Что выведет программа?</legend>
+<div class="code-block quiz-code"><pre><code>a = [3, -1, 4, -2]
+for x in a:
+    if x &lt; 0:
+        x = 0
+print(sum(a))</code></pre></div>
+<div class="quiz-options">
+<label class="quiz-option"><input type="radio" name="fin8" value="a"> <span>A) 0</span></label>
+<label class="quiz-option"><input type="radio" name="fin8" value="b"> <span>B) 4</span></label>
+<label class="quiz-option"><input type="radio" name="fin8" value="c"> <span>C) 7</span></label>
+<label class="quiz-option"><input type="radio" name="fin8" value="d"> <span>D) 10</span></label>
+</div>
+<p class="check-explain" hidden>В <code>x</code> лежит только значение элемента, его изменение не трогает список: 3 − 1 + 4 − 2 = 4. Чтобы изменить список, нужно писать <code>a[i] = 0</code>. <a href="school-14.html">Урок 14. Обход списка</a></p>
+</fieldset>
+<fieldset data-answer="d">
+<legend>9. Программа должна была найти наибольшее число. Что она выведет на самом деле?</legend>
+<div class="code-block quiz-code"><pre><code>a = [-7, -3, -9]
+best = 0
+for x in a:
+    if x &gt; best:
+        best = x
+print(best)</code></pre></div>
+<div class="quiz-options">
+<label class="quiz-option"><input type="radio" name="fin9" value="a"> <span>A) -9</span></label>
+<label class="quiz-option"><input type="radio" name="fin9" value="b"> <span>B) -7</span></label>
+<label class="quiz-option"><input type="radio" name="fin9" value="c"> <span>C) -3</span></label>
+<label class="quiz-option"><input type="radio" name="fin9" value="d"> <span>D) 0</span></label>
+</div>
+<p class="check-explain" hidden>Все числа меньше нуля, поэтому условие ни разу не выполнится. Правильно начинать с <code>best = a[0]</code>. <a href="school-15.html">Урок 15. Максимум, минимум, поиск</a></p>
+</fieldset>
+<fieldset data-answer="c">
+<legend>10. Что выведет программа?</legend>
+<div class="code-block quiz-code"><pre><code>x = 10
+
+def change():
+    x = 5
+
+change()
+print(x)</code></pre></div>
+<div class="quiz-options">
+<label class="quiz-option"><input type="radio" name="fin10" value="a"> <span>A) 15</span></label>
+<label class="quiz-option"><input type="radio" name="fin10" value="b"> <span>B) Сообщение об ошибке</span></label>
+<label class="quiz-option"><input type="radio" name="fin10" value="c"> <span>C) 10</span></label>
+<label class="quiz-option"><input type="radio" name="fin10" value="d"> <span>D) 5</span></label>
+</div>
+<p class="check-explain" hidden><code>x</code> внутри функции — другая переменная, она живёт только внутри. Внешняя <code>x</code> не меняется. <a href="school-17.html">Урок 17. Функции и параметры</a></p>
+</fieldset>
+<fieldset data-answer="c">
+<legend>11. Что выведет программа?</legend>
+<div class="code-block quiz-code"><pre><code>def add(a, b):
+    c = a + b
+
+print(add(2, 3))</code></pre></div>
+<div class="quiz-options">
+<label class="quiz-option"><input type="radio" name="fin11" value="a"> <span>A) Сообщение об ошибке</span></label>
+<label class="quiz-option"><input type="radio" name="fin11" value="b"> <span>B) 0</span></label>
+<label class="quiz-option"><input type="radio" name="fin11" value="c"> <span>C) None</span></label>
+<label class="quiz-option"><input type="radio" name="fin11" value="d"> <span>D) 5</span></label>
+</div>
+<p class="check-explain" hidden>В функции нет <code>return</code>, поэтому она возвращает <code>None</code>. Не хватает строки <code>return c</code>. <a href="school-18.html">Урок 18. return: вернуть результат</a></p>
+</fieldset>
+<fieldset data-answer="c">
+<legend>12. Что выведет программа?</legend>
+<div class="code-block quiz-code"><pre><code>a = 36
+b = 24
+while b != 0:
+    a, b = b, a % b
+print(a)</code></pre></div>
+<div class="quiz-options">
+<label class="quiz-option"><input type="radio" name="fin12" value="a"> <span>A) 0</span></label>
+<label class="quiz-option"><input type="radio" name="fin12" value="b"> <span>B) 6</span></label>
+<label class="quiz-option"><input type="radio" name="fin12" value="c"> <span>C) 12</span></label>
+<label class="quiz-option"><input type="radio" name="fin12" value="d"> <span>D) 72</span></label>
+</div>
+<p class="check-explain" hidden>Это алгоритм Евклида: (36, 24) → (24, 12) → (12, 0). Когда <code>b</code> стало нулём, ответ лежит в <code>a</code>: НОД равен 12. <a href="school-19.html">Урок 19. Простые числа и НОД</a></p>
+</fieldset>
+<fieldset data-answer="c">
+<legend>13. При каком вызове рекурсия не остановится сама и появится сообщение об ошибке?</legend>
+<div class="code-block quiz-code"><pre><code>def f(n):
+    if n == 0:
+        return 0
+    return n + f(n - 2)</code></pre></div>
+<div class="quiz-options">
+<label class="quiz-option"><input type="radio" name="fin13" value="a"> <span>A) <code>f(8)</code></span></label>
+<label class="quiz-option"><input type="radio" name="fin13" value="b"> <span>B) <code>f(2)</code></span></label>
+<label class="quiz-option"><input type="radio" name="fin13" value="c"> <span>C) <code>f(5)</code></span></label>
+<label class="quiz-option"><input type="radio" name="fin13" value="d"> <span>D) <code>f(0)</code></span></label>
+</div>
+<p class="check-explain" hidden><code>f(5)</code> вызывается дальше с 3, 1, −1, −3 … и перескакивает через ноль: до базового случая не дойдёт никогда. Чётные числа попадают точно в ноль. <a href="school-20.html">Урок 20. Рекурсия: первые шаги</a></p>
+</fieldset>
+<fieldset data-answer="b">
+<legend>14. Что выведет программа?</legend>
+<div class="code-block quiz-code"><pre><code>d = {}
+for x in [2, 3, 2, 5, 2]:
+    d[x] = d.get(x, 0) + 1
+print(len(d), d[2])</code></pre></div>
+<div class="quiz-options">
+<label class="quiz-option"><input type="radio" name="fin14" value="a"> <span>A) 5 3</span></label>
+<label class="quiz-option"><input type="radio" name="fin14" value="b"> <span>B) 3 3</span></label>
+<label class="quiz-option"><input type="radio" name="fin14" value="c"> <span>C) 3 2</span></label>
+<label class="quiz-option"><input type="radio" name="fin14" value="d"> <span>D) 5 2</span></label>
+</div>
+<p class="check-explain" hidden>В словаре три разных ключа: 2, 3 и 5. А <code>d[2]</code> — сколько раз встретилось число 2, то есть 3. <a href="school-23.html">Урок 23. Подсчёт со словарём</a></p>
+</fieldset>
+<fieldset data-answer="a">
+<legend>15. Что выведет программа?</legend>
+<div class="code-block quiz-code"><pre><code>a = set([1, 2, 3, 3])
+b = set([2, 3, 4])
+print(len(a), len(a &amp; b), len(a | b))</code></pre></div>
+<div class="quiz-options">
+<label class="quiz-option"><input type="radio" name="fin15" value="a"> <span>A) 3 2 4</span></label>
+<label class="quiz-option"><input type="radio" name="fin15" value="b"> <span>B) 3 2 6</span></label>
+<label class="quiz-option"><input type="radio" name="fin15" value="c"> <span>C) 4 2 4</span></label>
+<label class="quiz-option"><input type="radio" name="fin15" value="d"> <span>D) 4 3 5</span></label>
+</div>
+<p class="check-explain" hidden>Повторы в множестве хранятся один раз: в <code>a</code> 3 элемента. Общие числа: 2 и 3. Все вместе: 1, 2, 3, 4. <a href="school-24.html">Урок 24. Множества</a></p>
+</fieldset>
+<fieldset data-answer="c">
+<legend>16. Выполнен один проход сортировки пузырьком. Что появится на экране?</legend>
+<div class="code-block quiz-code"><pre><code>a = [4, 1, 5, 2, 3]
+for i in range(len(a) - 1):
+    if a[i] &gt; a[i + 1]:
+        a[i], a[i + 1] = a[i + 1], a[i]
+print(a)</code></pre></div>
+<div class="quiz-options">
+<label class="quiz-option"><input type="radio" name="fin16" value="a"> <span>A) <code>[1, 2, 3, 4, 5]</code></span></label>
+<label class="quiz-option"><input type="radio" name="fin16" value="b"> <span>B) <code>[1, 4, 5, 2, 3]</code></span></label>
+<label class="quiz-option"><input type="radio" name="fin16" value="c"> <span>C) <code>[1, 4, 2, 3, 5]</code></span></label>
+<label class="quiz-option"><input type="radio" name="fin16" value="d"> <span>D) <code>[4, 1, 3, 2, 5]</code></span></label>
+</div>
+<p class="check-explain" hidden>4 и 1 меняются, 4 и 5 остаются на месте, затем 5 меняется с 2 и с 3. После одного прохода на своём месте в конце точно стоит только самое большое число. <a href="school-25.html">Урок 25. Сортировка пузырьком</a></p>
+</fieldset>
+<fieldset data-answer="d">
+<legend>17. Что выведет программа?</legend>
+<div class="code-block quiz-code"><pre><code>with open("n.txt", "w") as f:
+    f.write("5\n")
+with open("n.txt", "w") as f:
+    f.write("7\n")
+with open("n.txt", "a") as f:
+    f.write("9\n")
+with open("n.txt") as f:
+    print(f.read().split())</code></pre></div>
+<div class="quiz-options">
+<label class="quiz-option"><input type="radio" name="fin17" value="a"> <span>A) <code>['9']</code></span></label>
+<label class="quiz-option"><input type="radio" name="fin17" value="b"> <span>B) <code>['5', '7', '9']</code></span></label>
+<label class="quiz-option"><input type="radio" name="fin17" value="c"> <span>C) <code>['7']</code></span></label>
+<label class="quiz-option"><input type="radio" name="fin17" value="d"> <span>D) <code>['7', '9']</code></span></label>
+</div>
+<p class="check-explain" hidden>Режим <code>"w"</code> стирает то, что было в файле, поэтому 5 пропадает. Режим <code>"a"</code> дописывает 9 в конец. <a href="school-28.html">Урок 28. Запись в файл</a></p>
+</fieldset>
+<fieldset data-answer="a">
+<legend>18. В графе нужно найти путь от вершины A до F, в котором меньше всего рёбер. Какой способ даст верный ответ?</legend>
+<div class="quiz-options">
+<label class="quiz-option"><input type="radio" name="fin18" value="a"> <span>A) Обход в ширину: он раньше доходит до близких вершин</span></label>
+<label class="quiz-option"><input type="radio" name="fin18" value="b"> <span>B) Обход в глубину: первый путь, который дошёл до F, будет самым коротким</span></label>
+<label class="quiz-option"><input type="radio" name="fin18" value="c"> <span>C) На каждом шаге идти в вершину, у которой больше всего соседей</span></label>
+<label class="quiz-option"><input type="radio" name="fin18" value="d"> <span>D) Обход в ширину, но брать из очереди последний элемент</span></label>
+</div>
+<p class="check-explain" hidden>Обход в ширину смотрит сначала вершины в одном шаге, потом в двух, поэтому приходит в F за наименьшее число шагов. Если брать из очереди последний элемент, этот порядок нарушится. <a href="school-31.html">Урок 31. Обход графа</a></p>
+</fieldset>
+<fieldset data-answer="c">
+<legend>19. Как записывается десятичное число 22 в двоичной системе?</legend>
+<div class="quiz-options">
+<label class="quiz-option"><input type="radio" name="fin19" value="a"> <span>A) 01101</span></label>
+<label class="quiz-option"><input type="radio" name="fin19" value="b"> <span>B) 10010</span></label>
+<label class="quiz-option"><input type="radio" name="fin19" value="c"> <span>C) 10110</span></label>
+<label class="quiz-option"><input type="radio" name="fin19" value="d"> <span>D) 11010</span></label>
+</div>
+<p class="check-explain" hidden>Остатки получаются по порядку 0, 1, 1, 0, 1, читаем их снизу вверх: 10110. Проверка: 16 + 4 + 2 = 22. <a href="school-32.html">Урок 32. ЕНТ: системы счисления</a></p>
+</fieldset>
+<fieldset data-answer="a">
+<legend>20. Какие буквы и в каком порядке выведет программа?</legend>
+<div class="code-block quiz-code"><pre><code>try:
+    n = int("12a")
+    print("A")
+except ValueError:
+    print("B")
+print("C")</code></pre></div>
+<div class="quiz-options">
+<label class="quiz-option"><input type="radio" name="fin20" value="a"> <span>A) B C</span></label>
+<label class="quiz-option"><input type="radio" name="fin20" value="b"> <span>B) A C</span></label>
+<label class="quiz-option"><input type="radio" name="fin20" value="c"> <span>C) A B C</span></label>
+<label class="quiz-option"><input type="radio" name="fin20" value="d"> <span>D) B</span></label>
+</div>
+<p class="check-explain" hidden><code>int("12a")</code> даёт ошибку, поэтому <code>print("A")</code> не выполняется, и программа сразу переходит в <code>except</code>. После этого она продолжается дальше. <a href="school-39.html">Урок 39. try и except: если ошибка</a></p>
+</fieldset>
+<div class="quiz-actions tool-row"><button class="btn btn-primary" type="submit">Проверить</button><button class="btn btn-secondary" type="reset">Начать заново</button></div>
+<p class="check-score" role="status" aria-live="polite"></p>
+</form>
+</div>
+</section>
+<section class="section" id="certificate-section" aria-labelledby="cert-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="cert-title">Сертификат</h2>
+<p>Откроется, когда выполнены два условия.</p>
+</div>
+<ul class="list school-conditions" data-school-conditions data-a="school-36-1 school-36-2 school-37-1 school-37-2 school-38-1 school-38-2 school-39-1 school-39-2" data-b="school-36-3 school-36-4 school-37-3 school-37-4 school-38-3 school-38-4 school-39-3 school-39-4"><li>Чтобы увидеть условия, нужен JavaScript.</li></ul>
+<div class="panel stack-gap" id="certificate" hidden>
+<h3>Поздравляем! Курс пройден</h3>
+<p>Картинку с именем, результатом и датой можно скачать или отправить друзьям.</p>
+<button class="btn btn-primary" type="button" id="cert-get">Получить сертификат</button>
+<div class="stack-gap" id="cert-body" hidden>
+<label class="cert-field" for="cert-name">Имя в сертификате <input id="cert-name" name="cert-name" type="text" maxlength="60" autocomplete="name" placeholder="Например, Айгерим Сеитова…" aria-describedby="cert-name-note"></label>
+<p class="note" id="cert-name-note">Имя нужно только для картинки: оно никуда не отправляется и не сохраняется, картинка рисуется прямо в браузере.</p>
+<canvas class="cert-canvas" id="cert-canvas" width="1200" height="630" role="img" aria-label="Предварительный просмотр сертификата"></canvas>
+<div class="tool-row"><button class="btn btn-primary" type="button" id="cert-download">Скачать PNG</button><button class="btn btn-secondary" type="button" id="cert-share">Поделиться</button><button class="btn btn-secondary" type="button" id="cert-print-btn">Распечатать или сохранить в PDF</button></div>
+<p class="note" id="cert-share-status" role="status" aria-live="polite"></p>
+<p class="note">Это не официальный документ, а учебный сертификат для самопроверки.</p>
+</div>
+</div>
+</div>
+</section>
+<section class="section" id="summary" aria-labelledby="summary-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="summary-title">Коротко</h2>
+</div>
+<ol class="project-steps" data-progress-list="school">
+<li class="project-step">
+<ul class="list"><li>Порядок в программе: <code>import</code>, постоянные значения, функции, главная часть.</li><li>Главная часть короткая, работу делают функции.</li><li>Для сертификата нужны не меньше 16 баллов в тесте и один вариант проекта.</li><li>Дайте программу другому человеку: он найдёт ошибки, которых вы не заметили.</li></ul>
+<label class="step-check"><input type="checkbox" data-step="40"> Урок пройден</label>
+</li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel"><div><h2 id="next-title">Что делать дальше</h2><p class="lead cta-lead">Основы у вас в руках. Теперь можно сделать сайт, написать настоящего Telegram-бота или решать задачи дальше.</p></div><div class="cta-actions"><a class="btn btn-primary" href="telegram-bot.html">Написать Telegram-бота</a><a class="btn btn-secondary" href="project.html">Сделать сайт</a><a class="btn btn-secondary" href="practice.html">Другие задачи</a></div></div>
+<nav class="part-nav stack-gap" aria-label="Уроки блока 5">
+<ol class="course-list part-list" style="counter-reset: lesson 34">
+<li><a href="school-35.html"><strong>Выбираем проект и пишем план</strong><span>Игра или бот: выбираем вариант и делим его на функции</span></a></li>
+<li><a href="school-36.html"><strong>Основные функции</strong><span>Учим игру считать очки, а бота отвечать</span></a></li>
+<li><a href="school-37.html"><strong>Главный цикл</strong><span>Программа читает команды по одной и ждёт слово-остановку</span></a></li>
+<li><a href="school-38.html"><strong>Храним результаты в файле</strong><span>Игра запомнит рекорд, а бот не потеряет заметки</span></a></li>
+<li><a href="school-39.html"><strong>try и except: если ошибка</strong><span>Программа не падает от неверного ввода, и мы её проверяем</span></a></li>
+<li><a href="school-40.html" aria-current="page"><strong>Готовый проект и итоги</strong><span>Собираем программу целиком, итоговый тест и сертификат</span></a></li>
+</ol>
+</nav>
+</div>
+</section>
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="strings.html">Строки подробнее</a></li><li><a href="lists.html">Списки и словари</a></li><li><a href="functions.html">Функции подробнее</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="modules.html">Модули и пакеты</a></li><li><a href="venv.html">venv и pip</a></li><li><a href="env.html">Переменные окружения</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="json.html">JSON подробнее</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="algorithms.html">Алгоритмы</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li><li><a href="school.html">Python для школы</a></li><li><a href="ent.html">Python для ЕНТ</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-25">25.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+  <script src="assets/school.js"></script>
+</body>
+</html>

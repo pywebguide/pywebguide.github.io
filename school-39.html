@@ -1,0 +1,643 @@
+<!doctype html>
+<!-- Страницу собирает tools/build_course.py из tools/course/. Правьте данные, а не этот файл. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>try и except в Python: ловим ошибки — PyWeb Guide</title>
+  <meta name="description" content="Урок 39 курса Python для школьников: ловим ошибку через try и except ValueError, проверяем ввод через isdigit, тестируем функции по списку примеров.">
+  <link rel="canonical" href="https://pywebguide.github.io/school-39.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/school-39.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/school-39.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/kk/school-39.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="try и except в Python: ловим ошибки">
+  <meta property="og:description" content="Урок 39 курса Python для школьников: ловим ошибку через try и except ValueError, проверяем ввод через isdigit, тестируем функции по списку примеров.">
+  <meta property="og:url" content="https://pywebguide.github.io/school-39.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta name="twitter:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="theme-color" content="#ffd249">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/site/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/school-39.html#resource",
+     "name": "try и except: если ошибка",
+     "description": "Урок 39 курса Python для школьников: ловим ошибку через try и except ValueError, проверяем ввод через isdigit, тестируем функции по списку примеров.",
+     "url": "https://pywebguide.github.io/school-39.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-25",
+     "image": "https://pywebguide.github.io/assets/og/ru/school.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/school-39.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Python для школы",
+       "item": "https://pywebguide.github.io/school.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "Блок 5",
+       "item": "https://pywebguide.github.io/school.html#block-5"
+      },
+      {
+       "@type": "ListItem",
+       "position": 4,
+       "name": "Урок 39",
+       "item": "https://pywebguide.github.io/school-39.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="strings.html">Строки подробнее</a></li>
+              <li><a href="lists.html">Списки и словари</a></li>
+              <li><a href="functions.html">Функции подробнее</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html">Классы подробнее</a></li>
+              <li><a href="exceptions.html">Исключения</a></li>
+              <li><a href="modules.html">Модули и пакеты</a></li>
+              <li><a href="venv.html">venv и pip</a></li>
+              <li><a href="env.html">Переменные окружения</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="json.html">JSON подробнее</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="algorithms.html">Алгоритмы</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+              <li><a href="school.html" aria-current="true">Python для школы</a></li>
+              <li><a href="ent.html">Python для ЕНТ</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="school-39.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/school-39.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/index.html" hreflang="en" lang="en" data-untranslated="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Навигационная цепочка">
+<a href="index.html">Главная</a> <span aria-hidden="true">/</span> <a href="school.html">Python для школы</a> <span aria-hidden="true">/</span> <a href="school.html#block-5">Блок 5</a> <span aria-hidden="true">/</span> <span>Урок 39</span>
+</nav>
+<h1>try и except: если ошибка</h1>
+<p class="lead">Если человек напишет слово вместо числа, программа остановится с ошибкой. Теперь она не остановится, а скажет, что не так.</p>
+<div class="progress-box" data-progress="school" data-progress-total="40">
+<p class="progress-label" role="status" aria-live="polite">Пройдено уроков: <span data-progress-count>0</span> из 40</p>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+</div>
+</div></div>
+<section class="section" aria-label="Объяснение" data-school-lesson="39">
+<div class="container">
+<ol class="project-steps">
+<li class="project-step lesson" id="part-1">
+<div class="lesson-text"><h2>Ловим ошибку</h2>
+<p><code>int("десять")</code> выполнить нельзя: Python выдаёт ошибку <code>ValueError</code> и останавливает программу. <code>ValueError</code> значит «значение не подходит».</p>
+<p><code>try</code> переводится как «попробуй». Внутрь пишем строку, в которой может случиться ошибка. <code>except ValueError</code> значит «если случилась такая ошибка». Внутри написано, что тогда делать.</p>
+<ul class="list"><li>если ошибки нет, часть <code>except</code> пропускается;</li><li>если ошибка есть, Python бросает остальные строки внутри <code>try</code> и сразу переходит к <code>except</code>. Программа работает дальше.</li></ul></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 1. Число или слово</span></div><pre><code>for text in ["25", "десять", "40"]:
+    try:
+        n = int(text)
+        print(n, "+ 1 =", n + 1)
+    except ValueError:
+        print(text, "— не целое число")
+print("Программа дошла до конца")</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>25 + 1 = 26
+десять — не целое число
+40 + 1 = 41
+Программа дошла до конца</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-2">
+<div class="lesson-text"><h2>Когда хватает isdigit</h2>
+<p><code>isdigit()</code> говорит, состоит ли текст только из цифр. Там, где отрицательных чисел не бывает, например в вопросе о возрасте, такая проверка удобна: <code>if text.isdigit():</code>.</p>
+<p>Но минус — не цифра, поэтому для <code>"-5"</code> получится <code>False</code>, хотя <code>int("-5")</code> работает правильно. Если число может быть отрицательным, берите <code>try</code>.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 2. Две проверки</span></div><pre><code>def is_number(text):
+    try:
+        int(text)
+        return True
+    except ValueError:
+        return False
+
+for text in ["12", "-5", "3.5", ""]:
+    print([text], text.isdigit(), is_number(text))</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>['12'] True True
+['-5'] False True
+['3.5'] False False
+[''] False False</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-3">
+<div class="lesson-text"><h2>Игра: есть ли ответ в списке</h2>
+<p>Если игрок напишет <code>алш</code> вместо <code>алшы</code>, Python ошибки не выдаст, но игра пойдёт неправильно. Такую ошибку проверяем сами, через <code>in</code>.</p>
+<p>Функция в примере читает ответ на вопрос «Сыграем ещё?». Она очищает текст и, если это разрешённое слово, возвращает его, а иначе возвращает пустую строку. Получив пустую строку, программа повторит вопрос.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 3. Да или нет</span></div><pre><code>def read_yes_no(text):
+    word = text.strip().lower()
+    if word in ["да", "нет"]:
+        return word
+    return ""
+
+for text in [" Да ", "НЕТ", "не знаю"]:
+    word = read_yes_no(text)
+    if word == "":
+        print("Напишите да или нет")
+    else:
+        print("Ответ:", word)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>Ответ: да
+Ответ: нет
+Напишите да или нет</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-4">
+<div class="lesson-text"><h2>Проверка по списку примеров</h2>
+<p>Проверять всё вручную после каждой правки долго. Вместо этого составим список примеров: что даём функции и какой ответ ждём. Цикл проверит всё сам. Так же проверяются и задачи на сайте.</p>
+<p>В функции бота из примера есть ошибка: <code>strip()</code> стоит раньше, чем убирается восклицательный знак. Список сразу её показывает. Найдите, какую строку нужно исправить.</p>
+<p>Вместе с простыми примерами добавляйте в список особые случаи: пустой текст, большие буквы, лишний пробел.</p>
+<details><summary>Частая ошибка: строка с ошибкой стоит вне <code>try</code></summary>
+<p><code>try</code> защищает только строки внутри себя. Здесь <code>int</code> стоит раньше, поэтому программа всё равно останавливается: <code class="error-text">ValueError: invalid literal for int() with base 10: 'десять'</code>. Перенесите строку <code>n = int(text)</code> внутрь <code>try</code>.</p></details>
+<details><summary>Частая ошибка: <code>except</code> без названия ошибки</summary>
+<p>На экране будет <code>Это не число</code>, хотя 5 — обычное число. Настоящая ошибка в другом: вместо <code>n</code> написали <code>m</code>. <code>except:</code> без названия прячет любую ошибку, в том числе нашу собственную. Пишите точно: <code>except ValueError:</code>.</p></details></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 4. Список находит ошибку</span></div><pre><code>def clean(text):
+    return text.lower().strip().replace("!", "")
+
+tests = [
+    ["Привет!", "привет"],
+    ["  ПРИВЕТ", "привет"],
+    ["Привет !", "привет"],
+    ["", ""],
+]
+for text, expected in tests:
+    result = clean(text)
+    if result == expected:
+        print("верно")
+    else:
+        print("ОШИБКА:", [text], "ждали:", [expected], "вышло:", [result])</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>верно
+верно
+ОШИБКА: ['Привет !'] ждали: ['привет'] вышло: ['привет ']
+верно</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="life">
+<div class="lesson-text"><h2>Пример из жизни: список спортивной секции</h2>
+<p>Тренер попросил учеников записать свой рост в сантиметрах. Кто-то написал просто число, кто-то добавил <code>см</code>, а кто-то оставил поле пустым.</p>
+<p>Программа находит среднее по годным ответам и говорит, у кого нужно спросить ещё раз. Данные взяты для примера.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 5. Средний рост</span></div><pre><code>answers = {"Дана": "162", "Асан": "170 см", "Марат": "174", "Алия": ""}
+total = 0
+count = 0
+for name, text in answers.items():
+    try:
+        total += int(text)
+        count += 1
+    except ValueError:
+        print("Спросим ещё раз:", name)
+print("Средний рост:", total / count)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>Спросим ещё раз: Асан
+Спросим ещё раз: Алия
+Средний рост: 168.0</pre></div></div>
+</div>
+</li>
+</ol>
+</div>
+</section>
+<section class="section task-section" id="tasks" aria-labelledby="tasks-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="tasks-title">Задачи</h2>
+<p>Напишите код и нажмите «Проверить». Когда решены все задачи, урок сам отметится пройденным. <span data-lesson-solved></span></p>
+</div>
+<article class="task reveal" data-task="school-39-1" data-level="easy" data-project="a">
+<div class="task-head"><h3>1. Прочитать сторону асыка</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p class="note"><strong>Вариант А: игра</strong></p>
+<p>Напишите функцию <code>read_side(text)</code>. Она убирает пробелы по краям и делает буквы маленькими. Если результат есть в списке <code>SIDES</code>, функция возвращает это слово, а если нет — пустую строку <code>""</code>. Например, из <code>" Алшы "</code> получается <code>"алшы"</code>.</p>
+<textarea class="editor-area" rows="8" spellcheck="false" aria-label="Решение: 1. Прочитать сторону асыка">SIDES = ["алшы", "тәйке", "бүк", "шік"]
+
+def read_side(text):
+    pass
+
+print(read_side(" Алшы "))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Сначала <code>side = text.strip().lower()</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Если верно <code>if side in SIDES:</code>, то <code>return side</code>, иначе <code>return ""</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>SIDES = ["алшы", "тәйке", "бүк", "шік"]
+
+def read_side(text):
+    side = text.strip().lower()
+    if side in SIDES:
+        return side
+    return ""
+
+print(read_side(" Алшы "))</code></pre></details>
+<template data-kind="tests">case('read_side(" Алшы ")', 'алшы', 'Возвращайте очищенное слово: text.strip().lower().')
+case('read_side("ШІК")', 'шік')
+case('read_side("алш")', '', 'Слово должно совпасть полностью: side in SIDES.')
+case('read_side("")', '')</template>
+</article>
+<article class="task reveal" data-task="school-39-2" data-level="hard" data-project="a">
+<div class="task-head"><h3>2. Испорченный файл</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p class="note"><strong>Вариант А: игра</strong></p>
+<p>Кто-то исправлял файл результатов вручную и испортил несколько строк: пустая строка, <code>Асан</code>, <code>Дана;десять</code>. Готовая функция <code>best_player</code> на такой строке останавливается с ошибкой. Исправьте её так, чтобы негодные строки пропускались. В годной строке ровно две части, разделённые <code>;</code>, и вторая — целое число. Остальные правила прежние: больше всего очков, при равенстве тот, кто записан раньше, а если годных строк нет, <code>""</code>.</p>
+<div class="task-sample"><div class="sample-pair"><div><span>Файл good.txt</span><pre>Алия;7
+Марат;12</pre></div><div><span>Файл bad.txt</span><pre>
+Асан
+Дана;десять
+Тимур;6
+Алия;11
+Марат;50;20</pre></div><div><span>Файл none.txt</span><pre>Асан
+Дана;десять</pre></div></div></div>
+<textarea class="editor-area" rows="17" spellcheck="false" aria-label="Решение: 2. Испорченный файл">def best_player(filename):
+    with open(filename, "a", encoding="utf-8") as f:
+        f.write("")
+    best_name = ""
+    best_score = -1
+    with open(filename, encoding="utf-8") as f:
+        for line in f:
+            parts = line.strip().split(";")
+            score = int(parts[1])
+            if score &gt; best_score:
+                best_name = parts[0]
+                best_score = score
+    return best_name
+
+print(best_player("good.txt"))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Сначала проверьте число частей: если <code>if len(parts) != 2:</code>, то <code>continue</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Перенесите строку <code>score = int(parts[1])</code> внутрь <code>try</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Внутри <code>except ValueError:</code> тоже стоит <code>continue</code>: он переходит к следующей строке.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def best_player(filename):
+    with open(filename, "a", encoding="utf-8") as f:
+        f.write("")
+    best_name = ""
+    best_score = -1
+    with open(filename, encoding="utf-8") as f:
+        for line in f:
+            parts = line.strip().split(";")
+            if len(parts) != 2:
+                continue
+            try:
+                score = int(parts[1])
+            except ValueError:
+                continue
+            if score &gt; best_score:
+                best_name = parts[0]
+                best_score = score
+    return best_name
+
+print(best_player("good.txt"))</code></pre></details>
+<template data-kind="tests"># files: {"good.txt": "Алия;7\nМарат;12\n", "bad.txt": "\nАсан\nДана;десять\nТимур;6\nАлия;11\nМарат;50;20\n", "none.txt": "Асан\nДана;десять\n"}
+case('best_player("good.txt")', 'Марат')
+case('best_player("bad.txt")', 'Алия', 'Нужны две проверки: ровно ли 2 части и число ли вторая.')
+case('best_player("none.txt")', '')
+case('best_player("no_file.txt")', '')</template>
+</article>
+<article class="task reveal" data-task="school-39-3" data-level="medium" data-project="b">
+<div class="task-head"><h3>3. Бот учится складывать</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p class="note"><strong>Вариант Б: бот</strong></p>
+<p>Напишите функцию <code>add_numbers(text)</code>. Сообщение приходит в виде <code>сложи 12 30</code>: команда и два целых числа через пробел, числа могут быть отрицательными. Функция возвращает сумму в виде текста: <code>"42"</code>. Если чисел не два или одно из них не целое, верните <code>Напишите два целых числа. Например: сложи 12 30</code>. Первое слово проверять не нужно.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 3. Бот учится складывать">def add_numbers(text):
+    pass
+
+print(add_numbers("сложи 12 30"))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Разделите сообщение: <code>parts = text.split()</code>. Вместе с командой должно быть ровно 3 части.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Внутри <code>try</code>: <code>return str(int(parts[1]) + int(parts[2]))</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Внутри <code>except ValueError:</code> верните текст с подсказкой.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def add_numbers(text):
+    parts = text.split()
+    if len(parts) != 3:
+        return "Напишите два целых числа. Например: сложи 12 30"
+    try:
+        return str(int(parts[1]) + int(parts[2]))
+    except ValueError:
+        return "Напишите два целых числа. Например: сложи 12 30"
+
+print(add_numbers("сложи 12 30"))</code></pre></details>
+<template data-kind="tests">case('add_numbers("сложи 12 30")', '42', 'Сложите числа через int, а результат превратите в текст через str.')
+case('add_numbers("сложи -5 3")', '-2', 'isdigit() не узнаёт отрицательные числа, возьмите try.')
+case('add_numbers("сложи пять шесть")', 'Напишите два целых числа. Например: сложи 12 30')
+case('add_numbers("сложи 7")', 'Напишите два целых числа. Например: сложи 12 30', 'Прежде чем брать parts[2], проверьте число частей.')
+case('add_numbers("сложи 1 2 3")', 'Напишите два целых числа. Например: сложи 12 30', 'Вместе с командой должно быть ровно 3 части.')</template>
+</article>
+<article class="task reveal" data-task="school-39-4" data-level="hard" data-project="b">
+<div class="task-head"><h3>4. Какую функцию выберет бот</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p class="note"><strong>Вариант Б: бот</strong></p>
+<p>Напишите функцию <code>reply(text)</code>. Она смотрит на первое слово результата <code>clean(text)</code> и возвращает ответ нужной функции:</p>
+<ul class="list"><li><code>расписание</code> — <code>schedule(text)</code>;</li><li><code>сложи</code> — <code>add_numbers(text)</code>;</li><li>другое слово — <code>answer(text)</code>.</li></ul>
+<p>Если очищенное сообщение пустое, верните <code>Сообщение пустое. Напишите что-нибудь</code>. Функциям передавайте исходный <code>text</code>, а не очищенный: <code>clean</code> убирает точки, и число <code>1.5</code> превратилось бы в 15.</p>
+<textarea class="editor-area" rows="43" spellcheck="false" aria-label="Решение: 4. Какую функцию выберет бот">ANSWERS = {
+    "привет": "Привет! Я Байт-бот.",
+    "как дела": "Хорошо, спасибо!",
+    "помощь": "Команды: расписание, сложи, запиши, заметки, выход",
+}
+UNKNOWN = "Я пока не знаю ответа на этот вопрос"
+SCHEDULE = {
+    "понедельник": ["Алгебра", "Информатика", "История"],
+    "вторник": ["Физика", "Химия"],
+}
+
+def clean(text):
+    for sign in "!?.,":
+        text = text.replace(sign, "")
+    return text.strip().lower()
+
+def answer(text):
+    return ANSWERS.get(clean(text), UNKNOWN)
+
+def schedule(text):
+    parts = clean(text).split()
+    if len(parts) &lt; 2:
+        return "Какой день? Например: расписание понедельник"
+    day = parts[1]
+    if day not in SCHEDULE:
+        return "На этот день расписания нет"
+    return ", ".join(SCHEDULE[day])
+
+def add_numbers(text):
+    parts = text.split()
+    if len(parts) != 3:
+        return "Напишите два целых числа. Например: сложи 12 30"
+    try:
+        return str(int(parts[1]) + int(parts[2]))
+    except ValueError:
+        return "Напишите два целых числа. Например: сложи 12 30"
+
+def reply(text):
+    pass
+
+print(reply("Расписание понедельник"))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Сначала <code>parts = clean(text).split()</code> и проверьте, не пустой ли список.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Потом два <code>if</code>: <code>parts[0] == "расписание"</code> и <code>parts[0] == "сложи"</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> В каждом случае возвращайте ответ функции: <code>return schedule(text)</code>. Последняя строка — <code>return answer(text)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>ANSWERS = {
+    "привет": "Привет! Я Байт-бот.",
+    "как дела": "Хорошо, спасибо!",
+    "помощь": "Команды: расписание, сложи, запиши, заметки, выход",
+}
+UNKNOWN = "Я пока не знаю ответа на этот вопрос"
+SCHEDULE = {
+    "понедельник": ["Алгебра", "Информатика", "История"],
+    "вторник": ["Физика", "Химия"],
+}
+
+def clean(text):
+    for sign in "!?.,":
+        text = text.replace(sign, "")
+    return text.strip().lower()
+
+def answer(text):
+    return ANSWERS.get(clean(text), UNKNOWN)
+
+def schedule(text):
+    parts = clean(text).split()
+    if len(parts) &lt; 2:
+        return "Какой день? Например: расписание понедельник"
+    day = parts[1]
+    if day not in SCHEDULE:
+        return "На этот день расписания нет"
+    return ", ".join(SCHEDULE[day])
+
+def add_numbers(text):
+    parts = text.split()
+    if len(parts) != 3:
+        return "Напишите два целых числа. Например: сложи 12 30"
+    try:
+        return str(int(parts[1]) + int(parts[2]))
+    except ValueError:
+        return "Напишите два целых числа. Например: сложи 12 30"
+
+def reply(text):
+    parts = clean(text).split()
+    if len(parts) == 0:
+        return "Сообщение пустое. Напишите что-нибудь"
+    if parts[0] == "расписание":
+        return schedule(text)
+    if parts[0] == "сложи":
+        return add_numbers(text)
+    return answer(text)
+
+print(reply("Расписание понедельник"))</code></pre></details>
+<template data-kind="tests">case('reply("Расписание понедельник")', 'Алгебра, Информатика, История')
+case('reply("СЛОЖИ 2 3")', '5', 'Ищите команду в очищенном тексте: clean(text).split().')
+case('reply("Привет!")', 'Привет! Я Байт-бот.')
+case('reply(" ?! ")', 'Сообщение пустое. Напишите что-нибудь', 'Прежде чем брать parts[0], проверьте, что список не пустой.')
+case('reply("сложи 1.5 2")', 'Напишите два целых числа. Например: сложи 12 30', 'Передайте в add_numbers исходный text.')</template>
+</article>
+</div>
+</section>
+<section class="section" id="summary" aria-labelledby="summary-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="summary-title">Коротко</h2>
+</div>
+<ol class="project-steps" data-progress-list="school">
+<li class="project-step">
+<ul class="list"><li>Внутри <code>try</code> стоит опасная строка, внутри <code>except ValueError</code> — что делать при ошибке.</li><li>Если число может быть отрицательным, берите <code>try</code>, а не <code>isdigit()</code>.</li><li>Разрешённые слова проверяем через <code>in</code>.</li><li>Список примеров и цикл проверяют функцию сразу на нескольких случаях.</li></ul>
+<label class="step-check"><input type="checkbox" data-step="39"> Урок пройден</label>
+</li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel"><div><h2 id="next-title">Готовый проект и итоги</h2><p class="lead cta-lead">Собираем программу целиком, итоговый тест и сертификат</p></div><div class="cta-actions"><a class="btn btn-primary" href="school-40.html">Следующий урок</a><a class="btn btn-secondary" href="school.html">Страница курса</a></div></div>
+<nav class="part-nav stack-gap" aria-label="Уроки блока 5">
+<ol class="course-list part-list" style="counter-reset: lesson 34">
+<li><a href="school-35.html"><strong>Выбираем проект и пишем план</strong><span>Игра или бот: выбираем вариант и делим его на функции</span></a></li>
+<li><a href="school-36.html"><strong>Основные функции</strong><span>Учим игру считать очки, а бота отвечать</span></a></li>
+<li><a href="school-37.html"><strong>Главный цикл</strong><span>Программа читает команды по одной и ждёт слово-остановку</span></a></li>
+<li><a href="school-38.html"><strong>Храним результаты в файле</strong><span>Игра запомнит рекорд, а бот не потеряет заметки</span></a></li>
+<li><a href="school-39.html" aria-current="page"><strong>try и except: если ошибка</strong><span>Программа не падает от неверного ввода, и мы её проверяем</span></a></li>
+<li><a href="school-40.html"><strong>Готовый проект и итоги</strong><span>Собираем программу целиком, итоговый тест и сертификат</span></a></li>
+</ol>
+</nav>
+</div>
+</section>
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="strings.html">Строки подробнее</a></li><li><a href="lists.html">Списки и словари</a></li><li><a href="functions.html">Функции подробнее</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="modules.html">Модули и пакеты</a></li><li><a href="venv.html">venv и pip</a></li><li><a href="env.html">Переменные окружения</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="json.html">JSON подробнее</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="algorithms.html">Алгоритмы</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li><li><a href="school.html">Python для школы</a></li><li><a href="ent.html">Python для ЕНТ</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-25">25.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+  <script src="assets/school.js"></script>
+</body>
+</html>

@@ -1,0 +1,634 @@
+<!doctype html>
+<!-- Страницу собирает tools/build_course.py из tools/course/. Правьте данные, а не этот файл. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Главный цикл программы на Python: while True — PyWeb Guide</title>
+  <meta name="description" content="Урок 37 курса Python для школьников: главный цикл на while True и break, сравниваем очки двух игроков, а бот читает команды и отвечает до слова «выход».">
+  <link rel="canonical" href="https://pywebguide.github.io/school-37.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/school-37.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/school-37.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/kk/school-37.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Главный цикл программы на Python: while True">
+  <meta property="og:description" content="Урок 37 курса Python для школьников: главный цикл на while True и break, сравниваем очки двух игроков, а бот читает команды и отвечает до слова «выход».">
+  <meta property="og:url" content="https://pywebguide.github.io/school-37.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta name="twitter:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="theme-color" content="#ffd249">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/site/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/school-37.html#resource",
+     "name": "Главный цикл",
+     "description": "Урок 37 курса Python для школьников: главный цикл на while True и break, сравниваем очки двух игроков, а бот читает команды и отвечает до слова «выход».",
+     "url": "https://pywebguide.github.io/school-37.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-25",
+     "image": "https://pywebguide.github.io/assets/og/ru/school.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/school-37.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Python для школы",
+       "item": "https://pywebguide.github.io/school.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "Блок 5",
+       "item": "https://pywebguide.github.io/school.html#block-5"
+      },
+      {
+       "@type": "ListItem",
+       "position": 4,
+       "name": "Урок 37",
+       "item": "https://pywebguide.github.io/school-37.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="yellow" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="strings.html">Строки подробнее</a></li>
+              <li><a href="lists.html">Списки и словари</a></li>
+              <li><a href="functions.html">Функции подробнее</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html">Классы подробнее</a></li>
+              <li><a href="exceptions.html">Исключения</a></li>
+              <li><a href="modules.html">Модули и пакеты</a></li>
+              <li><a href="venv.html">venv и pip</a></li>
+              <li><a href="env.html">Переменные окружения</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="json.html">JSON подробнее</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="algorithms.html">Алгоритмы</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+              <li><a href="school.html" aria-current="true">Python для школы</a></li>
+              <li><a href="ent.html">Python для ЕНТ</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="school-37.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/school-37.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/index.html" hreflang="en" lang="en" data-untranslated="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Навигационная цепочка">
+<a href="index.html">Главная</a> <span aria-hidden="true">/</span> <a href="school.html">Python для школы</a> <span aria-hidden="true">/</span> <a href="school.html#block-5">Блок 5</a> <span aria-hidden="true">/</span> <span>Урок 37</span>
+</nav>
+<h1>Главный цикл</h1>
+<p class="lead">Функции готовы, но программа пока отвечает только один раз. Теперь она будет работать, пока не придёт слово-остановка.</p>
+<div class="progress-box" data-progress="school" data-progress-total="40">
+<p class="progress-label" role="status" aria-live="polite">Пройдено уроков: <span data-progress-count>0</span> из 40</p>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+</div>
+</div></div>
+<section class="section" aria-label="Объяснение" data-school-lesson="37">
+<div class="container">
+<ol class="project-steps">
+<li class="project-step lesson" id="part-1">
+<div class="lesson-text"><h2>До слова-остановки</h2>
+<p>Мы не знаем заранее, сколько раз игрок бросит асык. Для этого пишем <code>while True:</code>. <code>True</code> верно всегда, поэтому сам цикл не остановится. Выходим из него через <code>break</code>.</p>
+<p>Порядок важен: сначала читаем текст, сразу проверяем слово-остановку и только потом обрабатываем.</p>
+<p>На сайте данные для <code>input()</code> вводят заранее в поле под кодом: каждый ответ на новой строке, в конце <code>стоп</code>. Если запустить программу на компьютере, она будет спрашивать по ходу работы. Как установить Python, написано на странице <a href="setup.html">подготовки компьютера</a>.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open data-input="алшы
+бүк
+стоп"><div class="code-head"><span>Пример 1. Сколько раз бросили</span></div><pre><code>throws = []
+while True:
+    text = input("Бросок: ")
+    if text == "стоп":
+        break
+    throws.append(text)
+print("Всего:", len(throws))
+print(throws)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>Бросок: алшы
+Бросок: бүк
+Бросок: стоп
+Всего: 2
+['алшы', 'бүк']</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-2">
+<div class="lesson-text"><h2>Игра: второй игрок — компьютер</h2>
+<p>В каждом круге цикла два броска: ваш читает <code>input()</code>, а бросок компьютера выбирает <code>random.choice</code>. Стороны двух игроков собираем в два отдельных списка.</p>
+<p>После цикла считаем очки каждого списка и сравниваем. Случаев три: больше у первого, больше у второго или поровну. Про ничью легко забыть.</p>
+<p>В задачах ниже случайности нет: броски обоих игроков вводите вы, поэтому ответ можно проверить.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open data-input="тәйке
+алшы
+стоп"><div class="code-head"><span>Пример 2. Вы и компьютер</span></div><pre><code>import random
+
+SIDES = ["алшы", "тәйке", "бүк", "шік"]
+mine = []
+other = []
+while True:
+    side = input("Ваш асык: ")
+    if side == "стоп":
+        break
+    mine.append(side)
+    other.append(random.choice(SIDES))
+print("Вы:", mine)
+print("Компьютер:", other)</code></pre></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-3">
+<div class="lesson-text"><h2>Бот: команда и то, что после неё</h2>
+<p>Некоторые сообщения состоят из двух частей: <code>переведи школа</code>. Первое слово — команда, второе говорит, что перевести. Делим сообщение на слова через <code>split()</code>: <code>parts[0]</code> — команда, <code>parts[1]</code> — то, что после неё.</p>
+<p>Если второе слово не написали, <code>parts[1]</code> не существует, поэтому сначала проверяем <code>len(parts)</code>. Бот в примере переводит слова на английский.</p>
+<details><summary>Частая ошибка: посчитали и слово-остановку</summary>
+<p>Асык бросили два раза, а программа говорит <code>3</code>: счётчик вырос раньше, чем мы проверили слово <code>стоп</code>. Строки <code>if</code> и <code>break</code> должны стоять до обработки.</p></details>
+<details><summary>Частая ошибка: <code>input()</code> стоит вне цикла</summary>
+<p>Если прочитать текст один раз перед циклом, <code>text</code> никогда не изменится, слово <code>стоп</code> не придёт и цикл не остановится. Сайт сам остановит такой код через 10 секунд. Поставьте <code>input()</code> внутрь <code>while True:</code>, первой строкой.</p></details></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open data-input="переведи школа
+переведи
+выход"><div class="code-head"><span>Пример 3. Бот-переводчик</span></div><pre><code>WORDS = {"школа": "school", "книга": "book"}
+
+while True:
+    text = input("Вы: ")
+    if text == "выход":
+        break
+    parts = text.split()
+    if len(parts) == 2 and parts[0] == "переведи":
+        print("Бот:", WORDS.get(parts[1], "этого слова не знаю"))
+    else:
+        print("Бот: напишите так: переведи книга")
+print("Бот: До свидания!")</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>Вы: переведи школа
+Бот: school
+Вы: переведи
+Бот: напишите так: переведи книга
+Вы: выход
+Бот: До свидания!</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="life">
+<div class="lesson-text"><h2>Пример из жизни: очередь в ЦОНе</h2>
+<p>В центре обслуживания населения человек берёт талон и ждёт свой номер. Программа с утра до вечера повторяет две команды: <code>новый</code> — выдать талон, <code>следующий</code> — вызвать того, кто стоит первым.</p>
+<p>Здесь работает тот же самый цикл. Если очередь пуста, вызывать некого, и это проверяем отдельно.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open data-input="новый
+новый
+следующий
+стоп"><div class="code-head"><span>Пример 4. Талоны</span></div><pre><code>queue = []
+number = 0
+while True:
+    command = input("Команда: ")
+    if command == "стоп":
+        break
+    if command == "новый":
+        number += 1
+        queue.append(number)
+        print("Ваш номер:", number)
+    elif command == "следующий" and len(queue) &gt; 0:
+        print("Вызываем:", queue.pop(0))
+    else:
+        print("Очередь пуста")
+print("Ждут:", len(queue))</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>Команда: новый
+Ваш номер: 1
+Команда: новый
+Ваш номер: 2
+Команда: следующий
+Вызываем: 1
+Команда: стоп
+Ждут: 1</pre></div></div>
+</div>
+</li>
+</ol>
+</div>
+</section>
+<section class="section task-section" id="tasks" aria-labelledby="tasks-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="tasks-title">Задачи</h2>
+<p>Напишите код и нажмите «Проверить». Когда решены все задачи, урок сам отметится пройденным. <span data-lesson-solved></span></p>
+</div>
+<article class="task reveal" data-task="school-37-1" data-level="easy" data-project="a">
+<div class="task-head"><h3>1. Кто победил</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p class="note"><strong>Вариант А: игра</strong></p>
+<p>Напишите функцию <code>winner(name1, score1, name2, score2)</code>: ей передают имя и очки первого игрока, потом имя и очки второго. Функция возвращает имя того, у кого больше очков. Если очков поровну, верните <code>"Ничья"</code>.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 1. Кто победил">def winner(name1, score1, name2, score2):
+    pass
+
+print(winner("Асан", 8, "Дана", 5))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Хватит двух <code>if</code>: <code>score1 &gt; score2</code> и <code>score2 &gt; score1</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Если не верно ни одно, очков поровну: в последней строке напишите <code>return "Ничья"</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def winner(name1, score1, name2, score2):
+    if score1 &gt; score2:
+        return name1
+    if score2 &gt; score1:
+        return name2
+    return "Ничья"
+
+print(winner("Асан", 8, "Дана", 5))</code></pre></details>
+<template data-kind="tests">case('winner("Асан", 8, "Дана", 5)', 'Асан', 'Функция возвращает не очки, а имя игрока.')
+case('winner("Асан", 3, "Дана", 11)', 'Дана')
+case('winner("Асан", 6, "Дана", 6)', 'Ничья', 'Отдельно рассмотрите случай, когда очков поровну.')</template>
+</article>
+<article class="task reveal" data-task="school-37-2" data-level="hard" data-project="a">
+<div class="task-head"><h3>2. Полная партия</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p class="note"><strong>Вариант А: игра</strong></p>
+<p>С помощью готовых функций напишите главную часть игры. Сначала вводят имена двух игроков, каждое на своей строке. Потом в каждой строке через пробел дано два слова: асык первого и второго игрока, например <code>алшы бүк</code>. Ввод заканчивается словом <code>стоп</code>.</p>
+<p>Выведите три строки: очки каждого игрока в виде <code>Асан: 8</code> и <code>Дана: 2</code>, а в конце <code>Итог: Асан</code> или <code>Итог: Ничья</code>.</p>
+<div class="task-sample"><p><strong>Например</strong></p>
+<div class="sample-pair"><div><span>Введено</span><pre>Асан
+Дана
+алшы бүк
+тәйке шік
+стоп</pre></div><div><span>На экране</span><pre>Асан: 8
+Дана: 2
+Итог: Асан</pre></div></div></div>
+<textarea class="editor-area" rows="25" spellcheck="false" aria-label="Решение: 2. Полная партия">POINTS = {"алшы": 5, "тәйке": 3, "бүк": 1, "шік": 1}
+
+def points(side):
+    return POINTS.get(side, 0)
+
+def total_points(throws):
+    total = 0
+    for side in throws:
+        total += points(side)
+    return total
+
+def winner(name1, score1, name2, score2):
+    if score1 &gt; score2:
+        return name1
+    if score2 &gt; score1:
+        return name2
+    return "Ничья"
+
+name1 = input()
+name2 = input()
+throws1 = []
+throws2 = []
+# напишите код здесь</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Внутри <code>while True:</code> прочитайте строку и сразу проверьте слово <code>стоп</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> <code>parts = line.split()</code>: <code>parts[0]</code> добавьте в первый список, <code>parts[1]</code> во второй.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> После цикла вызовите <code>total_points</code> два раза и <code>winner</code> один раз.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>POINTS = {"алшы": 5, "тәйке": 3, "бүк": 1, "шік": 1}
+
+def points(side):
+    return POINTS.get(side, 0)
+
+def total_points(throws):
+    total = 0
+    for side in throws:
+        total += points(side)
+    return total
+
+def winner(name1, score1, name2, score2):
+    if score1 &gt; score2:
+        return name1
+    if score2 &gt; score1:
+        return name2
+    return "Ничья"
+
+name1 = input()
+name2 = input()
+throws1 = []
+throws2 = []
+while True:
+    line = input()
+    if line == "стоп":
+        break
+    parts = line.split()
+    throws1.append(parts[0])
+    throws2.append(parts[1])
+score1 = total_points(throws1)
+score2 = total_points(throws2)
+print(f"{name1}: {score1}")
+print(f"{name2}: {score2}")
+print("Итог:", winner(name1, score1, name2, score2))</code></pre></details>
+<template data-kind="tests"># input: ["Асан", "Дана", "алшы бүк", "тәйке шік", "стоп"]
+case('typed("Асан", "Дана", "алшы бүк", "тәйке шік", "стоп")', 'Асан: 8\nДана: 2\nИтог: Асан')
+case('typed("Марат", "Алия", "шік алшы", "стоп")', 'Марат: 1\nАлия: 5\nИтог: Алия', 'Не вписывайте имена в код, берите введённые значения.')
+case('typed("Асан", "Дана", "бүк шік", "алшы алшы", "стоп")', 'Асан: 6\nДана: 6\nИтог: Ничья')
+case('typed("Асан", "Дана", "стоп")', 'Асан: 0\nДана: 0\nИтог: Ничья', 'Даже если сразу ввели стоп, программа должна вывести итог.')</template>
+</article>
+<article class="task reveal" data-task="school-37-3" data-level="medium" data-project="b">
+<div class="task-head"><h3>3. Расписание уроков</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p class="note"><strong>Вариант Б: бот</strong></p>
+<p>Напишите функцию <code>schedule(text)</code>. Сообщение приходит в виде <code>расписание понедельник</code>: первое слово — команда, второе — день. В нём могут быть большие буквы и знаки, поэтому сначала примените функцию <code>clean</code>.</p>
+<ul class="list"><li>если день есть в словаре <code>SCHEDULE</code>, верните уроки одной строкой через запятую и пробел: <code>Физика, Химия</code>;</li><li>если такого дня нет: <code>На этот день расписания нет</code>;</li><li>если день не написали: <code>Какой день? Например: расписание понедельник</code>.</li></ul>
+<textarea class="editor-area" rows="16" spellcheck="false" aria-label="Решение: 3. Расписание уроков">def clean(text):
+    for sign in "!?.,":
+        text = text.replace(sign, "")
+    return text.strip().lower()
+
+SCHEDULE = {
+    "понедельник": ["Алгебра", "Информатика", "История"],
+    "вторник": ["Физика", "Химия"],
+}
+
+def schedule(text):
+    pass
+
+print(schedule("расписание понедельник"))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Сначала <code>parts = clean(text).split()</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Если <code>len(parts) &lt; 2</code>, день не написали.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Если день нашёлся: <code>return ", ".join(SCHEDULE[parts[1]])</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def clean(text):
+    for sign in "!?.,":
+        text = text.replace(sign, "")
+    return text.strip().lower()
+
+SCHEDULE = {
+    "понедельник": ["Алгебра", "Информатика", "История"],
+    "вторник": ["Физика", "Химия"],
+}
+
+def schedule(text):
+    parts = clean(text).split()
+    if len(parts) &lt; 2:
+        return "Какой день? Например: расписание понедельник"
+    day = parts[1]
+    if day not in SCHEDULE:
+        return "На этот день расписания нет"
+    return ", ".join(SCHEDULE[day])
+
+print(schedule("расписание понедельник"))</code></pre></details>
+<template data-kind="tests">case('schedule("расписание понедельник")', 'Алгебра, Информатика, История', 'Верните не список, а текст: ", ".join(...).')
+case('schedule("Расписание ВТОРНИК!")', 'Физика, Химия', 'Сначала вызовите clean(text).')
+case('schedule("расписание воскресенье")', 'На этот день расписания нет')
+case('schedule("расписание")', 'Какой день? Например: расписание понедельник', 'Прежде чем брать parts[1], проверьте len(parts).')</template>
+</article>
+<article class="task reveal" data-task="school-37-4" data-level="medium" data-project="b">
+<div class="task-head"><h3>4. Разговор с ботом</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p class="note"><strong>Вариант Б: бот</strong></p>
+<p>Напишите главный цикл бота. Программа читает сообщения по одному и на каждое выводит ответ функции <code>answer</code> после слова <code>Бот: </code>. Если сообщение после функции <code>clean</code> равно слову <code>выход</code>, цикл останавливается: можно написать и <code>Выход!</code>. В конце выводится строка вида <code>Бот: До свидания! Сообщений: 2</code>. Само сообщение <code>выход</code> в это число не входит.</p>
+<div class="task-sample"><p><strong>Например</strong></p>
+<div class="sample-pair"><div><span>Введено</span><pre>Привет!
+Как дела?
+выход</pre></div><div><span>На экране</span><pre>Бот: Привет! Я Байт-бот.
+Бот: Хорошо, спасибо!
+Бот: До свидания! Сообщений: 2</pre></div></div></div>
+<textarea class="editor-area" rows="19" spellcheck="false" aria-label="Решение: 4. Разговор с ботом">ANSWERS = {
+    "привет": "Привет! Я Байт-бот.",
+    "как дела": "Хорошо, спасибо!",
+    "помощь": "Команды: расписание, сложи, запиши, заметки, выход",
+}
+UNKNOWN = "Я пока не знаю ответа на этот вопрос"
+
+def clean(text):
+    for sign in "!?.,":
+        text = text.replace(sign, "")
+    return text.strip().lower()
+
+def answer(text):
+    return ANSWERS.get(clean(text), UNKNOWN)
+
+count = 0
+# напишите код здесь</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Первая строка внутри <code>while True:</code> — <code>text = input()</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Второй шаг — <code>if clean(text) == "выход":</code> и <code>break</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Дальше <code>print("Бот:", answer(text))</code> и <code>count += 1</code>. Прощание стоит после цикла.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>ANSWERS = {
+    "привет": "Привет! Я Байт-бот.",
+    "как дела": "Хорошо, спасибо!",
+    "помощь": "Команды: расписание, сложи, запиши, заметки, выход",
+}
+UNKNOWN = "Я пока не знаю ответа на этот вопрос"
+
+def clean(text):
+    for sign in "!?.,":
+        text = text.replace(sign, "")
+    return text.strip().lower()
+
+def answer(text):
+    return ANSWERS.get(clean(text), UNKNOWN)
+
+count = 0
+while True:
+    text = input()
+    if clean(text) == "выход":
+        break
+    print("Бот:", answer(text))
+    count += 1
+print("Бот: До свидания! Сообщений:", count)</code></pre></details>
+<template data-kind="tests"># input: ["Привет!", "Как дела?", "выход"]
+case('typed("Привет!", "Как дела?", "выход")', 'Бот: Привет! Я Байт-бот.\nБот: Хорошо, спасибо!\nБот: До свидания! Сообщений: 2', 'Сначала проверьте слово-остановку, а потом отвечайте и считайте.')
+case('typed("Ты кто?", " Выход! ")', 'Бот: Я пока не знаю ответа на этот вопрос\nБот: До свидания! Сообщений: 1', 'Слово-остановку тоже очистите: сравнивайте результат clean(text).')
+case('typed("выход")', 'Бот: До свидания! Сообщений: 0')</template>
+</article>
+</div>
+</section>
+<section class="section" id="summary" aria-labelledby="summary-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="summary-title">Коротко</h2>
+</div>
+<ol class="project-steps" data-progress-list="school">
+<li class="project-step">
+<ul class="list"><li><code>while True:</code> сам не останавливается, из него выходят через <code>break</code>.</li><li>Порядок: прочитать, проверить слово-остановку, обработать.</li><li>В игре три исхода: победил первый, победил второй, ничья.</li><li><code>parts = text.split()</code>: первое слово — команда, остальное относится к ней.</li></ul>
+<label class="step-check"><input type="checkbox" data-step="37"> Урок пройден</label>
+</li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel"><div><h2 id="next-title">Храним результаты в файле</h2><p class="lead cta-lead">Игра запомнит рекорд, а бот не потеряет заметки</p></div><div class="cta-actions"><a class="btn btn-primary" href="school-38.html">Следующий урок</a><a class="btn btn-secondary" href="school.html">Страница курса</a></div></div>
+<nav class="part-nav stack-gap" aria-label="Уроки блока 5">
+<ol class="course-list part-list" style="counter-reset: lesson 34">
+<li><a href="school-35.html"><strong>Выбираем проект и пишем план</strong><span>Игра или бот: выбираем вариант и делим его на функции</span></a></li>
+<li><a href="school-36.html"><strong>Основные функции</strong><span>Учим игру считать очки, а бота отвечать</span></a></li>
+<li><a href="school-37.html" aria-current="page"><strong>Главный цикл</strong><span>Программа читает команды по одной и ждёт слово-остановку</span></a></li>
+<li><a href="school-38.html"><strong>Храним результаты в файле</strong><span>Игра запомнит рекорд, а бот не потеряет заметки</span></a></li>
+<li><a href="school-39.html"><strong>try и except: если ошибка</strong><span>Программа не падает от неверного ввода, и мы её проверяем</span></a></li>
+<li><a href="school-40.html"><strong>Готовый проект и итоги</strong><span>Собираем программу целиком, итоговый тест и сертификат</span></a></li>
+</ol>
+</nav>
+</div>
+</section>
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="strings.html">Строки подробнее</a></li><li><a href="lists.html">Списки и словари</a></li><li><a href="functions.html">Функции подробнее</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="modules.html">Модули и пакеты</a></li><li><a href="venv.html">venv и pip</a></li><li><a href="env.html">Переменные окружения</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="json.html">JSON подробнее</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="algorithms.html">Алгоритмы</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li><li><a href="school.html">Python для школы</a></li><li><a href="ent.html">Python для ЕНТ</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-25">25.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+  <script src="assets/school.js"></script>
+</body>
+</html>
