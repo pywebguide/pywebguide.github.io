@@ -1,0 +1,487 @@
+<!doctype html>
+<!-- Страницу собирает tools/build_course.py из tools/course/. Правьте данные, а не этот файл. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Рекурсия в Python простыми словами — PyWeb Guide</title>
+  <meta name="description" content="Урок 20 курса Python для школьников: что такое рекурсия, зачем нужен базовый случай и как по шагам считается факториал. Таблица вызовов и задачи.">
+  <link rel="canonical" href="https://pywebguide.github.io/school-20.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/school-20.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/school-20.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/kk/school-20.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Рекурсия в Python простыми словами">
+  <meta property="og:description" content="Урок 20 курса Python для школьников: что такое рекурсия, зачем нужен базовый случай и как по шагам считается факториал. Таблица вызовов и задачи.">
+  <meta property="og:url" content="https://pywebguide.github.io/school-20.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta name="twitter:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/site/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/school-20.html#resource",
+     "name": "Рекурсия: первые шаги",
+     "description": "Урок 20 курса Python для школьников: что такое рекурсия, зачем нужен базовый случай и как по шагам считается факториал. Таблица вызовов и задачи.",
+     "url": "https://pywebguide.github.io/school-20.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-24",
+     "image": "https://pywebguide.github.io/assets/og/ru/school.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/school-20.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Python для школы",
+       "item": "https://pywebguide.github.io/school.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "Блок 3",
+       "item": "https://pywebguide.github.io/school.html#block-3"
+      },
+      {
+       "@type": "ListItem",
+       "position": 4,
+       "name": "Урок 20",
+       "item": "https://pywebguide.github.io/school-20.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="cyan" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="strings.html">Строки подробнее</a></li>
+              <li><a href="lists.html">Списки и словари</a></li>
+              <li><a href="functions.html">Функции подробнее</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html">Классы подробнее</a></li>
+              <li><a href="exceptions.html">Исключения</a></li>
+              <li><a href="modules.html">Модули и пакеты</a></li>
+              <li><a href="venv.html">venv и pip</a></li>
+              <li><a href="env.html">Переменные окружения</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="json.html">JSON подробнее</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="algorithms.html">Алгоритмы</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+              <li><a href="school.html" aria-current="true">Python для школы</a></li>
+              <li><a href="ent.html">Python для ЕНТ</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="school-20.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/school-20.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/index.html" hreflang="en" lang="en" data-untranslated="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Навигационная цепочка">
+<a href="index.html">Главная</a> <span aria-hidden="true">/</span> <a href="school.html">Python для школы</a> <span aria-hidden="true">/</span> <a href="school.html#block-3">Блок 3</a> <span aria-hidden="true">/</span> <span>Урок 20</span>
+</nav>
+<h1>Рекурсия: первые шаги</h1>
+<p class="lead">Функция может вызвать саму себя. Это называется рекурсией: большую задачу сводим к такой же, но поменьше. Не спешите и читайте таблицу по шагам.</p>
+<div class="progress-box" data-progress="school" data-progress-total="40">
+<p class="progress-label" role="status" aria-live="polite">Пройдено уроков: <span data-progress-count>0</span> из 40</p>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+</div>
+</div></div>
+<section class="section" aria-label="Объяснение" data-school-lesson="20">
+<div class="container">
+<ol class="project-steps">
+<li class="project-step lesson" id="part-1">
+<div class="lesson-text"><h2>Функция вызывает себя</h2>
+<p>В любой рекурсии есть две части:</p>
+<ul class="list"><li><strong>базовый случай</strong> — самая маленькая задача, ответ на которую известен сразу, здесь функция себя не вызывает;</li><li><strong>рекурсивный шаг</strong> — функция вызывает себя с меньшим значением.</li></ul>
+<p>В примере <code>start(3)</code> печатает 3 и вызывает <code>start(2)</code>, та вызывает <code>start(1)</code>. <code>start(0)</code> — базовый случай, на нём цепочка останавливается.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 1. Обратный отсчёт</span></div><pre><code>def start(n):
+    if n == 0:
+        print("Старт!")
+    else:
+        print(n)
+        start(n - 1)
+
+start(3)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>3
+2
+1
+Старт!</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-2">
+<div class="lesson-text"><h2>Факториал: таблица вызовов</h2>
+<p>Факториал числа 4: <code>4! = 4 * 3 * 2 * 1</code>. Здесь <code>3 * 2 * 1</code> — это факториал 3, то есть <code>4! = 4 * 3!</code>. Так для любого числа: <code>n! = n * (n - 1)!</code>, а <code>1! = 1</code>.</p>
+<p><code>factorial(4)</code> не может ответить сразу: сначала ждёт результат <code>factorial(3)</code>. На шагах 1–4 спускаемся вниз, на шагах 5–7 возвращаемся с ответами.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Шаг</th><th scope="col">Вызов</th><th scope="col">Что происходит</th></tr></thead><tbody><tr><td>1</td><td><code>factorial(4)</code></td><td><code>4 * factorial(3)</code>, ждёт</td></tr><tr><td>2</td><td><code>factorial(3)</code></td><td><code>3 * factorial(2)</code>, ждёт</td></tr><tr><td>3</td><td><code>factorial(2)</code></td><td><code>2 * factorial(1)</code>, ждёт</td></tr><tr><td>4</td><td><code>factorial(1)</code></td><td>базовый случай: возвращает 1</td></tr><tr><td>5</td><td><code>factorial(2)</code></td><td><code>2 * 1</code>: возвращает 2</td></tr><tr><td>6</td><td><code>factorial(3)</code></td><td><code>3 * 2</code>: возвращает 6</td></tr><tr><td>7</td><td><code>factorial(4)</code></td><td><code>4 * 6</code>: возвращает 24</td></tr></tbody></table></div></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 2. Рекурсивный факториал</span></div><pre><code>def factorial(n):
+    if n == 1:
+        return 1
+    return n * factorial(n - 1)
+
+print(factorial(4))</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>24</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-3">
+<div class="lesson-text"><h2>Видим шаги на экране</h2>
+<p>Не верите таблице — спросите сам Python. В функцию добавлены два <code>print</code>: один срабатывает при входе, другой — когда готов ответ.</p>
+<p>Сравните вывод с таблицей: сначала идут все строки «вошли», потом в обратном порядке строки «ответ». У каждого вызова своё <code>n</code>, они не смешиваются.</p>
+<details><summary>Частая ошибка: нет базового случая</summary>
+<p>Цепочка не останавливается на 1 и идёт дальше: 0, -1, -2. Python сам обрывает слишком длинную цепочку вызовов: <code class="error-text">RecursionError: maximum recursion depth exceeded</code>. Начинайте писать функцию с базового случая.</p></details>
+<details><summary>Частая ошибка: в рекурсивном шаге забыли <code>return</code></summary>
+<p><code>sum_to(1)</code> считает сумму, но не возвращает её, поэтому результат — <code>None</code>. <code>sum_to(2)</code> не может прибавить <code>None</code> к числу 2: <code class="error-text">TypeError: unsupported operand type(s) for +: 'int' and 'NoneType'</code>. Последнюю строку пишите так: <code>return n + sum_to(n - 1)</code>.</p></details></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 3. Спуск и возврат</span></div><pre><code>def factorial(n):
+    print("вошли: n =", n)
+    if n == 1:
+        result = 1
+    else:
+        result = n * factorial(n - 1)
+    print("ответ: при n =", n, "получилось", result)
+    return result
+
+factorial(4)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>вошли: n = 4
+вошли: n = 3
+вошли: n = 2
+вошли: n = 1
+ответ: при n = 1 получилось 1
+ответ: при n = 2 получилось 2
+ответ: при n = 3 получилось 6
+ответ: при n = 4 получилось 24</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="life">
+<div class="lesson-text"><h2>Пример из жизни: жети ата, семь предков</h2>
+<p>У казахов ребёнок учит имена семи предков, это называется «жети ата». Отец, его отец, отец его отца: на каждом шаге поднимаемся на одно поколение. Эта цепочка похожа на рекурсию.</p>
+<p><code>show(names, i)</code> печатает одно имя и вызывает себя для следующего поколения. Когда список закончился, наступает базовый случай. Имена взяты для примера, впишите своих предков.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 4. Каждый вызов — одно поколение</span></div><pre><code>def show(names, i):
+    if i == len(names):
+        print("Названы все семь предков")
+    else:
+        print(i + 1, names[i])
+        show(names, i + 1)
+
+show(["Болат", "Серик", "Касым", "Нурлан", "Омар", "Жунус", "Абиль"], 0)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>1 Болат
+2 Серик
+3 Касым
+4 Нурлан
+5 Омар
+6 Жунус
+7 Абиль
+Названы все семь предков</pre></div></div>
+</div>
+</li>
+</ol>
+</div>
+</section>
+<section class="section task-section" id="tasks" aria-labelledby="tasks-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="tasks-title">Задачи</h2>
+<p>Напишите код и нажмите «Проверить». Когда решены все задачи, урок сам отметится пройденным. <span data-lesson-solved></span></p>
+</div>
+<article class="task reveal" data-task="school-20-1" data-level="easy">
+<div class="task-head"><h3>1. Факториал с нуля</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите функцию <code>factorial(n)</code> через рекурсию. <code>n</code> — целое число, 0 или больше. В математике <code>0! = 1</code>, поэтому базовый случай из урока нужно изменить.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 1. Факториал с нуля">def factorial(n):
+    pass
+
+print(factorial(5))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Базовый случай: <code>if n == 0:</code> — верните 1.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Рекурсивный шаг: <code>return n * factorial(n - 1)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def factorial(n):
+    if n == 0:
+        return 1
+    return n * factorial(n - 1)
+
+print(factorial(5))</code></pre></details>
+<template data-kind="tests">case('factorial(5)', 120, 'Базовый случай должен возвращать 1, а не 0: при умножении на 0 всё станет нулём.')
+case('factorial(1)', 1)
+case('factorial(0)', 1, 'Пусть базовым случаем будет n == 0.')
+case('factorial(7)', 5040)</template>
+</article>
+<article class="task reveal" data-task="school-20-2" data-level="easy">
+<div class="task-head"><h3>2. Сумма от 1 до n</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите функцию <code>sum_to(n)</code> через рекурсию, без цикла. Она возвращает сумму чисел от 1 до <code>n</code>. <code>n</code> — целое число, 0 или больше, для 0 ответ 0.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 2. Сумма от 1 до n">def sum_to(n):
+    pass
+
+print(sum_to(4))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> <code>sum_to(4)</code> — это 4 плюс <code>sum_to(3)</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Базовый случай: если <code>n == 0</code>, верните 0. Иначе <code>return n + sum_to(n - 1)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def sum_to(n):
+    if n == 0:
+        return 0
+    return n + sum_to(n - 1)
+
+print(sum_to(4))</code></pre></details>
+<template data-kind="tests">case('sum_to(4)', 10)
+case('sum_to(1)', 1)
+case('sum_to(0)', 0, 'Для 0 нужен базовый случай.')
+case('sum_to(100)', 5050)</template>
+</article>
+<article class="task reveal" data-task="school-20-3" data-level="medium">
+<div class="task-head"><h3>3. Степень</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите функцию <code>power(a, n)</code> через рекурсию. Она возвращает <code>a</code> в степени <code>n</code>: произведение <code>n</code> одинаковых множителей <code>a</code>. <code>a</code> — целое число, <code>n</code> — целое число, 0 или больше. Любое число в степени 0 равно 1. Знак <code>**</code> не используйте.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 3. Степень">def power(a, n):
+    pass
+
+print(power(2, 5))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> 2 в степени 5 — это 2, умноженное на 2 в степени 4.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> При каждом вызове уменьшается только <code>n</code>, а <code>a</code> не меняется: <code>power(a, n - 1)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def power(a, n):
+    if n == 0:
+        return 1
+    return a * power(a, n - 1)
+
+print(power(2, 5))</code></pre></details>
+<template data-kind="tests">case('power(2, 5)', 32)
+case('power(7, 1)', 7)
+case('power(5, 0)', 1, 'Нулевая степень равна 1: это базовый случай.')
+case('power(-3, 3)', -27)</template>
+</article>
+<article class="task reveal" data-task="school-20-4" data-level="hard">
+<div class="task-head"><h3>4. Строка с обратным отсчётом</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p>Напишите функцию <code>count_down(n)</code> через рекурсию. Она возвращает числа от <code>n</code> до 1 через пробел одной строкой (текстом). <code>n</code> — целое число, 1 или больше. Например, результат <code>count_down(3)</code> — <code>"3 2 1"</code>. Лишних пробелов быть не должно.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 4. Строка с обратным отсчётом">def count_down(n):
+    pass
+
+print(count_down(3))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Базовый случай: если <code>n == 1</code>, верните текст <code>"1"</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Чтобы приклеить число к тексту, сначала нужен <code>str(n)</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Рекурсивный шаг состоит из трёх частей: <code>str(n)</code>, пробел и <code>count_down(n - 1)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def count_down(n):
+    if n == 1:
+        return "1"
+    return str(n) + " " + count_down(n - 1)
+
+print(count_down(3))</code></pre></details>
+<template data-kind="tests">case('count_down(3)', '3 2 1', 'Функция возвращает не число, а текст. В конце не должно быть лишнего пробела.')
+case('count_down(1)', '1', 'В базовом случае верните текст "1".')
+case('count_down(10)', '10 9 8 7 6 5 4 3 2 1')</template>
+</article>
+</div>
+</section>
+<section class="section" id="summary" aria-labelledby="summary-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="summary-title">Коротко</h2>
+</div>
+<ol class="project-steps" data-progress-list="school">
+<li class="project-step">
+<ul class="list"><li>Рекурсия — это когда функция вызывает саму себя.</li><li>В базовом случае ответ возвращается сразу, на нём цепочка останавливается.</li><li>На рекурсивном шаге значение должно приближаться к базовому случаю: <code>n - 1</code>.</li><li>Сначала вызовы идут вниз, потом ответы возвращаются обратно.</li></ul>
+<label class="step-check"><input type="checkbox" data-step="20"> Урок пройден</label>
+</li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel"><div><h2 id="next-title">Рекурсия: числа и строки</h2><p class="lead cta-lead">Цифры, текст, числа Фибоначчи и расчёт вручную</p></div><div class="cta-actions"><a class="btn btn-primary" href="school-21.html">Следующий урок</a><a class="btn btn-secondary" href="school.html">Страница курса</a></div></div>
+<nav class="part-nav stack-gap" aria-label="Уроки блока 3">
+<ol class="course-list part-list" style="counter-reset: lesson 16">
+<li><a href="school-17.html"><strong>Функции и параметры</strong><span>Создаём свою команду через <code>def</code> и вызываем её много раз</span></a></li>
+<li><a href="school-18.html"><strong>return: вернуть результат</strong><span>Функция считает ответ и возвращает его для дальнейшей работы</span></a></li>
+<li><a href="school-19.html"><strong>Простые числа и НОД</strong><span>Ищем делители, проверяем простые числа, находим НОД и НОК</span></a></li>
+<li><a href="school-20.html" aria-current="page"><strong>Рекурсия: первые шаги</strong><span>Функция вызывает саму себя: базовый случай и таблица вызовов</span></a></li>
+<li><a href="school-21.html"><strong>Рекурсия: числа и строки</strong><span>Цифры, текст, числа Фибоначчи и расчёт вручную</span></a></li>
+<li><a href="school-22.html"><strong>Словари</strong><span>Храним значения не по номеру, а по имени</span></a></li>
+<li><a href="school-23.html"><strong>Подсчёт со словарём</strong><span>Считаем, сколько раз встречается буква, слово или голос</span></a></li>
+<li><a href="school-24.html"><strong>Множества</strong><span>Элементы без повторов и сравнение двух групп</span></a></li>
+</ol>
+</nav>
+</div>
+</section>
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="strings.html">Строки подробнее</a></li><li><a href="lists.html">Списки и словари</a></li><li><a href="functions.html">Функции подробнее</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="modules.html">Модули и пакеты</a></li><li><a href="venv.html">venv и pip</a></li><li><a href="env.html">Переменные окружения</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="json.html">JSON подробнее</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="algorithms.html">Алгоритмы</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li><li><a href="school.html">Python для школы</a></li><li><a href="ent.html">Python для ЕНТ</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-24">24.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+  <script src="assets/school.js"></script>
+</body>
+</html>

@@ -1,0 +1,492 @@
+<!doctype html>
+<!-- Страницу собирает tools/build_course.py из tools/course/. Правьте данные, а не этот файл. -->
+<html lang="kk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Python сөздік: кілт пен мән — PyWeb Guide</title>
+  <meta name="description" content="Python курсының 22-сабағы: сөздік құру, кілт бойынша мән алу, қосу, өзгерту және өшіру, get пен items. Асхана мәзірі мен телефон кітапшасы туралы есептер.">
+  <link rel="canonical" href="https://pywebguide.github.io/kk/school-22.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/school-22.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/school-22.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/kk/school-22.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="kk_KZ">
+  <meta property="og:locale:alternate" content="ru_RU">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Python сөздік: кілт пен мән">
+  <meta property="og:description" content="Python курсының 22-сабағы: сөздік құру, кілт бойынша мән алу, қосу, өзгерту және өшіру, get пен items. Асхана мәзірі мен телефон кітапшасы туралы есептер.">
+  <meta property="og:url" content="https://pywebguide.github.io/kk/school-22.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/kk/school.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Python мектепке — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/kk/school.png">
+  <meta name="twitter:image:alt" content="Python мектепке — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="../assets/fonts/site/fira-sans-extra-condensed-cyrillic-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/site/fira-sans-extra-condensed-cyrillic-ext-900-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="../styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/kk/school-22.html#resource",
+     "name": "Сөздіктер",
+     "description": "Python курсының 22-сабағы: сөздік құру, кілт бойынша мән алу, қосу, өзгерту және өшіру, get пен items. Асхана мәзірі мен телефон кітапшасы туралы есептер.",
+     "url": "https://pywebguide.github.io/kk/school-22.html",
+     "inLanguage": "kk",
+     "educationalLevel": "Бастауыш",
+     "learningResourceType": "Сабақ",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-24",
+     "image": "https://pywebguide.github.io/assets/og/kk/school.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/kk/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/kk/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/kk/school-22.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Басты бет",
+       "item": "https://pywebguide.github.io/kk/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Python мектепке",
+       "item": "https://pywebguide.github.io/kk/school.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "3-блок",
+       "item": "https://pywebguide.github.io/kk/school.html#block-3"
+      },
+      {
+       "@type": "ListItem",
+       "position": 4,
+       "name": "22-сабақ",
+       "item": "https://pywebguide.github.io/kk/school-22.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="cyan" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Мазмұнға өту</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Мәзірді ашу" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Негізгі навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">Нөлден</a></li>
+          <li><a class="nav-link" href="course.html">Бүкіл курс</a></li>
+          <li><a class="nav-link" href="project.html">Алғашқы жоба</a></li>
+          <li><a class="nav-link" href="playground.html">Құмсалғыш</a></li>
+          <li><a class="nav-link" href="glossary.html">Сөздік</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Тағы <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Түсіну</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">Python туралы</a></li>
+              <li><a href="idioms.html">Python тәсілдері</a></li>
+              <li><a href="strings.html">Жолдар тереңірек</a></li>
+              <li><a href="lists.html">Тізімдер мен сөздіктер</a></li>
+              <li><a href="functions.html">Функциялар тереңірек</a></li>
+              <li><a href="generators.html">Генераторлар</a></li>
+              <li><a href="oop.html">Кластар тереңірек</a></li>
+              <li><a href="exceptions.html">Ерекше жағдайлар</a></li>
+              <li><a href="modules.html">Модульдер мен пакеттер</a></li>
+              <li><a href="venv.html">venv және pip</a></li>
+              <li><a href="env.html">Орта айнымалылары</a></li>
+              <li><a href="types.html">Түр аннотациялары</a></li>
+              <li><a href="async.html">Асинхрондылық</a></li>
+              <li><a href="regex.html">Тұрақты өрнектер</a></li>
+              <li><a href="files.html">Файлдар мен қалталар</a></li>
+              <li><a href="json.html">JSON тереңірек</a></li>
+              <li><a href="dates.html">Күн мен уақыт</a></li>
+              <li><a href="csv.html">CSV және кестелер</a></li>
+              <li><a href="frameworks.html">Фреймворктер</a></li>
+              <li><a href="databases.html">Дерекқорлар</a></li>
+              <li><a href="templates.html">Үлгілер мен формалар</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="algorithms.html">Алгоритмдер</a></li>
+              <li><a href="debugging.html">Қате іздеу</a></li>
+              <li><a href="testing.html">Тесттер</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Жасау</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Компьютерді дайындау</a></li>
+              <li><a href="django-next.html">Django: келесі қадам</a></li>
+              <li><a href="fastapi.html">FastAPI-дағы API</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Сыртқы API</a></li>
+              <li><a href="parser.html">Сайт парсері</a></li>
+              <li><a href="project2.html">Екінші жоба</a></li>
+              <li><a href="deploy.html">Жариялау</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Есептер</a></li>
+              <li><a href="cheatsheet.html">Қысқаша анықтама</a></li>
+              <li><a href="exam.html">Қорытынды тест</a></li>
+              <li><a href="school.html" aria-current="true">Python мектепке</a></li>
+              <li><a href="ent.html">ҰБТ-ға арналған Python</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Менің прогресім</a></li>
+              <li><a href="contacts.html">Байланыс</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Сайт тілі">
+            <a href="../school-22.html" hreflang="ru" lang="ru">РУС</a>
+            <a href="school-22.html" hreflang="kk" lang="kk" aria-current="true">ҚАЗ</a>
+            <a href="../en/index.html" hreflang="en" lang="en" data-untranslated="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Жарық тақырып">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Навигациялық тізбек">
+<a href="index.html">Басты бет</a> <span aria-hidden="true">/</span> <a href="school.html">Python мектепке</a> <span aria-hidden="true">/</span> <a href="school.html#block-3">3-блок</a> <span aria-hidden="true">/</span> <span>22-сабақ</span>
+</nav>
+<h1>Сөздіктер</h1>
+<p class="lead">Тізімде элементті нөмірі арқылы табамыз. Ал телефонды адамның аты бойынша, бағаны тағамның аты бойынша іздеген ыңғайлы. Ол үшін сөздік бар.</p>
+<div class="progress-box" data-progress="school" data-progress-total="40">
+<p class="progress-label" role="status" aria-live="polite">40 сабақтың <span data-progress-count>0</span> өтілді</p>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+</div>
+</div></div>
+<section class="section" aria-label="Түсіндірме" data-school-lesson="22">
+<div class="container">
+<ol class="project-steps">
+<li class="project-step lesson" id="part-1">
+<div class="lesson-text"><h2>Кілт пен мән</h2>
+<p>Сөздік жұптардан тұрады: <strong>кілт</strong> және <strong>мән</strong>. Оны фигуралы жақшаға жазамыз, кілттен кейін қос нүкте тұрады: <code>"Дана": 5</code>.</p>
+<p>Мәнді алу үшін тік жақшаға кілтті жазамыз: <code>marks["Дана"]</code>. <code>len</code> неше жұп барын айтады.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>1-мысал. Оқушылардың бағасы</span></div><pre><code>marks = {"Дана": 5, "Асан": 4, "Тимур": 3}
+print(marks["Дана"])
+print(marks["Тимур"])
+print(len(marks))</code></pre>
+<div class="code-result"><p class="run-status">Нәтижесі</p><pre>5
+3
+3</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-2">
+<div class="lesson-text"><h2>Қосу, өзгерту, өшіру</h2>
+<p><code>marks["Алия"] = 5</code> жазбасы екі жағдайда да жұмыс істейді. Ондай кілт жоқ болса, жаңа жұп қосылады, бар болса, ескі мән жаңасына ауысады. Бір кілт сөздікте екі рет тұрмайды.</p>
+<p><code>del marks["Асан"]</code> жұпты толық өшіреді.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>2-мысал. Сөздікті өзгерту</span></div><pre><code>marks = {"Дана": 5, "Асан": 4}
+marks["Алия"] = 5
+marks["Дана"] = 4
+print(marks)
+del marks["Асан"]
+print(marks)</code></pre>
+<div class="code-result"><p class="run-status">Нәтижесі</p><pre>{'Дана': 4, 'Асан': 4, 'Алия': 5}
+{'Дана': 4, 'Алия': 5}</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-3">
+<div class="lesson-text"><h2>Кілт бар ма</h2>
+<p><code>in</code> сөздікте осындай <strong>кілт</strong> бар-жоғын тексереді.</p>
+<p><code>get</code> мәнді қауіпсіз алады: кілт табылмаса, екінші аргументті қайтарады. <code>marks.get("Марат", 0)</code> — «Мараттың бағасы, ол жоқ болса, 0».</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>3-мысал. in және get</span></div><pre><code>marks = {"Дана": 5, "Асан": 4}
+print("Дана" in marks)
+print("Марат" in marks)
+print(marks.get("Асан", 0))
+print(marks.get("Марат", 0))</code></pre>
+<div class="code-result"><p class="run-status">Нәтижесі</p><pre>True
+False
+4
+0</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-4">
+<div class="lesson-text"><h2>Барлық жұпты қарап шығу</h2>
+<p><code>items()</code> әр қадамда кілт пен мәнді бірге береді, сондықтан циклде екі айнымалы жазамыз: <code>for name, mark in marks.items()</code>.</p>
+<p>Аттарды әліпби ретімен шығару керек болса, <code>sorted</code> көмектеседі: ол тізімнің реттелген көшірмесін қайтарады.</p>
+<details><summary>Жиі қате: жоқ кілтті сұрау</summary>
+<p>Мәзірде мұндай тағам жоқ, сондықтан тік жақша қате береді: <code class="error-text">KeyError: 'Кофе'</code>. Алдымен <code>in</code> арқылы тексеріңіз немесе <code>get</code> қолданыңыз. Бас әріп те маңызды: <code>"шай"</code> мен <code>"Шай"</code> — екі бөлек кілт.</p></details>
+<details><summary>Жиі қате: циклде мән емес, кілт шығады</summary>
+<p><code>for x in menu</code> бағаларды емес, тағамдардың атын береді: <code>Шай
+Сорпа</code>. Мән керек болса, <code>menu[x]</code> деп алыңыз немесе <code>menu.items()</code> арқылы қарап шығыңыз.</p></details></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>4-мысал. Кім «5» алды</span></div><pre><code>marks = {"Тимур": 5, "Асан": 4, "Дана": 5}
+best = []
+for name, mark in marks.items():
+    print(name, mark)
+    if mark == 5:
+        best.append(name)
+print(sorted(best))</code></pre>
+<div class="code-result"><p class="run-status">Нәтижесі</p><pre>Тимур 5
+Асан 4
+Дана 5
+['Дана', 'Тимур']</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="life">
+<div class="lesson-text"><h2>Өмірден мысал: мектеп асханасының мәзірі</h2>
+<p>Мәзір — дайын сөздік: кілт — тағамның аты, мән — бағасы. Баға өзгерсе, бір ғана мәнді ауыстырамыз.</p>
+<p>Бағдарлама мәзірді көрсетіп, таңдаған тағамның бағасын айтады. Бағалар мысал үшін алынған. Енгізілген сөзді мәзірде жоқ тағамға ауыстырып көріңіз.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open data-input="Сорпа"><div class="code-head"><span>5-мысал. Асхана кассасы</span></div><pre><code>menu = {"Палау": 700, "Сорпа": 450, "Шай": 100}
+for dish, price in menu.items():
+    print(f"{dish}: {price} теңге")
+
+choice = input("Не аласыз? ")
+if choice in menu:
+    print("Төлейсіз:", menu[choice])
+else:
+    print("Бүгін мұндай тағам жоқ")</code></pre>
+<div class="code-result"><p class="run-status">Нәтижесі</p><pre>Палау: 700 теңге
+Сорпа: 450 теңге
+Шай: 100 теңге
+Не аласыз? Сорпа
+Төлейсіз: 450</pre></div></div>
+</div>
+</li>
+</ol>
+</div>
+</section>
+<section class="section task-section" id="tasks" aria-labelledby="tasks-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="tasks-title">Есептер</h2>
+<p>Кодты жазып, «Тексеру» батырмасын басыңыз. Барлық есеп шешілсе, сабақ өзі «өтілді» деп белгіленеді. <span data-lesson-solved></span></p>
+</div>
+<article class="task reveal" data-task="school-22-1" data-level="easy">
+<div class="task-head"><h3>1. Тағамның бағасы</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
+<p><code>price(menu, name)</code> функциясын жазыңыз. <code>menu</code> — «тағам: баға» сөздігі, <code>name</code> — тағамның аты. Функция бағаны қайтарсын, ал мәзірде ондай тағам болмаса, 0 қайтарсын.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Шешімі: 1. Тағамның бағасы">def price(menu, name):
+    pass
+
+print(price({"Шай": 100, "Палау": 700}, "Палау"))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> <code>if name in menu:</code> деп тексеруге болады, бірақ одан да қысқа жолы бар.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> <code>menu.get(name, 0)</code> екі жағдайда да дұрыс жауап береді.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def price(menu, name):
+    return menu.get(name, 0)
+
+print(price({"Шай": 100, "Палау": 700}, "Палау"))</code></pre></details>
+<template data-kind="tests">case('price({"Шай": 100, "Палау": 700}, "Палау")', 700)
+case('price({"Шай": 100, "Палау": 700}, "Шай")', 100)
+case('price({"Шай": 100}, "Нан")', 0, 'Кілт жоқ болса, 0 қайтару керек: get көмектеседі.')</template>
+</article>
+<article class="task reveal" data-task="school-22-2" data-level="easy">
+<div class="task-head"><h3>2. Телефон кітапшасы</h3><span class="level level-easy"><span class="visually-hidden">Деңгейі: </span>Жеңіл</span></div>
+<p><code>add_phone(book, name, phone)</code> функциясын жазыңыз. <code>book</code> — «ат: телефон» сөздігі. Функция адамның телефонын сөздікке жазып, сол сөздікті қайтарсын. Ондай ат бұрыннан бар болса, нөмір жаңасына ауысады.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Шешімі: 2. Телефон кітапшасы">def add_phone(book, name, phone):
+    pass
+
+print(add_phone({"Асан": "111"}, "Дана", "222"))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Қосу да, ауыстыру да бірдей жазылады: <code>book[name] = phone</code>.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Содан кейін бүкіл сөздікті қайтарыңыз: <code>return book</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def add_phone(book, name, phone):
+    book[name] = phone
+    return book
+
+print(add_phone({"Асан": "111"}, "Дана", "222"))</code></pre></details>
+<template data-kind="tests">case('add_phone({"Асан": "111"}, "Дана", "222")', {'Асан': '111', 'Дана': '222'}, 'Соңында return book жолын ұмытпаңыз.')
+case('add_phone({}, "Алия", "333")', {'Алия': '333'})
+case('add_phone({"Асан": "111"}, "Асан", "444")', {'Асан': '444'}, 'Ат бұрыннан бар болса да, нөмір жаңаруы керек.')</template>
+</article>
+<article class="task reveal" data-task="school-22-3" data-level="medium">
+<div class="task-head"><h3>3. Тапсырыс құны</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p><code>total(menu, order)</code> функциясын жазыңыз. <code>menu</code> — «тағам: баға» сөздігі, <code>order</code> — таңдалған тағамдардың тізімі. Функция тапсырыстың жалпы құнын қайтарсын. Бір тағам бірнеше рет кездесуі мүмкін, ал мәзірде жоқ тағам 0 теңге деп есептеледі.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Шешімі: 3. Тапсырыс құны">def total(menu, order):
+    pass
+
+menu = {"Шай": 100, "Палау": 700, "Сорпа": 450}
+print(total(menu, ["Палау", "Шай", "Шай"]))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 2</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Қосынды нөлден басталады, цикл <code>order</code> тізімін қарап шығады.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Әр қадамда <code>menu.get(name, 0)</code> мәнін қосыңыз.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def total(menu, order):
+    result = 0
+    for name in order:
+        result += menu.get(name, 0)
+    return result
+
+menu = {"Шай": 100, "Палау": 700, "Сорпа": 450}
+print(total(menu, ["Палау", "Шай", "Шай"]))</code></pre></details>
+<template data-kind="tests">case('total({"Шай": 100, "Палау": 700, "Сорпа": 450}, ["Палау", "Шай", "Шай"])', 900, 'Мәзірді емес, тапсырыс тізімін қарап шығыңыз: шай екі рет алынған.')
+case('total({"Шай": 100}, ["Нан", "Шай"])', 100, 'Мәзірде жоқ тағам қате бермеуі керек: get қолданыңыз.')
+case('total({"Сорпа": 450}, [])', 0)</template>
+</article>
+<article class="task reveal" data-task="school-22-4" data-level="medium">
+<div class="task-head"><h3>4. Ақшаңыз неге жетеді</h3><span class="level level-medium"><span class="visually-hidden">Деңгейі: </span>Орташа</span></div>
+<p><code>cheap(menu, limit)</code> функциясын жазыңыз. Ол бағасы <code>limit</code> теңгеден аспайтын (оған тең болса да жарайды) тағамдардың атын тізім етіп, әліпби ретімен қайтарсын. Ондай тағам болмаса, бос тізім қайтарыңыз.</p>
+<textarea class="editor-area" rows="7" spellcheck="false" aria-label="Шешімі: 4. Ақшаңыз неге жетеді">def cheap(menu, limit):
+    pass
+
+menu = {"Шай": 100, "Палау": 700, "Сорпа": 450}
+print(cheap(menu, 450))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Тексеру</button><button class="btn btn-secondary" type="button" data-reset>Тастау</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Кеңес 1 / 3</button>
+<ol class="hint-list" aria-label="Кеңестер" aria-live="polite">
+<li hidden tabindex="-1"><strong>1-кеңес.</strong> Жұптарды қарап шығыңыз: <code>for name, price in menu.items():</code>.</li>
+<li hidden tabindex="-1"><strong>2-кеңес.</strong> Бағасы сай келсе, атын жаңа тізімге <code>append</code> арқылы қосыңыз.</li>
+<li hidden tabindex="-1"><strong>3-кеңес.</strong> Соңында реттелген тізімді қайтарыңыз: <code>return sorted(result)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Шешімін көрсету</summary><pre><code>def cheap(menu, limit):
+    result = []
+    for name, price in menu.items():
+        if price &lt;= limit:
+            result.append(name)
+    return sorted(result)
+
+menu = {"Шай": 100, "Палау": 700, "Сорпа": 450}
+print(cheap(menu, 450))</code></pre></details>
+<template data-kind="tests">case('cheap({"Шай": 100, "Палау": 700, "Сорпа": 450}, 450)', ['Сорпа', 'Шай'], 'Бағасы шекке тең тағам да керек (&lt;=), ал аттар әліпби ретімен тұрады: sorted.')
+case('cheap({"Шай": 100, "Палау": 700, "Сорпа": 450}, 1000)', ['Палау', 'Сорпа', 'Шай'])
+case('cheap({"Шай": 100}, 50)', [])</template>
+</article>
+</div>
+</section>
+<section class="section" id="summary" aria-labelledby="summary-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="summary-title">Қысқаша</h2>
+</div>
+<ol class="project-steps" data-progress-list="school">
+<li class="project-step">
+<ul class="list"><li>Сөздік: <code>{кілт: мән}</code>, мәнді <code>d[кілт]</code> арқылы аламыз.</li><li><code>d[кілт] = мән</code> жаңа жұп қосады немесе ескі мәнді ауыстырады.</li><li><code>d.get(кілт, 0)</code> кілт жоқ болса, қате емес, 0 береді.</li><li><code>for k, v in d.items()</code> барлық жұпты бір-бірлеп алады.</li></ul>
+<label class="step-check"><input type="checkbox" data-step="22"> Сабақ өтілді</label>
+</li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel"><div><h2 id="next-title">Сөздікпен санау</h2><p class="lead cta-lead">Әр әріп, сөз немесе дауыс неше рет кездесетінін санаймыз</p></div><div class="cta-actions"><a class="btn btn-primary" href="school-23.html">Келесі сабақ</a><a class="btn btn-secondary" href="school.html">Курс беті</a></div></div>
+<nav class="part-nav stack-gap" aria-label="3-блок сабақтары">
+<ol class="course-list part-list" style="counter-reset: lesson 16">
+<li><a href="school-17.html"><strong>Функциялар мен параметрлер</strong><span><code>def</code> арқылы өз командамызды жасап, оны бірнеше рет шақырамыз</span></a></li>
+<li><a href="school-18.html"><strong>return: нәтижені қайтару</strong><span>Функция жауапты есептеп қайтарады, оны әрі қарай пайдаланамыз</span></a></li>
+<li><a href="school-19.html"><strong>Жай сандар және ЕҮОБ</strong><span>Бөлгіштерді іздейміз, жай санды тексереміз, ЕҮОБ пен ЕКОЕ табамыз</span></a></li>
+<li><a href="school-20.html"><strong>Рекурсия</strong><span>Функция өзін-өзі шақырады: базалық жағдай және шақырулар кестесі</span></a></li>
+<li><a href="school-21.html"><strong>Рекурсия: сандар мен жолдар</strong><span>Цифрлар, мәтін, Фибоначчи сандары және қолмен есептеу</span></a></li>
+<li><a href="school-22.html" aria-current="page"><strong>Сөздіктер</strong><span>Мәнді нөмірі бойынша емес, аты бойынша сақтаймыз</span></a></li>
+<li><a href="school-23.html"><strong>Сөздікпен санау</strong><span>Әр әріп, сөз немесе дауыс неше рет кездесетінін санаймыз</span></a></li>
+<li><a href="school-24.html"><strong>Жиындар</strong><span>Қайталанбайтын элементтер және екі топты салыстыру</span></a></li>
+</ol>
+</nav>
+</div>
+</section>
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Бастау</strong><ul><li><a href="start.html">Python нөлден</a></li><li><a href="html-css.html">HTML және CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Сөздік</a></li><li><a href="playground.html">Құмсалғыш</a></li></ul></div>
+        <div><strong>Түсіну</strong><ul><li><a href="about.html">Python туралы</a></li><li><a href="idioms.html">Python тәсілдері</a></li><li><a href="strings.html">Жолдар тереңірек</a></li><li><a href="lists.html">Тізімдер мен сөздіктер</a></li><li><a href="functions.html">Функциялар тереңірек</a></li><li><a href="generators.html">Генераторлар</a></li><li><a href="oop.html">Кластар тереңірек</a></li><li><a href="exceptions.html">Ерекше жағдайлар</a></li><li><a href="modules.html">Модульдер мен пакеттер</a></li><li><a href="venv.html">venv және pip</a></li><li><a href="env.html">Орта айнымалылары</a></li><li><a href="types.html">Түр аннотациялары</a></li><li><a href="async.html">Асинхрондылық</a></li><li><a href="regex.html">Тұрақты өрнектер</a></li><li><a href="files.html">Файлдар мен қалталар</a></li><li><a href="json.html">JSON тереңірек</a></li><li><a href="dates.html">Күн мен уақыт</a></li><li><a href="csv.html">CSV және кестелер</a></li><li><a href="frameworks.html">Фреймворктер</a></li><li><a href="databases.html">Дерекқорлар</a></li><li><a href="templates.html">Үлгілер мен формалар</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="algorithms.html">Алгоритмдер</a></li><li><a href="debugging.html">Қате іздеу</a></li><li><a href="testing.html">Тесттер</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Жасау</strong><ul><li><a href="setup.html">Компьютерді дайындау</a></li><li><a href="project.html">Алғашқы жоба</a></li><li><a href="django-next.html">Django: келесі қадам</a></li><li><a href="fastapi.html">FastAPI-дағы API</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Сыртқы API</a></li><li><a href="parser.html">Сайт парсері</a></li><li><a href="project2.html">Екінші жоба</a></li><li><a href="deploy.html">Жариялау</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Есептер</a></li><li><a href="cheatsheet.html">Қысқаша анықтама</a></li><li><a href="exam.html">Қорытынды тест</a></li><li><a href="school.html">Python мектепке</a></li><li><a href="ent.html">ҰБТ-ға арналған Python</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Бүкіл курс</a></li><li><a href="progress.html">Менің прогресім</a></li><li><a href="contacts.html">Байланыс</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, Python-ның веб-әзірлеудегі рөлі туралы оқу жобасы</p>
+      <p class="note footer-note">Авторы: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Жаңартылды: <time datetime="2026-12-24">24.12.2026</time> · Мысалдардағы нұсқалар: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">GitHub-тағы бастапқы код</a></p>
+      <p class="note footer-note"><a href="privacy.html">Құпиялылық саясаты</a> · <a href="terms.html">Пайдалану шарттары</a></p>
+      <p class="note footer-note">Сайт оқу мақсатында жасалған. Форма хабарламалары GitHub-тағы ашық Issues бөлімі арқылы жіберіледі. GitHub аккаунты болмаса, <a href="contacts.html#no-github">тікелей жазуға</a> болады.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Жоғарыға айналдыру">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="../assets/i18n.js"></script>
+  <script src="../script.js"></script>
+  <script src="../features.js"></script>
+  <script src="../assets/school.js"></script>
+</body>
+</html>

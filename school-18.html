@@ -1,0 +1,491 @@
+<!doctype html>
+<!-- Страницу собирает tools/build_course.py из tools/course/. Правьте данные, а не этот файл. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>return в Python: функция с результатом — PyWeb Guide</title>
+  <meta name="description" content="Урок 18 курса Python для школьников: как return возвращает результат, чем он отличается от print, несколько return, функции с ответом True или False.">
+  <link rel="canonical" href="https://pywebguide.github.io/school-18.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/school-18.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/school-18.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/kk/school-18.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="return в Python: функция с результатом">
+  <meta property="og:description" content="Урок 18 курса Python для школьников: как return возвращает результат, чем он отличается от print, несколько return, функции с ответом True или False.">
+  <meta property="og:url" content="https://pywebguide.github.io/school-18.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta name="twitter:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/site/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/school-18.html#resource",
+     "name": "return: вернуть результат",
+     "description": "Урок 18 курса Python для школьников: как return возвращает результат, чем он отличается от print, несколько return, функции с ответом True или False.",
+     "url": "https://pywebguide.github.io/school-18.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-24",
+     "image": "https://pywebguide.github.io/assets/og/ru/school.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/school-18.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Python для школы",
+       "item": "https://pywebguide.github.io/school.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "Блок 3",
+       "item": "https://pywebguide.github.io/school.html#block-3"
+      },
+      {
+       "@type": "ListItem",
+       "position": 4,
+       "name": "Урок 18",
+       "item": "https://pywebguide.github.io/school-18.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="cyan" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="strings.html">Строки подробнее</a></li>
+              <li><a href="lists.html">Списки и словари</a></li>
+              <li><a href="functions.html">Функции подробнее</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html">Классы подробнее</a></li>
+              <li><a href="exceptions.html">Исключения</a></li>
+              <li><a href="modules.html">Модули и пакеты</a></li>
+              <li><a href="venv.html">venv и pip</a></li>
+              <li><a href="env.html">Переменные окружения</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="json.html">JSON подробнее</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="algorithms.html">Алгоритмы</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+              <li><a href="school.html" aria-current="true">Python для школы</a></li>
+              <li><a href="ent.html">Python для ЕНТ</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="school-18.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/school-18.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/index.html" hreflang="en" lang="en" data-untranslated="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Навигационная цепочка">
+<a href="index.html">Главная</a> <span aria-hidden="true">/</span> <a href="school.html">Python для школы</a> <span aria-hidden="true">/</span> <a href="school.html#block-3">Блок 3</a> <span aria-hidden="true">/</span> <span>Урок 18</span>
+</nav>
+<h1>return: вернуть результат</h1>
+<p class="lead">В прошлом уроке функции только печатали ответ. Теперь они вернут его программе: результат можно сохранить, сложить с другим или проверить в условии.</p>
+<div class="progress-box" data-progress="school" data-progress-total="40">
+<p class="progress-label" role="status" aria-live="polite">Пройдено уроков: <span data-progress-count>0</span> из 40</p>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+</div>
+</div></div>
+<section class="section" aria-label="Объяснение" data-school-lesson="18">
+<div class="container">
+<ol class="project-steps">
+<li class="project-step lesson" id="part-1">
+<div class="lesson-text"><h2>Функция возвращает ответ</h2>
+<p>Значение после слова <code>return</code> — результат функции. Python подставляет его туда, где стоит вызов: вместо <code>area(5, 4)</code> как будто написано 20.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col"></th><th scope="col">Что делает</th></tr></thead><tbody><tr><td><code>print</code></td><td>показывает значение человеку на экране</td></tr><tr><td><code>return</code></td><td>возвращает значение программе</td></tr></tbody></table></div>
+<p>Сам <code>return</code> ничего не выводит. Чтобы увидеть результат, нужен <code>print</code>.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 1. Площадь двух комнат</span></div><pre><code>def area(a, b):
+    return a * b
+
+kitchen = area(3, 4)
+total = kitchen + area(5, 4)
+print("Кухня:", kitchen)
+print("Всего:", total)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>Кухня: 12
+Всего: 32</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-2">
+<div class="lesson-text"><h2>Несколько return</h2>
+<p>В функции может быть несколько <code>return</code>, но за один вызов срабатывает только один. Как только он выполнен, функция закончилась.</p>
+<p>Поэтому <code>else</code> можно не писать: до нижней строки дойдём, только если условия выше не сработали.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 2. Совет по погоде</span></div><pre><code>def advice(t):
+    if t &lt; -10:
+        return "шуба"
+    if t &lt; 10:
+        return "куртка"
+    return "футболка"
+
+print(advice(-25))
+print(advice(3))
+print(advice(28))</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>шуба
+куртка
+футболка</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-3">
+<div class="lesson-text"><h2>Ответ True или False</h2>
+<p>Иногда функция должна ответить «да» или «нет». Тогда сразу возвращаем результат сравнения: <code>return age &gt;= 18</code>.</p>
+<p>Такая функция хорошо читается внутри <code>if</code>. Её имя часто начинают с <code>is_</code>.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 3. Функция внутри условия</span></div><pre><code>def is_adult(age):
+    return age &gt;= 18
+
+print(is_adult(15))
+if is_adult(20):
+    print("Можно голосовать")</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>False
+Можно голосовать</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-4">
+<div class="lesson-text"><h2>Вернуть два значения</h2>
+<p>После <code>return</code> можно написать два значения через запятую. Их сразу кладут в две переменные: <code>h, m = split_time(135)</code>.</p>
+<p>Порядок сохраняется: первое значение попадает в первую переменную.</p>
+<details><summary>Частая ошибка: <code>print</code> вместо <code>return</code></summary>
+<p>На экране будет <code>10
+None</code>. Число 10 функция напечатала сама, но программе ничего не вернула. Если <code>return</code> нет, результат равен <code>None</code>, то есть «значения нет». Напишите внутри функции <code>return n * 2</code>.</p></details>
+<details><summary>Частая ошибка: код стоит после <code>return</code></summary>
+<p>На экране будет только <code>5</code>: <code>return</code> сразу заканчивает функцию, и <code>print</code> после него не выполняется. Нужные строки пишите до <code>return</code>.</p></details></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 4. Минуты в часы</span></div><pre><code>def split_time(minutes):
+    return minutes // 60, minutes % 60
+
+h, m = split_time(135)
+print(h, "ч", m, "мин")</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>2 ч 15 мин</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="life">
+<div class="lesson-text"><h2>Пример из жизни: перевод тенге в другую валюту</h2>
+<p>В обменном пункте курс меняется каждый день. Поэтому курс не пишем внутри функции, а передаём параметром.</p>
+<p>Курсы здесь взяты для примера. Подставьте сегодняшний курс и посчитайте ещё раз.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 5. Одна функция, две валюты</span></div><pre><code>def exchange(tenge, rate):
+    return round(tenge / rate, 2)
+
+money = 50000
+print("В долларах:", exchange(money, 500))
+print("В евро:", exchange(money, 560))</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>В долларах: 100.0
+В евро: 89.29</pre></div></div>
+</div>
+</li>
+</ol>
+</div>
+</section>
+<section class="section task-section" id="tasks" aria-labelledby="tasks-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="tasks-title">Задачи</h2>
+<p>Напишите код и нажмите «Проверить». Когда решены все задачи, урок сам отметится пройденным. <span data-lesson-solved></span></p>
+</div>
+<article class="task reveal" data-task="school-18-1" data-level="easy">
+<div class="task-head"><h3>1. Чётное ли число</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите функцию <code>is_even(n)</code>. Она возвращает <code>True</code>, если целое число <code>n</code> чётное, и <code>False</code>, если нечётное.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 1. Чётное ли число">def is_even(n):
+    pass
+
+print(is_even(4))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Остаток от деления чётного числа на 2 равен 0: <code>n % 2 == 0</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Само сравнение даёт <code>True</code> или <code>False</code>, поэтому верните его сразу.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def is_even(n):
+    return n % 2 == 0
+
+print(is_even(4))</code></pre></details>
+<template data-kind="tests">case('is_even(4)', True, 'Отдавайте результат через return, а не через print.')
+case('is_even(7)', False)
+case('is_even(0)', True, 'Ноль — чётное число: 0 % 2 равно нулю.')
+case('is_even(-3)', False)</template>
+</article>
+<article class="task reveal" data-task="school-18-2" data-level="easy">
+<div class="task-head"><h3>2. Большее из трёх</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите функцию <code>max3(a, b, c)</code>. Она возвращает самое большое из трёх целых чисел.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 2. Большее из трёх">def max3(a, b, c):
+    pass
+
+print(max3(3, 9, 5))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Сначала возьмите <code>best = a</code>, потом сравните его с <code>b</code> и с <code>c</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Нужны два отдельных <code>if</code>. В конце <code>return best</code> стоит не внутри <code>if</code>, а на уровне функции.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def max3(a, b, c):
+    best = a
+    if b &gt; best:
+        best = b
+    if c &gt; best:
+        best = c
+    return best
+
+print(max3(3, 9, 5))</code></pre></details>
+<template data-kind="tests">case('max3(3, 9, 5)', 9)
+case('max3(8, 1, 2)', 8)
+case('max3(1, 2, 7)', 7)
+case('max3(4, 4, 2)', 4, 'Функция должна вернуть ответ, даже если два числа равны.')
+case('max3(-5, -2, -9)', -2)</template>
+</article>
+<article class="task reveal" data-task="school-18-3" data-level="medium">
+<div class="task-head"><h3>3. Цена со скидкой</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите функцию <code>final_price(price, percent)</code>: <code>price</code> — цена, <code>percent</code> — скидка в процентах, оба числа целые. Скидку считайте так: <code>price * percent // 100</code>. Функция вычитает скидку из цены и возвращает результат.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 3. Цена со скидкой">def final_price(price, percent):
+    pass
+
+print(final_price(12000, 25))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Сначала сохраните скидку в переменную: <code>discount = price * percent // 100</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Потом верните <code>price - discount</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def final_price(price, percent):
+    discount = price * percent // 100
+    return price - discount
+
+print(final_price(12000, 25))</code></pre></details>
+<template data-kind="tests">case('final_price(12000, 25)', 9000, 'Функция возвращает не саму скидку, а цену к оплате.')
+case('final_price(500, 0)', 500)
+case('final_price(800, 100)', 0)
+case('final_price(999, 10)', 900, 'Считайте скидку через //: 999 * 10 // 100 = 99.')</template>
+</article>
+<article class="task reveal" data-task="school-18-4" data-level="medium">
+<div class="task-head"><h3>4. Наименьшее и наибольшее</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите функцию <code>min_max(a)</code>. <code>a</code> — список целых чисел, в нём есть хотя бы одно число. Функция возвращает два значения: сначала наименьшее, потом наибольшее. Например, для <code>[4, -2, 9]</code> ответ <code>-2, 9</code>.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 4. Наименьшее и наибольшее">def min_max(a):
+    pass
+
+print(min_max([4, -2, 9]))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Нужны две переменные, обе начинаются с <code>a[0]</code>. Можно взять и готовые <code>min</code> и <code>max</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> После цикла верните обе вместе: <code>return small, big</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def min_max(a):
+    small = a[0]
+    big = a[0]
+    for x in a:
+        if x &lt; small:
+            small = x
+        if x &gt; big:
+            big = x
+    return small, big
+
+print(min_max([4, -2, 9]))</code></pre></details>
+<template data-kind="tests">case('min_max([4, -2, 9])', (-2, 9), 'Верните оба значения одним return, через запятую.')
+case('min_max([5, 3, 8])', (3, 8), 'Начинайте не с нуля, а с первого элемента списка.')
+case('min_max([-7, -1, -4])', (-7, -1))
+case('min_max([6])', (6, 6))</template>
+</article>
+</div>
+</section>
+<section class="section" id="summary" aria-labelledby="summary-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="summary-title">Коротко</h2>
+</div>
+<ol class="project-steps" data-progress-list="school">
+<li class="project-step">
+<ul class="list"><li><code>return</code> возвращает результат туда, где стоит вызов, и заканчивает функцию.</li><li><code>print</code> только показывает на экране, результат он не возвращает.</li><li>Если <code>return</code> нет, результат равен <code>None</code>.</li><li>Сравнение можно вернуть сразу: <code>return age &gt;= 18</code>.</li><li><code>return a, b</code> возвращает сразу два значения.</li></ul>
+<label class="step-check"><input type="checkbox" data-step="18"> Урок пройден</label>
+</li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel"><div><h2 id="next-title">Простые числа и НОД</h2><p class="lead cta-lead">Ищем делители, проверяем простые числа, находим НОД и НОК</p></div><div class="cta-actions"><a class="btn btn-primary" href="school-19.html">Следующий урок</a><a class="btn btn-secondary" href="school.html">Страница курса</a></div></div>
+<nav class="part-nav stack-gap" aria-label="Уроки блока 3">
+<ol class="course-list part-list" style="counter-reset: lesson 16">
+<li><a href="school-17.html"><strong>Функции и параметры</strong><span>Создаём свою команду через <code>def</code> и вызываем её много раз</span></a></li>
+<li><a href="school-18.html" aria-current="page"><strong>return: вернуть результат</strong><span>Функция считает ответ и возвращает его для дальнейшей работы</span></a></li>
+<li><a href="school-19.html"><strong>Простые числа и НОД</strong><span>Ищем делители, проверяем простые числа, находим НОД и НОК</span></a></li>
+<li><a href="school-20.html"><strong>Рекурсия: первые шаги</strong><span>Функция вызывает саму себя: базовый случай и таблица вызовов</span></a></li>
+<li><a href="school-21.html"><strong>Рекурсия: числа и строки</strong><span>Цифры, текст, числа Фибоначчи и расчёт вручную</span></a></li>
+<li><a href="school-22.html"><strong>Словари</strong><span>Храним значения не по номеру, а по имени</span></a></li>
+<li><a href="school-23.html"><strong>Подсчёт со словарём</strong><span>Считаем, сколько раз встречается буква, слово или голос</span></a></li>
+<li><a href="school-24.html"><strong>Множества</strong><span>Элементы без повторов и сравнение двух групп</span></a></li>
+</ol>
+</nav>
+</div>
+</section>
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="strings.html">Строки подробнее</a></li><li><a href="lists.html">Списки и словари</a></li><li><a href="functions.html">Функции подробнее</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="modules.html">Модули и пакеты</a></li><li><a href="venv.html">venv и pip</a></li><li><a href="env.html">Переменные окружения</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="json.html">JSON подробнее</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="algorithms.html">Алгоритмы</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li><li><a href="school.html">Python для школы</a></li><li><a href="ent.html">Python для ЕНТ</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-24">24.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+  <script src="assets/school.js"></script>
+</body>
+</html>

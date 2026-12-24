@@ -1,0 +1,504 @@
+<!doctype html>
+<!-- Страницу собирает tools/build_course.py из tools/course/. Правьте данные, а не этот файл. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Простые числа, НОД и НОК в Python — PyWeb Guide</title>
+  <meta name="description" content="Урок 19 курса Python для школьников: делители числа, быстрая проверка простого числа, алгоритм Евклида, НОД и НОК. Пример про автобусы и четыре задачи.">
+  <link rel="canonical" href="https://pywebguide.github.io/school-19.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/school-19.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/school-19.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/kk/school-19.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Простые числа, НОД и НОК в Python">
+  <meta property="og:description" content="Урок 19 курса Python для школьников: делители числа, быстрая проверка простого числа, алгоритм Евклида, НОД и НОК. Пример про автобусы и четыре задачи.">
+  <meta property="og:url" content="https://pywebguide.github.io/school-19.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta name="twitter:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/site/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/school-19.html#resource",
+     "name": "Простые числа и НОД",
+     "description": "Урок 19 курса Python для школьников: делители числа, быстрая проверка простого числа, алгоритм Евклида, НОД и НОК. Пример про автобусы и четыре задачи.",
+     "url": "https://pywebguide.github.io/school-19.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-24",
+     "image": "https://pywebguide.github.io/assets/og/ru/school.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/school-19.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Python для школы",
+       "item": "https://pywebguide.github.io/school.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "Блок 3",
+       "item": "https://pywebguide.github.io/school.html#block-3"
+      },
+      {
+       "@type": "ListItem",
+       "position": 4,
+       "name": "Урок 19",
+       "item": "https://pywebguide.github.io/school-19.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="cyan" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="strings.html">Строки подробнее</a></li>
+              <li><a href="lists.html">Списки и словари</a></li>
+              <li><a href="functions.html">Функции подробнее</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html">Классы подробнее</a></li>
+              <li><a href="exceptions.html">Исключения</a></li>
+              <li><a href="modules.html">Модули и пакеты</a></li>
+              <li><a href="venv.html">venv и pip</a></li>
+              <li><a href="env.html">Переменные окружения</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="json.html">JSON подробнее</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="algorithms.html">Алгоритмы</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+              <li><a href="school.html" aria-current="true">Python для школы</a></li>
+              <li><a href="ent.html">Python для ЕНТ</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="school-19.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/school-19.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/index.html" hreflang="en" lang="en" data-untranslated="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Навигационная цепочка">
+<a href="index.html">Главная</a> <span aria-hidden="true">/</span> <a href="school.html">Python для школы</a> <span aria-hidden="true">/</span> <a href="school.html#block-3">Блок 3</a> <span aria-hidden="true">/</span> <span>Урок 19</span>
+</nav>
+<h1>Простые числа и НОД</h1>
+<p class="lead">Превращаем в программы то, что знакомо по математике: делитель, простое число, наибольший общий делитель и наименьшее общее кратное.</p>
+<div class="progress-box" data-progress="school" data-progress-total="40">
+<p class="progress-label" role="status" aria-live="polite">Пройдено уроков: <span data-progress-count>0</span> из 40</p>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+</div>
+</div></div>
+<section class="section" aria-label="Объяснение" data-school-lesson="19">
+<div class="container">
+<ol class="project-steps">
+<li class="project-step lesson" id="part-1">
+<div class="lesson-text"><h2>Делители числа</h2>
+<p>Делитель — число, на которое данное число делится без остатка. Делители числа 12: 1, 2, 3, 4, 6, 12.</p>
+<p>Чтобы их найти, проверяем все числа от 1 до <code>n</code>. Само <code>n</code> тоже делитель, поэтому пишем <code>range(1, n + 1)</code>.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 1. Все делители</span></div><pre><code>def divisors(n):
+    result = []
+    for d in range(1, n + 1):
+        if n % d == 0:
+            result.append(d)
+    return result
+
+print(divisors(12))
+print(divisors(13))</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>[1, 2, 3, 4, 6, 12]
+[1, 13]</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-2">
+<div class="lesson-text"><h2>Простое число</h2>
+<p>У простого числа ровно два делителя: 1 и оно само. 13 — простое, 12 — составное, а 1 не относится ни к простым, ни к составным.</p>
+<p>Проверять все числа не нужно. Если <code>n = a * b</code>, то квадрат меньшего множителя не больше <code>n</code>. Поэтому достаточно искать, пока <code>d * d &lt;= n</code>.</p>
+<p>Для 91 хватило бы чисел от 2 до 9. Делитель находится уже на 7, и цикл останавливается через <code>break</code>.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 2. Простое ли число 91</span></div><pre><code>n = 91
+prime = True
+d = 2
+while d * d &lt;= n:
+    print("проверяем:", d)
+    if n % d == 0:
+        prime = False
+        break
+    d += 1
+print(prime)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>проверяем: 2
+проверяем: 3
+проверяем: 4
+проверяем: 5
+проверяем: 6
+проверяем: 7
+False</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-3">
+<div class="lesson-text"><h2>Алгоритм Евклида</h2>
+<p>НОД — наибольший общий делитель двух чисел. Есть быстрый способ его найти: берём остаток от деления <code>a</code> на <code>b</code>, потом на место <code>a</code> ставим <code>b</code>, а на место <code>b</code> — остаток. Когда <code>b</code> стало нулём, ответ лежит в <code>a</code>.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Шаг</th><th scope="col">a</th><th scope="col">b</th><th scope="col">a % b</th></tr></thead><tbody><tr><td>1</td><td>48</td><td>18</td><td>12</td></tr><tr><td>2</td><td>18</td><td>12</td><td>6</td></tr><tr><td>3</td><td>12</td><td>6</td><td>0</td></tr><tr><td>Конец</td><td>6</td><td>0</td><td>ответ: 6</td></tr></tbody></table></div>
+<details><summary>Частая ошибка: единицу посчитали простой</summary>
+<p>Для числа 1 эта функция возвращает <code>True</code>: цикл не выполняется ни разу, и делитель не находится. Но 1 — не простое число. Поставьте в начало функции проверку <code>if n &lt; 2: return False</code>.</p></details>
+<details><summary>Частая ошибка: в <code>range</code> попало само число <code>n</code></summary>
+<p>7 — простое число, но на экране <code>False</code>. Цикл дошёл до 7 и «нашёл», что 7 делится на 7. <code>range(2, n)</code> не берёт само <code>n</code>, и здесь нам нужно именно это.</p></details></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 3. НОД чисел 48 и 18</span></div><pre><code>a = 48
+b = 18
+while b != 0:
+    print(a, b, a % b)
+    a, b = b, a % b
+print("Ответ:", a)</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>48 18 12
+18 12 6
+12 6 0
+Ответ: 6</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="life">
+<div class="lesson-text"><h2>Пример из жизни: когда автобусы встретятся снова</h2>
+<p>В 8:00 с одной остановки выходят два автобуса. Первый ходит каждые 12 минут, второй — каждые 18. Когда они снова выйдут вместе?</p>
+<p>Нужно наименьшее число, которое делится и на 12, и на 18. Это наименьшее общее кратное, НОК. Его находят через НОД: произведение чисел делят на НОД.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 4. НОК через НОД</span></div><pre><code>def lcm(a, b):
+    product = a * b
+    while b != 0:
+        a, b = b, a % b
+    return product // a
+
+minutes = lcm(12, 18)
+print("Через сколько минут:", minutes)
+print(f"Время: 8:{minutes}")</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>Через сколько минут: 36
+Время: 8:36</pre></div></div>
+</div>
+</li>
+</ol>
+</div>
+</section>
+<section class="section task-section" id="tasks" aria-labelledby="tasks-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="tasks-title">Задачи</h2>
+<p>Напишите код и нажмите «Проверить». Когда решены все задачи, урок сам отметится пройденным. <span data-lesson-solved></span></p>
+</div>
+<article class="task reveal" data-task="school-19-1" data-level="easy">
+<div class="task-head"><h3>1. Сколько делителей</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите функцию <code>count_divisors(n)</code>. Она возвращает, сколько делителей у натурального числа <code>n</code>. Единица и само число тоже считаются: у числа 6 четыре делителя (1, 2, 3, 6).</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 1. Сколько делителей">def count_divisors(n):
+    pass
+
+print(count_divisors(6))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Нужен счётчик, который начинается с нуля, и цикл от 1 до <code>n</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Внутри цикла: если <code>n % d == 0</code>, прибавьте к счётчику 1. В конце верните его.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def count_divisors(n):
+    count = 0
+    for d in range(1, n + 1):
+        if n % d == 0:
+            count += 1
+    return count
+
+print(count_divisors(6))</code></pre></details>
+<template data-kind="tests">case('count_divisors(6)', 4, 'Не забудьте 1 и само число: range(1, n + 1).')
+case('count_divisors(1)', 1)
+case('count_divisors(13)', 2)
+case('count_divisors(36)', 9)</template>
+</article>
+<article class="task reveal" data-task="school-19-2" data-level="medium">
+<div class="task-head"><h3>2. Простое ли число</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите функцию <code>is_prime(n)</code>. <code>n</code> — целое число не меньше 1. Верните <code>True</code>, если оно простое, и <code>False</code>, если нет.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 2. Простое ли число">def is_prime(n):
+    pass
+
+print(is_prime(13))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Сначала верните <code>False</code> для чисел меньше 2.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Если в цикле нашёлся делитель, сразу <code>return False</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> <code>return True</code> стоит не внутри цикла, а после него: что число простое, мы узнаём, только когда проверили всё.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def is_prime(n):
+    if n &lt; 2:
+        return False
+    d = 2
+    while d * d &lt;= n:
+        if n % d == 0:
+            return False
+        d += 1
+    return True
+
+print(is_prime(13))</code></pre></details>
+<template data-kind="tests">case('is_prime(13)', True)
+case('is_prime(12)', False)
+case('is_prime(1)', False, '1 — не простое число, проверьте его отдельно.')
+case('is_prime(2)', True, '2 — самое маленькое простое число.')
+case('is_prime(49)', False, '49 = 7 * 7. В условии нужно d * d &lt;= n, а return True пишут после цикла.')</template>
+</article>
+<article class="task reveal" data-task="school-19-3" data-level="medium">
+<div class="task-head"><h3>3. Наибольший общий делитель</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите функцию <code>gcd(a, b)</code>. Она возвращает наибольший общий делитель двух натуральных чисел.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 3. Наибольший общий делитель">def gcd(a, b):
+    pass
+
+print(gcd(48, 18))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Цикл: <code>while b != 0:</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Меняйте оба значения сразу: <code>a, b = b, a % b</code>. Когда цикл закончится, ответ будет в <code>a</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def gcd(a, b):
+    while b != 0:
+        a, b = b, a % b
+    return a
+
+print(gcd(48, 18))</code></pre></details>
+<template data-kind="tests">case('gcd(48, 18)', 6)
+case('gcd(7, 21)', 7, 'Алгоритм должен работать, даже если первое число меньше.')
+case('gcd(8, 15)', 1)
+case('gcd(10, 10)', 10)</template>
+</article>
+<article class="task reveal" data-task="school-19-4" data-level="hard">
+<div class="task-head"><h3>4. Список простых чисел</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p>Напишите функцию <code>primes(n)</code>. Она возвращает список всех простых чисел от 2 до <code>n</code> включительно, по возрастанию. Если таких чисел нет, верните пустой список <code>[]</code>.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 4. Список простых чисел">def primes(n):
+    pass
+
+print(primes(20))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Функция может вызывать другую функцию. Скопируйте <code>is_prime</code> из предыдущей задачи в начало этого кода.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Начните с пустого списка и проверьте числа от 2 до <code>n</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Если <code>is_prime(x)</code>, то <code>result.append(x)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def is_prime(n):
+    if n &lt; 2:
+        return False
+    d = 2
+    while d * d &lt;= n:
+        if n % d == 0:
+            return False
+        d += 1
+    return True
+
+def primes(n):
+    result = []
+    for x in range(2, n + 1):
+        if is_prime(x):
+            result.append(x)
+    return result
+
+print(primes(20))</code></pre></details>
+<template data-kind="tests">case('primes(20)', [2, 3, 5, 7, 11, 13, 17, 19])
+case('primes(7)', [2, 3, 5, 7], 'Само число n тоже нужно проверить: range(2, n + 1).')
+case('primes(1)', [])
+case('primes(30)', [2, 3, 5, 7, 11, 13, 17, 19, 23, 29])</template>
+</article>
+</div>
+</section>
+<section class="section" id="summary" aria-labelledby="summary-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="summary-title">Коротко</h2>
+</div>
+<ol class="project-steps" data-progress-list="school">
+<li class="project-step">
+<ul class="list"><li>Если <code>n % d == 0</code>, то <code>d</code> — делитель числа <code>n</code>.</li><li>У простого числа два делителя: 1 и оно само. 1 — не простое.</li><li>При проверке на простоту достаточно искать, пока <code>d * d &lt;= n</code>.</li><li>НОД: повторяем <code>a, b = b, a % b</code>, пока <code>b</code> не станет нулём.</li><li>НОК — произведение двух чисел, делённое на их НОД.</li></ul>
+<label class="step-check"><input type="checkbox" data-step="19"> Урок пройден</label>
+</li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel"><div><h2 id="next-title">Рекурсия: первые шаги</h2><p class="lead cta-lead">Функция вызывает саму себя: базовый случай и таблица вызовов</p></div><div class="cta-actions"><a class="btn btn-primary" href="school-20.html">Следующий урок</a><a class="btn btn-secondary" href="school.html">Страница курса</a></div></div>
+<nav class="part-nav stack-gap" aria-label="Уроки блока 3">
+<ol class="course-list part-list" style="counter-reset: lesson 16">
+<li><a href="school-17.html"><strong>Функции и параметры</strong><span>Создаём свою команду через <code>def</code> и вызываем её много раз</span></a></li>
+<li><a href="school-18.html"><strong>return: вернуть результат</strong><span>Функция считает ответ и возвращает его для дальнейшей работы</span></a></li>
+<li><a href="school-19.html" aria-current="page"><strong>Простые числа и НОД</strong><span>Ищем делители, проверяем простые числа, находим НОД и НОК</span></a></li>
+<li><a href="school-20.html"><strong>Рекурсия: первые шаги</strong><span>Функция вызывает саму себя: базовый случай и таблица вызовов</span></a></li>
+<li><a href="school-21.html"><strong>Рекурсия: числа и строки</strong><span>Цифры, текст, числа Фибоначчи и расчёт вручную</span></a></li>
+<li><a href="school-22.html"><strong>Словари</strong><span>Храним значения не по номеру, а по имени</span></a></li>
+<li><a href="school-23.html"><strong>Подсчёт со словарём</strong><span>Считаем, сколько раз встречается буква, слово или голос</span></a></li>
+<li><a href="school-24.html"><strong>Множества</strong><span>Элементы без повторов и сравнение двух групп</span></a></li>
+</ol>
+</nav>
+</div>
+</section>
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="strings.html">Строки подробнее</a></li><li><a href="lists.html">Списки и словари</a></li><li><a href="functions.html">Функции подробнее</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="modules.html">Модули и пакеты</a></li><li><a href="venv.html">venv и pip</a></li><li><a href="env.html">Переменные окружения</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="json.html">JSON подробнее</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="algorithms.html">Алгоритмы</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li><li><a href="school.html">Python для школы</a></li><li><a href="ent.html">Python для ЕНТ</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-24">24.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+  <script src="assets/school.js"></script>
+</body>
+</html>

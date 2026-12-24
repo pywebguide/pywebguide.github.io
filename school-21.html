@@ -1,0 +1,521 @@
+<!doctype html>
+<!-- Страницу собирает tools/build_course.py из tools/course/. Правьте данные, а не этот файл. -->
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Рекурсия в Python: строки и Фибоначчи — PyWeb Guide</title>
+  <meta name="description" content="Урок 21 курса Python для школьников: рекурсия для чисел и строк, числа Фибоначчи, как найти ответ рекурсивной функции вручную по таблице. Пять задач.">
+  <link rel="canonical" href="https://pywebguide.github.io/school-21.html">
+  <link rel="alternate" hreflang="ru" href="https://pywebguide.github.io/school-21.html">
+  <link rel="alternate" hreflang="kk" href="https://pywebguide.github.io/kk/school-21.html">
+  <link rel="alternate" hreflang="x-default" href="https://pywebguide.github.io/kk/school-21.html">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:locale:alternate" content="kk_KZ">
+  <meta property="og:site_name" content="PyWeb Guide">
+  <meta property="og:title" content="Рекурсия в Python: строки и Фибоначчи">
+  <meta property="og:description" content="Урок 21 курса Python для школьников: рекурсия для чисел и строк, числа Фибоначчи, как найти ответ рекурсивной функции вручную по таблице. Пять задач.">
+  <meta property="og:url" content="https://pywebguide.github.io/school-21.html">
+  <meta property="og:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta property="og:image:type" content="image/png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://pywebguide.github.io/assets/og/ru/school.png">
+  <meta name="twitter:image:alt" content="Python для школы — PyWeb Guide">
+  <meta name="theme-color" content="#a4f6f8">
+
+
+  <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/icon-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="preload" href="assets/fonts/site/sofia-sans-extra-condensed-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+
+  <script>
+    // Тема выбирается до отрисовки, чтобы страница не мигала
+    (function () {
+      var theme;
+      try { theme = localStorage.getItem("pyweb_theme"); } catch (e) {}
+      if (theme !== "light" && theme !== "dark") {
+        // Выбора ещё не было: как в системе
+        theme = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      }
+      document.documentElement.setAttribute("data-theme", theme);
+    })();
+  </script>
+  <script type="application/ld+json">
+  {
+   "@context": "https://schema.org",
+   "@graph": [
+    {
+     "@type": "LearningResource",
+     "@id": "https://pywebguide.github.io/school-21.html#resource",
+     "name": "Рекурсия: числа и строки",
+     "description": "Урок 21 курса Python для школьников: рекурсия для чисел и строк, числа Фибоначчи, как найти ответ рекурсивной функции вручную по таблице. Пять задач.",
+     "url": "https://pywebguide.github.io/school-21.html",
+     "inLanguage": "ru",
+     "educationalLevel": "Начальный",
+     "learningResourceType": "Урок",
+     "timeRequired": "PT40M",
+     "isAccessibleForFree": true,
+     "dateModified": "2026-12-24",
+     "image": "https://pywebguide.github.io/assets/og/ru/school.png",
+     "isPartOf": {
+      "@type": "WebSite",
+      "name": "PyWeb Guide",
+      "url": "https://pywebguide.github.io/"
+     },
+     "author": {
+      "@type": "Person",
+      "name": "Жангужин Е. Е.",
+      "url": "https://pywebguide.github.io/contacts.html"
+     }
+    },
+    {
+     "@type": "BreadcrumbList",
+     "@id": "https://pywebguide.github.io/school-21.html#breadcrumbs",
+     "itemListElement": [
+      {
+       "@type": "ListItem",
+       "position": 1,
+       "name": "Главная",
+       "item": "https://pywebguide.github.io/"
+      },
+      {
+       "@type": "ListItem",
+       "position": 2,
+       "name": "Python для школы",
+       "item": "https://pywebguide.github.io/school.html"
+      },
+      {
+       "@type": "ListItem",
+       "position": 3,
+       "name": "Блок 3",
+       "item": "https://pywebguide.github.io/school.html#block-3"
+      },
+      {
+       "@type": "ListItem",
+       "position": 4,
+       "name": "Урок 21",
+       "item": "https://pywebguide.github.io/school-21.html"
+      }
+     ]
+    }
+   ]
+  }
+  </script>
+</head>
+
+<body data-band="cyan" id="top" data-no-toc>
+  <div id="progress" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#content">Перейти к содержанию</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html">
+        <span class="brand-text">PyWeb Guide</span>
+      </a>
+
+      <button class="burger" type="button" aria-label="Открыть меню" aria-expanded="false" aria-controls="site-nav">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav id="site-nav" class="site-nav" aria-label="Основная навигация">
+        <ul class="nav-menu">
+          <li><a class="nav-link" href="start.html">С нуля</a></li>
+          <li><a class="nav-link" href="course.html">Весь курс</a></li>
+          <li><a class="nav-link" href="project.html">Первый проект</a></li>
+          <li><a class="nav-link" href="playground.html">Песочница</a></li>
+          <li><a class="nav-link" href="glossary.html">Словарь</a></li>
+          <li class="nav-more"><details>
+          <summary class="nav-link active">Ещё <span class="caret" aria-hidden="true"></span></summary>
+          <div class="nav-more-list">
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-1">Понять</p><ul aria-labelledby="nav-group-1">
+              <li><a href="about.html">О Python</a></li>
+              <li><a href="idioms.html">Приёмы Python</a></li>
+              <li><a href="strings.html">Строки подробнее</a></li>
+              <li><a href="lists.html">Списки и словари</a></li>
+              <li><a href="functions.html">Функции подробнее</a></li>
+              <li><a href="generators.html">Генераторы</a></li>
+              <li><a href="oop.html">Классы подробнее</a></li>
+              <li><a href="exceptions.html">Исключения</a></li>
+              <li><a href="modules.html">Модули и пакеты</a></li>
+              <li><a href="venv.html">venv и pip</a></li>
+              <li><a href="env.html">Переменные окружения</a></li>
+              <li><a href="types.html">Аннотации типов</a></li>
+              <li><a href="async.html">Асинхронность</a></li>
+              <li><a href="regex.html">Регулярные выражения</a></li>
+              <li><a href="files.html">Файлы и папки</a></li>
+              <li><a href="json.html">JSON подробнее</a></li>
+              <li><a href="dates.html">Даты и время</a></li>
+              <li><a href="csv.html">CSV и таблицы</a></li>
+              <li><a href="frameworks.html">Фреймворки</a></li>
+              <li><a href="databases.html">Базы данных</a></li>
+              <li><a href="templates.html">Шаблоны и формы</a></li>
+              <li><a href="auth.html">Авторизация</a></li>
+              <li><a href="api.html">REST API</a></li>
+              <li><a href="algorithms.html">Алгоритмы</a></li>
+              <li><a href="debugging.html">Отладка</a></li>
+              <li><a href="testing.html">Тесты</a></li>
+              <li><a href="git.html">Git</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-2">Сделать</p><ul aria-labelledby="nav-group-2">
+              <li><a href="setup.html">Подготовка компьютера</a></li>
+              <li><a href="django-next.html">Django дальше</a></li>
+              <li><a href="fastapi.html">API на FastAPI</a></li>
+              <li><a href="telegram-bot.html">Telegram-бот</a></li>
+              <li><a href="requests.html">Чужие API</a></li>
+              <li><a href="parser.html">Парсер сайта</a></li>
+              <li><a href="project2.html">Второй проект</a></li>
+              <li><a href="deploy.html">Публикация</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-3">Практика</p><ul aria-labelledby="nav-group-3">
+              <li><a href="practice.html">Задачи</a></li>
+              <li><a href="cheatsheet.html">Шпаргалка</a></li>
+              <li><a href="exam.html">Финальный тест</a></li>
+              <li><a href="school.html" aria-current="true">Python для школы</a></li>
+              <li><a href="ent.html">Python для ЕНТ</a></li>
+            </ul></div>
+            <div class="nav-group"><p class="nav-group-title" id="nav-group-4">Сайт</p><ul aria-labelledby="nav-group-4">
+              <li><a href="progress.html">Мой прогресс</a></li>
+              <li><a href="contacts.html">Контакты</a></li>
+            </ul></div>
+          </div>
+        </details></li>
+          <li class="nav-lang" aria-label="Язык сайта">
+            <a href="school-21.html" hreflang="ru" lang="ru" aria-current="true">РУС</a>
+            <a href="kk/school-21.html" hreflang="kk" lang="kk">ҚАЗ</a>
+            <a href="en/index.html" hreflang="en" lang="en" data-untranslated="en">ENG</a>
+          </li>
+        </ul>
+      </nav>
+
+      <button class="theme-toggle" type="button" aria-pressed="false" aria-label="Светлая тема">
+        <span class="theme-icon" aria-hidden="true"></span>
+      </button>
+    </div>
+  </header>
+
+
+  <main id="content" data-pagefind-body class="page" tabindex="-1">
+<div class="page-band"><div class="container page-hero">
+<nav class="breadcrumb" aria-label="Навигационная цепочка">
+<a href="index.html">Главная</a> <span aria-hidden="true">/</span> <a href="school.html">Python для школы</a> <span aria-hidden="true">/</span> <a href="school.html#block-3">Блок 3</a> <span aria-hidden="true">/</span> <span>Урок 21</span>
+</nav>
+<h1>Рекурсия: числа и строки</h1>
+<p class="lead">Рекурсия умеет работать и с цифрами числа, и с текстом. А ещё в этом уроке вы научитесь находить <code>f(5)</code> без компьютера, на бумаге.</p>
+<div class="progress-box" data-progress="school" data-progress-total="40">
+<p class="progress-label" role="status" aria-live="polite">Пройдено уроков: <span data-progress-count>0</span> из 40</p>
+<div class="progress-track" aria-hidden="true"><div class="progress-fill" data-progress-fill></div></div>
+</div>
+</div></div>
+<section class="section" aria-label="Объяснение" data-school-lesson="21">
+<div class="container">
+<ol class="project-steps">
+<li class="project-step lesson" id="part-1">
+<div class="lesson-text"><h2>Цифры числа</h2>
+<p><code>n % 10</code> — последняя цифра числа, <code>n // 10</code> — число без последней цифры. Оно короче, значит, задача становится меньше.</p>
+<p>Посчитаем, сколько в числе цифр: за последнюю прибавляем 1, остальные сосчитает сама функция. Число из одной цифры — базовый случай.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">Вызов</th><th scope="col">Что возвращает</th></tr></thead><tbody><tr><td><code>count_digits(507)</code></td><td><code>1 + count_digits(50)</code>, то есть <code>1 + 2 = 3</code></td></tr><tr><td><code>count_digits(50)</code></td><td><code>1 + count_digits(5)</code>, то есть <code>1 + 1 = 2</code></td></tr><tr><td><code>count_digits(5)</code></td><td>базовый случай: 1</td></tr></tbody></table></div></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 1. Сколько цифр</span></div><pre><code>def count_digits(n):
+    if n &lt; 10:
+        return 1
+    return 1 + count_digits(n // 10)
+
+print(count_digits(507))
+print(count_digits(8))</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>3
+1</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-2">
+<div class="lesson-text"><h2>Первая буква и остаток</h2>
+<p>Срез можно взять и у текста. <code>s[0]</code> — первая буква, <code>s[1:]</code> — всё, что после неё. В слове <code>"карта"</code> это <code>"к"</code> и <code>"арта"</code>.</p>
+<p>С каждым вызовом текст короче на одну букву, и в конце остаётся пустой текст <code>""</code>. В рекурсии для текста это самый частый базовый случай.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 2. Сколько раз встречается «а»</span></div><pre><code>def count_a(s):
+    if s == "":
+        return 0
+    rest = count_a(s[1:])
+    if s[0] == "а":
+        return 1 + rest
+    return rest
+
+print("карта"[1:])
+print(count_a("карта"))
+print(count_a("Python"))</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>арта
+2
+0</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="part-3">
+<div class="lesson-text"><h2>Находим f(5) вручную</h2>
+<p>В спецификации ЕНТ есть рекурсия, поэтому полезно уметь находить ответ функции, не запуская код. Самый надёжный способ — заполнять таблицу от базового случая вверх.</p>
+<p>Функция: <code>f(0) = 1</code>, <code>f(1) = 1</code>, а для больших <code>n</code> верно <code>f(n) = f(n - 1) + 2 * f(n - 2)</code>.</p>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th scope="col">n</th><th scope="col">Расчёт</th><th scope="col">f(n)</th></tr></thead><tbody><tr><td>0</td><td>базовый случай</td><td>1</td></tr><tr><td>1</td><td>базовый случай</td><td>1</td></tr><tr><td>2</td><td><code>f(1) + 2 * f(0) = 1 + 2 * 1</code></td><td>3</td></tr><tr><td>3</td><td><code>f(2) + 2 * f(1) = 3 + 2 * 1</code></td><td>5</td></tr><tr><td>4</td><td><code>f(3) + 2 * f(2) = 5 + 2 * 3</code></td><td>11</td></tr><tr><td>5</td><td><code>f(4) + 2 * f(3) = 11 + 2 * 5</code></td><td>21</td></tr></tbody></table></div>
+<p>Для каждой строки нужны только два ответа выше, поэтому ничего не считаем дважды. Запустите код и сравните с таблицей.</p>
+<details><summary>Частая ошибка: забыли про пустой текст</summary>
+<p>Текст становится короче и в конце пустой, а у пустого текста нет первой буквы: <code class="error-text">IndexError: string index out of range</code>. Сначала проверьте <code>if s == "":</code> и только потом берите <code>s[0]</code>.</p></details>
+<details><summary>Частая ошибка: одно и то же считается много раз</summary>
+<p><code>ways(20)</code> даёт всего один ответ, но функция вызывается <code>13529</code> раз: <code>ways(18)</code> считается заново в двух местах, <code>ways(17)</code> — в трёх. Не давайте функции с двумя рекурсивными вызовами большие числа вроде <code>ways(100)</code>: ответа вы не дождётесь.</p></details></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 3. Проверяем таблицу</span></div><pre><code>def f(n):
+    if n &lt;= 1:
+        return 1
+    return f(n - 1) + 2 * f(n - 2)
+
+for n in range(6):
+    print(n, f(n))</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>0 1
+1 1
+2 3
+3 5
+4 11
+5 21</pre></div></div>
+</div>
+</li>
+<li class="project-step lesson" id="life">
+<div class="lesson-text"><h2>Пример из жизни: подъём по лестнице</h2>
+<p>По лестнице можно шагать на одну или на две ступени. Сколькими способами можно подняться на 5 ступеней?</p>
+<p>Посмотрим на последний шаг. Если он на одну ступень, до него пройдено <code>n - 1</code>, если на две — <code>n - 2</code>. Значит, <code>ways(n) = ways(n - 1) + ways(n - 2)</code>. На одну ступень 1 способ, на две — 2.</p>
+<p>Получается 1, 2, 3, 5, 8. Такой ряд, где каждое число равно сумме двух предыдущих, называют <strong>числами Фибоначчи</strong>.</p></div>
+<div class="lesson-code">
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 4. Сколько есть способов</span></div><pre><code>def ways(n):
+    if n &lt;= 2:
+        return n
+    return ways(n - 1) + ways(n - 2)
+
+for n in range(1, 6):
+    print("Ступеней:", n, "Способов:", ways(n))</code></pre>
+<div class="code-result"><p class="run-status">Результат</p><pre>Ступеней: 1 Способов: 1
+Ступеней: 2 Способов: 2
+Ступеней: 3 Способов: 3
+Ступеней: 4 Способов: 5
+Ступеней: 5 Способов: 8</pre></div></div>
+</div>
+</li>
+</ol>
+</div>
+</section>
+<section class="section task-section" id="tasks" aria-labelledby="tasks-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="tasks-title">Задачи</h2>
+<p>Напишите код и нажмите «Проверить». Когда решены все задачи, урок сам отметится пройденным. <span data-lesson-solved></span></p>
+</div>
+<article class="task reveal" data-task="school-21-1" data-level="easy">
+<div class="task-head"><h3>1. Сумма цифр</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите функцию <code>digit_sum(n)</code> через рекурсию, без цикла. Она складывает цифры неотрицательного целого числа <code>n</code> и возвращает результат. Например, для 507 ответ 12.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 1. Сумма цифр">def digit_sum(n):
+    pass
+
+print(digit_sum(507))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Базовый случай: если <code>n &lt; 10</code>, верните само <code>n</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Рекурсивный шаг: последняя цифра <code>n % 10</code> плюс сумма остальных <code>digit_sum(n // 10)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def digit_sum(n):
+    if n &lt; 10:
+        return n
+    return n % 10 + digit_sum(n // 10)
+
+print(digit_sum(507))</code></pre></details>
+<template data-kind="tests">case('digit_sum(507)', 12)
+case('digit_sum(8)', 8, 'Сумма цифр числа из одной цифры — само это число.')
+case('digit_sum(0)', 0)
+case('digit_sum(99999)', 45)</template>
+</article>
+<article class="task reveal" data-task="school-21-2" data-level="easy">
+<div class="task-head"><h3>2. Числа Фибоначчи</h3><span class="level level-easy"><span class="visually-hidden">Уровень: </span>Лёгкая</span></div>
+<p>Напишите функцию <code>fib(n)</code> через рекурсию. Она возвращает число номер <code>n</code> из ряда 1, 1, 2, 3, 5, 8, … Первые два числа равны 1, каждое следующее — сумма двух предыдущих. Номера идут с 1: <code>fib(1) = 1</code>, <code>fib(6) = 8</code>.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 2. Числа Фибоначчи">def fib(n):
+    pass
+
+print(fib(6))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Базовых случаев два: если <code>n</code> равно 1 или 2, ответ 1.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Иначе сложите результаты <code>fib(n - 1)</code> и <code>fib(n - 2)</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def fib(n):
+    if n &lt;= 2:
+        return 1
+    return fib(n - 1) + fib(n - 2)
+
+print(fib(6))</code></pre></details>
+<template data-kind="tests">case('fib(6)', 8)
+case('fib(1)', 1)
+case('fib(2)', 1, 'Первые два числа равны 1. В примере с лестницей второе число было 2.')
+case('fib(15)', 610)</template>
+</article>
+<article class="task reveal" data-task="school-21-3" data-level="medium">
+<div class="task-head"><h3>3. Текст задом наперёд</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите функцию <code>reverse(s)</code> через рекурсию. Она возвращает текст, записанный с конца: из слова <code>"школа"</code> получится <code>"алокш"</code>. Для пустого текста верните пустой текст.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 3. Текст задом наперёд">def reverse(s):
+    pass
+
+print(reverse("школа"))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Базовый случай: если текст пустой, верните <code>""</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Часть <code>s[1:]</code> перевернёт сама функция. С какой стороны приклеить первую букву?</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Первая буква окажется последней: <code>reverse(s[1:]) + s[0]</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def reverse(s):
+    if s == "":
+        return ""
+    return reverse(s[1:]) + s[0]
+
+print(reverse("школа"))</code></pre></details>
+<template data-kind="tests">case('reverse("школа")', 'алокш', 'Первая буква уходит в конец результата: reverse(s[1:]) + s[0].')
+case('reverse("Go")', 'oG')
+case('reverse("")', '', 'Пустой текст — базовый случай.')
+case('reverse("a b c")', 'c b a')</template>
+</article>
+<article class="task reveal" data-task="school-21-4" data-level="medium">
+<div class="task-head"><h3>4. Функция по формуле</h3><span class="level level-medium"><span class="visually-hidden">Уровень: </span>Средняя</span></div>
+<p>Напишите функцию <code>f(n)</code> по такому правилу (<code>n</code> — натуральное число):</p>
+<ul class="list"><li>если <code>n</code> равно 1, то <code>f(n) = 1</code>;</li><li>если <code>n</code> чётное, то <code>f(n) = f(n // 2) + 1</code>;</li><li>если <code>n</code> нечётное и больше 1, то <code>f(n) = f(n - 1) + n</code>.</li></ul>
+<p>Прежде чем запускать код, найдите <code>f(5)</code> на бумаге.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 4. Функция по формуле">def f(n):
+    pass
+
+print(f(5))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 2</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Три случая — три <code>return</code>. Первый — базовый: <code>n == 1</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Чётное число проверьте через <code>n % 2 == 0</code>. Третий <code>return</code> останется для нечётных.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def f(n):
+    if n == 1:
+        return 1
+    if n % 2 == 0:
+        return f(n // 2) + 1
+    return f(n - 1) + n
+
+print(f(5))</code></pre></details>
+<template data-kind="tests">case('f(5)', 8, 'f(1) = 1, f(2) = 2, f(4) = 3, потом f(5) = f(4) + 5.')
+case('f(1)', 1, 'Сначала проверьте случай n == 1: единица тоже нечётная.')
+case('f(8)', 4)
+case('f(7)', 13)</template>
+</article>
+<article class="task reveal" data-task="school-21-5" data-level="hard">
+<div class="task-head"><h3>5. Читается ли одинаково с двух сторон</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
+<p>Напишите функцию <code>is_palindrome(s)</code> через рекурсию. Если текст одинаково читается с начала и с конца, верните <code>True</code>, иначе <code>False</code>. В тексте только маленькие буквы, пробелов нет.</p>
+<p><code>"шалаш"</code> — <code>True</code>, <code>"арка"</code> — <code>False</code>. Для пустого текста и одной буквы ответ <code>True</code>. Часть без двух крайних букв получают так: <code>s[1:-1]</code>.</p>
+<textarea class="editor-area" rows="6" spellcheck="false" aria-label="Решение: 5. Читается ли одинаково с двух сторон">def is_palindrome(s):
+    pass
+
+print(is_palindrome("шалаш"))</textarea>
+<div class="tool-row"><button class="btn btn-primary" type="button" data-check>Проверить</button><button class="btn btn-secondary" type="button" data-reset>Сбросить</button></div>
+<div data-output></div>
+<div class="hints" data-hints>
+<button class="btn btn-secondary hint-next" type="button" data-hint-next>Подсказка 1 / 3</button>
+<ol class="hint-list" aria-label="Подсказки" aria-live="polite">
+<li hidden tabindex="-1"><strong>Подсказка 1.</strong> Базовый случай: если <code>len(s) &lt;= 1</code>, верните <code>True</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 2.</strong> Сравните крайние буквы: если <code>s[0] != s[-1]</code>, сразу <code>False</code>.</li>
+<li hidden tabindex="-1"><strong>Подсказка 3.</strong> Если края одинаковы, ответ даст середина: <code>return is_palindrome(s[1:-1])</code>.</li>
+</ol>
+</div>
+<details class="solution"><summary>Показать решение</summary><pre><code>def is_palindrome(s):
+    if len(s) &lt;= 1:
+        return True
+    if s[0] != s[-1]:
+        return False
+    return is_palindrome(s[1:-1])
+
+print(is_palindrome("шалаш"))</code></pre></details>
+<template data-kind="tests">case('is_palindrome("шалаш")', True)
+case('is_palindrome("город")', False)
+case('is_palindrome("арка")', False, 'Крайние буквы одинаковы, а внутри — нет: середину тоже нужно проверить.')
+case('is_palindrome("анна")', True, 'Если букв чётное число, в конце остаётся пустой текст.')
+case('is_palindrome("")', True)</template>
+</article>
+</div>
+</section>
+<section class="section" id="summary" aria-labelledby="summary-title">
+<div class="container">
+<div class="section-head reveal">
+<h2 id="summary-title">Коротко</h2>
+</div>
+<ol class="project-steps" data-progress-list="school">
+<li class="project-step">
+<ul class="list"><li>В числе: последняя цифра <code>n % 10</code>, остаток <code>n // 10</code>.</li><li>В тексте: первая буква <code>s[0]</code>, остаток <code>s[1:]</code>, базовый случай — пустой текст.</li><li>Вручную считаем от базового случая и заполняем таблицу по порядку.</li><li>В ряду Фибоначчи каждое число равно сумме двух предыдущих.</li></ul>
+<label class="step-check"><input type="checkbox" data-step="21"> Урок пройден</label>
+</li>
+</ol>
+</div>
+</section>
+<section class="section" aria-labelledby="next-title">
+<div class="container">
+<div class="cta-panel"><div><h2 id="next-title">Словари</h2><p class="lead cta-lead">Храним значения не по номеру, а по имени</p></div><div class="cta-actions"><a class="btn btn-primary" href="school-22.html">Следующий урок</a><a class="btn btn-secondary" href="school.html">Страница курса</a></div></div>
+<nav class="part-nav stack-gap" aria-label="Уроки блока 3">
+<ol class="course-list part-list" style="counter-reset: lesson 16">
+<li><a href="school-17.html"><strong>Функции и параметры</strong><span>Создаём свою команду через <code>def</code> и вызываем её много раз</span></a></li>
+<li><a href="school-18.html"><strong>return: вернуть результат</strong><span>Функция считает ответ и возвращает его для дальнейшей работы</span></a></li>
+<li><a href="school-19.html"><strong>Простые числа и НОД</strong><span>Ищем делители, проверяем простые числа, находим НОД и НОК</span></a></li>
+<li><a href="school-20.html"><strong>Рекурсия: первые шаги</strong><span>Функция вызывает саму себя: базовый случай и таблица вызовов</span></a></li>
+<li><a href="school-21.html" aria-current="page"><strong>Рекурсия: числа и строки</strong><span>Цифры, текст, числа Фибоначчи и расчёт вручную</span></a></li>
+<li><a href="school-22.html"><strong>Словари</strong><span>Храним значения не по номеру, а по имени</span></a></li>
+<li><a href="school-23.html"><strong>Подсчёт со словарём</strong><span>Считаем, сколько раз встречается буква, слово или голос</span></a></li>
+<li><a href="school-24.html"><strong>Множества</strong><span>Элементы без повторов и сравнение двух групп</span></a></li>
+</ol>
+</nav>
+</div>
+</section>
+</main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="mark reveal" aria-hidden="true"><span>P</span><span>Y</span><span>W</span><span>E</span><span>B</span><span>G</span><span>U</span><span>I</span><span>D</span><span>E</span></div>
+      <div class="footer-links">
+        <div><strong>Начать</strong><ul><li><a href="start.html">Python с нуля</a></li><li><a href="html-css.html">HTML и CSS</a></li><li><a href="javascript.html">JavaScript</a></li><li><a href="glossary.html">Словарь</a></li><li><a href="playground.html">Песочница</a></li></ul></div>
+        <div><strong>Понять</strong><ul><li><a href="about.html">О Python</a></li><li><a href="idioms.html">Приёмы Python</a></li><li><a href="strings.html">Строки подробнее</a></li><li><a href="lists.html">Списки и словари</a></li><li><a href="functions.html">Функции подробнее</a></li><li><a href="generators.html">Генераторы</a></li><li><a href="oop.html">Классы подробнее</a></li><li><a href="exceptions.html">Исключения</a></li><li><a href="modules.html">Модули и пакеты</a></li><li><a href="venv.html">venv и pip</a></li><li><a href="env.html">Переменные окружения</a></li><li><a href="types.html">Аннотации типов</a></li><li><a href="async.html">Асинхронность</a></li><li><a href="regex.html">Регулярные выражения</a></li><li><a href="files.html">Файлы и папки</a></li><li><a href="json.html">JSON подробнее</a></li><li><a href="dates.html">Даты и время</a></li><li><a href="csv.html">CSV и таблицы</a></li><li><a href="frameworks.html">Фреймворки</a></li><li><a href="databases.html">Базы данных</a></li><li><a href="templates.html">Шаблоны и формы</a></li><li><a href="auth.html">Авторизация</a></li><li><a href="api.html">REST API</a></li><li><a href="algorithms.html">Алгоритмы</a></li><li><a href="debugging.html">Отладка</a></li><li><a href="testing.html">Тесты</a></li><li><a href="git.html">Git</a></li></ul></div>
+        <div><strong>Сделать</strong><ul><li><a href="setup.html">Подготовка компьютера</a></li><li><a href="project.html">Первый проект</a></li><li><a href="django-next.html">Django дальше</a></li><li><a href="fastapi.html">API на FastAPI</a></li><li><a href="telegram-bot.html">Telegram-бот</a></li><li><a href="requests.html">Чужие API</a></li><li><a href="parser.html">Парсер сайта</a></li><li><a href="project2.html">Второй проект</a></li><li><a href="deploy.html">Публикация</a></li></ul></div>
+        <div><strong>Практика</strong><ul><li><a href="practice.html">Задачи</a></li><li><a href="cheatsheet.html">Шпаргалка</a></li><li><a href="exam.html">Финальный тест</a></li><li><a href="school.html">Python для школы</a></li><li><a href="ent.html">Python для ЕНТ</a></li></ul></div>
+        <div><strong>Сайт</strong><ul><li><a href="course.html">Весь курс</a></li><li><a href="progress.html">Мой прогресс</a></li><li><a href="contacts.html">Контакты</a></li></ul></div>
+      </div>
+      <p class="footer-copy">© 2026 PyWeb Guide, учебный проект о Python в веб-разработке</p>
+      <p class="note footer-note">Автор: <a href="contacts.html#authors">Жангужин Е. Е.</a> · Обновлено: <time datetime="2026-12-24">24.12.2026</time> · Версии в примерах: Python 3.12+, Django 6.1, Flask 3.1, FastAPI 0.163 · <a href="https://github.com/pywebguide/pywebguide.github.io" rel="noopener">Исходный код на GitHub</a></p>
+      <p class="note footer-note"><a href="privacy.html">Политика конфиденциальности</a> · <a href="terms.html">Условия использования</a></p>
+      <p class="note footer-note">Сайт учебный. Сообщения с формы отправляются через публичный раздел Issues на GitHub. Без аккаунта GitHub можно <a href="contacts.html#no-github">написать напрямую</a>.</p>
+    </div>
+  </footer>
+
+  <button class="to-top" type="button" aria-label="Прокрутить наверх">↑</button>
+
+  <script data-goatcounter="https://pywebguide.goatcounter.com/count" async src="https://gc.zgo.at/count.v4.js" crossorigin="anonymous" integrity="sha384-nRw6qfbWyJha9LhsOtSb2YJDyZdKvvCFh0fJYlkquSFjUxp9FVNugbfy8q1jdxI+"></script>
+
+  <script src="script.js"></script>
+  <script src="features.js"></script>
+  <script src="assets/school.js"></script>
+</body>
+</html>
