@@ -69,6 +69,8 @@ UI = {
     "mistake": ("Жиі қате", "Частая ошибка"),
     "progress": ("40 сабақтың <span data-progress-count>0</span> өтілді", "Пройдено уроков: <span data-progress-count>0</span> из 40"),
     "clear": ("Прогресті тастау", "Сбросить прогресс"),
+    "project_a": ("А нұсқасы: ойын", "Вариант А: игра"),
+    "project_b": ("Ә нұсқасы: бот", "Вариант Ә: бот"),
     "first_run": ("Алғаш іске қосқанда браузер Python-ды жүктейді, бұл бірнеше секундқа созылады.",
                   "При первом запуске браузер загружает Python, это занимает несколько секунд."),
     "next": ("Келесі сабақ", "Следующий урок"),
@@ -96,6 +98,7 @@ def pick(pair, lang):
 # --- Данные -------------------------------------------------------------------------------------------------------
 _LOADED = {}
 ONLY = set()  # --lint 5 6: читаем только эти уроки, чтобы недописанный соседний файл не мешал
+QUIZZES = set()  # --lint test1 final: то же для тестов
 _same = set(NAMES_SAME)
 
 
@@ -114,7 +117,7 @@ def tests():
     """{номер: данные пробного теста} — tools/course/test1.py…"""
     if "tests" not in _LOADED:
         _LOADED["tests"] = {int(path.stem[4:]): importlib.import_module(f"course.{path.stem}").TEST
-                            for path in sorted(DATA.glob("test[0-9].py"))}
+                            for path in sorted(DATA.glob("test[0-9].py")) if not QUIZZES or path.stem in QUIZZES}
     return _LOADED["tests"]
 
 
@@ -509,9 +512,12 @@ def task_html(n, number, task, lang, sample):
     hints = "\n".join(f'<li hidden tabindex="-1"><strong>{ui("hint", lang)} {i}.</strong> {inline(pick(hint, lang))}</li>'
                       if lang == "ru" else f'<li hidden tabindex="-1"><strong>{i}-{ui("hint", lang).lower()}.</strong> {inline(pick(hint, lang))}</li>'
                       for i, hint in enumerate(task["hints"], 1))
-    return f'''<article class="task reveal" data-task="school-{n}-{number}" data-level="{task["level"]}">
+    kind = task.get("project")
+    mark = f' data-project="{kind}"' if kind else ""
+    variant = f'<p class="note"><strong>{ui("project_" + kind, lang)}</strong></p>\n' if kind else ""
+    return f'''<article class="task reveal" data-task="school-{n}-{number}" data-level="{task["level"]}"{mark}>
 <div class="task-head"><h3>{html.escape(title, quote=False)}</h3><span class="level level-{task["level"]}"><span class="visually-hidden">{ui("level", lang)}: </span>{pick(LEVELS[task["level"]], lang)}</span></div>
-{markup(pick(task["text"], lang))}
+{variant}{markup(pick(task["text"], lang))}
 {files_html(task, lang)}{sample_html(task, lang, sample) if task.get("input") else ""}<textarea class="editor-area" rows="{rows}" spellcheck="false" aria-label="{ui("answer", lang)}: {html.escape(title)}">{esc(starter)}</textarea>
 <div class="tool-row"><button class="btn btn-primary" type="button" data-check>{ui("check", lang)}</button><button class="btn btn-secondary" type="button" data-reset>{ui("reset", lang)}</button></div>
 <div data-output></div>
@@ -719,6 +725,11 @@ def check_question(where, question, errors):
     if kind == "match":
         if len(question["pairs"]) != 2 or len(question["extra"]) < 1:
             errors.append(f"{where}: в задании на соответствие две пары и лишние варианты extra")
+        if not question.get("theory") and len(question.get("check") or []) != 2:
+            errors.append(f"{where}: в задании на соответствие нужны две проверки check (по одной на пару) или theory: True")
+        shown = [option_text(value, "kk") for value in [*(right for _, right in question["pairs"]), *question["extra"]]]
+        if len(set(shown)) != len(shown):
+            errors.append(f"{where}: варианты повторяются: {shown}")
         return
     right = question["right"] if isinstance(question["right"], list) else [question["right"]]
     shown = [option_text(value, "kk") for value in [*right, *question["wrong"]]]
@@ -734,40 +745,39 @@ def check_question(where, question, errors):
 
 
 def answer_errors(where, questions):
-    """Сверка верных ответов с настоящим запуском: напечатанное кодом или значение выражения check."""
+    """Сверка верных ответов с настоящим запуском на обоих языках: напечатанное кодом или значение выражения check."""
     errors, jobs, plan = [], [], []
     for number, question in questions:
-        spot = f"{where}, вопрос {number}"
         checks = question.get("check")
-        if question.get("type") == "match":
-            for left, right in question["pairs"]:
-                pass
-        if checks:
-            # check: выражение или список выражений — по одному на каждый верный вариант
-            for expr in checks if isinstance(checks, list) else [checks]:
-                jobs.append((question.get("prelude", "") + f"\nprint({expr})", []))
-                plan.append((spot, question, expr))
-        elif question.get("code") and not question.get("theory") and question.get("type") != "match":
-            jobs.append((question["code"], question.get("input", [])))
-            plan.append((spot, question, None))
+        for lang in LANGS:
+            change = translator(question.get("ru")) if lang == "ru" else (lambda text: text)
+            spot = f"{where}, вопрос {number} ({lang})"
+            if checks:
+                # check: выражение или список выражений — по одному на каждый верный вариант (у соответствия — на каждую пару)
+                for expr in checks if isinstance(checks, list) else [checks]:
+                    jobs.append((change(question.get("prelude", "") + f"\nprint({expr})"), []))
+                    plan.append((spot, question, lang))
+            elif question.get("code") and not question.get("theory") and question.get("type") != "match":
+                jobs.append((change(question["code"]), [change(line) for line in question.get("input", [])]))
+                plan.append((spot, question, lang))
     values = {}
-    for (spot, question, expr), (printed, error) in zip(plan, run_jobs(jobs)):
+    for (spot, question, lang), (printed, error) in zip(plan, run_jobs(jobs)):
         if error:
             errors.append(f"{spot}: код не выполнился: {error}")
             continue
-        values.setdefault(spot, (question, []))[1].append(printed.strip())
-    for spot, (question, printed) in values.items():
+        values.setdefault(spot, (question, lang, []))[2].append(printed.strip())
+    for spot, (question, lang, printed) in values.items():
         if question.get("type") == "match":
-            expected = [option_text(right, "kk").strip("`") for _, right in question["pairs"]]
+            expected = [option_text(right, lang).strip("`") for _, right in question["pairs"]]
         else:
             right = question["right"] if isinstance(question["right"], list) else [question["right"]]
-            expected = [option_text(value, "kk").strip("`") for value in right]
+            expected = [option_text(value, lang).strip("`") for value in right]
         got = printed if len(printed) == len(expected) else [" ".join(item.split()) for item in printed]
         clean = [" ".join(item.split()) for item in expected]
         if [" ".join(item.split()) for item in got] != clean:
             errors.append(f"{spot}: верный ответ {expected}, а запуск даёт {printed}")
         if question.get("type", "one") != "match":
-            wrong = {" ".join(option_text(value, "kk").strip("`").split()) for value in question["wrong"]}
+            wrong = {" ".join(option_text(value, lang).strip("`").split()) for value in question["wrong"]}
             if wrong & {" ".join(item.split()) for item in printed}:
                 errors.append(f"{spot}: среди неверных вариантов есть то, что даёт запуск: {printed}")
     return errors
@@ -1072,10 +1082,10 @@ print(_json.dumps(_out))
     return errors
 
 
-def lint(numbers=None, answers=True):
-    """Все ошибки в данных курса. numbers — только эти уроки."""
+def lint(numbers=None, answers=True, quizzes=None):
+    """Все ошибки в данных курса. numbers — только эти уроки, quizzes — только эти тесты ("test1", "final")."""
     errors = []
-    chosen = [n for n in lessons() if not numbers or n in numbers]
+    chosen = [] if quizzes and not numbers else [n for n in lessons() if not numbers or n in numbers]
     for n in chosen:
         errors += check_lesson(n, lessons()[n])
     if errors:
@@ -1087,18 +1097,20 @@ def lint(numbers=None, answers=True):
                 errors += found
     for n in chosen:
         errors += results[n][1]
-    if not numbers:
+    if quizzes or not numbers:
         for n, data in tests().items():
+            if quizzes and f"test{n}" not in quizzes:
+                continue
             allow_same(data)
             questions = test_questions(data)
             for number, question in questions:
                 check_question(f"тест {n}, вопрос {number}", question, errors)
             errors += shape_errors(n, questions) + answer_errors(f"тест {n}", questions)
-        questions = list(enumerate(final(), 1))
+        questions = [] if quizzes and "final" not in quizzes else list(enumerate(final(), 1))
         for number, question in questions:
             check_question(f"итоговый тест, вопрос {number}", question, errors)
         errors += answer_errors("итоговый тест", questions)
-        if final() and len(final()) != 20:
+        if questions and len(questions) != 20:
             errors.append(f"итоговый тест: вопросов {len(final())}, нужно 20")
     return errors, {n: results[n][0] for n in chosen}
 
@@ -1133,12 +1145,17 @@ def build():
 def main():
     if "--lint" in sys.argv:
         numbers = [int(a) for a in sys.argv if a.isdigit()]
+        quizzes = [a for a in sys.argv if re.fullmatch(r"test\d|final", a)]
         ONLY.update(numbers)
-        errors, _ = lint(numbers)
-        lost = sorted(ONLY - lessons().keys())
+        QUIZZES.update(quizzes)
+        errors, _ = lint(numbers, quizzes=quizzes)
+        lost = sorted(ONLY - lessons().keys()) if numbers else []
         if lost:
             errors.append(f"нет файлов уроков: {lost}")
-        print("\n".join(errors) if errors else f"Уроки {numbers or 'все'}: ошибок нет")
+        lost = [name for name in quizzes if not (DATA / f"{name}.py").exists()]
+        if lost:
+            errors.append(f"нет файлов тестов: {lost}")
+        print("\n".join(errors) if errors else f"{'Уроки' if numbers else 'Тесты' if quizzes else 'Весь курс'} {numbers + quizzes or ''}: ошибок нет")
         return 1 if errors else 0
     pages = build()
     if "--check" not in sys.argv:

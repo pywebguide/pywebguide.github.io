@@ -117,14 +117,21 @@
   const lesson = document.querySelector("[data-school-lesson]");
 
   if (lesson) {
-    const ids = Array.prototype.map.call(document.querySelectorAll(".task[data-task]"), function (task) { return task.dataset.task; });
+    const tasks = Array.prototype.slice.call(document.querySelectorAll(".task[data-task]"));
+    const ids = tasks.map(function (task) { return task.dataset.task; });
     const box = document.querySelector('input[data-step="' + lesson.dataset.schoolLesson + '"]');
     const line = document.querySelector("[data-lesson-solved]");
 
     const renderSolved = function () {
       const count = solved(ids);
       if (line) line.textContent = say("Шешілгені: {d} / {n}", "Решено: {d} из {n}", { d: count, n: ids.length });
-      return count === ids.length;
+      // В уроках проекта хватает общих задач и одного из вариантов: А (игра) или Ә (бот)
+      const finished = function (kind) {
+        const own = tasks.filter(function (task) { return (task.dataset.project || "") === kind; }).map(function (task) { return task.dataset.task; });
+        return solved(own) === own.length;
+      };
+      const both = tasks.some(function (task) { return task.dataset.project; });
+      return finished("") && (!both || finished("a") || finished("b"));
     };
 
     renderSolved();
