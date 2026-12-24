@@ -364,6 +364,29 @@ class SchoolCourse(unittest.TestCase):
         self.assertEqual(numbers, list(range(1, 41)))
         self.assertIn(f"const SCHOOL_LESSONS = {len(numbers)};", (ROOT / "features.js").read_text(encoding="utf-8"))
 
+    def test_course_is_complete(self):
+        """Все уроки, три пробных теста и итоговый тест на месте: без них нельзя получить сертификат."""
+        self.assertEqual(sorted(build_course.lessons()), list(range(1, 41)))
+        self.assertEqual(sorted(build_course.tests()), [1, 2, 3])
+        self.assertEqual(len(build_course.final()), 20)
+        for n, data in build_course.lessons().items():
+            self.assertIn(len(data["tasks"]), range(3, 6), f"урок {n}: задач должно быть от 3 до 5")
+        parts = {task["project"] for data in build_course.lessons().values() for task in data["tasks"] if task.get("project")}
+        self.assertEqual(parts, {"a", "b"})
+
+    def test_code_is_not_marked_up(self):
+        self.assertEqual(build_course.inline("`2 ** 3` и `2 ** 4`"), "<code>2 ** 3</code> и <code>2 ** 4</code>")
+        self.assertEqual(build_course.inline("**важно**: [`a[0]`](school-13.html)"),
+                         '<strong>важно</strong>: <a href="school-13.html"><code>a[0]</code></a>')
+
+    def test_kazakh_words_left_in_russian_text_are_an_error(self):
+        errors = []
+        build_course.allow_same({"same": ["асық"]})
+        build_course.check_pair(("Асық және бот", "Асық и бот: нұсқа"), "урок", errors)
+        build_course.allow_same({})
+        self.assertEqual(len(errors), 1)
+        self.assertIn("нұсқа", errors[0])
+
     def test_input_prints_the_same_in_browser_checker_and_build(self):
         script = (ROOT / "features.js").read_text(encoding="utf-8")
         block = re.search(r'const INPUT_PY = \[\n(.*?)\n  \]\.join\("\\n"\);', script, re.S).group(1)

@@ -35,6 +35,7 @@ from course.plan import BLOCKS, COURSE, NAMES_SAME, TESTS_INFO  # noqa: E402
 LANGS = ("kk", "ru")
 KK_LETTERS = re.compile("[әғқңөұүһіӘҒҚҢӨҰҮҺІ]")
 CYRILLIC = re.compile("[А-Яа-яЁё]")
+WORD = re.compile("[А-Яа-яЁёәғқңөұүһіӘҒҚҢӨҰҮҺІ]+")
 SUFFIX = " — PyWeb Guide"
 TOTAL = 40
 LEVELS = {"easy": ("Жеңіл", "Лёгкая"), "medium": ("Орташа", "Средняя"), "hard": ("Күрделі", "Сложная")}
@@ -70,7 +71,7 @@ UI = {
     "progress": ("40 сабақтың <span data-progress-count>0</span> өтілді", "Пройдено уроков: <span data-progress-count>0</span> из 40"),
     "clear": ("Прогресті тастау", "Сбросить прогресс"),
     "project_a": ("А нұсқасы: ойын", "Вариант А: игра"),
-    "project_b": ("Ә нұсқасы: бот", "Вариант Ә: бот"),
+    "project_b": ("Ә нұсқасы: бот", "Вариант Б: бот"),
     "first_run": ("Алғаш іске қосқанда браузер Python-ды жүктейді, бұл бірнеше секундқа созылады.",
                   "При первом запуске браузер загружает Python, это занимает несколько секунд."),
     "next": ("Келесі сабақ", "Следующий урок"),
@@ -99,7 +100,7 @@ def pick(pair, lang):
 _LOADED = {}
 ONLY = set()  # --lint 5 6: читаем только эти уроки, чтобы недописанный соседний файл не мешал
 QUIZZES = set()  # --lint test1 final: то же для тестов
-_same = set(NAMES_SAME)
+_same = set()  # слова в нижнем регистре, заполняет allow_same
 
 
 def lessons():
@@ -206,18 +207,27 @@ def strings_and_comments(code):
     return out
 
 
+def unknown_words(text):
+    """Слова текста, которых нет в списке same: их надо перевести."""
+    return [word for word in WORD.findall(text) if word.lower() not in _same]
+
+
+def kazakh_words(text):
+    """Казахские слова в русском тексте, кроме разрешённых в same (алшы, тәйке)."""
+    return [word for word in unknown_words(text) if KK_LETTERS.search(word)]
+
+
 def check_translation(kk, ru, pairs, where, errors):
     """Русский код — без казахских букв и без непереведённых строк; каждая замена действительно нужна."""
     for source, _ in pairs:
         if source not in kk:
             errors.append(f"{where}: замены «{source}» нет в коде")
-    if KK_LETTERS.search(ru):
-        line = next(line for line in ru.split("\n") if KK_LETTERS.search(line))
+    if kazakh_words(ru):
+        line = next(line for line in ru.split("\n") if kazakh_words(line))
         errors.append(f"{where}: в русском коде казахские буквы: {line.strip()}")
     same = set(strings_and_comments(kk)) & set(strings_and_comments(ru))
     for text in sorted(same):
-        words = {w for w in re.findall(r"[А-Яа-яЁё]+", text) if len(w) > 1}
-        if words - _same:
+        if any(len(word) > 1 for word in unknown_words(text)):
             errors.append(f"{where}: строка одинакова на двух языках: {text} — добавьте замену в ru или слово в same урока")
 
 
@@ -273,19 +283,17 @@ def run_jobs(jobs):
 # Абзацы разделены пустой строкой. «- » — пункт списка, «1. » — нумерованный, «| a | b |» — таблица (первая строка —
 # заголовок). Внутри строки: `код`, **важно**, [текст](адрес). Всё остальное — обычный текст, < и & экранируются сами
 def inline(text):
-    out = []
-    for part in re.split(r"(`[^`]+`)", text):
-        if part.startswith("`") and part.endswith("`") and len(part) > 2:
-            out.append(f"<code>{html.escape(part[1:-1], quote=False)}</code>")
-            continue
-        part = html.escape(part, quote=False)
-        part = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", part)
-        part = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', part)
-        out.append(part)
-    # Ссылка или выделение с кодом внутри: [`print()`](school-1.html)
-    joined = "".join(out)
-    joined = re.sub(r"\[(<code>[^\]]+</code>[^\]]*)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', joined)
-    return re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", joined)
+    codes = []
+
+    def hide(match):
+        """Код прячем до конца разбора: внутри него ** и квадратные скобки — обычные символы."""
+        codes.append(f"<code>{html.escape(match.group(0)[1:-1], quote=False)}</code>")
+        return f"\x00{len(codes) - 1}\x00"
+
+    text = html.escape(re.sub(r"`[^`]+`", hide, text), quote=False)
+    text = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', text)
+    text = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", text)
+    return re.sub("\x00(\\d+)\x00", lambda match: codes[int(match.group(1))], text)
 
 
 def blocks_of(text):
@@ -320,9 +328,10 @@ def check_pair(pair, where, errors, limit=None):
         errors.append(f"{where}: нужна пара (казахский, русский)")
         return False
     kk, ru = pair
-    if KK_LETTERS.search(re.sub(r"`[^`]*`", "", ru)):
-        errors.append(f"{where}: в русском тексте казахские буквы: {KK_LETTERS.search(ru)}")
-    if kk == ru and CYRILLIC.search(kk) and set(re.findall(r"[А-Яа-яЁё]+", kk)) - _same:
+    foreign = kazakh_words(re.sub(r"`[^`]*`", "", ru))
+    if foreign:
+        errors.append(f"{where}: в русском тексте казахские слова: {', '.join(foreign[:5])}")
+    if kk == ru and unknown_words(kk):
         errors.append(f"{where}: тексты на двух языках совпадают")
     if len(blocks_of(kk)) != len(blocks_of(ru)):
         errors.append(f"{where}: абзацев {len(blocks_of(kk))} и {len(blocks_of(ru))} — должно быть поровну")
@@ -337,7 +346,10 @@ def check_pair(pair, where, errors, limit=None):
 def allow_same(data):
     """Слова, которые в этом уроке или тесте одинаковы на двух языках: имена, города, термины."""
     _same.clear()
-    _same.update(NAMES_SAME, data.get("same", ()))
+    _same.update(word.lower() for item in (*NAMES_SAME, *data.get("same", ())) for word in WORD.findall(item))
+
+
+allow_same({})  # общий список, пока урок не выбран
 
 
 MISTAKE_KEYS = {"title", "text", "code", "ru", "input"}
@@ -755,10 +767,10 @@ def answer_errors(where, questions):
             if checks:
                 # check: выражение или список выражений — по одному на каждый верный вариант (у соответствия — на каждую пару)
                 for expr in checks if isinstance(checks, list) else [checks]:
-                    jobs.append((change(question.get("prelude", "") + f"\nprint({expr})"), []))
+                    jobs.append((change(question.get("prelude", "") + f"\nprint({expr})"), [], {}))
                     plan.append((spot, question, lang))
             elif question.get("code") and not question.get("theory") and question.get("type") != "match":
-                jobs.append((change(question["code"]), [change(line) for line in question.get("input", [])]))
+                jobs.append((change(question["code"]), [change(line) for line in question.get("input", [])], {}))
                 plan.append((spot, question, lang))
     values = {}
     for (spot, question, lang), (printed, error) in zip(plan, run_jobs(jobs)):
@@ -1105,7 +1117,7 @@ def lint(numbers=None, answers=True, quizzes=None):
             questions = test_questions(data)
             for number, question in questions:
                 check_question(f"тест {n}, вопрос {number}", question, errors)
-            errors += shape_errors(n, questions) + answer_errors(f"тест {n}", questions)
+            errors += shape_errors(n, questions) + answer_errors(f"тест {n}", questions) + context_errors(n, data)
         questions = [] if quizzes and "final" not in quizzes else list(enumerate(final(), 1))
         for number, question in questions:
             check_question(f"итоговый тест, вопрос {number}", question, errors)
@@ -1121,6 +1133,25 @@ def shape_errors(n, questions):
     want = {"one": 12, "context": 3, "many": 3, "match": 2}
     got = {kind: kinds.count(kind) for kind in want}
     return [] if got == want else [f"тест {n}: заданий по видам {got}, нужно {want}"]
+
+
+def context_errors(n, data):
+    """Общее условие группы вопросов: перевод на месте, код из условия выполняется на обоих языках."""
+    errors, jobs, plan = [], [], []
+    for item in data["questions"]:
+        if "context" not in item:
+            continue
+        check_pair(item["context"], f"тест {n}, общее условие", errors)
+        if item.get("code"):
+            change = translator(item.get("ru"))
+            check_translation(item["code"], change(item["code"]), item.get("ru", []), f"тест {n}, общее условие", errors)
+            for lang in LANGS:
+                jobs.append((change(item["code"]) if lang == "ru" else item["code"], [], {}))
+                plan.append(lang)
+    for lang, (_, error) in zip(plan, run_jobs(jobs)):
+        if error:
+            errors.append(f"тест {n}, общее условие ({lang}): код не выполнился: {error}")
+    return errors
 
 
 def build():
