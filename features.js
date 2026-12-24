@@ -755,7 +755,39 @@
     // Строку без переноса в конце (print(..., end=" ")) Python держит в буфере: без сброса она терялась
     // и всплывала в следующем запуске. flush отдаёт её Pyodide, fsync — странице
     'const FLUSH = "import os, sys\\nfor f in (sys.__stdout__, sys.__stderr__):\\n    f.flush()\\nfor n in (1, 2):\\n    os.fsync(n)";',
-    'function flush() { try { py.runPython(FLUSH, { globals: py.globals.get("dict")() }); } catch (error) {} }',
+    'function flush() { guard(false); try { py.runPython(FLUSH, { globals: py.globals.get("dict")() }); } catch (error) {} }',
+    // Бесконечный цикл с print: каждая строка — сообщение странице, и под их потоком вкладка падала от нехватки памяти.
+    // Поэтому у вывода есть предел (строка стоит свою длину и ещё 40 знаков). Дальше страница ничего не получает,
+    // а программу останавливает KeyboardInterrupt: Pyodide читает stop из этого же потока, Python остаётся загруженным
+    'const TOO_MUCH = ' + JSON.stringify(t("Код напечатал слишком много и был остановлен. Возможно, в нём бесконечный цикл.")) + ';',
+    'let room = 0; let watching = false; const stop = new Uint8Array(1);',
+    // KeyboardInterrupt и SystemExit (exit() в коде ученика) цикл событий Pyodide выбрасывает ещё раз, уже мимо нашего
+    // catch: страница видела в этом сбой потока и выгружала Python. Ошибку мы показываем сами, второй раз она не нужна
+    'const CALM = "import asyncio\\nloop = asyncio.get_event_loop()\\nloop._keyboard_interrupt_handler = lambda: None\\nloop._system_exit_handler = lambda code: None";',
+    'function guard(on) { watching = on; stop[0] = 0; py.setInterruptBuffer(undefined); }',
+    'function out(text) {',
+    '  if (room > 0) postMessage({ type: "out", text: text.slice(0, room) });',
+    '  room -= text.length + 40;',
+    '  if (room <= 0 && watching) { stop[0] = 2; py.setInterruptBuffer(stop); }',
+    '}',
+    // Приёмник вывода отдаёт строку целиком, как batched у Pyodide. Но тот копит строку без переноса бесконечно:
+    // print(…, end=" ") в вечном цикле тоже ронял вкладку
+    'function lineWriter() {',
+    '  let bytes = [];',
+    '  function send() { const text = new TextDecoder().decode(new Uint8Array(bytes)); bytes = []; out(text); }',
+    '  return {',
+    '    write: function (chunk) {',
+    '      for (const byte of chunk) {',
+    '        if (byte === 10) send();',
+    '        else if (byte !== 0) bytes.push(byte);',
+    '      }',
+    // Кириллица занимает по два байта на букву
+    '      if (bytes.length > 2 * Math.max(0, room)) send();',
+    '      return chunk.length;',
+    '    },',
+    '    fsync: function () { if (bytes.length) send(); }',
+    '  };',
+    '}',
     'onmessage = async function (event) {',
     '  const job = event.data;',
     '  try {',
@@ -771,8 +803,10 @@
     '      hasFlask = true;',
     '    }',
     '    await py.loadPackagesFromImports(all, quiet);',
-    '    py.setStdout({ batched: function (s) { postMessage({ type: "out", text: s }); } });',
-    '    py.setStderr({ batched: function (s) { postMessage({ type: "out", text: s }); } });',
+    '    py.setStdout(lineWriter());',
+    '    py.setStderr(lineWriter());',
+    '    py.runPython(CALM, { globals: py.globals.get("dict")() });',
+    '    room = 200000; guard(true);',
     '    postMessage({ type: "started" });',
     '    if (job.kind === "app") {',
     '      if (!appNs || appCode !== job.code) {',
@@ -814,11 +848,18 @@
     '    flush();',
     '    postMessage({ type: "done", ok: true });',
     '  } catch (error) {',
-    '    flush();',
-    '    postMessage({ type: "done", ok: false, error: String(error && error.message || error) });',
+    '    const text = String(error && error.message || error);',
+    '    const flooded = room <= 0 && /KeyboardInterrupt/.test(text);',
+    '    if (py) flush();',
+    '    postMessage({ type: "done", ok: false, error: flooded ? TOO_MUCH : text });',
     '  }',
     '};'
   ].join("\n");
+
+  // Одну строку в десятки тысяч знаков страница верстает секундами: показываем её начало
+  function shorten(text) {
+    return text.split("\n").map(function (line) { return line.length > 10000 ? line.slice(0, 10000) + "…" : line; }).join("\n");
+  }
 
   const Py = (function () {
     let worker = null;
@@ -918,7 +959,7 @@
           const data = event.data;
           if (data.type === "progress" && !loaded) onEvent("status", t("Загружаю Python: около 5 МБ, только при первом запуске, потом он работает и без интернета. {p} %", { p: data.percent }));
           else if (data.type === "status") onEvent("status", data.text);
-          else if (data.type === "out") onEvent("out", data.text);
+          else if (data.type === "out") onEvent("out", shorten(data.text));
           else if (data.type === "started") {
             loaded = true;
             started = true;
@@ -929,7 +970,7 @@
               finish({ ok: false, error: t("Код выполнялся дольше 10 секунд и был остановлен. Возможно, в нём бесконечный цикл.") });
             }, TIME_LIMIT);
           } else if (data.type === "done") {
-            finish({ ok: data.ok, error: data.error ? cleanError(data.error) : "", response: data.response });
+            finish({ ok: data.ok, error: data.error ? shorten(cleanError(data.error)) : "", response: data.response });
           }
         };
 
@@ -1011,7 +1052,8 @@
     return Py.run(job, function (type, value) {
       if (isCurrent && !isCurrent()) return;
       if (type === "status") status.textContent = value;
-      else text.textContent += value + "\n";
+      // Отдельный узел на строку: дописывать textContent значит каждый раз копировать весь вывод
+      else text.appendChild(document.createTextNode(value + "\n"));
     }).then(function (result) {
       button.textContent = label;
       unlock();
@@ -1298,10 +1340,10 @@
     return {
       box: box,
       update: update,
-      // Последний перевод строки — не ещё одно пустое значение
+      // Последний перевод строки — не ещё одно пустое значение. Одна пустая строка в поле — это нажатый Enter
       lines: function () {
-        const text = area.value.replace(/\n$/, "");
-        return box.hidden ? null : text ? text.split("\n") : [];
+        if (box.hidden) return null;
+        return area.value ? area.value.replace(/\n$/, "").split("\n") : [];
       }
     };
   }
@@ -2547,9 +2589,10 @@
       return writeJson("pyweb_school", all);
     }
 
-    // Курс для школы открывает сертификат ещё и за проект: условие проверяет school.js
+    // Курс для школы открывает сертификат ещё и за проект: условие проверяет school.js.
+    // Если school.js не загрузился, условие не проверено, и сертификат остаётся закрытым
     function allowed() {
-      return !window.pywebSchoolReady || window.pywebSchoolReady();
+      return !forSchool || Boolean(window.pywebSchoolReady && window.pywebSchoolReady());
     }
 
     // Шрифт заголовков как на картинках превью (assets/og): Sofia Sans Extra Condensed, а для казахских букв
@@ -2657,6 +2700,11 @@
       shareStatus.textContent = "";
     }
 
+    // Сертификат курса для школы держится на лучшем сохранённом результате: неудачная пересдача его не отнимает
+    function closeCertificate() {
+      if (!forSchool || !window.pywebExam.reopen()) hideCertificate();
+    }
+
     getButton.addEventListener("click", function () {
       getButton.hidden = true;
       certBody.hidden = false;
@@ -2714,7 +2762,7 @@
       });
 
       if (answered < groups.length) {
-        hideCertificate();
+        closeCertificate();
         return;
       }
 
@@ -2728,14 +2776,14 @@
       document.dispatchEvent(new CustomEvent("pyweb:exam", { detail: { right: right, total: EXAM_TOTAL } }));
 
       if (right < PASS || !allowed()) {
-        hideCertificate();
+        closeCertificate();
         return;
       }
       certificate.hidden = false;
       if (!certBody.hidden) redraw();
     });
 
-    examForm.addEventListener("reset", hideCertificate);
+    examForm.addEventListener("reset", closeCertificate);
     nameInput.addEventListener("input", redraw);
 
     const printButton = document.getElementById("cert-print-btn");

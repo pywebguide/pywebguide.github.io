@@ -3,7 +3,7 @@
    Страницы собирает tools/build_course.py; здесь нет текста уроков, только подписи.
    Память браузера: отметки уроков — pyweb_progress.school, решённые задачи — pyweb_tasks (school-…),
    результаты тестов — pyweb_school {"tests": {"1": {best, total, date}}, "final": {…}},
-   начатый тест — pyweb_school_run {"test": "1", "start": 1766600000000, "answers": {…}} */
+   начатые тесты — pyweb_school_run {"1": {"start": 1766600000000, "answers": {…}}} */
 (function () {
   "use strict";
 
@@ -30,7 +30,16 @@
     try {
       if (value === null) localStorage.removeItem(key);
       else localStorage.setItem(key, JSON.stringify(value));
-    } catch (error) { /* память браузера запрещена или полна: курс работает, но не запоминает */ }
+      return true;
+    } catch (error) {
+      return false; // память браузера запрещена или полна: курс работает, но не запоминает
+    }
+  }
+
+  // Прогресс изменили в другой вкладке, или страницу вернула кнопка «Назад»: показать свежие данные
+  function onOutsideChange(render) {
+    window.addEventListener("storage", render);
+    window.addEventListener("pageshow", function (event) { if (event.persisted) render(); });
   }
 
   function doneLessons() {
@@ -105,8 +114,7 @@
     };
 
     renderBoard();
-    window.addEventListener("pageshow", function (event) { if (event.persisted) renderBoard(); });
-    window.addEventListener("storage", renderBoard);
+    onOutsideChange(renderBoard);
     // «Сбросить прогресс» снимает отметки уроков: script.js уже записал их, когда событие дошло сюда
     document.addEventListener("click", function (event) {
       if (event.target.closest("[data-progress-reset]")) setTimeout(renderBoard, 0);
@@ -135,6 +143,7 @@
     };
 
     renderSolved();
+    onOutsideChange(renderSolved);
     document.addEventListener("pyweb:solved", function () {
       // click(), а не checked: отметку сохраняет обработчик в script.js
       if (renderSolved() && ids.length && box && !box.checked) box.click();
@@ -181,6 +190,7 @@
       return projects().some(function (item) { return item.count === item.total; });
     };
     renderCertificate();
+    onOutsideChange(renderCertificate);
     document.addEventListener("pyweb:exam", renderCertificate);
   }
 
@@ -201,9 +211,25 @@
   const result = document.querySelector("[data-test-summary]");
   const again = document.querySelector("[data-test-again]");
   const finish = test.querySelector("[data-test-finish]");
+  const finishLabel = finish.textContent;
   let timer = 0;
   let started = 0;
+  let running = false;
+  let asked = false;
   let warned = {};
+
+  // У каждого теста свой черновик: начатый второй тест не стирает ответы первого
+  function readRun() {
+    const run = read(RUN)[id];
+    return run !== null && typeof run === "object" && typeof run.start === "number" ? run : null;
+  }
+
+  function writeRun(run) {
+    const all = read(RUN);
+    if (run) all[id] = run;
+    else delete all[id];
+    write(RUN, Object.keys(all).length ? all : null);
+  }
 
   function answerOf(group) {
     if (group.dataset.type === "match") {
@@ -243,8 +269,9 @@
     return group.dataset.type === "one" ? 1 : 2;
   }
 
+  // Часы телефона могли перевести назад: времени от этого больше не становится
   function left() {
-    return Math.max(0, started + limit - Date.now());
+    return Math.min(limit, Math.max(0, started + limit - Date.now()));
   }
 
   function tick() {
@@ -260,14 +287,22 @@
     if (!ms) complete(true);
   }
 
-  function save() {
+  function answersNow() {
     const answers = {};
     groups.forEach(function (group, i) {
       const value = answerOf(group);
       if (value) answers[i + 1] = value;
     });
     countLine.textContent = say("Жауап берілді: {d} / {n}", "Отвечено: {d} из {n}", { d: Object.keys(answers).length, n: groups.length });
-    write(RUN, { test: id, start: started, answers: answers });
+    return answers;
+  }
+
+  // Список на телефоне может сообщить о выборе уже после конца теста: такой ответ не сохраняем
+  function save() {
+    if (!running) return;
+    asked = false;
+    finish.textContent = finishLabel;
+    writeRun({ start: started, answers: answersNow() });
   }
 
   function lock(on) {
@@ -275,10 +310,15 @@
     finish.hidden = on;
   }
 
-  function open(run) {
-    started = run ? run.start : Date.now();
-    warned = {};
+  function restore(run) {
+    started = run ? Math.min(run.start, Date.now()) : Date.now();
     groups.forEach(function (group, i) { restoreAnswer(group, run && run.answers ? run.answers[i + 1] : ""); });
+  }
+
+  function open(run) {
+    running = true;
+    warned = {};
+    restore(run);
     intro.hidden = true;
     result.hidden = true;
     test.hidden = false;
@@ -320,6 +360,7 @@
   }
 
   function complete(late) {
+    running = false;
     clearInterval(timer);
     clean();
     const total = groups.reduce(function (sum, group) { return sum + maxOf(group); }, 0);
@@ -329,23 +370,25 @@
       if (points < maxOf(group)) weak[group.dataset.lesson] = true;
       return sum + points;
     }, 0);
-    const minutes = Math.min(Math.ceil((Date.now() - started) / 60000), limit / 60000);
-    write(RUN, null);
+    const minutes = Math.min(Math.max(1, Math.ceil((Date.now() - started) / 60000)), limit / 60000);
+    writeRun(null);
     lock(true);
     clock.hidden = true;
 
     const all = read("pyweb_school");
     const tests = all.tests !== null && typeof all.tests === "object" && !Array.isArray(all.tests) ? all.tests : {};
+    let saved = true;
     if (!tests[id] || typeof tests[id].best !== "number" || score > tests[id].best) {
       tests[id] = { best: score, total: total, date: new Date().toISOString() };
       all.tests = tests;
-      write("pyweb_school", all);
+      saved = write("pyweb_school", all);
     }
 
     result.hidden = false;
     result.querySelector("[data-test-score]").textContent = say("{d} / {n} балл", "{d} из {n} баллов", { d: score, n: total });
     result.querySelector("[data-test-note]").textContent = (late ? say("Уақыт бітті, жауаптар өзі тексерілді. ", "Время вышло, ответы проверены автоматически. ") : "") +
-      say("Жұмсалған уақыт: {m} мин. Үздік нәтиже: {b} балл.", "Потрачено минут: {m}. Лучший результат: {b}.", { m: minutes, b: tests[id].best });
+      say("Жұмсалған уақыт: {m} мин. Үздік нәтиже: {b} балл.", "Потрачено минут: {m}. Лучший результат: {b}.", { m: minutes, b: tests[id].best }) +
+      (saved ? "" : say(" Нәтиже сақталмады: браузер жады толы немесе тыйым салынған.", " Результат не сохранился: память браузера переполнена или запрещена."));
     const list = result.querySelector("[data-test-weak]");
     const lessons = Object.keys(weak).sort(function (a, b) { return a - b; });
     list.textContent = "";
@@ -366,25 +409,55 @@
 
   intro.hidden = false;
   test.hidden = true;
+  function toIntro() {
+    clean();
+    result.hidden = true;
+    test.hidden = true;
+    clock.hidden = true;
+    intro.hidden = false;
+  }
+
   begin.addEventListener("click", function () {
     clean();
     open(null);
     test.scrollIntoView({ block: "start" });
+    // Кнопка скрылась вместе с вступлением: без этого фокус ушёл бы в начало страницы
+    groups[0].tabIndex = -1;
+    groups[0].focus({ preventScroll: true });
   });
   again.addEventListener("click", function () {
-    clean();
-    result.hidden = true;
-    test.hidden = true;
-    intro.hidden = false;
+    toIntro();
     begin.focus();
   });
   test.addEventListener("change", save);
   test.addEventListener("submit", function (event) {
     event.preventDefault();
+    const empty = groups.length - Object.keys(answersNow()).length;
+    // Случайное нажатие не должно обрывать тест: пока есть вопросы без ответа, просим нажать ещё раз
+    if (empty && !asked) {
+      asked = true;
+      finish.textContent = say("Жауапсыз сұрақ: {n}. Аяқтау үшін тағы басыңыз", "Без ответа: {n}. Нажмите ещё раз, чтобы завершить", { n: empty });
+      spoken.textContent = finish.textContent;
+      return;
+    }
     complete(false);
   });
 
+  // Тот же тест открыт в двух вкладках: ответы общие, а законченный в одной закрывается и в другой
+  window.addEventListener("storage", function (event) {
+    if (!running || (event.key !== null && event.key !== RUN)) return;
+    const run = readRun();
+    if (run) {
+      restore(run);
+      answersNow();
+      return;
+    }
+    running = false;
+    clearInterval(timer);
+    toIntro();
+  });
+
   // Страницу перезагрузили во время теста: время идёт дальше, ответы на месте. Время вышло — тест проверяется сразу
-  const run = read(RUN);
-  if (run.test === id && typeof run.start === "number" && run.start <= Date.now()) open(run);
+  const run = readRun();
+  if (run) open(run);
 })();
