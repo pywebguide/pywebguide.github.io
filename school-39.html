@@ -318,7 +318,7 @@ for text, expected in tests:
 <p>Тренер попросил учеников записать свой рост в сантиметрах. Кто-то написал просто число, кто-то добавил <code>см</code>, а кто-то оставил поле пустым.</p>
 <p>Программа находит среднее по годным ответам и говорит, у кого нужно спросить ещё раз. Данные взяты для примера.</p></div>
 <div class="lesson-code">
-<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 5. Средний рост</span></div><pre><code>answers = {"Дана": "162", "Асан": "170 см", "Марат": "174", "Алия": ""}
+<div class="code-block" data-run="python" data-open><div class="code-head"><span>Пример 5. Средний рост</span></div><pre><code>answers = {"Дана": "162", "Асан": "170 см", "Марат": "174", "Айша": ""}
 total = 0
 count = 0
 for name, text in answers.items():
@@ -329,7 +329,7 @@ for name, text in answers.items():
         print("Спросим ещё раз:", name)
 print("Средний рост:", total / count)</code></pre>
 <div class="code-result"><p class="run-status">Результат</p><pre>Спросим ещё раз: Асан
-Спросим ещё раз: Алия
+Спросим ещё раз: Айша
 Средний рост: 168.0</pre></div></div>
 </div>
 </li>
@@ -379,12 +379,12 @@ case('read_side("")', '')</template>
 <div class="task-head"><h3>2. Испорченный файл</h3><span class="level level-hard"><span class="visually-hidden">Уровень: </span>Сложная</span></div>
 <p class="note"><strong>Вариант А: игра</strong></p>
 <p>Кто-то исправлял файл результатов вручную и испортил несколько строк: пустая строка, <code>Асан</code>, <code>Дана;десять</code>. Готовая функция <code>best_player</code> на такой строке останавливается с ошибкой. Исправьте её так, чтобы негодные строки пропускались. В годной строке ровно две части, разделённые <code>;</code>, и вторая — целое число. Остальные правила прежние: больше всего очков, при равенстве тот, кто записан раньше, а если годных строк нет, <code>""</code>.</p>
-<div class="task-sample"><div class="sample-pair"><div><span>Файл good.txt</span><pre>Алия;7
+<div class="task-sample"><div class="sample-pair"><div><span>Файл good.txt</span><pre>Айша;7
 Марат;12</pre></div><div><span>Файл bad.txt</span><pre>
 Асан
 Дана;десять
 Тимур;6
-Алия;11
+Айша;11
 Марат;50;20</pre></div><div><span>Файл none.txt</span><pre>Асан
 Дана;десять</pre></div></div></div>
 <textarea class="editor-area" rows="17" spellcheck="false" aria-label="Решение: 2. Испорченный файл">def best_player(filename):
@@ -432,9 +432,9 @@ print(best_player("good.txt"))</textarea>
     return best_name
 
 print(best_player("good.txt"))</code></pre></details>
-<template data-kind="tests"># files: {"good.txt": "Алия;7\nМарат;12\n", "bad.txt": "\nАсан\nДана;десять\nТимур;6\nАлия;11\nМарат;50;20\n", "none.txt": "Асан\nДана;десять\n"}
+<template data-kind="tests"># files: {"good.txt": "Айша;7\nМарат;12\n", "bad.txt": "\nАсан\nДана;десять\nТимур;6\nАйша;11\nМарат;50;20\n", "none.txt": "Асан\nДана;десять\n"}
 case('best_player("good.txt")', 'Марат')
-case('best_player("bad.txt")', 'Алия', 'Нужны две проверки: ровно ли 2 части и число ли вторая.')
+case('best_player("bad.txt")', 'Айша', 'Нужны две проверки: ровно ли 2 части и число ли вторая.')
 case('best_player("none.txt")', '')
 case('best_player("no_file.txt")', '')</template>
 </article>
